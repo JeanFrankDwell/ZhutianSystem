@@ -1,0 +1,111 @@
+{
+  "avg_ms_per_world": 5.74875024995001,
+  "candidate_round_sizes": {
+    "3": 3334
+  },
+  "configured": {
+    "competition_chance": 0.3,
+    "corruption_chance": 0.2,
+    "independent_expected": {
+      "both": 0.06,
+      "competition": 0.24,
+      "corruption": 0.14,
+      "normal": 0.56
+    },
+    "max_world_star": 5
+  },
+  "elapsed_ms": 57499,
+  "explorations": 3334,
+  "failed_explorations": 0,
+  "mode": "mirror",
+  "observed_rates": {
+    "both": 0.0645870825834833,
+    "competition": 0.242051589682064,
+    "corruption": 0.134273145370926,
+    "normal": 0.559088182363527,
+    "stars": {
+      "1": 0.132873425314937,
+      "2": 0.132873425314937,
+      "3": 0.135372925414917,
+      "4": 0.133073385322935,
+      "5": 0.465806838632274,
+      "6": 0.0
+    }
+  },
+  "requested_world_draws": 10000,
+  "six_star": 0,
+  "six_star_extension_chance": 0.0,
+  "star_state": {
+    "1": {
+      "both": 75,
+      "competition": 346,
+      "corruption": 151,
+      "normal": 757
+    },
+    "2": {
+      "both": 94,
+      "competition": 326,
+      "corruption": 191,
+      "normal": 718
+    },
+    "3": {
+      "both": 91,
+      "competition": 313,
+      "corruption": 169,
+      "normal": 781
+    },
+    "4": {
+      "both": 101,
+      "competition": 346,
+      "corruption": 172,
+      "normal": 712
+    },
+    "5": {
+      "both": 285,
+      "competition": 1090,
+      "corruption": 660,
+      "normal": 2624
+    }
+  },
+  "stars": {
+    "1": 1329,
+    "2": 1329,
+    "3": 1354,
+    "4": 1331,
+    "5": 4659,
+    "6": 0
+  },
+  "states": {
+    "both": 646,
+    "competition": 2421,
+    "corruption": 1343,
+    "normal": 5592
+  },
+  "template_state": {
+    "cangxuan_world": {
+      "both": 240,
+      "competition": 804,
+      "corruption": 419,
+      "normal": 1871
+    },
+    "chiyuan_world": {
+      "both": 201,
+      "competition": 819,
+      "corruption": 442,
+      "normal": 1872
+    },
+    "qingyun_world": {
+      "both": 205,
+      "competition": 798,
+      "corruption": 482,
+      "normal": 1849
+    }
+  },
+  "templates": {
+    "cangxuan_world": 3334,
+    "chiyuan_world": 3334,
+    "qingyun_world": 3334
+  },
+  "tool": "batch_draw_stats",
+  "worlds_drawn": 10002
+}

@@ -1,0 +1,1254 @@
+{
+  "schema_version": "v8.1-pixel-locked-face-aligned",
+  "canvas_size": [
+    434,
+    506
+  ],
+  "layer_order": [
+    "bg",
+    "L3_acc_back",
+    "L2_hair_back",
+    "L1_base_body",
+    "L2_hair_front",
+    "L3_acc_front",
+    "L0_frame"
+  ],
+  "rules": {
+    "hero_allow_elder": false,
+    "strict_gender_isolation": true,
+    "strict_tier_isolation": true,
+    "strict_age_stage_isolation": true,
+    "strict_accessory_hair_profile_check": true
+  },
+  "bases": {
+    "hm_sword_cyan": {
+      "sheet": "BM1",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "role": "sword",
+      "raw_sk_w": 164.0,
+      "scale": 1.0732,
+      "aligned_y0": 192,
+      "aligned_y1": 647,
+      "bottom_width": 325
+    },
+    "hm_body_crimson": {
+      "sheet": "BM1",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "role": "body",
+      "raw_sk_w": 160.0,
+      "scale": 1.1,
+      "aligned_y0": 192,
+      "aligned_y1": 657,
+      "bottom_width": 332
+    },
+    "hm_mage_indigo": {
+      "sheet": "BM1",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "role": "mage",
+      "raw_sk_w": 163.0,
+      "scale": 1.0798,
+      "aligned_y0": 192,
+      "aligned_y1": 651,
+      "bottom_width": 308
+    },
+    "hm_leader_black": {
+      "sheet": "BM1",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "role": "leader",
+      "raw_sk_w": 161.0,
+      "scale": 1.0932,
+      "aligned_y0": 192,
+      "aligned_y1": 656,
+      "bottom_width": 332
+    },
+    "hm_sword_azure": {
+      "sheet": "BM2",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "role": "sword",
+      "raw_sk_w": 210.0,
+      "scale": 0.8381,
+      "aligned_y0": 192,
+      "aligned_y1": 616,
+      "bottom_width": 278
+    },
+    "hm_body_bronze": {
+      "sheet": "BM2",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "role": "body",
+      "raw_sk_w": 211.0,
+      "scale": 0.8341,
+      "aligned_y0": 192,
+      "aligned_y1": 614,
+      "bottom_width": 269
+    },
+    "hm_poison_teal": {
+      "sheet": "BM2",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "role": "poison",
+      "raw_sk_w": 210.0,
+      "scale": 0.8381,
+      "aligned_y0": 192,
+      "aligned_y1": 616,
+      "bottom_width": 262
+    },
+    "hm_alchemist_ivory": {
+      "sheet": "BM2",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "role": "alchemist",
+      "raw_sk_w": 210.0,
+      "scale": 0.8381,
+      "aligned_y0": 193,
+      "aligned_y1": 616,
+      "bottom_width": 283
+    },
+    "hf_sword_lotus": {
+      "sheet": "BF1",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "role": "sword",
+      "raw_sk_w": 204.0,
+      "scale": 0.9412,
+      "aligned_y0": 185,
+      "aligned_y1": 637,
+      "bottom_width": 289
+    },
+    "hf_body_bronze": {
+      "sheet": "BF1",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "role": "body",
+      "raw_sk_w": 201.0,
+      "scale": 0.9552,
+      "aligned_y0": 185,
+      "aligned_y1": 641,
+      "bottom_width": 287
+    },
+    "hf_mage_moon": {
+      "sheet": "BF1",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "role": "mage",
+      "raw_sk_w": 202.0,
+      "scale": 0.9505,
+      "aligned_y0": 185,
+      "aligned_y1": 639,
+      "bottom_width": 293
+    },
+    "hf_rival_crimson": {
+      "sheet": "BF1",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "role": "rival",
+      "raw_sk_w": 201.0,
+      "scale": 0.9552,
+      "aligned_y0": 185,
+      "aligned_y1": 641,
+      "bottom_width": 295
+    },
+    "hf_sword_teal": {
+      "sheet": "BF2",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "role": "sword",
+      "raw_sk_w": 221.0,
+      "scale": 0.8688,
+      "aligned_y0": 185,
+      "aligned_y1": 626,
+      "bottom_width": 263
+    },
+    "hf_poison_obsidian": {
+      "sheet": "BF2",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "role": "poison",
+      "raw_sk_w": 222.0,
+      "scale": 0.8649,
+      "aligned_y0": 186,
+      "aligned_y1": 623,
+      "bottom_width": 263
+    },
+    "hf_alchemist_apricot": {
+      "sheet": "BF2",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "role": "alchemist",
+      "raw_sk_w": 216.0,
+      "scale": 0.8889,
+      "aligned_y0": 185,
+      "aligned_y1": 631,
+      "bottom_width": 262
+    },
+    "hf_body_scarlet": {
+      "sheet": "BF2",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "role": "body",
+      "raw_sk_w": 218.0,
+      "scale": 0.8807,
+      "aligned_y0": 185,
+      "aligned_y1": 626,
+      "bottom_width": 284
+    },
+    "cm_farmer_hemp": {
+      "sheet": "CM1",
+      "pool": "common_male",
+      "age_stage": "adult",
+      "role": "resident",
+      "raw_sk_w": 227.0,
+      "scale": 0.8282,
+      "aligned_y0": 186,
+      "aligned_y1": 614,
+      "bottom_width": 125
+    },
+    "cm_merchant_slate": {
+      "sheet": "CM1",
+      "pool": "common_male",
+      "age_stage": "adult",
+      "role": "merchant",
+      "raw_sk_w": 224.0,
+      "scale": 0.8393,
+      "aligned_y0": 186,
+      "aligned_y1": 620,
+      "bottom_width": 118
+    },
+    "cm_disciple_grey": {
+      "sheet": "CM1",
+      "pool": "common_male",
+      "age_stage": "adult",
+      "role": "outer_disciple",
+      "raw_sk_w": 218.0,
+      "scale": 0.8624,
+      "aligned_y0": 186,
+      "aligned_y1": 634,
+      "bottom_width": 111
+    },
+    "cm_guard_leather": {
+      "sheet": "CM1",
+      "pool": "common_male",
+      "age_stage": "adult",
+      "role": "guard",
+      "raw_sk_w": 221.0,
+      "scale": 0.8507,
+      "aligned_y0": 186,
+      "aligned_y1": 632,
+      "bottom_width": 143
+    },
+    "cm_elder_village": {
+      "sheet": "CM2",
+      "pool": "common_male",
+      "age_stage": "elder",
+      "role": "resident",
+      "raw_sk_w": 191.0,
+      "scale": 0.9843,
+      "aligned_y0": 186,
+      "aligned_y1": 619,
+      "bottom_width": 268
+    },
+    "cm_elder_deacon": {
+      "sheet": "CM2",
+      "pool": "common_male",
+      "age_stage": "elder",
+      "role": "outer_disciple",
+      "raw_sk_w": 187.0,
+      "scale": 1.0053,
+      "aligned_y0": 186,
+      "aligned_y1": 631,
+      "bottom_width": 260
+    },
+    "cm_elder_shopkeeper": {
+      "sheet": "CM2",
+      "pool": "common_male",
+      "age_stage": "elder",
+      "role": "merchant",
+      "raw_sk_w": 189.9,
+      "scale": 0.9899,
+      "aligned_y0": 185,
+      "aligned_y1": 616,
+      "bottom_width": 258
+    },
+    "cm_elder_herbalist": {
+      "sheet": "CM2",
+      "pool": "common_male",
+      "age_stage": "elder",
+      "role": "elder",
+      "raw_sk_w": 186.9,
+      "scale": 1.0058,
+      "aligned_y0": 186,
+      "aligned_y1": 619,
+      "bottom_width": 300
+    },
+    "cf_maiden_ochre": {
+      "sheet": "CF1",
+      "pool": "common_female",
+      "age_stage": "adult",
+      "role": "resident",
+      "raw_sk_w": 215.0,
+      "scale": 0.8744,
+      "aligned_y0": 186,
+      "aligned_y1": 610,
+      "bottom_width": 280
+    },
+    "cf_innkeeper_terra": {
+      "sheet": "CF1",
+      "pool": "common_female",
+      "age_stage": "adult",
+      "role": "merchant",
+      "raw_sk_w": 214.0,
+      "scale": 0.8785,
+      "aligned_y0": 186,
+      "aligned_y1": 613,
+      "bottom_width": 285
+    },
+    "cf_disciple_grey": {
+      "sheet": "CF1",
+      "pool": "common_female",
+      "age_stage": "adult",
+      "role": "outer_disciple",
+      "raw_sk_w": 213.0,
+      "scale": 0.8826,
+      "aligned_y0": 186,
+      "aligned_y1": 615,
+      "bottom_width": 287
+    },
+    "cf_artisan_indigo": {
+      "sheet": "CF1",
+      "pool": "common_female",
+      "age_stage": "adult",
+      "role": "artisan",
+      "raw_sk_w": 214.0,
+      "scale": 0.8785,
+      "aligned_y0": 186,
+      "aligned_y1": 613,
+      "bottom_width": 287
+    },
+    "cf_elder_grandma": {
+      "sheet": "CF2",
+      "pool": "common_female",
+      "age_stage": "elder",
+      "role": "resident",
+      "raw_sk_w": 198.0,
+      "scale": 0.9495,
+      "aligned_y0": 186,
+      "aligned_y1": 634,
+      "bottom_width": 306
+    },
+    "cf_elder_matron": {
+      "sheet": "CF2",
+      "pool": "common_female",
+      "age_stage": "elder",
+      "role": "outer_disciple",
+      "raw_sk_w": 198.0,
+      "scale": 0.9495,
+      "aligned_y0": 186,
+      "aligned_y1": 636,
+      "bottom_width": 276
+    },
+    "cf_elder_auntie": {
+      "sheet": "CF2",
+      "pool": "common_female",
+      "age_stage": "elder",
+      "role": "resident",
+      "raw_sk_w": 199.0,
+      "scale": 0.9447,
+      "aligned_y0": 187,
+      "aligned_y1": 627,
+      "bottom_width": 306
+    },
+    "cf_elder_madam": {
+      "sheet": "CF2",
+      "pool": "common_female",
+      "age_stage": "elder",
+      "role": "merchant",
+      "raw_sk_w": 199.0,
+      "scale": 0.9447,
+      "aligned_y0": 186,
+      "aligned_y1": 623,
+      "bottom_width": 319
+    }
+  },
+  "wigs": {
+    "hm_w_sword_ponytail": {
+      "id": "hm_w_sword_ponytail",
+      "label": "剑修高马尾(金环)",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "hair_profile": "high_ponytail",
+      "roles": [
+        "sword",
+        "body",
+        "leader"
+      ],
+      "pixels": 33190,
+      "aligned_shift": [
+        13,
+        3
+      ]
+    },
+    "hm_w_warrior_spiky": {
+      "id": "hm_w_warrior_spiky",
+      "label": "体修桀骜束发",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "hair_profile": "topknot",
+      "roles": [
+        "body",
+        "sword",
+        "rival"
+      ],
+      "pixels": 30416,
+      "aligned_shift": [
+        14,
+        1
+      ]
+    },
+    "hm_w_prince_halfup": {
+      "id": "hm_w_prince_halfup",
+      "label": "玉冠半束长发",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "hair_profile": "topknot",
+      "roles": [
+        "sword",
+        "mage",
+        "alchemist",
+        "leader"
+      ],
+      "pixels": 43059,
+      "aligned_shift": [
+        8,
+        7
+      ]
+    },
+    "hm_w_rival_crimson": {
+      "id": "hm_w_rival_crimson",
+      "label": "宿敌赤带束发",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "hair_profile": "high_ponytail",
+      "roles": [
+        "rival",
+        "sword",
+        "body",
+        "poison"
+      ],
+      "pixels": 39738,
+      "aligned_shift": [
+        -2,
+        4
+      ]
+    },
+    "hm_w_immortal_silver": {
+      "id": "hm_w_immortal_silver",
+      "label": "银白仙尊长发",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "hair_profile": "high_ponytail",
+      "roles": [
+        "mage",
+        "sword",
+        "leader",
+        "alchemist"
+      ],
+      "pixels": 60247,
+      "aligned_shift": [
+        18,
+        6
+      ]
+    },
+    "hm_w_rogue_chestnut": {
+      "id": "hm_w_rogue_chestnut",
+      "label": "散修洒脱短发",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "hair_profile": "short",
+      "roles": [
+        "body",
+        "sword",
+        "poison"
+      ],
+      "pixels": 27771,
+      "aligned_shift": [
+        3,
+        3
+      ]
+    },
+    "hm_w_scholar_bun": {
+      "id": "hm_w_scholar_bun",
+      "label": "青玉簪道髻",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "hair_profile": "bun",
+      "roles": [
+        "alchemist",
+        "mage",
+        "sword"
+      ],
+      "pixels": 26499,
+      "aligned_shift": [
+        5,
+        7
+      ]
+    },
+    "hm_w_wild_charcoal": {
+      "id": "hm_w_wild_charcoal",
+      "label": "狂气暗赤碎发",
+      "pool": "hero_male",
+      "age_stage": "youth",
+      "hair_profile": "short",
+      "roles": [
+        "body",
+        "rival",
+        "poison"
+      ],
+      "pixels": 33074,
+      "aligned_shift": [
+        -5,
+        14
+      ]
+    },
+    "hf_w_sword_ponytail": {
+      "id": "hf_w_sword_ponytail",
+      "label": "女剑修高马尾",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "hair_profile": "high_ponytail",
+      "roles": [
+        "sword",
+        "body"
+      ],
+      "pixels": 50276,
+      "aligned_shift": [
+        3,
+        -1
+      ]
+    },
+    "hf_w_martial_bun": {
+      "id": "hf_w_martial_bun",
+      "label": "侠女高丸子髻",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "hair_profile": "bun",
+      "roles": [
+        "body",
+        "sword",
+        "alchemist"
+      ],
+      "pixels": 34400,
+      "aligned_shift": [
+        -2,
+        -1
+      ]
+    },
+    "hf_w_violet_long": {
+      "id": "hf_w_violet_long",
+      "label": "紫黑仙子长直发",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "hair_profile": "long",
+      "roles": [
+        "mage",
+        "poison",
+        "alchemist",
+        "rival"
+      ],
+      "pixels": 44493,
+      "aligned_shift": [
+        -1,
+        0
+      ]
+    },
+    "hf_w_jade_updo": {
+      "id": "hf_w_jade_updo",
+      "label": "玄黑玉簪双环髻",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "hair_profile": "updo",
+      "roles": [
+        "sword",
+        "mage",
+        "alchemist",
+        "leader"
+      ],
+      "pixels": 34386,
+      "aligned_shift": [
+        4,
+        -1
+      ]
+    },
+    "hf_w_moon_silver": {
+      "id": "hf_w_moon_silver",
+      "label": "月华银白长发",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "hair_profile": "long",
+      "roles": [
+        "mage",
+        "sword",
+        "alchemist"
+      ],
+      "pixels": 53555,
+      "aligned_shift": [
+        15,
+        0
+      ]
+    },
+    "hf_w_twin_buns": {
+      "id": "hf_w_twin_buns",
+      "label": "灵动双环武髻",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "hair_profile": "updo",
+      "roles": [
+        "body",
+        "alchemist",
+        "sword"
+      ],
+      "pixels": 39666,
+      "aligned_shift": [
+        0,
+        -2
+      ]
+    },
+    "hf_w_noble_waves": {
+      "id": "hf_w_noble_waves",
+      "label": "朱穗玄墨长波浪",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "hair_profile": "long",
+      "roles": [
+        "rival",
+        "poison",
+        "mage",
+        "leader"
+      ],
+      "pixels": 54281,
+      "aligned_shift": [
+        0,
+        2
+      ]
+    },
+    "hf_w_auburn_ponytail": {
+      "id": "hf_w_auburn_ponytail",
+      "label": "烈焰赤褐高马尾",
+      "pool": "hero_female",
+      "age_stage": "youth",
+      "hair_profile": "high_ponytail",
+      "roles": [
+        "body",
+        "sword",
+        "rival"
+      ],
+      "pixels": 60078,
+      "aligned_shift": [
+        3,
+        1
+      ]
+    },
+    "cm_w_peasant_messy": {
+      "id": "cm_w_peasant_messy",
+      "label": "农夫乱碎短发",
+      "pool": "common_male",
+      "age_stage": "adult",
+      "hair_profile": "short",
+      "roles": [
+        "resident",
+        "guard"
+      ],
+      "pixels": 27079,
+      "aligned_shift": [
+        0,
+        2
+      ]
+    },
+    "cm_w_disciple_bun": {
+      "id": "cm_w_disciple_bun",
+      "label": "外门布带道髻",
+      "pool": "common_male",
+      "age_stage": "adult",
+      "hair_profile": "topknot",
+      "roles": [
+        "outer_disciple",
+        "resident"
+      ],
+      "pixels": 27650,
+      "aligned_shift": [
+        -2,
+        1
+      ]
+    },
+    "cm_w_merchant_lowbun": {
+      "id": "cm_w_merchant_lowbun",
+      "label": "商贩规整低髻",
+      "pool": "common_male",
+      "age_stage": "adult",
+      "hair_profile": "low_bun",
+      "roles": [
+        "merchant",
+        "resident"
+      ],
+      "pixels": 23509,
+      "aligned_shift": [
+        0,
+        2
+      ]
+    },
+    "cm_w_guard_cropped": {
+      "id": "cm_w_guard_cropped",
+      "label": "守卫利落短寸",
+      "pool": "common_male",
+      "age_stage": "adult",
+      "hair_profile": "short",
+      "roles": [
+        "guard",
+        "resident",
+        "merchant"
+      ],
+      "pixels": 13531,
+      "aligned_shift": [
+        -5,
+        4
+      ]
+    },
+    "cm_w_elder_topknot": {
+      "id": "cm_w_elder_topknot",
+      "label": "灰发执事道髻",
+      "pool": "common_male",
+      "age_stage": "elder",
+      "hair_profile": "topknot",
+      "roles": [
+        "outer_disciple",
+        "elder",
+        "merchant"
+      ],
+      "pixels": 24417,
+      "aligned_shift": [
+        4,
+        4
+      ]
+    },
+    "cm_w_elder_thinning": {
+      "id": "cm_w_elder_thinning",
+      "label": "花白掌柜梳背",
+      "pool": "common_male",
+      "age_stage": "elder",
+      "hair_profile": "short",
+      "roles": [
+        "merchant",
+        "resident"
+      ],
+      "pixels": 14215,
+      "aligned_shift": [
+        2,
+        1
+      ]
+    },
+    "cm_w_elder_sage_long": {
+      "id": "cm_w_elder_sage_long",
+      "label": "白发长老半束发",
+      "pool": "common_male",
+      "age_stage": "elder",
+      "hair_profile": "topknot",
+      "roles": [
+        "elder",
+        "outer_disciple"
+      ],
+      "pixels": 33382,
+      "aligned_shift": [
+        3,
+        4
+      ]
+    },
+    "cm_w_elder_short": {
+      "id": "cm_w_elder_short",
+      "label": "银灰老农短发",
+      "pool": "common_male",
+      "age_stage": "elder",
+      "hair_profile": "short",
+      "roles": [
+        "resident",
+        "elder"
+      ],
+      "pixels": 15527,
+      "aligned_shift": [
+        0,
+        4
+      ]
+    },
+    "cf_w_village_braid": {
+      "id": "cf_w_village_braid",
+      "label": "村姑侧麻花辫",
+      "pool": "common_female",
+      "age_stage": "adult",
+      "hair_profile": "low_bun",
+      "roles": [
+        "resident",
+        "artisan"
+      ],
+      "pixels": 27520,
+      "aligned_shift": [
+        2,
+        0
+      ]
+    },
+    "cf_w_disciple_pony": {
+      "id": "cf_w_disciple_pony",
+      "label": "外门素带低马尾",
+      "pool": "common_female",
+      "age_stage": "adult",
+      "hair_profile": "low_bun",
+      "roles": [
+        "outer_disciple",
+        "artisan"
+      ],
+      "pixels": 29398,
+      "aligned_shift": [
+        6,
+        0
+      ]
+    },
+    "cf_w_innkeeper_bun": {
+      "id": "cf_w_innkeeper_bun",
+      "label": "掌柜娘木簪低髻",
+      "pool": "common_female",
+      "age_stage": "adult",
+      "hair_profile": "low_bun",
+      "roles": [
+        "merchant",
+        "resident"
+      ],
+      "pixels": 27031,
+      "aligned_shift": [
+        3,
+        1
+      ]
+    },
+    "cf_w_everyday_bob": {
+      "id": "cf_w_everyday_bob",
+      "label": "市井利落齐耳发",
+      "pool": "common_female",
+      "age_stage": "adult",
+      "hair_profile": "short",
+      "roles": [
+        "resident",
+        "artisan",
+        "merchant"
+      ],
+      "pixels": 31323,
+      "aligned_shift": [
+        -1,
+        1
+      ]
+    },
+    "cf_w_matron_bun": {
+      "id": "cf_w_matron_bun",
+      "label": "花白管事高髻",
+      "pool": "common_female",
+      "age_stage": "elder",
+      "hair_profile": "updo",
+      "roles": [
+        "outer_disciple",
+        "elder"
+      ],
+      "pixels": 24387,
+      "aligned_shift": [
+        8,
+        -2
+      ]
+    },
+    "cf_w_madam_chignon": {
+      "id": "cf_w_madam_chignon",
+      "label": "挑染银丝贵妇髻",
+      "pool": "common_female",
+      "age_stage": "elder",
+      "hair_profile": "updo",
+      "roles": [
+        "merchant",
+        "elder"
+      ],
+      "pixels": 31722,
+      "aligned_shift": [
+        11,
+        -1
+      ]
+    },
+    "cf_w_auntie_bun": {
+      "id": "cf_w_auntie_bun",
+      "label": "灰褐大婶低挽髻",
+      "pool": "common_female",
+      "age_stage": "elder",
+      "hair_profile": "low_bun",
+      "roles": [
+        "resident",
+        "merchant"
+      ],
+      "pixels": 28299,
+      "aligned_shift": [
+        7,
+        -1
+      ]
+    },
+    "cf_w_grandma_white": {
+      "id": "cf_w_grandma_white",
+      "label": "白发老妪木簪髻",
+      "pool": "common_female",
+      "age_stage": "elder",
+      "hair_profile": "low_bun",
+      "roles": [
+        "resident",
+        "elder"
+      ],
+      "pixels": 26289,
+      "aligned_shift": [
+        2,
+        5
+      ]
+    }
+  },
+  "accessories": {
+    "acc_hm_back_sword": {
+      "id": "acc_hm_back_sword",
+      "label": "仙剑背匣",
+      "pool": "hero_male",
+      "mode": "back_left",
+      "compat_hair_profiles": [
+        "any"
+      ],
+      "roles": [
+        "sword",
+        "leader",
+        "rival"
+      ],
+      "pixels_front": 0,
+      "pixels_back": 9504,
+      "aligned_shift": [
+        24,
+        -2
+      ]
+    },
+    "acc_hm_forehead_band": {
+      "id": "acc_hm_forehead_band",
+      "label": "云纹玉抹额",
+      "pool": "hero_male",
+      "mode": "split_band",
+      "compat_hair_profiles": [
+        "high_ponytail",
+        "topknot",
+        "bun"
+      ],
+      "roles": [
+        "sword",
+        "mage",
+        "alchemist"
+      ],
+      "pixels_front": 7863,
+      "pixels_back": 4922,
+      "aligned_shift": [
+        4,
+        -1
+      ]
+    },
+    "acc_hm_crimson_sash": {
+      "id": "acc_hm_crimson_sash",
+      "label": "赤金仙飘带",
+      "pool": "hero_male",
+      "mode": "back_sash",
+      "compat_hair_profiles": [
+        "any"
+      ],
+      "roles": [
+        "body",
+        "rival",
+        "leader",
+        "mage"
+      ],
+      "pixels_front": 0,
+      "pixels_back": 16464,
+      "aligned_shift": [
+        -4,
+        1
+      ]
+    },
+    "acc_hm_back_halberd": {
+      "id": "acc_hm_back_halberd",
+      "label": "玄金灵戟",
+      "pool": "hero_male",
+      "mode": "back_left",
+      "compat_hair_profiles": [
+        "any"
+      ],
+      "roles": [
+        "body",
+        "rival",
+        "leader"
+      ],
+      "pixels_front": 0,
+      "pixels_back": 8714,
+      "aligned_shift": [
+        2,
+        1
+      ]
+    },
+    "acc_hf_jade_ear_mark": {
+      "id": "acc_hf_jade_ear_mark",
+      "label": "玉坠莲花钿",
+      "pool": "hero_female",
+      "mode": "front_ear_mark",
+      "compat_hair_profiles": [
+        "any"
+      ],
+      "roles": [
+        "sword",
+        "mage",
+        "alchemist",
+        "rival"
+      ],
+      "pixels_front": 2222,
+      "pixels_back": 0,
+      "aligned_shift": [
+        1,
+        -1
+      ]
+    },
+    "acc_hf_fairy_ribbon": {
+      "id": "acc_hf_fairy_ribbon",
+      "label": "青金仙飘带",
+      "pool": "hero_female",
+      "mode": "back_sash",
+      "compat_hair_profiles": [
+        "any"
+      ],
+      "roles": [
+        "mage",
+        "alchemist",
+        "sword"
+      ],
+      "pixels_front": 0,
+      "pixels_back": 8928,
+      "aligned_shift": [
+        2,
+        -1
+      ]
+    },
+    "acc_hf_back_sword": {
+      "id": "acc_hf_back_sword",
+      "label": "青莲灵剑",
+      "pool": "hero_female",
+      "mode": "back_left",
+      "compat_hair_profiles": [
+        "any"
+      ],
+      "roles": [
+        "sword",
+        "body",
+        "rival"
+      ],
+      "pixels_front": 0,
+      "pixels_back": 5877,
+      "aligned_shift": [
+        3,
+        -1
+      ]
+    },
+    "acc_hf_gold_circlet": {
+      "id": "acc_hf_gold_circlet",
+      "label": "红玉眉心坠",
+      "pool": "hero_female",
+      "mode": "front_circlet",
+      "compat_hair_profiles": [
+        "any"
+      ],
+      "roles": [
+        "mage",
+        "rival",
+        "alchemist",
+        "leader"
+      ],
+      "pixels_front": 3043,
+      "pixels_back": 0,
+      "aligned_shift": [
+        -3,
+        -1
+      ]
+    },
+    "acc_npc_bamboo_hat": {
+      "id": "acc_npc_bamboo_hat",
+      "label": "背负竹斗笠",
+      "pool": "common_male",
+      "mode": "back_hat",
+      "compat_hair_profiles": [
+        "any"
+      ],
+      "roles": [
+        "resident",
+        "outer_disciple",
+        "guard"
+      ],
+      "pixels_front": 0,
+      "pixels_back": 23354,
+      "aligned_shift": [
+        15,
+        5
+      ]
+    },
+    "acc_npc_merchant_cap": {
+      "id": "acc_npc_merchant_cap",
+      "label": "员外儒生帽",
+      "pool": "common_male",
+      "mode": "front_cap",
+      "compat_hair_profiles": [
+        "short",
+        "low_bun"
+      ],
+      "roles": [
+        "merchant",
+        "resident"
+      ],
+      "pixels_front": 20513,
+      "pixels_back": 0,
+      "aligned_shift": [
+        6,
+        5
+      ]
+    },
+    "acc_npc_guard_spear": {
+      "id": "acc_npc_guard_spear",
+      "label": "红缨守卫枪",
+      "pool": "common_male",
+      "mode": "back_left",
+      "compat_hair_profiles": [
+        "any"
+      ],
+      "roles": [
+        "guard",
+        "outer_disciple"
+      ],
+      "pixels_front": 0,
+      "pixels_back": 11467,
+      "aligned_shift": [
+        2,
+        5
+      ]
+    },
+    "acc_npc_herb_basket": {
+      "id": "acc_npc_herb_basket",
+      "label": "采药竹篓+耳饰",
+      "pool": "common_female",
+      "mode": "split_npc",
+      "compat_hair_profiles": [
+        "any"
+      ],
+      "roles": [
+        "resident",
+        "artisan",
+        "merchant"
+      ],
+      "pixels_front": 1475,
+      "pixels_back": 10020,
+      "aligned_shift": [
+        1,
+        5
+      ]
+    },
+    "acc_hm_gold_crown": {
+      "id": "acc_hm_gold_crown",
+      "label": "赤珠金冠",
+      "pool": "hero_male",
+      "mode": "crown_top",
+      "compat_hair_profiles": [
+        "topknot",
+        "high_ponytail"
+      ],
+      "roles": [
+        "leader",
+        "sword",
+        "rival",
+        "mage"
+      ],
+      "pixels_front": 6535,
+      "pixels_back": 0,
+      "aligned_shift": [
+        0,
+        1
+      ]
+    },
+    "acc_hm_jade_crown": {
+      "id": "acc_hm_jade_crown",
+      "label": "白玉银冠",
+      "pool": "hero_male",
+      "mode": "crown_top",
+      "compat_hair_profiles": [
+        "topknot",
+        "high_ponytail"
+      ],
+      "roles": [
+        "sword",
+        "mage",
+        "alchemist"
+      ],
+      "pixels_front": 5233,
+      "pixels_back": 0,
+      "aligned_shift": [
+        -1,
+        1
+      ]
+    },
+    "acc_hf_phoenix_pin": {
+      "id": "acc_hf_phoenix_pin",
+      "label": "金红凤钗",
+      "pool": "hero_female",
+      "mode": "crown_pin",
+      "compat_hair_profiles": [
+        "bun",
+        "updo",
+        "long"
+      ],
+      "roles": [
+        "rival",
+        "leader",
+        "body",
+        "sword"
+      ],
+      "pixels_front": 6461,
+      "pixels_back": 0,
+      "aligned_shift": [
+        0,
+        1
+      ]
+    },
+    "acc_hf_jade_buyao": {
+      "id": "acc_hf_jade_buyao",
+      "label": "白玉莲步摇",
+      "pool": "hero_female",
+      "mode": "crown_pin",
+      "compat_hair_profiles": [
+        "long",
+        "updo",
+        "bun"
+      ],
+      "roles": [
+        "mage",
+        "alchemist",
+        "sword"
+      ],
+      "pixels_front": 6865,
+      "pixels_back": 0,
+      "aligned_shift": [
+        3,
+        1
+      ]
+    }
+  },
+  "frames": [
+    "player_host",
+    "rival_host",
+    "common_npc"
+  ]
+}

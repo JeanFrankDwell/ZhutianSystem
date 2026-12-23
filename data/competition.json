@@ -1,0 +1,98 @@
+{
+  "competition_world_chance": 0.3,
+  "normal_world_chance": 0.7,
+  "competition_tag": "competition",
+  "competitor_host_count_min": 1,
+  "competitor_host_count_max": 2,
+  "tianmo_corruption_enabled": false,
+  "competitor_system_types": ["treasure_system", "quest_system", "combat_aux_system"],
+  "growth_years_min": 1,
+  "growth_years_max": 4,
+  "suppliers": [
+    {
+      "supplier_id": "supplier_azure",
+      "name": "青冥神域·司命",
+      "personality": "冷静计算",
+      "alignment": "守序中立",
+      "strategy": "稳健经营"
+    },
+    {
+      "supplier_id": "supplier_ember",
+      "name": "赤霄神域·焚舟",
+      "personality": "激进好胜",
+      "alignment": "混乱中立",
+      "strategy": "主动争夺"
+    },
+    {
+      "supplier_id": "supplier_verdant",
+      "name": "苍梧神域·听雨",
+      "personality": "温和耐心",
+      "alignment": "善良中立",
+      "strategy": "长期投资"
+    },
+    {
+      "supplier_id": "supplier_gloom",
+      "name": "玄渊神域·无咎",
+      "personality": "冷酷务实",
+      "alignment": "守序邪恶",
+      "strategy": "利益交换"
+    }
+  ],
+  "competition_events": {
+    "simultaneous_discovery": {
+      "cooldown_days": 25,
+      "base_chance": 0.35,
+      "description": "两位宿主在同一日发现了同一处机缘"
+    },
+    "unique_treasure_contest": {
+      "cooldown_days": 30,
+      "base_chance": 0.4,
+      "description": "一件独一无二的宝物现世，两位宿主都想据为己有"
+    },
+    "secret_realm_competition": {
+      "cooldown_days": 35,
+      "base_chance": 0.35,
+      "description": "秘境开启，两位宿主在入口相遇"
+    },
+    "system_quest_conflict": {
+      "cooldown_days": 25,
+      "base_chance": 0.3,
+      "description": "双方系统任务指向同一目标"
+    },
+    "sect_assessment_competition": {
+      "cooldown_days": 30,
+      "base_chance": 0.3,
+      "description": "宗门考核名额只有一个"
+    },
+    "suspect_other_system": {
+      "cooldown_days": 20,
+      "base_chance": 0.35,
+      "description": "一名宿主开始怀疑对方也身负系统"
+    },
+    "competitor_negotiation": {
+      "cooldown_days": 18,
+      "base_chance": 0.3,
+      "description": "竞争对手主动前来谈判"
+    },
+    "temporary_cooperation": {
+      "cooldown_days": 24,
+      "base_chance": 0.3,
+      "description": "面对共同威胁，双方暂时合作"
+    },
+    "reunion_revenge": {
+      "cooldown_days": 60,
+      "base_chance": 0.5,
+      "description": "多年后重逢，旧怨未消"
+    }
+  },
+  "combat_affix_rules": {
+    "life_guard": {
+      "affix_id": "life_guard",
+      "charges_per_research": 1,
+      "reserve_item": "healing_pill",
+      "reserve_count": 1,
+      "hp_after_trigger": 1,
+      "auto_retreat": true
+    }
+  }
+}

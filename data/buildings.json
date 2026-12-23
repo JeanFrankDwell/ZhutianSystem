@@ -1,0 +1,256 @@
+{
+  "buildings": [
+    {
+      "id": "main_temple",
+      "name": "主神殿",
+      "description": "神域的核心，决定神域等级并限制其他建筑的升级上限，后续作为主线任务入口。",
+      "category": "core",
+      "max_level": 5,
+      "base_cost": 100,
+      "upgrade_cost": {
+        "type": "level_multiplier",
+        "factor": 30
+      },
+      "faith_production": {},
+      "size": {
+        "x": 3,
+        "y": 3
+      },
+      "unique": true,
+      "level_cap": {
+        "type": "none"
+      },
+      "unlock_condition": [],
+      "upgrade_prerequisite": {
+        "enabled": true,
+        "requires_first_faith_return": true,
+        "min_level": 2,
+        "note": "主神殿升到 Lv.2 需要完成首次宿主信仰回流（MVP 0.4 已实装该回流机制）；已处于 Lv.2 及以上的旧存档不受影响。"
+      },
+      "visual_ref": "res://assets/buildings/main_temple.png"
+    },
+    {
+      "id": "faith_furnace",
+      "name": "信仰熔炉",
+      "description": "每个 tick 生产信仰，默认一级每 tick 生产 1 点，每升一级增加 1 点产出。",
+      "category": "production",
+      "max_level": 10,
+      "base_cost": 20,
+      "upgrade_cost": {
+        "type": "level_multiplier",
+        "factor": 10
+      },
+      "faith_production": {
+        "type": "per_level",
+        "value": 1
+      },
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "unique": true,
+      "level_cap": {
+        "type": "temple_offset",
+        "offset": 1
+      },
+      "unlock_condition": [],
+      "visual_ref": "res://assets/buildings/faith_furnace.png"
+    },
+    {
+      "id": "observatory",
+      "name": "诸天观测台",
+      "description": "决定可以发现的世界星级，一级对应一星世界，五级对应五星世界。",
+      "category": "divine",
+      "max_level": 5,
+      "base_cost": 20,
+      "upgrade_cost": {
+        "type": "level_multiplier",
+        "factor": 25
+      },
+      "faith_production": {},
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "unique": true,
+      "level_cap": {
+        "type": "temple_offset",
+        "offset": 1
+      },
+      "unlock_condition": [],
+      "visual_ref": "res://assets/buildings/observatory.png"
+    },
+    {
+      "id": "projection_gate",
+      "name": "诸天投射门",
+      "description": "决定同时投放系统的世界数量，一级允许投放 1 个世界，每升一级增加 1 个名额。",
+      "category": "divine",
+      "max_level": 5,
+      "base_cost": 30,
+      "upgrade_cost": {
+        "type": "level_multiplier",
+        "factor": 25
+      },
+      "faith_production": {},
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "unique": true,
+      "level_cap": {
+        "type": "temple_offset",
+        "offset": 1
+      },
+      "unlock_condition": [],
+      "visual_ref": "res://assets/buildings/projection_gate.png"
+    },
+    {
+      "id": "system_lab",
+      "name": "系统研究院",
+      "description": "决定系统研发能力与可锻造词条数量，并为后续研发员系统预留接口。",
+      "category": "research",
+      "max_level": 5,
+      "base_cost": 30,
+      "upgrade_cost": {
+        "type": "level_multiplier",
+        "factor": 30
+      },
+      "faith_production": {},
+      "size": {
+        "x": 3,
+        "y": 2
+      },
+      "unique": true,
+      "level_cap": {
+        "type": "temple_offset",
+        "offset": 1
+      },
+      "unlock_condition": [],
+      "affix_slots": [
+        0,
+        1,
+        1,
+        2,
+        2,
+        3
+      ],
+      "visual_ref": "res://assets/buildings/system_lab.png"
+    },
+    {
+      "id": "ascension_platform",
+      "name": "飞升台",
+      "description": "接引圆满宿主飞升神域。每升一级可多容纳一位飞升者，并可处理飞升邀请与接引仪式。",
+      "category": "ascension",
+      "max_level": 5,
+      "base_cost": 60,
+      "upgrade_cost": {
+        "type": "level_multiplier",
+        "factor": 35
+      },
+      "faith_production": {},
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "unique": true,
+      "level_cap": {
+        "type": "temple_offset",
+        "offset": 1
+      },
+      "unlock_condition": [
+        {
+          "building_id": "main_temple",
+          "min_level": 2
+        }
+      ],
+      "visual_ref": "res://assets/buildings/ascension_platform.png"
+    },
+    {
+      "id": "celestial_treasury",
+      "name": "神庭宝库",
+      "description": "存放与整备超品道具的核心建筑。每升一级提升宝库容量，可在此装备、卸下、查看来源与流转记录。",
+      "category": "ascension",
+      "max_level": 5,
+      "base_cost": 50,
+      "upgrade_cost": {
+        "type": "level_multiplier",
+        "factor": 30
+      },
+      "faith_production": {},
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "unique": true,
+      "level_cap": {
+        "type": "temple_offset",
+        "offset": 1
+      },
+      "unlock_condition": [
+        {
+          "building_id": "ascension_platform",
+          "min_level": 1
+        }
+      ],
+      "visual_ref": "res://assets/buildings/celestial_treasury.png"
+    },
+    {
+      "id": "training_arena",
+      "name": "神庭演武场",
+      "description": "飞升者编队与模拟战训练之地。每升一级提升编队演练效果，在此安排前卫/中卫/后卫与阵型。",
+      "category": "ascension",
+      "max_level": 5,
+      "base_cost": 80,
+      "upgrade_cost": {
+        "type": "level_multiplier",
+        "factor": 35
+      },
+      "faith_production": {},
+      "size": {
+        "x": 3,
+        "y": 3
+      },
+      "unique": true,
+      "level_cap": {
+        "type": "temple_offset",
+        "offset": 1
+      },
+      "unlock_condition": [
+        {
+          "building_id": "ascension_platform",
+          "min_level": 1
+        }
+      ],
+      "visual_ref": "res://assets/buildings/training_arena.png"
+    },
+    {
+      "id": "divine_barrier",
+      "name": "神域结界",
+      "description": "守护主世界的神域结界。每升一级提升结界耐久，天外之魔入侵时首当其冲。",
+      "category": "ascension",
+      "max_level": 5,
+      "base_cost": 80,
+      "upgrade_cost": {
+        "type": "level_multiplier",
+        "factor": 40
+      },
+      "faith_production": {},
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "unique": true,
+      "level_cap": {
+        "type": "temple_offset",
+        "offset": 1
+      },
+      "unlock_condition": [
+        {
+          "building_id": "training_arena",
+          "min_level": 1
+        }
+      ],
+      "visual_ref": "res://assets/buildings/divine_barrier.png"
+    }
+  ]
+}

@@ -1,0 +1,5237 @@
+{
+  "root": "C:\\Users\\admin\\Desktop\\ZhutianSystem_v0.6.0_source",
+  "file_count_excluding_godot": 824,
+  "by_ext": {
+    ".png": 304,
+    ".import": 270,
+    ".gd": 99,
+    ".uid": 95,
+    ".json": 34,
+    ".py": 6,
+    ".md": 5,
+    ".tscn": 3,
+    ".svg": 2,
+    ".cfg": 1,
+    ".godot": 1,
+    ".sha256": 1,
+    "(none)": 1,
+    ".txt": 1,
+    ".gdshader": 1
+  },
+  "bytes_by_ext": {
+    ".png": 61454128,
+    ".gd": 2454737,
+    ".json": 480619,
+    ".import": 296461,
+    ".sha256": 92593,
+    ".md": 74959,
+    ".py": 43469,
+    ".tscn": 20424,
+    ".uid": 1875,
+    ".svg": 1714,
+    ".gdshader": 1531,
+    ".cfg": 899,
+    ".godot": 583,
+    "(none)": 122,
+    ".txt": 41
+  },
+  "counts": {
+    "gd_files": 99,
+    "gd_prod_files": 82,
+    "gd_test_files": 17,
+    "py_files": 6,
+    "json_files": 34,
+    "tscn_files": 3,
+    "asset_files": 306,
+    "png_files": 304,
+    "ttf_files": 0,
+    "audio_files": 0
+  },
+  "lines": {
+    "gd_total": 46822,
+    "gd_code": 41659,
+    "gd_prod_code": 30932,
+    "gd_test_code": 10727,
+    "py_total": 1017
+  },
+  "largest_gd_files": [
+    {
+      "file": "tests/test_runner.gd",
+      "lines": 4871,
+      "code_lines": 4406,
+      "funcs": 151
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "lines": 2381,
+      "code_lines": 2135,
+      "funcs": 120
+    },
+    {
+      "file": "scripts/save_manager.gd",
+      "lines": 1836,
+      "code_lines": 1645,
+      "funcs": 46
+    },
+    {
+      "file": "scripts/world/corruption_manager.gd",
+      "lines": 1503,
+      "code_lines": 1357,
+      "funcs": 0
+    },
+    {
+      "file": "scripts/world/competition_manager.gd",
+      "lines": 1442,
+      "code_lines": 1296,
+      "funcs": 0
+    },
+    {
+      "file": "scripts/world/world_simulation.gd",
+      "lines": 1346,
+      "code_lines": 1228,
+      "funcs": 45
+    },
+    {
+      "file": "tests/test_mvp06.gd",
+      "lines": 1314,
+      "code_lines": 1189,
+      "funcs": 36
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "lines": 1278,
+      "code_lines": 1183,
+      "funcs": 47
+    },
+    {
+      "file": "tests/test_mvp07.gd",
+      "lines": 1255,
+      "code_lines": 1138,
+      "funcs": 33
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "lines": 1208,
+      "code_lines": 1108,
+      "funcs": 64
+    },
+    {
+      "file": "scripts/combat/combat_simulation.gd",
+      "lines": 1202,
+      "code_lines": 1126,
+      "funcs": 43
+    },
+    {
+      "file": "tests/test_mvp08.gd",
+      "lines": 1139,
+      "code_lines": 1051,
+      "funcs": 30
+    },
+    {
+      "file": "scripts/building_manager.gd",
+      "lines": 807,
+      "code_lines": 601,
+      "funcs": 71
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "lines": 805,
+      "code_lines": 734,
+      "funcs": 44
+    },
+    {
+      "file": "scripts/world/world_instance.gd",
+      "lines": 795,
+      "code_lines": 674,
+      "funcs": 55
+    },
+    {
+      "file": "tests/screenshot_runner.gd",
+      "lines": 758,
+      "code_lines": 652,
+      "funcs": 9
+    },
+    {
+      "file": "scripts/world/decision_manager.gd",
+      "lines": 755,
+      "code_lines": 700,
+      "funcs": 31
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "lines": 750,
+      "code_lines": 660,
+      "funcs": 42
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "lines": 749,
+      "code_lines": 616,
+      "funcs": 59
+    },
+    {
+      "file": "scripts/world/dynamic_event_manager.gd",
+      "lines": 734,
+      "code_lines": 683,
+      "funcs": 0
+    },
+    {
+      "file": "scripts/buildings/building_view.gd",
+      "lines": 658,
+      "code_lines": 501,
+      "funcs": 28
+    },
+    {
+      "file": "scripts/world/character_instance.gd",
+      "lines": 615,
+      "code_lines": 528,
+      "funcs": 14
+    },
+    {
+      "file": "scripts/world/faction_manager.gd",
+      "lines": 596,
+      "code_lines": 527,
+      "funcs": 0
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "lines": 586,
+      "code_lines": 486,
+      "funcs": 48
+    },
+    {
+      "file": "scripts/world/corruption_story.gd",
+      "lines": 565,
+      "code_lines": 519,
+      "funcs": 0
+    }
+  ],
+  "largest_functions": [
+    {
+      "file": "tests/screenshot_runner.gd",
+      "func": "_run",
+      "line": 45,
+      "code_lines": 459
+    },
+    {
+      "file": "tests/screenshot_runner_07.gd",
+      "func": "_run",
+      "line": 83,
+      "code_lines": 275
+    },
+    {
+      "file": "tests/screenshot_runner_08.gd",
+      "func": "_run",
+      "line": 112,
+      "code_lines": 270
+    },
+    {
+      "file": "tests/batch_battle.gd",
+      "func": "_initialize",
+      "line": 11,
+      "code_lines": 234
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "func": "_build_ui",
+      "line": 119,
+      "code_lines": 231
+    },
+    {
+      "file": "scripts/world/character_instance.gd",
+      "func": "to_dict",
+      "line": 185,
+      "code_lines": 230
+    },
+    {
+      "file": "ui/panels/character_profile_panel.gd",
+      "func": "refresh",
+      "line": 14,
+      "code_lines": 205
+    },
+    {
+      "file": "scripts/world/decision_manager.gd",
+      "func": "_execute_decision",
+      "line": 512,
+      "code_lines": 182
+    },
+    {
+      "file": "ui/panels/system_communication_panel.gd",
+      "func": "refresh",
+      "line": 15,
+      "code_lines": 179
+    },
+    {
+      "file": "ui/panels/player_quest_editor_panel.gd",
+      "func": "refresh",
+      "line": 41,
+      "code_lines": 176
+    },
+    {
+      "file": "scripts/world/world_instance.gd",
+      "func": "to_dict",
+      "line": 197,
+      "code_lines": 171
+    },
+    {
+      "file": "ui/region_map.gd",
+      "func": "_draw",
+      "line": 45,
+      "code_lines": 163
+    },
+    {
+      "file": "tests/test_runner.gd",
+      "func": "_test_x21_review_fixes_and_new_ui_panels",
+      "line": 4700,
+      "code_lines": 162
+    },
+    {
+      "file": "scripts/combat/combat_manager.gd",
+      "func": "settle_battle",
+      "line": 184,
+      "code_lines": 156
+    },
+    {
+      "file": "scripts/combat/combatant_state.gd",
+      "func": "to_dict",
+      "line": 393,
+      "code_lines": 152
+    },
+    {
+      "file": "scripts/world/event_manager.gd",
+      "func": "_normalize_07_params",
+      "line": 122,
+      "code_lines": 149
+    },
+    {
+      "file": "scripts/world/world_simulation.gd",
+      "func": "_execute_pursue_goal",
+      "line": 1199,
+      "code_lines": 147
+    },
+    {
+      "file": "tests/test_runner.gd",
+      "func": "_test_x08_dynamic_events_conditions_cooldown",
+      "line": 3385,
+      "code_lines": 140
+    },
+    {
+      "file": "scripts/combat/combat_simulation.gd",
+      "func": "_execute_cast",
+      "line": 424,
+      "code_lines": 139
+    },
+    {
+      "file": "tests/test_runner.gd",
+      "func": "_test_x13_player_quests_accept_refuse_reservation",
+      "line": 3889,
+      "code_lines": 139
+    },
+    {
+      "file": "ui/panels/world_view_panel.gd",
+      "func": "refresh",
+      "line": 17,
+      "code_lines": 134
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "func": "settle_active_battle",
+      "line": 606,
+      "code_lines": 131
+    },
+    {
+      "file": "tests/batch_mvp08_balance.gd",
+      "func": "_run",
+      "line": 162,
+      "code_lines": 129
+    },
+    {
+      "file": "tests/test_mvp08.gd",
+      "func": "test_07_equipment_combat_effects_and_triggers",
+      "line": 600,
+      "code_lines": 128
+    },
+    {
+      "file": "ui/panels/world_view_panel.gd",
+      "func": "_build_competition_section",
+      "line": 178,
+      "code_lines": 128
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "func": "_build_observatory_content",
+      "line": 649,
+      "code_lines": 127
+    },
+    {
+      "file": "tests/test_mvp06.gd",
+      "func": "test_08_damage_status_projectile_skill_types",
+      "line": 547,
+      "code_lines": 126
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "func": "_build_lab_content",
+      "line": 855,
+      "code_lines": 125
+    },
+    {
+      "file": "tests/batch_corruption_evolution.gd",
+      "func": "_run",
+      "line": 13,
+      "code_lines": 124
+    },
+    {
+      "file": "scripts/combat/combat_simulation.gd",
+      "func": "step",
+      "line": 709,
+      "code_lines": 123
+    }
+  ],
+  "managers": [
+    {
+      "file": "scripts/building_instance.gd",
+      "class_name": "BuildingInstance",
+      "lines": 54,
+      "funcs": 1,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/combat/combat_manager.gd",
+      "class_name": "CombatManager",
+      "lines": 435,
+      "funcs": 18,
+      "extends": "Node"
+    },
+    {
+      "file": "scripts/combat/combat_simulation.gd",
+      "class_name": "CombatSimulation",
+      "lines": 1202,
+      "funcs": 43,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/combat/projectile_simulation.gd",
+      "class_name": "ProjectileSimulation",
+      "lines": 103,
+      "funcs": 3,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/combat/status_effect_manager.gd",
+      "class_name": "StatusEffectManager",
+      "lines": 150,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/equipment/equipment_manager.gd",
+      "class_name": "EquipmentManager",
+      "lines": 266,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/equipment/treasure_manager.gd",
+      "class_name": "TreasureManager",
+      "lines": 84,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/artifact_manager.gd",
+      "class_name": "ArtifactManager",
+      "lines": 254,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "class_name": "AscensionManager",
+      "lines": 1208,
+      "funcs": 64,
+      "extends": "Node"
+    },
+    {
+      "file": "scripts/world/character_instance.gd",
+      "class_name": "CharacterInstance",
+      "lines": 615,
+      "funcs": 14,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/competition_manager.gd",
+      "class_name": "CompetitionManager",
+      "lines": 1442,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/corruption_event_manager.gd",
+      "class_name": "CorruptionEventManager",
+      "lines": 547,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/corruption_manager.gd",
+      "class_name": "CorruptionManager",
+      "lines": 1503,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/corruption_story.gd",
+      "class_name": "CorruptionStoryManager",
+      "lines": 565,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/fallen_host_return_manager.gd",
+      "class_name": "FallenHostReturnManager",
+      "lines": 214,
+      "funcs": 10,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/goal_manager.gd",
+      "class_name": "GoalManager",
+      "lines": 556,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/intel_manager.gd",
+      "class_name": "IntelManager",
+      "lines": 504,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "class_name": "InvasionManager",
+      "lines": 805,
+      "funcs": 44,
+      "extends": "Node"
+    },
+    {
+      "file": "scripts/world/life_simulation.gd",
+      "class_name": "LifeSimulation",
+      "lines": 232,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/memory_manager.gd",
+      "class_name": "MemoryManager",
+      "lines": 389,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/relationship_manager.gd",
+      "class_name": "RelationshipManager",
+      "lines": 379,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/story_manager.gd",
+      "class_name": "StoryManager",
+      "lines": 187,
+      "funcs": 0,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/supplier_instance.gd",
+      "class_name": "SupplierInstance",
+      "lines": 52,
+      "funcs": 4,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/system_instance.gd",
+      "class_name": "SystemInstance",
+      "lines": 97,
+      "funcs": 7,
+      "extends": "RefCounted"
+    },
+    {
+      "file": "scripts/world/world_instance.gd",
+      "class_name": "WorldInstance",
+      "lines": 795,
+      "funcs": 55,
+      "extends": "RefCounted"
+    }
+  ],
+  "signals_declared": 52,
+  "signal_declarations": [
+    {
+      "file": "scripts/building_manager.gd",
+      "signal": "building_created"
+    },
+    {
+      "file": "scripts/building_manager.gd",
+      "signal": "building_upgraded"
+    },
+    {
+      "file": "scripts/building_manager.gd",
+      "signal": "building_changed"
+    },
+    {
+      "file": "scripts/building_manager.gd",
+      "signal": "combos_changed"
+    },
+    {
+      "file": "scripts/game_state.gd",
+      "signal": "resource_changed"
+    },
+    {
+      "file": "scripts/game_state.gd",
+      "signal": "game_loaded"
+    },
+    {
+      "file": "scripts/game_state.gd",
+      "signal": "main_progress_changed"
+    },
+    {
+      "file": "scripts/main_line_manager.gd",
+      "signal": "main_line_updated"
+    },
+    {
+      "file": "scripts/tick_manager.gd",
+      "signal": "tick"
+    },
+    {
+      "file": "scripts/tick_manager.gd",
+      "signal": "time_speed_changed"
+    },
+    {
+      "file": "scripts/combat/combat_manager.gd",
+      "signal": "battle_started"
+    },
+    {
+      "file": "scripts/combat/combat_manager.gd",
+      "signal": "battle_finished"
+    },
+    {
+      "file": "scripts/ui/ascension_ritual.gd",
+      "signal": "finished"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "ai_request_completed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "ai_request_failed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "health_checked"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "status_changed"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "ascension_state_changed"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "ascension_completed"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "story_recorded"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "mode_changed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "selection_changed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_failed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_succeeded"
+    },
+    {
+      "file": "scripts/world/decision_manager.gd",
+      "signal": "decision_created"
+    },
+    {
+      "file": "scripts/world/decision_manager.gd",
+      "signal": "decision_resolved"
+    },
+    {
+      "file": "scripts/world/event_manager.gd",
+      "signal": "event_recorded"
+    },
+    {
+      "file": "scripts/world/intervention_manager.gd",
+      "signal": "communication_added"
+    },
+    {
+      "file": "scripts/world/intervention_manager.gd",
+      "signal": "quest_published"
+    },
+    {
+      "file": "scripts/world/intervention_manager.gd",
+      "signal": "item_gifted"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_state_changed"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_warning"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "defense_started"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "defense_finished"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "fallen_return_story"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_completed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_rewarded"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_failed"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "systems_changed"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "research_started"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "system_researched"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "system_deployed"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "worlds_changed"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "world_candidate_created"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "world_candidate_abandoned"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "world_connected"
+    },
+    {
+      "file": "scripts/world/world_session_controller.gd",
+      "signal": "session_changed"
+    },
+    {
+      "file": "scripts/world/world_simulation.gd",
+      "signal": "world_advanced"
+    },
+    {
+      "file": "scripts/world/world_simulation.gd",
+      "signal": "host_action_performed"
+    },
+    {
+      "file": "ui/region_map.gd",
+      "signal": "region_clicked"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "signal": "world_view_opened"
+    }
+  ],
+  "signal_connects": [
+    {
+      "file": "scripts/main_line_manager.gd",
+      "target": "resource_changed",
+      "handler": "refresh"
+    },
+    {
+      "file": "scripts/main_line_manager.gd",
+      "target": "main_progress_changed",
+      "handler": "refresh"
+    },
+    {
+      "file": "scripts/main_line_manager.gd",
+      "target": "game_loaded",
+      "handler": "refresh"
+    },
+    {
+      "file": "scripts/main_line_manager.gd",
+      "target": "building_changed",
+      "handler": "refresh"
+    },
+    {
+      "file": "scripts/main_line_manager.gd",
+      "target": "combos_changed",
+      "handler": "func"
+    },
+    {
+      "file": "scripts/main_line_manager.gd",
+      "target": "worlds_changed",
+      "handler": "refresh"
+    },
+    {
+      "file": "scripts/main_line_manager.gd",
+      "target": "systems_changed",
+      "handler": "refresh"
+    },
+    {
+      "file": "scripts/main_line_manager.gd",
+      "target": "quests_changed",
+      "handler": "refresh"
+    },
+    {
+      "file": "scripts/ui/ascension_ritual.gd",
+      "target": "pressed",
+      "handler": "close"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "defense_started",
+      "handler": "_on_defense_started"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "battle_started",
+      "handler": "_on_battle_started"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "battle_finished",
+      "handler": "_on_battle_finished"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "game_loaded",
+      "handler": "_on_game_loaded"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "pressed",
+      "handler": "_toggle_pause"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "pressed",
+      "handler": "_set_speed.bind"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "pressed",
+      "handler": "_skip_battle"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "item_selected",
+      "handler": "_on_follow_selected"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "toggled",
+      "handler": "_on_auto_defer_toggled"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "pressed",
+      "handler": "close_panel"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "pressed",
+      "handler": "_on_replay_pressed"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "pressed",
+      "handler": "close_panel"
+    },
+    {
+      "file": "scripts/ui/battle_panel.gd",
+      "target": "pressed",
+      "handler": "_on_fighter_selected.bind"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "target": "request_completed",
+      "handler": "_on_http_completed.bind"
+    },
+    {
+      "file": "scripts/world/ascended_overlay.gd",
+      "target": "ascension_state_changed",
+      "handler": "queue_redraw"
+    },
+    {
+      "file": "scripts/world/ascended_overlay.gd",
+      "target": "ascension_completed",
+      "handler": "func"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "target": "tick",
+      "handler": "on_main_tick"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "target": "resource_changed",
+      "handler": "_refresh_hover_state"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "target": "game_loaded",
+      "handler": "_on_game_loaded"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "target": "building_changed",
+      "handler": "_on_world_changed"
+    },
+    {
+      "file": "scripts/world/combo_overlay.gd",
+      "target": "building_changed",
+      "handler": "queue_redraw"
+    },
+    {
+      "file": "scripts/world/combo_overlay.gd",
+      "target": "combos_changed",
+      "handler": "_on_combos_changed"
+    },
+    {
+      "file": "scripts/world/decision_manager.gd",
+      "target": "ai_request_completed",
+      "handler": "_on_ai_request_completed"
+    },
+    {
+      "file": "scripts/world/decision_manager.gd",
+      "target": "ai_request_failed",
+      "handler": "_on_ai_request_failed"
+    },
+    {
+      "file": "scripts/world/intervention_manager.gd",
+      "target": "ai_request_completed",
+      "handler": "_on_ai_request_completed"
+    },
+    {
+      "file": "scripts/world/intervention_manager.gd",
+      "target": "ai_request_failed",
+      "handler": "_on_ai_request_failed"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "target": "tick",
+      "handler": "on_main_tick"
+    },
+    {
+      "file": "scripts/world/world_map.gd",
+      "target": "building_changed",
+      "handler": "_on_building_changed"
+    },
+    {
+      "file": "scripts/world/world_map.gd",
+      "target": "game_loaded",
+      "handler": "_on_game_loaded"
+    },
+    {
+      "file": "tests/ai_integration_runner.gd",
+      "target": "ai_request_completed",
+      "handler": "func"
+    },
+    {
+      "file": "tests/ai_integration_runner.gd",
+      "target": "ai_request_failed",
+      "handler": "func"
+    },
+    {
+      "file": "tests/test_runner.gd",
+      "target": "world_connected",
+      "handler": "cb"
+    },
+    {
+      "file": "tests/test_runner.gd",
+      "target": "quest_rewarded",
+      "handler": "counter"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "resource_changed",
+      "handler": "_on_resource_changed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "game_loaded",
+      "handler": "_on_game_loaded"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "building_changed",
+      "handler": "_on_building_changed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "combos_changed",
+      "handler": "_on_combos_changed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "tick",
+      "handler": "_on_tick"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "time_speed_changed",
+      "handler": "_on_time_speed_changed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "selection_changed",
+      "handler": "_on_selection_changed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "mode_changed",
+      "handler": "_on_mode_changed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "action_succeeded",
+      "handler": "_on_action_succeeded"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "action_failed",
+      "handler": "_on_action_failed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "main_line_updated",
+      "handler": "_on_main_line_updated"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "world_view_opened",
+      "handler": "_on_world_view_opened"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_pause_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_speed_pressed.bind"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_speed_pressed.bind"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_speed_pressed.bind"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_build_button_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_manage_button_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_save_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_load_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_settings_button_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_camera_reset_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_detail_close_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_upgrade_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_move_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_special_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "func"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "func"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "toggled",
+      "handler": "_on_grid_toggled"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_ai_settings_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_new_game_pressed"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_category_pressed.bind"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_build_entry_pressed.bind"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "pressed",
+      "handler": "_on_manage_select_pressed.bind"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "target": "timeout",
+      "handler": "func"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "pressed",
+      "handler": "_on_close_pressed"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "worlds_changed",
+      "handler": "_request_refresh"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "systems_changed",
+      "handler": "_request_refresh"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "quests_changed",
+      "handler": "_request_refresh"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "quest_rewarded",
+      "handler": "_on_quest_rewarded"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "event_recorded",
+      "handler": "_on_event_recorded"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "session_changed",
+      "handler": "_on_session_changed"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "game_loaded",
+      "handler": "_on_game_loaded"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "building_changed",
+      "handler": "_request_refresh"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "resource_changed",
+      "handler": "_request_refresh"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "world_candidate_created",
+      "handler": "_on_world_candidate_created"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "world_connected",
+      "handler": "_on_world_connected"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "timeout",
+      "handler": "func"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "pressed",
+      "handler": "callback"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "item_selected",
+      "handler": "_on_host_system_selected.bind"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "target": "item_selected",
+      "handler": "_on_slot_selected.bind"
+    },
+    {
+      "file": "ui/panels/character_profile_panel.gd",
+      "target": "item_selected",
+      "handler": "func"
+    },
+    {
+      "file": "ui/panels/player_quest_editor_panel.gd",
+      "target": "item_selected",
+      "handler": "func"
+    },
+    {
+      "file": "ui/panels/player_quest_editor_panel.gd",
+      "target": "item_selected",
+      "handler": "_on_type_changed"
+    },
+    {
+      "file": "ui/panels/relationship_graph_panel.gd",
+      "target": "item_selected",
+      "handler": "func"
+    },
+    {
+      "file": "ui/panels/system_communication_panel.gd",
+      "target": "item_selected",
+      "handler": "func"
+    },
+    {
+      "file": "ui/panels/world_view_panel.gd",
+      "target": "region_clicked",
+      "handler": "sp._on_region_clicked"
+    },
+    {
+      "file": "ui/panels/world_view_panel.gd",
+      "target": "toggled",
+      "handler": "func"
+    }
+  ],
+  "signal_emits": [
+    {
+      "file": "scripts/building_manager.gd",
+      "signal": "building_created"
+    },
+    {
+      "file": "scripts/building_manager.gd",
+      "signal": "building_upgraded"
+    },
+    {
+      "file": "scripts/building_manager.gd",
+      "signal": "building_changed"
+    },
+    {
+      "file": "scripts/building_manager.gd",
+      "signal": "combos_changed"
+    },
+    {
+      "file": "scripts/game_state.gd",
+      "signal": "resource_changed"
+    },
+    {
+      "file": "scripts/game_state.gd",
+      "signal": "resource_changed"
+    },
+    {
+      "file": "scripts/game_state.gd",
+      "signal": "resource_changed"
+    },
+    {
+      "file": "scripts/game_state.gd",
+      "signal": "main_progress_changed"
+    },
+    {
+      "file": "scripts/game_state.gd",
+      "signal": "main_progress_changed"
+    },
+    {
+      "file": "scripts/game_state.gd",
+      "signal": "resource_changed"
+    },
+    {
+      "file": "scripts/game_state.gd",
+      "signal": "main_progress_changed"
+    },
+    {
+      "file": "scripts/main_line_manager.gd",
+      "signal": "main_line_updated"
+    },
+    {
+      "file": "scripts/save_manager.gd",
+      "signal": "game_loaded"
+    },
+    {
+      "file": "scripts/save_manager.gd",
+      "signal": "game_loaded"
+    },
+    {
+      "file": "scripts/tick_manager.gd",
+      "signal": "tick"
+    },
+    {
+      "file": "scripts/tick_manager.gd",
+      "signal": "time_speed_changed"
+    },
+    {
+      "file": "scripts/tick_manager.gd",
+      "signal": "time_speed_changed"
+    },
+    {
+      "file": "scripts/tick_manager.gd",
+      "signal": "time_speed_changed"
+    },
+    {
+      "file": "scripts/tick_manager.gd",
+      "signal": "time_speed_changed"
+    },
+    {
+      "file": "scripts/tick_manager.gd",
+      "signal": "time_speed_changed"
+    },
+    {
+      "file": "scripts/combat/combat_manager.gd",
+      "signal": "battle_started"
+    },
+    {
+      "file": "scripts/combat/combat_manager.gd",
+      "signal": "battle_started"
+    },
+    {
+      "file": "scripts/combat/combat_manager.gd",
+      "signal": "battle_finished"
+    },
+    {
+      "file": "scripts/ui/ascension_ritual.gd",
+      "signal": "finished"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "status_changed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "status_changed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "status_changed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "status_changed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "ai_request_completed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "status_changed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "status_changed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "ai_request_failed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "status_changed"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "health_checked"
+    },
+    {
+      "file": "scripts/world/ai_service_client.gd",
+      "signal": "health_checked"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "ascension_state_changed"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "ascension_state_changed"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "ascension_state_changed"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "ascension_state_changed"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "ascension_completed"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "ascension_state_changed"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "story_recorded"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "ascension_state_changed"
+    },
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "signal": "ascension_state_changed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "selection_changed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "mode_changed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "mode_changed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_failed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_failed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_failed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_succeeded"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_failed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_failed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_failed"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_succeeded"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "action_succeeded"
+    },
+    {
+      "file": "scripts/world/build_mode_controller.gd",
+      "signal": "mode_changed"
+    },
+    {
+      "file": "scripts/world/decision_manager.gd",
+      "signal": "decision_created"
+    },
+    {
+      "file": "scripts/world/decision_manager.gd",
+      "signal": "decision_resolved"
+    },
+    {
+      "file": "scripts/world/event_manager.gd",
+      "signal": "event_recorded"
+    },
+    {
+      "file": "scripts/world/event_manager.gd",
+      "signal": "event_recorded"
+    },
+    {
+      "file": "scripts/world/intervention_manager.gd",
+      "signal": "communication_added"
+    },
+    {
+      "file": "scripts/world/intervention_manager.gd",
+      "signal": "quest_published"
+    },
+    {
+      "file": "scripts/world/intervention_manager.gd",
+      "signal": "quest_failed"
+    },
+    {
+      "file": "scripts/world/intervention_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/intervention_manager.gd",
+      "signal": "item_gifted"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_state_changed"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_warning"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_state_changed"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_state_changed"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_state_changed"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_state_changed"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "fallen_return_story"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_warning"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "defense_started"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_state_changed"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "defense_finished"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "signal": "campaign_state_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_failed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_rewarded"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_failed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_completed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_completed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_rewarded"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_failed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_failed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_failed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quest_failed"
+    },
+    {
+      "file": "scripts/world/quest_manager.gd",
+      "signal": "quests_changed"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "systems_changed"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "research_started"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "systems_changed"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "systems_changed"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "system_researched"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "system_deployed"
+    },
+    {
+      "file": "scripts/world/system_manager.gd",
+      "signal": "systems_changed"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "worlds_changed"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "world_candidate_created"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "worlds_changed"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "worlds_changed"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "world_candidate_abandoned"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "world_connected"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "worlds_changed"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "world_candidate_abandoned"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "worlds_changed"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "world_candidate_abandoned"
+    },
+    {
+      "file": "scripts/world/world_manager.gd",
+      "signal": "worlds_changed"
+    },
+    {
+      "file": "scripts/world/world_session_controller.gd",
+      "signal": "session_changed"
+    },
+    {
+      "file": "scripts/world/world_session_controller.gd",
+      "signal": "session_changed"
+    },
+    {
+      "file": "scripts/world/world_session_controller.gd",
+      "signal": "session_changed"
+    },
+    {
+      "file": "scripts/world/world_simulation.gd",
+      "signal": "world_advanced"
+    },
+    {
+      "file": "scripts/world/world_simulation.gd",
+      "signal": "host_action_performed"
+    },
+    {
+      "file": "tests/test_runner.gd",
+      "signal": "ai_request_completed"
+    },
+    {
+      "file": "ui/region_map.gd",
+      "signal": "region_clicked"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "signal": "world_view_opened"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "signal": "world_view_opened"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "signal": "world_view_opened"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "signal": "world_view_opened"
+    },
+    {
+      "file": "ui/world_panels.gd",
+      "signal": "world_view_opened"
+    }
+  ],
+  "ui_state_writes": [],
+  "time_sources": [
+    {
+      "file": "scripts/world/ascension_manager.gd",
+      "line": 42,
+      "text": "tm.tick.connect(on_main_tick)"
+    },
+    {
+      "file": "scripts/world/invasion_manager.gd",
+      "line": 42,
+      "text": "tm.tick.connect(on_main_tick)"
+    },
+    {
+      "file": "ui/main_ui.gd",
+      "line": 170,
+      "text": "tick_manager.tick.connect(_on_tick)"
+    }
+  ],
+  "api_key_hits": [
+    {
+      "file": "tests/test_mvp06.gd",
+      "line": 1062,
+      "text": "_check(\"v5 存档文本不包含任何 AI 密钥/配置\", saved_text.find(\"api_key\") < 0 and saved_text.find(\"OPENAI_API_KEY\") < 0 and saved_text.find(\"sk-\") < 0)"
+    },
+    {
+      "file": "tests/test_mvp07.gd",
+      "line": 1145,
+      "text": "_check(\"v6 存档不包含任何 AI 密钥/配置\", saved_text.find(\"api_key\") < 0 and saved_text.find(\"OPENAI_API_KEY\") < 0 and saved_text.find(\"sk-\") < 0)"
+    },
+    {
+      "file": "tests/test_mvp08.gd",
+      "line": 1032,
+      "text": "_check(\"存档文本不含任何 AI 密钥/配置\", saved_text.find(\"api_key\") < 0 and saved_text.find(\"OPENAI_API_KEY\") < 0 and saved_text.find(\"sk-\") < 0)"
+    },
+    {
+      "file": "tests/test_runner.gd",
+      "line": 4488,
+      "text": "_check(\"游戏存档数据不包含 AI 配置/密钥字段\", save_blob.find(\"api_key\") < 0 and save_blob.find(\"OPENAI_API_KEY\") < 0 and save_blob.find(\"ai_service\") < 0 and save_blob.find(\"s"
+    },
+    {
+      "file": "tests/test_runner.gd",
+      "line": 4597,
+      "text": "_check(\"v4 存档文本不包含 AI 密钥/配置\", saved_text.find(\"api_key\") < 0 and saved_text.find(\"OPENAI_API_KEY\") < 0 and saved_text.find(\"sk-\") < 0)"
+    }
+  ],
+  "tscn_list": [
+    "scenes/main.tscn",
+    "scenes/buildings/building_view.tscn",
+    "scenes/world/main_world.tscn"
+  ],
+  "classes": {
+    "BuildingDefinition": "scripts/building_definition.gd",
+    "BuildingInstance": "scripts/building_instance.gd",
+    "GridUtils": "scripts/grid_utils.gd",
+    "BuildingView": "scripts/buildings/building_view.gd",
+    "BattleRecorder": "scripts/combat/battle_recorder.gd",
+    "CombatantState": "scripts/combat/combatant_state.gd",
+    "CombatAI": "scripts/combat/combat_ai.gd",
+    "CombatManager": "scripts/combat/combat_manager.gd",
+    "CombatSimulation": "scripts/combat/combat_simulation.gd",
+    "DamageResolver": "scripts/combat/damage_resolver.gd",
+    "ProjectileSimulation": "scripts/combat/projectile_simulation.gd",
+    "SkillDefinition": "scripts/combat/skill_definition.gd",
+    "StatusEffectManager": "scripts/combat/status_effect_manager.gd",
+    "EquipmentManager": "scripts/equipment/equipment_manager.gd",
+    "TreasureManager": "scripts/equipment/treasure_manager.gd",
+    "BattleCamera": "scripts/ui/battle_camera.gd",
+    "BattleView": "scripts/ui/battle_view.gd",
+    "PortraitComposer": "scripts/ui/portrait_composer.gd",
+    "PortraitView": "scripts/ui/portrait_view.gd",
+    "ArtifactManager": "scripts/world/artifact_manager.gd",
+    "AscendedCharacter": "scripts/world/ascended_character.gd",
+    "AscensionManager": "scripts/world/ascension_manager.gd",
+    "CharacterBehavior": "scripts/world/character_behavior.gd",
+    "CharacterCorruption": "scripts/world/character_corruption.gd",
+    "CharacterInstance": "scripts/world/character_instance.gd",
+    "CompetitionManager": "scripts/world/competition_manager.gd",
+    "CorruptionEventManager": "scripts/world/corruption_event_manager.gd",
+    "CorruptionManager": "scripts/world/corruption_manager.gd",
+    "CorruptionSource": "scripts/world/corruption_source.gd",
+    "CorruptionStoryManager": "scripts/world/corruption_story.gd",
+    "FallenHostReturnManager": "scripts/world/fallen_host_return_manager.gd",
+    "GoalManager": "scripts/world/goal_manager.gd",
+    "HostBehavior": "scripts/world/host_behavior.gd",
+    "IntelManager": "scripts/world/intel_manager.gd",
+    "InvasionManager": "scripts/world/invasion_manager.gd",
+    "LifeSimulation": "scripts/world/life_simulation.gd",
+    "MemoryManager": "scripts/world/memory_manager.gd",
+    "RegionCorruption": "scripts/world/region_corruption.gd",
+    "RelationshipManager": "scripts/world/relationship_manager.gd",
+    "StarConfig": "scripts/world/star_config.gd",
+    "StoryManager": "scripts/world/story_manager.gd",
+    "SupplierInstance": "scripts/world/supplier_instance.gd",
+    "SystemInstance": "scripts/world/system_instance.gd",
+    "WorldDefinition": "scripts/world/world_definition.gd",
+    "WorldGenerator": "scripts/world/world_generator.gd",
+    "WorldInstance": "scripts/world/world_instance.gd",
+    "PixelTheme": "ui/pixel_theme.gd",
+    "RegionMapControl": "ui/region_map.gd",
+    "AISettingsPanel": "ui/panels/ai_settings_panel.gd",
+    "CharacterProfilePanel": "ui/panels/character_profile_panel.gd",
+    "EventTimelinePanel": "ui/panels/event_timeline_panel.gd",
+    "PlayerQuestEditorPanel": "ui/panels/player_quest_editor_panel.gd",
+    "RelationshipGraphControl": "ui/panels/relationship_graph_control.gd",
+    "RelationshipGraphPanel": "ui/panels/relationship_graph_panel.gd",
+    "SystemCommunicationPanel": "ui/panels/system_communication_panel.gd",
+    "WorldViewPanel": "ui/panels/world_view_panel.gd"
+  },
+  "dependency_edges_count": 519,
+  "dependency_edges": [
+    {
+      "from": "scripts/building_definition.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "scripts/building_instance.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "scripts/building_manager.gd",
+      "to": "scripts/building_definition.gd",
+      "class": "BuildingDefinition"
+    },
+    {
+      "from": "scripts/building_manager.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "scripts/building_manager.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "scripts/game_state.gd",
+      "to": "scripts/world/artifact_manager.gd",
+      "class": "ArtifactManager"
+    },
+    {
+      "from": "scripts/main_line_manager.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "scripts/main_line_manager.gd",
+      "to": "scripts/equipment/equipment_manager.gd",
+      "class": "EquipmentManager"
+    },
+    {
+      "from": "scripts/main_line_manager.gd",
+      "to": "scripts/world/ascension_manager.gd",
+      "class": "AscensionManager"
+    },
+    {
+      "from": "scripts/main_line_manager.gd",
+      "to": "scripts/world/invasion_manager.gd",
+      "class": "InvasionManager"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/building_definition.gd",
+      "class": "BuildingDefinition"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/equipment/equipment_manager.gd",
+      "class": "EquipmentManager"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/world/artifact_manager.gd",
+      "class": "ArtifactManager"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/world/ascension_manager.gd",
+      "class": "AscensionManager"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/world/invasion_manager.gd",
+      "class": "InvasionManager"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/save_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/buildings/building_view.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "scripts/buildings/building_view.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "scripts/combat/battle_recorder.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "scripts/combat/battle_recorder.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/combat/battle_recorder.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/combat/combatant_state.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/combat/combatant_state.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/combat/combatant_state.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "scripts/combat/combatant_state.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/combat/combatant_state.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/combat/combat_ai.gd",
+      "to": "scripts/combat/combatant_state.gd",
+      "class": "CombatantState"
+    },
+    {
+      "from": "scripts/combat/combat_ai.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "scripts/combat/combat_ai.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/combat/combat_ai.gd",
+      "to": "scripts/combat/status_effect_manager.gd",
+      "class": "StatusEffectManager"
+    },
+    {
+      "from": "scripts/combat/combat_manager.gd",
+      "to": "scripts/combat/battle_recorder.gd",
+      "class": "BattleRecorder"
+    },
+    {
+      "from": "scripts/combat/combat_manager.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "scripts/combat/combat_manager.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "scripts/combat/combat_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/combat/combat_manager.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "scripts/combat/combat_manager.gd",
+      "to": "scripts/world/life_simulation.gd",
+      "class": "LifeSimulation"
+    },
+    {
+      "from": "scripts/combat/combat_manager.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/combat/combat_manager.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/combat/combat_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/combat/combat_simulation.gd",
+      "to": "scripts/combat/combatant_state.gd",
+      "class": "CombatantState"
+    },
+    {
+      "from": "scripts/combat/combat_simulation.gd",
+      "to": "scripts/combat/combat_ai.gd",
+      "class": "CombatAI"
+    },
+    {
+      "from": "scripts/combat/combat_simulation.gd",
+      "to": "scripts/combat/damage_resolver.gd",
+      "class": "DamageResolver"
+    },
+    {
+      "from": "scripts/combat/combat_simulation.gd",
+      "to": "scripts/combat/projectile_simulation.gd",
+      "class": "ProjectileSimulation"
+    },
+    {
+      "from": "scripts/combat/combat_simulation.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/combat/combat_simulation.gd",
+      "to": "scripts/combat/status_effect_manager.gd",
+      "class": "StatusEffectManager"
+    },
+    {
+      "from": "scripts/combat/combat_simulation.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/combat/combat_simulation.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/combat/combat_simulation.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/combat/damage_resolver.gd",
+      "to": "scripts/combat/combatant_state.gd",
+      "class": "CombatantState"
+    },
+    {
+      "from": "scripts/combat/damage_resolver.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/combat/damage_resolver.gd",
+      "to": "scripts/combat/status_effect_manager.gd",
+      "class": "StatusEffectManager"
+    },
+    {
+      "from": "scripts/combat/projectile_simulation.gd",
+      "to": "scripts/combat/combatant_state.gd",
+      "class": "CombatantState"
+    },
+    {
+      "from": "scripts/combat/projectile_simulation.gd",
+      "to": "scripts/ui/battle_view.gd",
+      "class": "BattleView"
+    },
+    {
+      "from": "scripts/combat/skill_definition.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/combat/status_effect_manager.gd",
+      "to": "scripts/combat/combatant_state.gd",
+      "class": "CombatantState"
+    },
+    {
+      "from": "scripts/combat/status_effect_manager.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/equipment/treasure_manager.gd",
+      "to": "scripts/equipment/equipment_manager.gd",
+      "class": "EquipmentManager"
+    },
+    {
+      "from": "scripts/equipment/treasure_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/ui/ascension_ritual.gd",
+      "to": "scripts/equipment/equipment_manager.gd",
+      "class": "EquipmentManager"
+    },
+    {
+      "from": "scripts/ui/ascension_ritual.gd",
+      "to": "scripts/ui/portrait_view.gd",
+      "class": "PortraitView"
+    },
+    {
+      "from": "scripts/ui/ascension_ritual.gd",
+      "to": "scripts/world/ascended_character.gd",
+      "class": "AscendedCharacter"
+    },
+    {
+      "from": "scripts/ui/ascension_ritual.gd",
+      "to": "scripts/world/ascension_manager.gd",
+      "class": "AscensionManager"
+    },
+    {
+      "from": "scripts/ui/ascension_ritual.gd",
+      "to": "ui/pixel_theme.gd",
+      "class": "PixelTheme"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/combat/battle_recorder.gd",
+      "class": "BattleRecorder"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/ui/battle_camera.gd",
+      "class": "BattleCamera"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/ui/battle_view.gd",
+      "class": "BattleView"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/ui/portrait_view.gd",
+      "class": "PortraitView"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/world/invasion_manager.gd",
+      "class": "InvasionManager"
+    },
+    {
+      "from": "scripts/ui/battle_panel.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/ui/battle_view.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "scripts/ui/battle_view.gd",
+      "to": "scripts/ui/battle_camera.gd",
+      "class": "BattleCamera"
+    },
+    {
+      "from": "scripts/ui/portrait_composer.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/ui/portrait_composer.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/ui/portrait_view.gd",
+      "to": "scripts/ui/portrait_composer.gd",
+      "class": "PortraitComposer"
+    },
+    {
+      "from": "scripts/ui/portrait_view.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/ui/portrait_view.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/ai_service_client.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/ai_service_client.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "scripts/world/ai_service_client.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/ai_service_client.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/artifact_manager.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "scripts/world/ascended_character.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/world/ascended_character.gd",
+      "to": "scripts/ui/portrait_composer.gd",
+      "class": "PortraitComposer"
+    },
+    {
+      "from": "scripts/world/ascended_character.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/ascended_character.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "scripts/world/ascended_character.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/world/ascended_character.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/ascended_character.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/ascended_overlay.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "scripts/world/ascended_overlay.gd",
+      "to": "scripts/world/ascension_manager.gd",
+      "class": "AscensionManager"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/equipment/equipment_manager.gd",
+      "class": "EquipmentManager"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/equipment/treasure_manager.gd",
+      "class": "TreasureManager"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/world/ascended_character.gd",
+      "class": "AscendedCharacter"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/world/invasion_manager.gd",
+      "class": "InvasionManager"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/ascension_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/build_mode_controller.gd",
+      "to": "scripts/building_definition.gd",
+      "class": "BuildingDefinition"
+    },
+    {
+      "from": "scripts/world/build_mode_controller.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "scripts/world/build_mode_controller.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "scripts/world/build_mode_controller.gd",
+      "to": "scripts/buildings/building_view.gd",
+      "class": "BuildingView"
+    },
+    {
+      "from": "scripts/world/camera_controller.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "scripts/world/character_behavior.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/character_behavior.gd",
+      "to": "scripts/world/host_behavior.gd",
+      "class": "HostBehavior"
+    },
+    {
+      "from": "scripts/world/character_behavior.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/character_behavior.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/character_corruption.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/character_corruption.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/character_corruption.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/character_corruption.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/character_instance.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "scripts/world/character_instance.gd",
+      "to": "scripts/world/goal_manager.gd",
+      "class": "GoalManager"
+    },
+    {
+      "from": "scripts/world/character_instance.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "scripts/world/character_instance.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/character_instance.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/combo_overlay.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "scripts/world/combo_overlay.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/world/host_behavior.gd",
+      "class": "HostBehavior"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/world/life_simulation.gd",
+      "class": "LifeSimulation"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/world/supplier_instance.gd",
+      "class": "SupplierInstance"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/competition_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/corruption_event_manager.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "scripts/world/corruption_event_manager.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "scripts/world/corruption_event_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/corruption_event_manager.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/corruption_event_manager.gd",
+      "to": "scripts/world/corruption_source.gd",
+      "class": "CorruptionSource"
+    },
+    {
+      "from": "scripts/world/corruption_event_manager.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "scripts/world/corruption_event_manager.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/corruption_event_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/corruption_event_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/world/corruption_event_manager.gd",
+      "class": "CorruptionEventManager"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/world/corruption_source.gd",
+      "class": "CorruptionSource"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/world/corruption_story.gd",
+      "class": "CorruptionStoryManager"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/world/region_corruption.gd",
+      "class": "RegionCorruption"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/corruption_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/corruption_source.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/corruption_story.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "scripts/world/corruption_story.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "scripts/world/corruption_story.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/corruption_story.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/corruption_story.gd",
+      "to": "scripts/world/corruption_source.gd",
+      "class": "CorruptionSource"
+    },
+    {
+      "from": "scripts/world/corruption_story.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "scripts/world/corruption_story.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/corruption_story.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/decision_manager.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "scripts/world/decision_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/decision_manager.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "scripts/world/decision_manager.gd",
+      "to": "scripts/world/goal_manager.gd",
+      "class": "GoalManager"
+    },
+    {
+      "from": "scripts/world/decision_manager.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/decision_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/decision_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/dynamic_event_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/dynamic_event_manager.gd",
+      "to": "scripts/world/goal_manager.gd",
+      "class": "GoalManager"
+    },
+    {
+      "from": "scripts/world/dynamic_event_manager.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/dynamic_event_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/event_manager.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "scripts/world/event_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/event_manager.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/event_manager.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "scripts/world/event_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/event_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/faction_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/faction_manager.gd",
+      "to": "scripts/world/goal_manager.gd",
+      "class": "GoalManager"
+    },
+    {
+      "from": "scripts/world/faction_manager.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/fallen_host_return_manager.gd",
+      "to": "scripts/combat/combatant_state.gd",
+      "class": "CombatantState"
+    },
+    {
+      "from": "scripts/world/fallen_host_return_manager.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/world/fallen_host_return_manager.gd",
+      "to": "scripts/ui/portrait_composer.gd",
+      "class": "PortraitComposer"
+    },
+    {
+      "from": "scripts/world/fallen_host_return_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/fallen_host_return_manager.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/world/fallen_host_return_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/goal_manager.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/grid_overlay.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "scripts/world/host_behavior.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/host_behavior.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "scripts/world/host_behavior.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/host_behavior.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/host_behavior.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/intel_manager.gd",
+      "to": "scripts/world/artifact_manager.gd",
+      "class": "ArtifactManager"
+    },
+    {
+      "from": "scripts/world/intel_manager.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "scripts/world/intel_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/intel_manager.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/intel_manager.gd",
+      "to": "scripts/world/corruption_source.gd",
+      "class": "CorruptionSource"
+    },
+    {
+      "from": "scripts/world/intel_manager.gd",
+      "to": "scripts/world/region_corruption.gd",
+      "class": "RegionCorruption"
+    },
+    {
+      "from": "scripts/world/intel_manager.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/world/intel_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/intel_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/intervention_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/intervention_manager.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "scripts/world/intervention_manager.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/intervention_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/intervention_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/invasion_manager.gd",
+      "to": "scripts/combat/combatant_state.gd",
+      "class": "CombatantState"
+    },
+    {
+      "from": "scripts/world/invasion_manager.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "scripts/world/invasion_manager.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "scripts/world/invasion_manager.gd",
+      "to": "scripts/equipment/equipment_manager.gd",
+      "class": "EquipmentManager"
+    },
+    {
+      "from": "scripts/world/invasion_manager.gd",
+      "to": "scripts/world/ascended_character.gd",
+      "class": "AscendedCharacter"
+    },
+    {
+      "from": "scripts/world/invasion_manager.gd",
+      "to": "scripts/world/ascension_manager.gd",
+      "class": "AscensionManager"
+    },
+    {
+      "from": "scripts/world/invasion_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/invasion_manager.gd",
+      "to": "scripts/world/fallen_host_return_manager.gd",
+      "class": "FallenHostReturnManager"
+    },
+    {
+      "from": "scripts/world/invasion_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/life_simulation.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/life_simulation.gd",
+      "to": "scripts/world/goal_manager.gd",
+      "class": "GoalManager"
+    },
+    {
+      "from": "scripts/world/life_simulation.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/life_simulation.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/memory_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/memory_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/memory_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/quest_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/quest_manager.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/quest_manager.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/quest_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/quest_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/region_corruption.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/star_config.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/story_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/story_manager.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/story_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/system_manager.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "scripts/world/system_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/system_manager.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "scripts/world/system_manager.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/system_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/system_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/world_definition.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/world_generator.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/world_generator.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "scripts/world/world_generator.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/world_generator.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "scripts/world/world_generator.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/world_generator.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/world/world_generator.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/world_generator.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/world_instance.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "scripts/world/world_instance.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/world_instance.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/world_instance.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/world/world_instance.gd",
+      "to": "scripts/world/supplier_instance.gd",
+      "class": "SupplierInstance"
+    },
+    {
+      "from": "scripts/world/world_instance.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/world/artifact_manager.gd",
+      "class": "ArtifactManager"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "scripts/world/world_manager.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/world_map.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "scripts/world/world_map.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "scripts/world/world_map.gd",
+      "to": "scripts/buildings/building_view.gd",
+      "class": "BuildingView"
+    },
+    {
+      "from": "scripts/world/world_session_controller.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/character_behavior.gd",
+      "class": "CharacterBehavior"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/goal_manager.gd",
+      "class": "GoalManager"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/host_behavior.gd",
+      "class": "HostBehavior"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/life_simulation.gd",
+      "class": "LifeSimulation"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/story_manager.gd",
+      "class": "StoryManager"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "scripts/world/world_simulation.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/batch_battle.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "tests/batch_battle.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "tests/batch_battle.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/batch_battle.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "tests/batch_battle.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/batch_battle.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/batch_corruption_evolution.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "tests/batch_corruption_evolution.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "tests/batch_corruption_evolution.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/batch_corruption_evolution.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/batch_corruption_perf.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/batch_corruption_perf.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "tests/batch_corruption_perf.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "tests/batch_corruption_perf.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/batch_corruption_perf.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/batch_draw_stats.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "tests/batch_draw_stats.gd",
+      "to": "scripts/world/artifact_manager.gd",
+      "class": "ArtifactManager"
+    },
+    {
+      "from": "tests/batch_draw_stats.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "tests/batch_draw_stats.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "tests/batch_draw_stats.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "tests/batch_draw_stats.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/batch_draw_stats.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/batch_mvp08_balance.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "tests/batch_mvp08_balance.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "tests/building_ui_shot.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "tests/perf_runner.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/perf_runner.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "tests/perf_runner.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/perf_runner.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/portrait_ui_shot.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "tests/portrait_ui_shot.gd",
+      "to": "scripts/ui/portrait_composer.gd",
+      "class": "PortraitComposer"
+    },
+    {
+      "from": "tests/portrait_ui_shot.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/portrait_ui_shot.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "tests/portrait_ui_shot.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/profile_runner.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/profile_runner.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "tests/profile_runner.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/profile_runner.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/combat/combatant_state.gd",
+      "class": "CombatantState"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/screenshot_runner.gd",
+      "to": "ui/panels/player_quest_editor_panel.gd",
+      "class": "PlayerQuestEditorPanel"
+    },
+    {
+      "from": "tests/screenshot_runner_07.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "tests/screenshot_runner_07.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "tests/screenshot_runner_07.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "tests/screenshot_runner_07.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "tests/screenshot_runner_07.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/screenshot_runner_07.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "tests/screenshot_runner_07.gd",
+      "to": "scripts/world/corruption_source.gd",
+      "class": "CorruptionSource"
+    },
+    {
+      "from": "tests/screenshot_runner_07.gd",
+      "to": "scripts/world/corruption_story.gd",
+      "class": "CorruptionStoryManager"
+    },
+    {
+      "from": "tests/screenshot_runner_07.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "tests/screenshot_runner_07.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/equipment/equipment_manager.gd",
+      "class": "EquipmentManager"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/equipment/treasure_manager.gd",
+      "class": "TreasureManager"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/world/ascended_character.gd",
+      "class": "AscendedCharacter"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/world/ascension_manager.gd",
+      "class": "AscensionManager"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/world/invasion_manager.gd",
+      "class": "InvasionManager"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/screenshot_runner_08.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/combat/battle_recorder.gd",
+      "class": "BattleRecorder"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/combat/combatant_state.gd",
+      "class": "CombatantState"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/combat/combat_ai.gd",
+      "class": "CombatAI"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/combat/damage_resolver.gd",
+      "class": "DamageResolver"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/combat/projectile_simulation.gd",
+      "class": "ProjectileSimulation"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/combat/status_effect_manager.gd",
+      "class": "StatusEffectManager"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/world/supplier_instance.gd",
+      "class": "SupplierInstance"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/test_mvp06.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/artifact_manager.gd",
+      "class": "ArtifactManager"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/corruption_event_manager.gd",
+      "class": "CorruptionEventManager"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/corruption_source.gd",
+      "class": "CorruptionSource"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/corruption_story.gd",
+      "class": "CorruptionStoryManager"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/region_corruption.gd",
+      "class": "RegionCorruption"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/test_mvp07.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/buildings/building_view.gd",
+      "class": "BuildingView"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/combat/combatant_state.gd",
+      "class": "CombatantState"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/combat/combat_ai.gd",
+      "class": "CombatAI"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/combat/combat_simulation.gd",
+      "class": "CombatSimulation"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/combat/damage_resolver.gd",
+      "class": "DamageResolver"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/equipment/equipment_manager.gd",
+      "class": "EquipmentManager"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/equipment/treasure_manager.gd",
+      "class": "TreasureManager"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/world/ascended_character.gd",
+      "class": "AscendedCharacter"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/world/ascension_manager.gd",
+      "class": "AscensionManager"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/world/invasion_manager.gd",
+      "class": "InvasionManager"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/test_mvp08.gd",
+      "to": "ui/pixel_theme.gd",
+      "class": "PixelTheme"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/buildings/building_view.gd",
+      "class": "BuildingView"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/goal_manager.gd",
+      "class": "GoalManager"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/host_behavior.gd",
+      "class": "HostBehavior"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/life_simulation.gd",
+      "class": "LifeSimulation"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/story_manager.gd",
+      "class": "StoryManager"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/world_generator.gd",
+      "class": "WorldGenerator"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "ui/region_map.gd",
+      "class": "RegionMapControl"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "ui/panels/player_quest_editor_panel.gd",
+      "class": "PlayerQuestEditorPanel"
+    },
+    {
+      "from": "tests/test_runner.gd",
+      "to": "ui/panels/relationship_graph_control.gd",
+      "class": "RelationshipGraphControl"
+    },
+    {
+      "from": "ui/main_ui.gd",
+      "to": "scripts/building_definition.gd",
+      "class": "BuildingDefinition"
+    },
+    {
+      "from": "ui/main_ui.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "ui/main_ui.gd",
+      "to": "scripts/grid_utils.gd",
+      "class": "GridUtils"
+    },
+    {
+      "from": "ui/main_ui.gd",
+      "to": "scripts/buildings/building_view.gd",
+      "class": "BuildingView"
+    },
+    {
+      "from": "ui/main_ui.gd",
+      "to": "ui/pixel_theme.gd",
+      "class": "PixelTheme"
+    },
+    {
+      "from": "ui/region_map.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "ui/region_map.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "ui/region_map.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "ui/region_map.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/building_definition.gd",
+      "class": "BuildingDefinition"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/building_instance.gd",
+      "class": "BuildingInstance"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/equipment/equipment_manager.gd",
+      "class": "EquipmentManager"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/ui/portrait_view.gd",
+      "class": "PortraitView"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/artifact_manager.gd",
+      "class": "ArtifactManager"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/ascended_character.gd",
+      "class": "AscendedCharacter"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/ascension_manager.gd",
+      "class": "AscensionManager"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/corruption_manager.gd",
+      "class": "CorruptionManager"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/host_behavior.gd",
+      "class": "HostBehavior"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/invasion_manager.gd",
+      "class": "InvasionManager"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/star_config.gd",
+      "class": "StarConfig"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "ui/pixel_theme.gd",
+      "class": "PixelTheme"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "ui/panels/ai_settings_panel.gd",
+      "class": "AISettingsPanel"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "ui/panels/character_profile_panel.gd",
+      "class": "CharacterProfilePanel"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "ui/panels/event_timeline_panel.gd",
+      "class": "EventTimelinePanel"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "ui/panels/player_quest_editor_panel.gd",
+      "class": "PlayerQuestEditorPanel"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "ui/panels/relationship_graph_panel.gd",
+      "class": "RelationshipGraphPanel"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "ui/panels/system_communication_panel.gd",
+      "class": "SystemCommunicationPanel"
+    },
+    {
+      "from": "ui/world_panels.gd",
+      "to": "ui/panels/world_view_panel.gd",
+      "class": "WorldViewPanel"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/ui/portrait_view.gd",
+      "class": "PortraitView"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/world/character_corruption.gd",
+      "class": "CharacterCorruption"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/world/goal_manager.gd",
+      "class": "GoalManager"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/world/host_behavior.gd",
+      "class": "HostBehavior"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/world/life_simulation.gd",
+      "class": "LifeSimulation"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "ui/panels/character_profile_panel.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "ui/panels/event_timeline_panel.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "ui/panels/event_timeline_panel.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "ui/panels/event_timeline_panel.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "ui/panels/player_quest_editor_panel.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "ui/panels/player_quest_editor_panel.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "ui/panels/player_quest_editor_panel.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "ui/panels/relationship_graph_control.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "ui/panels/relationship_graph_control.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "ui/panels/relationship_graph_control.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "ui/panels/relationship_graph_panel.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "ui/panels/relationship_graph_panel.gd",
+      "to": "scripts/world/relationship_manager.gd",
+      "class": "RelationshipManager"
+    },
+    {
+      "from": "ui/panels/relationship_graph_panel.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "ui/panels/relationship_graph_panel.gd",
+      "to": "ui/panels/relationship_graph_control.gd",
+      "class": "RelationshipGraphControl"
+    },
+    {
+      "from": "ui/panels/system_communication_panel.gd",
+      "to": "scripts/ui/portrait_view.gd",
+      "class": "PortraitView"
+    },
+    {
+      "from": "ui/panels/system_communication_panel.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "ui/panels/system_communication_panel.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "ui/panels/system_communication_panel.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/combat/battle_recorder.gd",
+      "class": "BattleRecorder"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/combat/combat_manager.gd",
+      "class": "CombatManager"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/combat/skill_definition.gd",
+      "class": "SkillDefinition"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/ui/portrait_view.gd",
+      "class": "PortraitView"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/world/character_instance.gd",
+      "class": "CharacterInstance"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/world/competition_manager.gd",
+      "class": "CompetitionManager"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/world/host_behavior.gd",
+      "class": "HostBehavior"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/world/intel_manager.gd",
+      "class": "IntelManager"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/world/memory_manager.gd",
+      "class": "MemoryManager"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/world/supplier_instance.gd",
+      "class": "SupplierInstance"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/world/system_instance.gd",
+      "class": "SystemInstance"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/world/world_definition.gd",
+      "class": "WorldDefinition"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "scripts/world/world_instance.gd",
+      "class": "WorldInstance"
+    },
+    {
+      "from": "ui/panels/world_view_panel.gd",
+      "to": "ui/region_map.gd",
+      "class": "RegionMapControl"
+    }
+  ],
+  "json_stats": {
+    "assets/portraits/portrait_parts.json": {
+      "bytes": 26747,
+      "type": "dict",
+      "top_keys": [
+        "schema_version",
+        "canvas_size",
+        "layer_order",
+        "rules",
+        "bases",
+        "wigs",
+        "accessories",
+        "frames"
+      ],
+      "count_canvas_size": 2,
+      "count_layer_order": 7,
+      "count_rules": 5,
+      "count_bases": 32,
+      "count_wigs": 32,
+      "count_accessories": 16,
+      "count_frames": 3
+    },
+    "data/ai_service.json": {
+      "bytes": 502,
+      "type": "dict",
+      "top_keys": [
+        "enabled",
+        "provider",
+        "base_url",
+        "model",
+        "timeout_sec",
+        "max_concurrent_requests",
+        "max_queue_size",
+        "max_context_tokens",
+        "max_retries",
+        "budget_limit",
+        "narrative_min_importance",
+        "allow_in_observation",
+        "decision_kinds",
+        "note"
+      ],
+      "count_decision_kinds": 2
+    },
+    "data/artifacts.json": {
+      "bytes": 2138,
+      "type": "dict",
+      "top_keys": [
+        "artifacts",
+        "future_artifacts"
+      ],
+      "count_artifacts": 2,
+      "count_future_artifacts": 6
+    },
+    "data/ascension.json": {
+      "bytes": 5125,
+      "type": "dict",
+      "top_keys": [
+        "version",
+        "ascended_stat_multiplier",
+        "eligibility",
+        "ranks",
+        "decision",
+        "inheritance",
+        "formation",
+        "recovery",
+        "attachment",
+        "stories"
+      ],
+      "count_eligibility": 7,
+      "count_ranks": 5,
+      "count_decision": 13,
+      "count_inheritance": 9,
+      "count_formation": 2,
+      "count_recovery": 3,
+      "count_attachment": 1,
+      "count_stories": 2
+    },
+    "data/buildings.json": {
+      "bytes": 6741,
+      "type": "dict",
+      "top_keys": [
+        "buildings"
+      ],
+      "count_buildings": 9
+    },
+    "data/building_combos.json": {
+      "bytes": 829,
+      "type": "dict",
+      "top_keys": [
+        "combos"
+      ],
+      "count_combos": 3
+    },
+    "data/combat.json": {
+      "bytes": 24718,
+      "type": "dict",
+      "top_keys": [
+        "simulation_version",
+        "timestep",
+        "steps_per_second",
+        "max_battle_seconds",
+        "timeout_result",
+        "arena",
+        "damage",
+        "base_stats",
+        "tactical",
+        "ai",
+        "statuses",
+        "schools",
+        "skills"
+      ],
+      "count_arena": 3,
+      "count_damage": 6,
+      "count_base_stats": 21,
+      "count_tactical": 1,
+      "count_ai": 13,
+      "count_statuses": 7,
+      "count_schools": 4,
+      "count_skills": 28
+    },
+    "data/competition.json": {
+      "bytes": 2832,
+      "type": "dict",
+      "top_keys": [
+        "competition_world_chance",
+        "normal_world_chance",
+        "competition_tag",
+        "competitor_host_count_min",
+        "competitor_host_count_max",
+        "tianmo_corruption_enabled",
+        "competitor_system_types",
+        "growth_years_min",
+        "growth_years_max",
+        "suppliers",
+        "competition_events",
+        "combat_affix_rules"
+      ],
+      "count_competitor_system_types": 3,
+      "count_suppliers": 4,
+      "count_competition_events": 9,
+      "count_combat_affix_rules": 1
+    },
+    "data/corruption.json": {
+      "bytes": 4980,
+      "type": "dict",
+      "top_keys": [
+        "chance",
+        "normal_chance",
+        "tick_interval_days",
+        "max_growth_per_tick",
+        "purification_array_reduction",
+        "rift_seal_immediate_reduction",
+        "source_defs",
+        "world_stages",
+        "character_stage_thresholds",
+        "character_stages",
+        "initial_world",
+        "autonomous",
+        "host",
+        "story",
+        "events",
+        "world_endings",
+        "host_endings",
+        "combat"
+      ],
+      "count_source_defs": 4,
+      "count_world_stages": 6,
+      "count_character_stage_thresholds": 6,
+      "count_character_stages": 6,
+      "count_initial_world": 8,
+      "count_autonomous": 12,
+      "count_host": 6,
+      "count_story": 5,
+      "count_events": 5,
+      "count_world_endings": 5,
+      "count_host_endings": 5,
+      "count_combat": 9
+    },
+    "data/decisions.json": {
+      "bytes": 7644,
+      "type": "dict",
+      "top_keys": [
+        "trait_scale",
+        "relation_scale",
+        "goal_bonus",
+        "memory_bonus",
+        "system_suggestion_bonus",
+        "kinds"
+      ],
+      "count_kinds": 3
+    },
+    "data/dynamic_events.json": {
+      "bytes": 12065,
+      "type": "dict",
+      "top_keys": [
+        "max_events_per_day",
+        "default_evaluation_interval_days",
+        "evaluation_intervals",
+        "events"
+      ],
+      "count_evaluation_intervals": 12,
+      "count_events": 14
+    },
+    "data/equipment.json": {
+      "bytes": 4591,
+      "type": "dict",
+      "top_keys": [
+        "version",
+        "barrier_sockets",
+        "items"
+      ],
+      "count_items": 8
+    },
+    "data/factions.json": {
+      "bytes": 2075,
+      "type": "dict",
+      "top_keys": [
+        "status_levels",
+        "promotion",
+        "initial",
+        "income",
+        "tasks",
+        "recruit",
+        "provide_resource",
+        "leave",
+        "trade",
+        "succession",
+        "faction_goals",
+        "default_relations"
+      ],
+      "count_status_levels": 8,
+      "count_promotion": 2,
+      "count_initial": 3,
+      "count_income": 2,
+      "count_tasks": 5,
+      "count_recruit": 4,
+      "count_provide_resource": 4,
+      "count_leave": 3,
+      "count_trade": 3,
+      "count_succession": 4,
+      "count_faction_goals": 3,
+      "count_default_relations": 3
+    },
+    "data/game_config.json": {
+      "bytes": 4786,
+      "type": "dict",
+      "top_keys": [
+        "map",
+        "time",
+        "camera",
+        "categories",
+        "exploration",
+        "world",
+        "systems",
+        "ai",
+        "character_behavior"
+      ],
+      "count_map": 5,
+      "count_time": 4,
+      "count_camera": 5,
+      "count_categories": 6,
+      "count_exploration": 7,
+      "count_world": 8,
+      "count_systems": 4,
+      "count_ai": 5,
+      "count_character_behavior": 8
+    },
+    "data/goals.json": {
+      "bytes": 7283,
+      "type": "dict",
+      "top_keys": [
+        "long_term_goals",
+        "short_term_goals",
+        "goal_text_mapping",
+        "rebalance_rules"
+      ],
+      "count_long_term_goals": 8,
+      "count_short_term_goals": 10,
+      "count_goal_text_mapping": 7,
+      "count_rebalance_rules": 9
+    },
+    "data/invasion.json": {
+      "bytes": 5830,
+      "type": "dict",
+      "top_keys": [
+        "version",
+        "barrier",
+        "fallen_host_return",
+        "demon_units",
+        "campaigns"
+      ],
+      "count_barrier": 8,
+      "count_fallen_host_return": 3,
+      "count_demon_units": 5,
+      "count_campaigns": 3
+    },
+    "data/life.json": {
+      "bytes": 1187,
+      "type": "dict",
+      "top_keys": [
+        "days_per_year",
+        "life_stages",
+        "base_lifespan_years",
+        "lifespan_extended_on_breakthrough",
+        "death",
+        "needs",
+        "aging"
+      ],
+      "count_life_stages": 5,
+      "count_base_lifespan_years": 4,
+      "count_death": 3,
+      "count_needs": 3,
+      "count_aging": 2
+    },
+    "data/memory.json": {
+      "bytes": 6053,
+      "type": "dict",
+      "top_keys": [
+        "recent_limit",
+        "important_limit",
+        "important_threshold",
+        "summary_interval_days",
+        "summary_max_chars",
+        "default_importance",
+        "default_tags",
+        "important_event_types",
+        "event_importance",
+        "event_tags",
+        "relationship_event_tags",
+        "ruling_tags_core",
+        "retrieval"
+      ],
+      "count_default_tags": 1,
+      "count_important_event_types": 37,
+      "count_event_importance": 59,
+      "count_event_tags": 45,
+      "count_relationship_event_tags": 7,
+      "count_ruling_tags_core": 5,
+      "count_retrieval": 5
+    },
+    "data/player_quests.json": {
+      "bytes": 6148,
+      "type": "dict",
+      "top_keys": [
+        "quest_types",
+        "acceptance",
+        "gift_items",
+        "advice_types",
+        "system_styles",
+        "observation_block"
+      ],
+      "count_quest_types": 6,
+      "count_acceptance": 15,
+      "count_gift_items": 3,
+      "count_advice_types": 4,
+      "count_system_styles": 4
+    },
+    "data/quests.json": {
+      "bytes": 1468,
+      "type": "dict",
+      "top_keys": [
+        "quests"
+      ],
+      "count_quests": 4
+    },
+    "data/social.json": {
+      "bytes": 2440,
+      "type": "dict",
+      "top_keys": [
+        "relationship",
+        "traits",
+        "values"
+      ],
+      "count_relationship": 9,
+      "count_traits": 3,
+      "count_values": 5
+    },
+    "data/story_events.json": {
+      "bytes": 911,
+      "type": "dict",
+      "top_keys": [
+        "stories"
+      ],
+      "count_stories": 1
+    },
+    "data/systems.json": {
+      "parse_error": "Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "bytes": 4774
+    },
+    "data/worlds.json": {
+      "bytes": 71051,
+      "type": "dict",
+      "top_keys": [
+        "templates"
+      ],
+      "count_templates": 3
+    },
+    "data/world_stars.json": {
+      "bytes": 4550,
+      "type": "dict",
+      "top_keys": [
+        "stars",
+        "ascension_mapping",
+        "realm_definitions"
+      ],
+      "count_stars": 6,
+      "count_ascension_mapping": 6,
+      "count_realm_definitions": 8
+    },
+    "tests/battle_balance_report.json": {
+      "bytes": 36996,
+      "type": "dict",
+      "top_keys": [
+        "avg_actions",
+        "avg_duration",
+        "avg_steps",
+        "battles_per_second",
+        "battles_with_death",
+        "battles_with_escaped",
+        "battles_with_life_guard_trigger",
+        "computed_battles",
+        "cross_matrix",
+        "death_battle_rate",
+        "determinism_check",
+        "durations",
+        "elapsed_ms",
+        "errors",
+        "escape_battle_rate",
+        "fixed_timestep",
+        "life_guard_battle_rate",
+        "life_guard_equipped",
+        "matchups",
+        "max_battle_seconds",
+        "outcomes",
+        "p95_duration",
+        "pools",
+        "requested_battles",
+        "retreat_rate",
+        "samples",
+        "schools",
+        "seed_base",
+        "simulation_version",
+        "timeout_rate",
+        "tool",
+        "total_actions",
+        "total_damage_events",
+        "total_duration",
+        "total_steps"
+      ],
+      "count_cross_matrix": 4,
+      "count_determinism_check": 2,
+      "count_durations": 1000,
+      "count_matchups": 12,
+      "count_outcomes": 4,
+      "count_pools": 4,
+      "count_samples": 20,
+      "count_schools": 4
+    },
+    "tests/battle_balance_report_life_guard.json": {
+      "bytes": 36583,
+      "type": "dict",
+      "top_keys": [
+        "avg_actions",
+        "avg_duration",
+        "avg_steps",
+        "battles_per_second",
+        "battles_with_death",
+        "battles_with_escaped",
+        "battles_with_life_guard_trigger",
+        "computed_battles",
+        "cross_matrix",
+        "death_battle_rate",
+        "determinism_check",
+        "durations",
+        "elapsed_ms",
+        "errors",
+        "escape_battle_rate",
+        "fixed_timestep",
+        "life_guard_battle_rate",
+        "life_guard_equipped",
+        "matchups",
+        "max_battle_seconds",
+        "outcomes",
+        "p95_duration",
+        "pools",
+        "requested_battles",
+        "retreat_rate",
+        "samples",
+        "schools",
+        "seed_base",
+        "simulation_version",
+        "timeout_rate",
+        "tool",
+        "total_actions",
+        "total_damage_events",
+        "total_duration",
+        "total_steps"
+      ],
+      "count_cross_matrix": 4,
+      "count_determinism_check": 2,
+      "count_durations": 1000,
+      "count_matchups": 12,
+      "count_outcomes": 4,
+      "count_pools": 4,
+      "count_samples": 20,
+      "count_schools": 4
+    },
+    "tests/mvp08_balance_report.json": {
+      "bytes": 4001,
+      "type": "dict",
+      "top_keys": [
+        "elapsed_ms",
+        "equipment_before_after_100_seeds_black_tide",
+        "formation_defense_300_seeds",
+        "rank_combat_perf",
+        "save_v7_sample",
+        "seed_base",
+        "simulation_version",
+        "triggers_life_guard_100_seeds",
+        "version",
+        "void_scout_1000_seeds"
+      ],
+      "count_equipment_before_after_100_seeds_black_tide": 9,
+      "count_formation_defense_300_seeds": 4,
+      "count_rank_combat_perf": 5,
+      "count_save_v7_sample": 2,
+      "count_triggers_life_guard_100_seeds": 6,
+      "count_void_scout_1000_seeds": 7
+    },
+    "tests/polluted_world_evolution_stats.json": {
+      "bytes": 88405,
+      "type": "dict",
+      "top_keys": [
+        "avg_corrupted_chars_end",
+        "avg_days_run",
+        "avg_ending_day",
+        "avg_events_per_world",
+        "avg_final_corruption",
+        "avg_response_log_per_world",
+        "avg_sources_sealed_per_world",
+        "by_stars",
+        "by_template",
+        "days_per_world",
+        "elapsed_ms",
+        "ended_worlds",
+        "host_outcome_rates",
+        "host_outcomes",
+        "records",
+        "seed_base",
+        "state_combos",
+        "tool",
+        "world_outcome_rates",
+        "world_outcomes",
+        "worlds"
+      ],
+      "count_by_stars": 5,
+      "count_by_template": 3,
+      "count_host_outcome_rates": 6,
+      "count_host_outcomes": 3,
+      "count_records": 100,
+      "count_state_combos": 2,
+      "count_world_outcome_rates": 6,
+      "count_world_outcomes": 5
+    },
+    "tests/polluted_world_evolution_stats_365d.json": {
+      "bytes": 88261,
+      "type": "dict",
+      "top_keys": [
+        "avg_corrupted_chars_end",
+        "avg_days_run",
+        "avg_ending_day",
+        "avg_events_per_world",
+        "avg_final_corruption",
+        "avg_response_log_per_world",
+        "avg_sources_sealed_per_world",
+        "by_stars",
+        "by_template",
+        "days_per_world",
+        "elapsed_ms",
+        "ended_worlds",
+        "host_outcome_rates",
+        "host_outcomes",
+        "records",
+        "seed_base",
+        "state_combos",
+        "tool",
+        "world_outcome_rates",
+        "world_outcomes",
+        "worlds"
+      ],
+      "count_by_stars": 5,
+      "count_by_template": 3,
+      "count_host_outcome_rates": 6,
+      "count_host_outcomes": 3,
+      "count_records": 100,
+      "count_state_combos": 2,
+      "count_world_outcome_rates": 6,
+      "count_world_outcomes": 4
+    },
+    "tests/pollution_perf_report.json": {
+      "bytes": 1492,
+      "type": "dict",
+      "top_keys": [
+        "ai_enabled",
+        "baseline",
+        "days",
+        "overhead",
+        "polluted",
+        "seed_base",
+        "tool",
+        "worlds"
+      ],
+      "count_baseline": 18,
+      "count_overhead": 4,
+      "count_polluted": 18
+    },
+    "tests/pollution_perf_report_10x100_30d.json": {
+      "bytes": 1427,
+      "type": "dict",
+      "top_keys": [
+        "ai_enabled",
+        "baseline",
+        "days",
+        "npcs_per_world",
+        "overhead",
+        "polluted",
+        "seed_base",
+        "tool",
+        "worlds"
+      ],
+      "count_baseline": 18,
+      "count_overhead": 4,
+      "count_polluted": 18
+    },
+    "tests/world_draw_stats_mirror.json": {
+      "bytes": 2181,
+      "type": "dict",
+      "top_keys": [
+        "avg_ms_per_world",
+        "candidate_round_sizes",
+        "configured",
+        "elapsed_ms",
+        "explorations",
+        "failed_explorations",
+        "mode",
+        "observed_rates",
+        "requested_world_draws",
+        "six_star",
+        "six_star_extension_chance",
+        "star_state",
+        "stars",
+        "states",
+        "template_state",
+        "templates",
+        "tool",
+        "worlds_drawn"
+      ],
+      "count_candidate_round_sizes": 1,
+      "count_configured": 4,
+      "count_observed_rates": 5,
+      "count_star_state": 5,
+      "count_stars": 6,
+      "count_states": 4,
+      "count_template_state": 3,
+      "count_templates": 3
+    },
+    "tests/world_draw_stats_plain.json": {
+      "bytes": 2063,
+      "type": "dict",
+      "top_keys": [
+        "avg_ms_per_world",
+        "candidate_round_sizes",
+        "configured",
+        "elapsed_ms",
+        "explorations",
+        "failed_explorations",
+        "mode",
+        "observed_rates",
+        "requested_world_draws",
+        "six_star",
+        "six_star_extension_chance",
+        "star_state",
+        "stars",
+        "states",
+        "template_state",
+        "templates",
+        "tool",
+        "worlds_drawn"
+      ],
+      "count_candidate_round_sizes": 1,
+      "count_configured": 4,
+      "count_observed_rates": 5,
+      "count_star_state": 5,
+      "count_stars": 6,
+      "count_states": 4,
+      "count_template_state": 3,
+      "count_templates": 3
+    }
+  },
+  "test_files": [
+    "tests/ai_integration_runner.gd",
+    "tests/batch_battle.gd",
+    "tests/batch_corruption_evolution.gd",
+    "tests/batch_corruption_perf.gd",
+    "tests/batch_draw_stats.gd",
+    "tests/batch_mvp08_balance.gd",
+    "tests/building_ui_shot.gd",
+    "tests/perf_runner.gd",
+    "tests/portrait_ui_shot.gd",
+    "tests/profile_runner.gd",
+    "tests/screenshot_runner.gd",
+    "tests/screenshot_runner_07.gd",
+    "tests/screenshot_runner_08.gd",
+    "tests/test_mvp06.gd",
+    "tests/test_mvp07.gd",
+    "tests/test_mvp08.gd",
+    "tests/test_runner.gd"
+  ],
+  "py_files": [
+    "ai_service/app.py",
+    "ai_service/providers.py",
+    "ai_service/server_stdlib.py",
+    "ai_service/service.py",
+    "tools/audit_static_09.py",
+    "tools/gen_ui_assets.py"
+  ],
+  "asset_counts_by_dir": {
+    "assets/buildings": 9,
+    "assets/portraits": 131,
+    "assets/ui": 15,
+    "resources/artifacts": 2,
+    "screenshots/": 140,
+    "screenshots/buildings_v1": 3,
+    "screenshots/portraits_v8": 6
+  },
+  "script_audit_note": "Static regex based statistics; function lengths are contiguous code lines between top-level func declarations."
+}

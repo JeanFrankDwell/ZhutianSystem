@@ -1,0 +1,10 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[AI-INT] health={"info":{"model":"deterministic","provider":"rule","status":"ok","time":1798028388.0},"ok":true}
+[AI-INT] received=4 failed=0 calls=4
+[AI-INT] OK dialogue {"fallback":false,"provider":"rule","reply":"温和耐心地我听到了：你好，系统"}
+[AI-INT] OK decision {"action_id":"save_person","decision_id":"dec_int_1","dialogue":"（温和耐心地）我决定了：救人。","fallback":false,"provider":"rule","reason":"规则服务：综合当前状态与合法候选，选择「救人」"}
+[AI-INT] OK narrative {"fallback":false,"provider":"rule","text":"突破至练气。"}
+[AI-INT] OK memory_summarize {"fallback":false,"provider":"rule","summary":"测试宿主 的人生轨迹：与系统绑定。"}
+[AI-INT] RESULT=PASS
+

@@ -1,0 +1,1594 @@
+{
+  "templates": [
+    {
+      "template_id": "qingyun_world",
+      "name": "青云界",
+      "stars": 1,
+      "description": "灵脉充沛、宗门林立的一星修仙世界。青云宗执掌山门，清平镇商旅往来，柳溪村民风淳朴，灵雾谷与后山秘境则藏着不为人知的机缘。",
+      "name_pool": {
+        "world_prefixes": [
+          "青云",
+          "紫霞",
+          "天岚",
+          "灵溪",
+          "万木",
+          "玄月"
+        ],
+        "world_suffixes": [
+          "界",
+          "界",
+          "大陆"
+        ]
+      },
+      "cultivation_system": {
+        "name": "灵脉修真",
+        "energy_name": "灵气",
+        "resource_name": "修为"
+      },
+      "realm_definitions": [
+        {
+          "id": "qi_refining",
+          "name": "炼气",
+          "required_progress": 100,
+          "description": "引气入体，初窥仙途。"
+        },
+        {
+          "id": "foundation",
+          "name": "筑基",
+          "required_progress": 180,
+          "description": "灵气筑基，寿元渐长。"
+        },
+        {
+          "id": "golden_core",
+          "name": "金丹",
+          "required_progress": 360,
+          "description": "气凝成丹，一方高手。"
+        },
+        {
+          "id": "nascent_soul",
+          "name": "元婴",
+          "required_progress": 720,
+          "description": "丹破婴生，神游天地。"
+        },
+        {
+          "id": "spirit_transformation",
+          "name": "化神",
+          "required_progress": 1100,
+          "description": "元婴化神，神识遨游。"
+        },
+        {
+          "id": "body_integration",
+          "name": "合体",
+          "required_progress": 1600,
+          "description": "神与体合，法则初成。"
+        },
+        {
+          "id": "mahayana",
+          "name": "大乘",
+          "required_progress": 2300,
+          "description": "大道将成，俯瞰诸天。"
+        },
+        {
+          "id": "tribulation",
+          "name": "渡劫",
+          "required_progress": 3200,
+          "description": "历劫圆满，只待飞升。"
+        }
+      ],
+      "faction_templates": [
+        {
+          "faction_id": "qingyun_sect",
+          "name": "青云宗",
+          "type": "sect",
+          "description": "青云界第一大宗门，以剑道与吐纳之法闻名。",
+          "home_region_id": "sect_hall",
+          "leader_title": "宗主",
+          "goals": [
+            "维护宗门传承与考核秩序"
+          ],
+          "goal_tags": [
+            "sect_tradition"
+          ],
+          "strength_bias": 1.0
+        },
+        {
+          "faction_id": "town_guard",
+          "name": "清平镇守府",
+          "type": "government",
+          "description": "清平镇的秩序维护者，负责镇中治安与对外防务。",
+          "home_region_id": "town",
+          "leader_title": "镇守",
+          "goals": [
+            "维持清平镇治安"
+          ],
+          "goal_tags": [
+            "sect_tradition"
+          ],
+          "strength_bias": 1.0
+        },
+        {
+          "faction_id": "spirit_guild",
+          "name": "灵溪商会",
+          "type": "guild",
+          "description": "往来各城镇的商行，经营灵石、丹药与灵草生意。",
+          "home_region_id": "town",
+          "leader_title": "会长",
+          "goals": [
+            "垄断丹药与灵草贸易"
+          ],
+          "goal_tags": [
+            "sect_tradition"
+          ],
+          "strength_bias": 1.0
+        }
+      ],
+      "region_templates": [
+        {
+          "region_id": "sect_hall",
+          "name": "青云宗山门",
+          "type": "sect",
+          "description": "青石铺就的千级台阶直通山门，钟声悠远，弟子往来不绝。",
+          "position": {
+            "x": 1,
+            "y": 1
+          },
+          "connections": [
+            "cultivation_area",
+            "town"
+          ],
+          "supports_checkin": true,
+          "cultivation_bonus": 0.0,
+          "corruption_risk": 0.1,
+          "rule": "宗门考核与师徒传承",
+          "resource_weights": {
+            "spirit_stone": 1.0,
+            "spirit_herb": 1.2,
+            "cultivation_pill": 1.0
+          }
+        },
+        {
+          "region_id": "town",
+          "name": "清平镇",
+          "type": "town",
+          "description": "临河而建的市镇，商肆林立，也是散修歇脚补给之处。",
+          "position": {
+            "x": 3,
+            "y": 1
+          },
+          "connections": [
+            "sect_hall",
+            "village"
+          ],
+          "supports_checkin": true,
+          "cultivation_bonus": 0.0,
+          "corruption_risk": 0.05,
+          "rule": "城镇贸易与秩序",
+          "resource_weights": {
+            "spirit_stone": 1.0,
+            "spirit_herb": 1.2,
+            "cultivation_pill": 1.0
+          }
+        },
+        {
+          "region_id": "village",
+          "name": "柳溪村",
+          "type": "village",
+          "description": "溪水绕村的安静村落，少有修士驻足。",
+          "position": {
+            "x": 4,
+            "y": 3
+          },
+          "connections": [
+            "town",
+            "secret_realm"
+          ],
+          "supports_checkin": false,
+          "cultivation_bonus": 0.1,
+          "corruption_risk": 0.15,
+          "rule": "村落民生",
+          "resource_weights": {
+            "spirit_stone": 1.0,
+            "spirit_herb": 1.2,
+            "cultivation_pill": 1.0
+          }
+        },
+        {
+          "region_id": "cultivation_area",
+          "name": "灵雾谷",
+          "type": "cultivation_area",
+          "description": "终年灵雾缭绕的山谷，灵气浓郁，是修士静修的上佳之地。",
+          "position": {
+            "x": 0,
+            "y": 3
+          },
+          "connections": [
+            "sect_hall",
+            "secret_realm"
+          ],
+          "supports_checkin": false,
+          "cultivation_bonus": 0.5,
+          "corruption_risk": 0.2,
+          "rule": "宗门灵脉修炼",
+          "resource_weights": {
+            "spirit_stone": 1.0,
+            "spirit_herb": 1.2,
+            "cultivation_pill": 1.0
+          }
+        },
+        {
+          "region_id": "secret_realm",
+          "name": "后山秘境",
+          "type": "secret_realm",
+          "description": "山腹中偶尔开启的秘境，传闻藏有前人遗留的机缘。",
+          "position": {
+            "x": 2,
+            "y": 4
+          },
+          "connections": [
+            "cultivation_area",
+            "village"
+          ],
+          "supports_checkin": false,
+          "cultivation_bonus": 0.8,
+          "corruption_risk": 0.35,
+          "rule": "后山秘境探索",
+          "resource_weights": {
+            "spirit_stone": 1.0,
+            "spirit_herb": 1.2,
+            "cultivation_pill": 1.0
+          }
+        }
+      ],
+      "character_templates": {
+        "surnames": [
+          "林",
+          "苏",
+          "叶",
+          "秦",
+          "顾",
+          "沈",
+          "陆",
+          "白",
+          "楚",
+          "江",
+          "柳",
+          "萧",
+          "温",
+          "许"
+        ],
+        "given_names": [
+          "清羽",
+          "明远",
+          "若雪",
+          "子墨",
+          "青云",
+          "惊鸿",
+          "长风",
+          "灵儿",
+          "逸尘",
+          "星河",
+          "晚晴",
+          "松",
+          "砚",
+          "听雨",
+          "知行",
+          "九歌",
+          "寒烟",
+          "问天",
+          "疏影",
+          "怀瑾"
+        ],
+        "personalities": [
+          "勤勉",
+          "谨慎",
+          "友善",
+          "孤僻",
+          "好奇",
+          "坚韧"
+        ],
+        "talents": [
+          {
+            "id": "spirit_root",
+            "name": "天灵根",
+            "description": "修炼速度提升 20%",
+            "cultivation_multiplier": 1.2
+          },
+          {
+            "id": "sword_bone",
+            "name": "剑骨",
+            "description": "修炼速度提升 15%",
+            "cultivation_multiplier": 1.15
+          },
+          {
+            "id": "earth_root",
+            "name": "地灵根",
+            "description": "修炼速度提升 10%",
+            "cultivation_multiplier": 1.1
+          },
+          {
+            "id": "ordinary",
+            "name": "凡骨",
+            "description": "修炼速度普通",
+            "cultivation_multiplier": 1.0
+          }
+        ],
+        "personal_goal_pool": [
+          "突破境界，攀登大道",
+          "寻得机缘，振兴家族",
+          "守护一方安宁",
+          "加入青云宗，习得上乘功法",
+          "游历诸地，结识同道"
+        ],
+        "age_min": 16,
+        "age_max": 42,
+        "character_count": 20,
+        "candidate_count": 3,
+        "faction_weights": [
+          {
+            "faction_id": "qingyun_sect",
+            "weight": 8
+          },
+          {
+            "faction_id": "town_guard",
+            "weight": 5
+          },
+          {
+            "faction_id": "spirit_guild",
+            "weight": 4
+          },
+          {
+            "faction_id": "",
+            "weight": 3
+          }
+        ]
+      },
+      "resource_definitions": {
+        "spirit_stone": {
+          "name": "灵石",
+          "description": "修真界通用货币。",
+          "starts_with_range": [
+            0,
+            3
+          ]
+        },
+        "cultivation_pill": {
+          "name": "聚气丹",
+          "description": "使用后增加 25 点修为。",
+          "starts_with_range": [
+            0,
+            1
+          ],
+          "use_cultivation_gain": 25
+        },
+        "spirit_herb": {
+          "name": "灵草",
+          "description": "常见灵药，可用于炼丹或交易。",
+          "starts_with_range": [
+            0,
+            2
+          ]
+        },
+        "healing_pill": {
+          "name": "疗伤丹",
+          "description": "使用后恢复 40 点健康。",
+          "starts_with_range": [
+            0,
+            0
+          ],
+          "use_health_gain": 40
+        },
+        "ferry_seal": {
+          "name": "渡印",
+          "description": "《最后一渡》中渡口机缘凝结的印记。",
+          "starts_with_range": [
+            0,
+            0
+          ],
+          "use_cultivation_gain": 30
+        },
+        "purification_crystal": {
+          "name": "净化灵晶",
+          "description": "封印与净化天魔污染所需的核心灵材，可用于净化人物与封锁裂隙。",
+          "starts_with_range": [
+            0,
+            0
+          ]
+        },
+        "demon_seal_talisman": {
+          "name": "镇魔符",
+          "description": "暂时压制污染或加固封印的符箓。",
+          "starts_with_range": [
+            0,
+            0
+          ]
+        }
+      },
+      "event_templates": {
+        "world_discovered": "{world_name} 的星图在主神殿的观测中显现，{stars} 星世界等待探索。",
+        "world_connected": "诸天投射门的光芒落在{world_name}上空，世界连接正式建立。",
+        "system_researched": "系统研究院完成了「{system_name}」的研发，{affix_count} 条词条已铭刻。",
+        "system_bound": "{host_name} 与「{system_name}」完成绑定，命运的轨迹开始偏移。",
+        "host_checkin": "{host_name} 在{region_name}完成签到，获得修为 +{cultivation_reward}。",
+        "special_checkin": "{host_name} 触发了特别签到，额外获得修为 +{cultivation_reward}。",
+        "host_cultivation": "{host_name} 在{region_name}静心修炼，修为 +{gain}。",
+        "host_rest": "{host_name} 在{region_name}调息休整，恢复精神。",
+        "host_use_item": "{host_name} 使用了{item_name}，修为 +{gain}。",
+        "host_move": "{host_name} 从{from_region}前往{to_region}。",
+        "realm_breakthrough": "{host_name} 冲关成功，境界突破至{realm_name}！",
+        "character_meeting": "{host_name} 与{other_name}在{region_name}相遇，彼此留下印象。",
+        "quest_completed": "{host_name} 完成了任务「{quest_name}」，主世界获得 {faith_reward} 点信仰回流。",
+        "faith_return": "来自{world_name}的信仰回流 +{faith_amount}，主世界信仰增长。",
+        "npc_cultivation": "{character_name} 在{region_name}自行修炼，修为 +{gain}。",
+        "npc_rest": "{character_name} 在{region_name}调息，健康恢复至 {health}。",
+        "npc_use_item": "{character_name} 使用了{item_name}。",
+        "npc_move": "{character_name} 从{from_region}前往{to_region}。",
+        "npc_explore": "{character_name} 在{region_name}探索，有所收获。",
+        "npc_social": "{character_name} 与{other_name}在{region_name}{interaction_label}。",
+        "npc_trade": "{character_name} 与{other_name}在{region_name}完成了一次交易。",
+        "npc_consult": "{character_name} 向{other_name}请教修行心得。",
+        "npc_work": "{character_name} 为{faction_name}完成委托，贡献 +{contribution}。",
+        "npc_goal": "{character_name} 为目标「{goal_text}」付诸行动。",
+        "character_work": "{character_name} 在{faction_name}中行事，贡献 +{contribution}。",
+        "life_stage_changed": "{character_name} 步入{life_stage}，年届 {age} 岁。",
+        "natural_death": "{character_name} 于{region_name}寿元耗尽，享年 {age} 岁，走完一生。",
+        "character_death": "{character_name} 于{region_name}{cause}，享年 {age} 岁。",
+        "faction_recruited": "{character_name} 加入{faction_name}。",
+        "faction_left": "{character_name} 离开{faction_name}：{reason}。",
+        "faction_task_completed": "{character_name} 完成{faction_name}的委托，贡献 +{contribution}。",
+        "faction_promotion": "{character_name} 在{faction_name}中晋升为{status}。",
+        "faction_resource_granted": "{faction_name}向{character_name}发放了修炼资源。",
+        "faction_trade": "{faction_a}与{faction_b}完成交易：{resource_name} ×{amount}。",
+        "faction_succession": "{faction_name}首领{old_leader}离世，{new_leader}继任。",
+        "personal_goal_completed": "{character_name} 完成了个人目标「{goal_text}」。",
+        "apprenticeship": "{character_name} 拜{master_name}为师，在{region_name}立下师徒名分。",
+        "encounter_same_sect": "{character_name} 在{region_name}偶遇同门{other_name}，两人攀谈起来。",
+        "cultivation_fortune": "{character_name} 在{region_name}感应到灵气汇聚，获得一份修炼机缘（修为 +{gain}）。",
+        "noticed_by_elder": "{character_name} 在{region_name}得到长老{other_name}赏识，获赠指点（声望 +6）。",
+        "apprenticeship_opportunity": "{character_name} 在{region_name}向{other_name}请教，得到一次拜师机会（{action_label}）。",
+        "peer_request": "{other_name} 在{region_name}向{character_name}求助，{action_label}。",
+        "resource_dispute": "{character_name} 与{other_name}在{region_name}因资源分配发生{action_label}。",
+        "friendship_deterioration": "{character_name} 与好友{other_name}在{region_name}关系出现波折：{action_label}。",
+        "master_injured": "{master_name} 在{region_name}重伤垂危，{character_name} 作出抉择：{action_label}。",
+        "secret_realm_opportunity": "{character_name} 在{region_name}发现秘境入口，选择{action_label}。",
+        "breakthrough_failure": "{character_name} 在{region_name}冲击境界受阻（{action_label}），修为受损。",
+        "sect_assessment": "{character_name} 在{region_name}参加宗门考核：{action_label}。",
+        "system_doubt": "{character_name} 在{region_name}对系统产生怀疑（{action_label}）。",
+        "last_ferry": "{character_name} 与{other_name}在{region_name}经历《最后一渡》：{action_label}（{outcome_label}）。",
+        "last_ferry_followup": "{character_name} 与{other_name}的渡口余波：{narrative_suffix}。",
+        "item_gifted": "{host_name} 收到来自玩家的{item_name}（信仰 -{faith_cost}），使用与否由宿主自行决定。",
+        "advice_given": "{host_name} 收到玩家建议：{advice_label}（{hint}）。",
+        "player_quest_offered": "玩家向{host_name}发布任务「{quest_title}」。",
+        "player_quest_accepted": "{host_name} 接受了玩家任务「{quest_title}」。",
+        "player_quest_refused": "{host_name} 拒绝了玩家任务「{quest_title}」：{reason}。",
+        "player_quest_completed": "{host_name} 完成了玩家任务「{quest_title}」，获得任务奖励（不产生额外信仰回流）。",
+        "player_quest_failed": "{host_name} 的玩家任务「{quest_title}」失败：{reason}。",
+        "player_quest_refunded": "玩家任务「{quest_title}」的预留奖励 {amount} 信仰已退回。",
+        "player_quest_cancelled": "玩家取消了任务「{quest_title}」。",
+        "host_request": "{host_name} 向系统发出请求：{request_text}。",
+        "life_event": "{character_name} 经历了{event_title}。",
+        "battle_result": "{winner_name} 与{loser_name}在{region_name}展开自主战斗：{outcome_label}（用时 {duration} 秒，战斗编号 {battle_id}）。",
+        "competition_simultaneous_discovery": "{actor_name} 与{other_name}在{region_name}同时发现机缘「{event_name}」，{action_label}。",
+        "competition_unique_treasure_contest": "{actor_name} 与{other_name}为唯一宝物展开争夺（{event_name}），{action_label}。",
+        "competition_secret_realm_competition": "{actor_name} 与{other_name}在{region_name}的秘境探索中相遇，{action_label}。",
+        "competition_system_quest_conflict": "{actor_name} 与{other_name}的系统任务目标发生冲突，{action_label}。",
+        "competition_sect_assessment_competition": "{actor_name} 与{other_name}在宗门考核中竞争，{action_label}。",
+        "competition_suspect_other_system": "{actor_name} 在{region_name}开始怀疑 {other_name} 也身负系统。",
+        "competition_suspect_system": "{actor_name} 在{region_name}开始怀疑 {other_name} 也身负系统。",
+        "competition_competitor_negotiation": "{actor_name} 与{other_name}在{region_name}就竞争关系展开谈判，{action_label}。",
+        "competition_temporary_cooperation": "{actor_name} 与{other_name}在{region_name}达成临时合作。",
+        "competition_reunion_revenge": "{actor_name} 与{other_name}多年后重逢，旧怨未消：{action_label}。",
+        "competition_opportunity_claimed": "{character_name} 在{region_name}取得机缘「{item_name}」。",
+        "competition_cooperation": "{actor_name} 与{other_name}在{region_name}达成合作。",
+        "competition_trade": "{actor_name} 与{other_name}在{region_name}完成竞争交易。",
+        "competition_negotiation": "{actor_name} 与{other_name}在{region_name}谈判分配机缘。",
+        "competition_abandon": "{actor_name} 在{region_name}将机缘让给{other_name}。",
+        "competition_threaten": "{actor_name} 在{region_name}向{other_name}施压（{outcome}）。",
+        "competition_flee": "{actor_name} 在{region_name}面对{other_name}选择暂避锋芒。",
+        "competition_fight": "{actor_name} 与{other_name}在{region_name}爆发战斗。",
+        "competitor_quest_completed": "{character_name} 完成了系统任务「{quest_title}」。",
+        "system_quest_completed": "{character_name} 完成了系统任务「{quest_title}」。",
+        "artifact_acquired": "神器「{artifact_name}」认主，{artifact_lore}",
+        "artifact_ruin_discovered": "旧神庭遗迹「{ruin_name}」的坐标在星图中浮现，等待宿主完成试炼。",
+        "heavenly_eye_ruin_completed": "旧神庭观测遗迹的星辉重新点亮，圣天眼在观测者面前缓缓睁开。",
+        "heavenly_mirror_ruin_completed": "两界星轨交汇之处，诸天镜的碎片重铸为一，三重世界倒影在镜中闪现。",
+        "corruption_stage_changed": "{world_name}的天魔污染进入「{stage_name}」阶段（污染值 {value}），{reason}。",
+        "corruption_source_sealed": "{actor_name}在{region_name}封印了{source_name}，世界污染下降 {reduction}。",
+        "corruption_purified": "{world_name}的污染被彻底净化，残留的魔气在灵脉中消散。",
+        "corruption_spread": "{region_name}被魔气侵蚀，污染向周围蔓延（+{amount}）。",
+        "corruption_auto_response": "{character_name}在{region_name}自主{response_label}。",
+        "corruption_character_eroded": "{character_name}受到{source_name}侵蚀，污染值升至 {value}（{stage_name}），仍保留原本的记忆与身份。",
+        "world_collapsed": "{world_name}的魔气突破临界，世界灵脉崩毁，世界最终沦陷。",
+        "world_evacuated": "{world_name}上的幸存者完成撤离，世界进入暂时封锁状态。",
+        "world_endings": "{world_name}迎来结局「{ending_name}」：{summary}。",
+        "host_corruption_warning": "{host_name}受到魔气侵蚀（污染值 {value}），系统发出危险提示：{warning}。",
+        "host_fallen": "{host_name}的污染达到临界，彻底堕魔，系统进入失控静默，人物记忆与系统绑定历史仍被保留。",
+        "host_purified": "{host_name}的魔气被净化，污染值降至 {value}，{host_name}记得自己曾被侵蚀的经历。",
+        "purification_quest": "{host_name}触发净化任务：需要将污染值降至安全范围（当前 {value}）。",
+        "story_master_shadow_started": "《师门魔影》拉开序幕：{character_name}的师父{master_name}在{region_name}失联。",
+        "story_master_shadow_node": "《师门魔影》第{act}幕：{title}——{detail}",
+        "story_master_shadow_outcome": "《师门魔影》结局「{outcome_name}」：{detail}",
+        "story_master_shadow_fallback": "{character_name}在{region_name}遭遇污染异常：{detail}。",
+        "competition_pollution_event": "{actor_name}与{other_name}围绕{event_name}展开互动：{action_label}（{outcome}）。",
+        "joint_resistance": "{actor_name}与{other_name}联手净化{region_name}的污染，双方关系显著改善。",
+        "ascension_eligible": "{character_name}已达{realm_name}圆满，具备飞升资格，潜在评级 {rank}。",
+        "corruption_combat_phase": "{actor_name}触发{phase_name}，魔气在战场上翻涌。",
+        "corruption_pollution_event": "{actor_name}与{other_name}因{event_name}产生冲突：{action_label}（{outcome}）。"
+      },
+      "template_traits": {
+        "archetype": "sect_tradition",
+        "conflict_focus": [
+          "宗门考核",
+          "师徒关系",
+          "秘境探索",
+          "修炼资源竞争"
+        ],
+        "region_rules": {
+          "sect_hall": "宗门考核与师徒传承",
+          "town": "城镇贸易与秩序",
+          "village": "村落民生",
+          "cultivation_area": "宗门灵脉修炼",
+          "secret_realm": "后山秘境探索"
+        },
+        "resource_profile": {
+          "spirit_stone": 1.0,
+          "spirit_herb": 1.2,
+          "cultivation_pill": 1.0
+        },
+        "faction_goals": {
+          "qingyun_sect": "维护宗门传承与考核秩序",
+          "town_guard": "维持清平镇治安",
+          "spirit_guild": "垄断丹药与灵草贸易"
+        },
+        "event_pool": [
+          "apprenticeship_opportunity",
+          "sect_assessment",
+          "secret_realm_opportunity",
+          "cultivation_fortune",
+          "resource_dispute"
+        ]
+      }
+    },
+    {
+      "template_id": "cangxuan_world",
+      "name": "苍玄界",
+      "stars": 1,
+      "description": "灵井遍布、多势力割据的修仙世界。苍玄盟、赤岩领主府与灵井商会围绕灵井与领地明争暗斗，联盟与背叛在此地司空见惯。",
+      "name_pool": {
+        "world_prefixes": [
+          "苍玄",
+          "玄渊",
+          "赤岩",
+          "黑水",
+          "万灵",
+          "裂风"
+        ],
+        "world_suffixes": [
+          "界",
+          "界",
+          "大陆"
+        ]
+      },
+      "cultivation_system": {
+        "name": "灵井修真",
+        "energy_name": "井灵之气",
+        "resource_name": "修为"
+      },
+      "realm_definitions": [
+        {
+          "id": "qi_refining",
+          "name": "炼气",
+          "required_progress": 100,
+          "description": "引气入体，初窥仙途。"
+        },
+        {
+          "id": "foundation",
+          "name": "筑基",
+          "required_progress": 180,
+          "description": "灵气筑基，寿元渐长。"
+        },
+        {
+          "id": "golden_core",
+          "name": "金丹",
+          "required_progress": 360,
+          "description": "气凝成丹，一方高手。"
+        },
+        {
+          "id": "nascent_soul",
+          "name": "元婴",
+          "required_progress": 720,
+          "description": "丹破婴生，神游天地。"
+        }
+      ],
+      "faction_templates": [
+        {
+          "faction_id": "cangxuan_league",
+          "name": "苍玄盟",
+          "type": "sect",
+          "description": "由多个小宗门组成的联盟，以灵井配额维持表面秩序。",
+          "home_region_id": "cangxuan_league",
+          "leader_title": "盟主",
+          "goals": [
+            "控制灵井配额并维持联盟主导"
+          ],
+          "goal_tags": [
+            "联盟",
+            "灵井"
+          ],
+          "strength_bias": 1.15
+        },
+        {
+          "faction_id": "red_rock_lord",
+          "name": "赤岩领主府",
+          "type": "government",
+          "description": "以武力占据赤岩领地的领主势力，觊觎更多灵井。",
+          "home_region_id": "red_rock_territory",
+          "leader_title": "领主",
+          "goals": [
+            "扩张赤岩领地与灵井控制"
+          ],
+          "goal_tags": [
+            "扩张",
+            "领地"
+          ],
+          "strength_bias": 1.0
+        },
+        {
+          "faction_id": "well_merchant_guild",
+          "name": "灵井商会",
+          "type": "guild",
+          "description": "经营灵井配给与灵石的商会，善于在势力间周旋。",
+          "home_region_id": "spirit_well_city",
+          "leader_title": "会长",
+          "goals": [
+            "垄断灵井贸易与情报"
+          ],
+          "goal_tags": [
+            "贸易",
+            "情报"
+          ],
+          "strength_bias": 0.9
+        }
+      ],
+      "region_templates": [
+        {
+          "region_id": "cangxuan_league",
+          "name": "苍玄盟坛",
+          "type": "sect",
+          "description": "各宗长老议事之所，灵井配额在此分配。",
+          "position": {
+            "x": 1,
+            "y": 1
+          },
+          "connections": [
+            "spirit_well_city",
+            "blackwater_crossing"
+          ],
+          "supports_checkin": true,
+          "cultivation_bonus": 0.2,
+          "corruption_risk": 0.12,
+          "rule": "联盟议事与灵井配额",
+          "resource_weights": {
+            "spirit_stone": 1.4,
+            "spirit_herb": 1.0
+          },
+          "faction_control": [
+            "cangxuan_league"
+          ]
+        },
+        {
+          "region_id": "spirit_well_city",
+          "name": "灵井城",
+          "type": "town",
+          "description": "围绕古灵井建起的城池，商旅与探子云集。",
+          "position": {
+            "x": 3,
+            "y": 1
+          },
+          "connections": [
+            "cangxuan_league",
+            "red_rock_territory",
+            "myriad_well_plain"
+          ],
+          "supports_checkin": true,
+          "cultivation_bonus": 0.15,
+          "corruption_risk": 0.08,
+          "rule": "灵井交易与势力渗透",
+          "resource_weights": {
+            "spirit_stone": 1.8,
+            "spirit_herb": 0.9
+          },
+          "spirit_well": true,
+          "faction_control": [
+            "well_merchant_guild"
+          ]
+        },
+        {
+          "region_id": "red_rock_territory",
+          "name": "赤岩领地",
+          "type": "cultivation_area",
+          "description": "赤色岩脉富含灵矿，领主府重兵把守，冲突不断。",
+          "position": {
+            "x": 0,
+            "y": 3
+          },
+          "connections": [
+            "spirit_well_city",
+            "myriad_well_plain"
+          ],
+          "supports_checkin": false,
+          "cultivation_bonus": 0.35,
+          "corruption_risk": 0.18,
+          "rule": "领地争夺与资源掠夺",
+          "resource_weights": {
+            "spirit_stone": 2.0,
+            "spirit_herb": 0.7
+          },
+          "faction_control": [
+            "red_rock_lord"
+          ]
+        },
+        {
+          "region_id": "blackwater_crossing",
+          "name": "黑水渡",
+          "type": "town",
+          "description": "黑水河上的渡口，各方在此做交易也做交易之外的交易。",
+          "position": {
+            "x": 4,
+            "y": 3
+          },
+          "connections": [
+            "cangxuan_league",
+            "myriad_well_plain"
+          ],
+          "supports_checkin": true,
+          "cultivation_bonus": 0.05,
+          "corruption_risk": 0.12,
+          "rule": "渡口贸易与临时同盟",
+          "resource_weights": {
+            "spirit_stone": 1.2,
+            "spirit_herb": 1.1
+          }
+        },
+        {
+          "region_id": "myriad_well_plain",
+          "name": "万灵井原",
+          "type": "secret_realm",
+          "description": "灵井密集的秘境原野，每一次井潮都引来势力争夺。",
+          "position": {
+            "x": 2,
+            "y": 4
+          },
+          "connections": [
+            "spirit_well_city",
+            "red_rock_territory",
+            "blackwater_crossing"
+          ],
+          "supports_checkin": false,
+          "cultivation_bonus": 0.6,
+          "corruption_risk": 0.28,
+          "rule": "万灵井原秘境争夺",
+          "resource_weights": {
+            "spirit_stone": 1.6,
+            "spirit_herb": 1.6,
+            "cultivation_pill": 1.1
+          },
+          "spirit_well": true
+        }
+      ],
+      "character_templates": {
+        "surnames": [
+          "林",
+          "苏",
+          "叶",
+          "秦",
+          "顾",
+          "沈",
+          "陆",
+          "白",
+          "楚",
+          "江",
+          "柳",
+          "萧",
+          "温",
+          "许"
+        ],
+        "given_names": [
+          "清羽",
+          "明远",
+          "若雪",
+          "子墨",
+          "青云",
+          "惊鸿",
+          "长风",
+          "灵儿",
+          "逸尘",
+          "星河",
+          "晚晴",
+          "松",
+          "砚",
+          "听雨",
+          "知行",
+          "九歌",
+          "寒烟",
+          "问天",
+          "疏影",
+          "怀瑾"
+        ],
+        "personalities": [
+          "勤勉",
+          "谨慎",
+          "友善",
+          "孤僻",
+          "好奇",
+          "坚韧"
+        ],
+        "talents": [
+          {
+            "id": "spirit_root",
+            "name": "天灵根",
+            "description": "修炼速度提升 20%",
+            "cultivation_multiplier": 1.2
+          },
+          {
+            "id": "sword_bone",
+            "name": "剑骨",
+            "description": "修炼速度提升 15%",
+            "cultivation_multiplier": 1.15
+          },
+          {
+            "id": "earth_root",
+            "name": "地灵根",
+            "description": "修炼速度提升 10%",
+            "cultivation_multiplier": 1.1
+          },
+          {
+            "id": "ordinary",
+            "name": "凡骨",
+            "description": "修炼速度普通",
+            "cultivation_multiplier": 1.0
+          }
+        ],
+        "personal_goal_pool": [
+          "夺取一口属于自己的灵井",
+          "在势力交易中谋取最大利益",
+          "促成两个敌对势力的联盟",
+          "在领地争夺中晋升",
+          "揭露竞争宿主的真正目的",
+          "守护灵井城的秩序"
+        ],
+        "age_min": 16,
+        "age_max": 42,
+        "character_count": 20,
+        "candidate_count": 3,
+        "faction_weights": [
+          {
+            "faction_id": "cangxuan_league",
+            "weight": 6
+          },
+          {
+            "faction_id": "red_rock_lord",
+            "weight": 5
+          },
+          {
+            "faction_id": "well_merchant_guild",
+            "weight": 5
+          },
+          {
+            "faction_id": "",
+            "weight": 4
+          }
+        ]
+      },
+      "resource_definitions": {
+        "spirit_stone": {
+          "name": "灵石",
+          "description": "修真界通用货币。",
+          "starts_with_range": [
+            0,
+            3
+          ]
+        },
+        "cultivation_pill": {
+          "name": "聚气丹",
+          "description": "使用后增加 25 点修为。",
+          "starts_with_range": [
+            0,
+            1
+          ],
+          "use_cultivation_gain": 25
+        },
+        "spirit_herb": {
+          "name": "灵草",
+          "description": "常见灵药，可用于炼丹或交易。",
+          "starts_with_range": [
+            0,
+            2
+          ]
+        },
+        "healing_pill": {
+          "name": "疗伤丹",
+          "description": "使用后恢复 40 点健康。",
+          "starts_with_range": [
+            0,
+            0
+          ],
+          "use_health_gain": 40
+        },
+        "ferry_seal": {
+          "name": "渡印",
+          "description": "《最后一渡》中渡口机缘凝结的印记。",
+          "starts_with_range": [
+            0,
+            0
+          ],
+          "use_cultivation_gain": 30
+        }
+      },
+      "event_templates": {
+        "world_discovered": "{world_name} 的星图在主神殿的观测中显现，{stars} 星世界等待探索。",
+        "world_connected": "诸天投射门的光芒落在{world_name}上空，世界连接正式建立。",
+        "system_researched": "系统研究院完成了「{system_name}」的研发，{affix_count} 条词条已铭刻。",
+        "system_bound": "{host_name} 与「{system_name}」完成绑定，命运的轨迹开始偏移。",
+        "host_checkin": "{host_name} 在{region_name}完成签到，获得修为 +{cultivation_reward}。",
+        "special_checkin": "{host_name} 触发了特别签到，额外获得修为 +{cultivation_reward}。",
+        "host_cultivation": "{host_name} 在{region_name}静心修炼，修为 +{gain}。",
+        "host_rest": "{host_name} 在{region_name}调息休整，恢复精神。",
+        "host_use_item": "{host_name} 使用了{item_name}，修为 +{gain}。",
+        "host_move": "{host_name} 从{from_region}前往{to_region}。",
+        "realm_breakthrough": "{host_name} 冲关成功，境界突破至{realm_name}！",
+        "character_meeting": "{host_name} 与{other_name}在{region_name}相遇，彼此留下印象。",
+        "quest_completed": "{host_name} 完成了任务「{quest_name}」，主世界获得 {faith_reward} 点信仰回流。",
+        "faith_return": "来自{world_name}的信仰回流 +{faith_amount}，主世界信仰增长。",
+        "npc_cultivation": "{character_name} 在{region_name}自行修炼，修为 +{gain}。",
+        "npc_rest": "{character_name} 在{region_name}调息，健康恢复至 {health}。",
+        "npc_use_item": "{character_name} 使用了{item_name}。",
+        "npc_move": "{character_name} 从{from_region}前往{to_region}。",
+        "npc_explore": "{character_name} 在{region_name}探索，有所收获。",
+        "npc_social": "{character_name} 与{other_name}在{region_name}{interaction_label}。",
+        "npc_trade": "{character_name} 与{other_name}在{region_name}完成了一次交易。",
+        "npc_consult": "{character_name} 向{other_name}请教修行心得。",
+        "npc_work": "{character_name} 为{faction_name}完成委托，贡献 +{contribution}。",
+        "npc_goal": "{character_name} 为目标「{goal_text}」付诸行动。",
+        "character_work": "{character_name} 在{faction_name}中行事，贡献 +{contribution}。",
+        "life_stage_changed": "{character_name} 步入{life_stage}，年届 {age} 岁。",
+        "natural_death": "{character_name} 于{region_name}寿元耗尽，享年 {age} 岁，走完一生。",
+        "character_death": "{character_name} 于{region_name}{cause}，享年 {age} 岁。",
+        "faction_recruited": "{character_name} 加入{faction_name}。",
+        "faction_left": "{character_name} 离开{faction_name}：{reason}。",
+        "faction_task_completed": "{character_name} 完成{faction_name}的委托，贡献 +{contribution}。",
+        "faction_promotion": "{character_name} 在{faction_name}中晋升为{status}。",
+        "faction_resource_granted": "{faction_name}向{character_name}发放了修炼资源。",
+        "faction_trade": "{faction_a}与{faction_b}完成交易：{resource_name} ×{amount}。",
+        "faction_succession": "{faction_name}首领{old_leader}离世，{new_leader}继任。",
+        "personal_goal_completed": "{character_name} 完成了个人目标「{goal_text}」。",
+        "apprenticeship": "{character_name} 拜{master_name}为师，在{region_name}立下师徒名分。",
+        "encounter_same_sect": "{character_name} 在{region_name}偶遇同门{other_name}，两人攀谈起来。",
+        "cultivation_fortune": "{character_name} 在{region_name}感应到灵气汇聚，获得一份修炼机缘（修为 +{gain}）。",
+        "noticed_by_elder": "{character_name} 在{region_name}得到长老{other_name}赏识，获赠指点（声望 +6）。",
+        "apprenticeship_opportunity": "{character_name} 在{region_name}向{other_name}请教，得到一次拜师机会（{action_label}）。",
+        "peer_request": "{other_name} 在{region_name}向{character_name}求助，{action_label}。",
+        "resource_dispute": "{character_name} 与{other_name}在{region_name}因资源分配发生{action_label}。",
+        "friendship_deterioration": "{character_name} 与好友{other_name}在{region_name}关系出现波折：{action_label}。",
+        "master_injured": "{master_name} 在{region_name}重伤垂危，{character_name} 作出抉择：{action_label}。",
+        "secret_realm_opportunity": "{character_name} 在{region_name}发现秘境入口，选择{action_label}。",
+        "breakthrough_failure": "{character_name} 在{region_name}冲击境界受阻（{action_label}），修为受损。",
+        "sect_assessment": "{character_name} 在{region_name}参加宗门考核：{action_label}。",
+        "system_doubt": "{character_name} 在{region_name}对系统产生怀疑（{action_label}）。",
+        "last_ferry": "{character_name} 与{other_name}在{region_name}经历《最后一渡》：{action_label}（{outcome_label}）。",
+        "last_ferry_followup": "{character_name} 与{other_name}的渡口余波：{narrative_suffix}。",
+        "item_gifted": "{host_name} 收到来自玩家的{item_name}（信仰 -{faith_cost}），使用与否由宿主自行决定。",
+        "advice_given": "{host_name} 收到玩家建议：{advice_label}（{hint}）。",
+        "player_quest_offered": "玩家向{host_name}发布任务「{quest_title}」。",
+        "player_quest_accepted": "{host_name} 接受了玩家任务「{quest_title}」。",
+        "player_quest_refused": "{host_name} 拒绝了玩家任务「{quest_title}」：{reason}。",
+        "player_quest_completed": "{host_name} 完成了玩家任务「{quest_title}」，获得任务奖励（不产生额外信仰回流）。",
+        "player_quest_failed": "{host_name} 的玩家任务「{quest_title}」失败：{reason}。",
+        "player_quest_refunded": "玩家任务「{quest_title}」的预留奖励 {amount} 信仰已退回。",
+        "player_quest_cancelled": "玩家取消了任务「{quest_title}」。",
+        "host_request": "{host_name} 向系统发出请求：{request_text}。",
+        "life_event": "{character_name} 经历了{event_title}。",
+        "battle_result": "{winner_name} 与{loser_name}在{region_name}展开自主战斗：{outcome_label}（用时 {duration} 秒，战斗编号 {battle_id}）。",
+        "competition_simultaneous_discovery": "{actor_name} 与{other_name}在{region_name}同时发现机缘「{event_name}」，{action_label}。",
+        "competition_unique_treasure_contest": "{actor_name} 与{other_name}为唯一宝物展开争夺（{event_name}），{action_label}。",
+        "competition_secret_realm_competition": "{actor_name} 与{other_name}在{region_name}的秘境探索中相遇，{action_label}。",
+        "competition_system_quest_conflict": "{actor_name} 与{other_name}的系统任务目标发生冲突，{action_label}。",
+        "competition_sect_assessment_competition": "{actor_name} 与{other_name}在宗门考核中竞争，{action_label}。",
+        "competition_suspect_other_system": "{actor_name} 在{region_name}开始怀疑 {other_name} 也身负系统。",
+        "competition_suspect_system": "{actor_name} 在{region_name}开始怀疑 {other_name} 也身负系统。",
+        "competition_competitor_negotiation": "{actor_name} 与{other_name}在{region_name}就竞争关系展开谈判，{action_label}。",
+        "competition_temporary_cooperation": "{actor_name} 与{other_name}在{region_name}达成临时合作。",
+        "competition_reunion_revenge": "{actor_name} 与{other_name}多年后重逢，旧怨未消：{action_label}。",
+        "competition_opportunity_claimed": "{character_name} 在{region_name}取得机缘「{item_name}」。",
+        "competition_cooperation": "{actor_name} 与{other_name}在{region_name}达成合作。",
+        "competition_trade": "{actor_name} 与{other_name}在{region_name}完成竞争交易。",
+        "competition_negotiation": "{actor_name} 与{other_name}在{region_name}谈判分配机缘。",
+        "competition_abandon": "{actor_name} 在{region_name}将机缘让给{other_name}。",
+        "competition_threaten": "{actor_name} 在{region_name}向{other_name}施压（{outcome}）。",
+        "competition_flee": "{actor_name} 在{region_name}面对{other_name}选择暂避锋芒。",
+        "competition_fight": "{actor_name} 与{other_name}在{region_name}爆发战斗。",
+        "competitor_quest_completed": "{character_name} 完成了系统任务「{quest_title}」。",
+        "system_quest_completed": "{character_name} 完成了系统任务「{quest_title}」。",
+        "artifact_acquired": "神器「{artifact_name}」认主，{artifact_lore}",
+        "artifact_ruin_discovered": "旧神庭遗迹「{ruin_name}」的坐标在星图中浮现，等待宿主完成试炼。",
+        "heavenly_eye_ruin_completed": "旧神庭观测遗迹的星辉重新点亮，圣天眼在观测者面前缓缓睁开。",
+        "heavenly_mirror_ruin_completed": "两界星轨交汇之处，诸天镜的碎片重铸为一，三重世界倒影在镜中闪现。",
+        "corruption_stage_changed": "{world_name}的天魔污染进入「{stage_name}」阶段（污染值 {value}），{reason}。",
+        "corruption_source_sealed": "{actor_name}在{region_name}封印了{source_name}，世界污染下降 {reduction}。",
+        "corruption_purified": "{world_name}的污染被彻底净化，残留的魔气在灵脉中消散。",
+        "corruption_spread": "{region_name}被魔气侵蚀，污染向周围蔓延（+{amount}）。",
+        "corruption_auto_response": "{character_name}在{region_name}自主{response_label}。",
+        "corruption_character_eroded": "{character_name}受到{source_name}侵蚀，污染值升至 {value}（{stage_name}），仍保留原本的记忆与身份。",
+        "world_collapsed": "{world_name}的魔气突破临界，世界灵脉崩毁，世界最终沦陷。",
+        "world_evacuated": "{world_name}上的幸存者完成撤离，世界进入暂时封锁状态。",
+        "world_endings": "{world_name}迎来结局「{ending_name}」：{summary}。",
+        "host_corruption_warning": "{host_name}受到魔气侵蚀（污染值 {value}），系统发出危险提示：{warning}。",
+        "host_fallen": "{host_name}的污染达到临界，彻底堕魔，系统进入失控静默，人物记忆与系统绑定历史仍被保留。",
+        "host_purified": "{host_name}的魔气被净化，污染值降至 {value}，{host_name}记得自己曾被侵蚀的经历。",
+        "purification_quest": "{host_name}触发净化任务：需要将污染值降至安全范围（当前 {value}）。",
+        "story_master_shadow_started": "《师门魔影》拉开序幕：{character_name}的师父{master_name}在{region_name}失联。",
+        "story_master_shadow_node": "《师门魔影》第{act}幕：{title}——{detail}",
+        "story_master_shadow_outcome": "《师门魔影》结局「{outcome_name}」：{detail}",
+        "story_master_shadow_fallback": "{character_name}在{region_name}遭遇污染异常：{detail}。",
+        "competition_pollution_event": "{actor_name}与{other_name}围绕{event_name}展开互动：{action_label}（{outcome}）。",
+        "joint_resistance": "{actor_name}与{other_name}联手净化{region_name}的污染，双方关系显著改善。",
+        "ascension_eligible": "{character_name}已达{realm_name}圆满，具备飞升资格，潜在评级 {rank}。",
+        "corruption_combat_phase": "{actor_name}触发{phase_name}，魔气在战场上翻涌。",
+        "corruption_pollution_event": "{actor_name}与{other_name}因{event_name}产生冲突：{action_label}（{outcome}）。"
+      },
+      "template_traits": {
+        "archetype": "multi_faction",
+        "conflict_focus": [
+          "势力交易",
+          "资源争夺",
+          "竞争宿主",
+          "联盟与背叛"
+        ],
+        "region_rules": {
+          "cangxuan_league": "联盟议事与灵井配额",
+          "spirit_well_city": "灵井交易与势力渗透",
+          "red_rock_territory": "领地争夺与资源掠夺",
+          "blackwater_crossing": "渡口贸易与临时同盟",
+          "myriad_well_plain": "万灵井原秘境争夺"
+        },
+        "resource_profile": {
+          "spirit_stone": 1.5,
+          "spirit_herb": 1.0,
+          "cultivation_pill": 0.8
+        },
+        "faction_goals": {
+          "cangxuan_league": "控制灵井配额并维持联盟主导",
+          "red_rock_lord": "扩张赤岩领地与灵井控制",
+          "well_merchant_guild": "垄断灵井贸易与情报"
+        },
+        "event_pool": [
+          "faction_trade",
+          "resource_dispute",
+          "competition_negotiation",
+          "competition_temporary_cooperation",
+          "competition_unique_treasure_contest",
+          "competition_betrayal_in_crisis"
+        ]
+      }
+    },
+    {
+      "template_id": "chiyuan_world",
+      "name": "赤渊界",
+      "stars": 1,
+      "description": "大地遍布裂隙与魔气侵蚀的修仙世界。守灯人以灯塔镇压裂隙，灰烬镇与裂隙守望军在危险边缘求生，污染与净化在此反复拉锯。",
+      "name_pool": {
+        "world_prefixes": [
+          "赤渊",
+          "烬海",
+          "幽裂",
+          "灰烬",
+          "守灯",
+          "魔渊"
+        ],
+        "world_suffixes": [
+          "界",
+          "界",
+          "大陆"
+        ]
+      },
+      "cultivation_system": {
+        "name": "灯焰修真",
+        "energy_name": "灯火灵气",
+        "resource_name": "修为"
+      },
+      "realm_definitions": [
+        {
+          "id": "qi_refining",
+          "name": "炼气",
+          "required_progress": 100,
+          "description": "引气入体，初窥仙途。"
+        },
+        {
+          "id": "foundation",
+          "name": "筑基",
+          "required_progress": 180,
+          "description": "灵气筑基，寿元渐长。"
+        },
+        {
+          "id": "golden_core",
+          "name": "金丹",
+          "required_progress": 360,
+          "description": "气凝成丹，一方高手。"
+        },
+        {
+          "id": "nascent_soul",
+          "name": "元婴",
+          "required_progress": 720,
+          "description": "丹破婴生，神游天地。"
+        }
+      ],
+      "faction_templates": [
+        {
+          "faction_id": "lighthouse_order",
+          "name": "守灯人",
+          "type": "sect",
+          "description": "世世代代守护灯塔、以灯焰压制裂隙的苦修者。",
+          "home_region_id": "lighthouse_keep",
+          "leader_title": "掌灯人",
+          "goals": [
+            "守护灯塔并镇压赤渊裂隙"
+          ],
+          "goal_tags": [
+            "守护",
+            "净化"
+          ],
+          "strength_bias": 1.1
+        },
+        {
+          "faction_id": "ash_council",
+          "name": "灰烬镇议事会",
+          "type": "government",
+          "description": "由幸存者推举的议事会，负责避难与物资分配。",
+          "home_region_id": "ash_town",
+          "leader_title": "议长",
+          "goals": [
+            "维持灰烬镇避难秩序"
+          ],
+          "goal_tags": [
+            "民生",
+            "避难"
+          ],
+          "strength_bias": 0.9
+        },
+        {
+          "faction_id": "rift_wardens",
+          "name": "裂隙守望军",
+          "type": "guild",
+          "description": "巡行于裂隙边缘的武装，专门讨伐污染强者。",
+          "home_region_id": "lighthouse_keep",
+          "leader_title": "守望统领",
+          "goals": [
+            "巡逻裂隙并讨伐污染强者"
+          ],
+          "goal_tags": [
+            "讨伐",
+            "守望"
+          ],
+          "strength_bias": 1.0
+        }
+      ],
+      "region_templates": [
+        {
+          "region_id": "lighthouse_keep",
+          "name": "守灯塔",
+          "type": "sect",
+          "description": "高耸的灯塔以灵焰照彻夜空，压制着地下裂隙。",
+          "position": {
+            "x": 1,
+            "y": 1
+          },
+          "connections": [
+            "ash_town",
+            "blight_valley"
+          ],
+          "supports_checkin": true,
+          "cultivation_bonus": 0.2,
+          "corruption_risk": 0.15,
+          "rule": "灯塔守护与封印镇压",
+          "resource_weights": {
+            "purification_crystal": 1.6,
+            "spirit_stone": 1.0
+          },
+          "lighthouse": true,
+          "faction_control": [
+            "lighthouse_order",
+            "rift_wardens"
+          ]
+        },
+        {
+          "region_id": "ash_town",
+          "name": "灰烬镇",
+          "type": "town",
+          "description": "火山灰覆盖的避难城镇，物资紧缺但人心未散。",
+          "position": {
+            "x": 3,
+            "y": 1
+          },
+          "connections": [
+            "lighthouse_keep",
+            "chiyuan_rift"
+          ],
+          "supports_checkin": true,
+          "cultivation_bonus": 0.08,
+          "corruption_risk": 0.22,
+          "rule": "避难与物资分配",
+          "resource_weights": {
+            "spirit_stone": 1.0,
+            "spirit_herb": 1.0
+          },
+          "faction_control": [
+            "ash_council"
+          ]
+        },
+        {
+          "region_id": "chiyuan_rift",
+          "name": "赤渊裂隙",
+          "type": "secret_realm",
+          "description": "大地裂开的赤红渊口，魔气如潮水般涌出。",
+          "position": {
+            "x": 2,
+            "y": 4
+          },
+          "connections": [
+            "ash_town",
+            "blight_valley"
+          ],
+          "supports_checkin": false,
+          "cultivation_bonus": 0.7,
+          "corruption_risk": 0.95,
+          "rule": "裂隙污染源危险探索",
+          "resource_weights": {
+            "purification_crystal": 1.2,
+            "spirit_stone": 1.4
+          },
+          "corruption_hotspot": true
+        },
+        {
+          "region_id": "blight_valley",
+          "name": "污染谷地",
+          "type": "cultivation_area",
+          "description": "被魔气浸染的谷地，既孕育异变灵草，也潜伏魔化生灵。",
+          "position": {
+            "x": 0,
+            "y": 3
+          },
+          "connections": [
+            "lighthouse_keep",
+            "chiyuan_rift",
+            "ember_vein"
+          ],
+          "supports_checkin": false,
+          "cultivation_bonus": 0.25,
+          "corruption_risk": 0.68,
+          "rule": "区域净化与魔化试炼",
+          "resource_weights": {
+            "purification_crystal": 1.4,
+            "spirit_herb": 1.3
+          },
+          "corruption_hotspot": true
+        },
+        {
+          "region_id": "ember_vein",
+          "name": "地火矿脉",
+          "type": "cultivation_area",
+          "description": "地火奔涌的矿脉，出产灵石也偶尔喷发魔焰。",
+          "position": {
+            "x": 4,
+            "y": 3
+          },
+          "connections": [
+            "ash_town",
+            "blight_valley"
+          ],
+          "supports_checkin": false,
+          "cultivation_bonus": 0.45,
+          "corruption_risk": 0.3,
+          "rule": "地火矿脉高危采集",
+          "resource_weights": {
+            "spirit_stone": 1.8,
+            "cultivation_pill": 1.2
+          }
+        }
+      ],
+      "character_templates": {
+        "surnames": [
+          "林",
+          "苏",
+          "叶",
+          "秦",
+          "顾",
+          "沈",
+          "陆",
+          "白",
+          "楚",
+          "江",
+          "柳",
+          "萧",
+          "温",
+          "许"
+        ],
+        "given_names": [
+          "清羽",
+          "明远",
+          "若雪",
+          "子墨",
+          "青云",
+          "惊鸿",
+          "长风",
+          "灵儿",
+          "逸尘",
+          "星河",
+          "晚晴",
+          "松",
+          "砚",
+          "听雨",
+          "知行",
+          "九歌",
+          "寒烟",
+          "问天",
+          "疏影",
+          "怀瑾"
+        ],
+        "personalities": [
+          "勤勉",
+          "谨慎",
+          "友善",
+          "孤僻",
+          "好奇",
+          "坚韧"
+        ],
+        "talents": [
+          {
+            "id": "spirit_root",
+            "name": "天灵根",
+            "description": "修炼速度提升 20%",
+            "cultivation_multiplier": 1.2
+          },
+          {
+            "id": "sword_bone",
+            "name": "剑骨",
+            "description": "修炼速度提升 15%",
+            "cultivation_multiplier": 1.15
+          },
+          {
+            "id": "earth_root",
+            "name": "地灵根",
+            "description": "修炼速度提升 10%",
+            "cultivation_multiplier": 1.1
+          },
+          {
+            "id": "ordinary",
+            "name": "凡骨",
+            "description": "修炼速度普通",
+            "cultivation_multiplier": 1.0
+          }
+        ],
+        "personal_goal_pool": [
+          "守护灯塔不灭",
+          "净化被污染的故土",
+          "讨伐盘踞裂隙的污染强者",
+          "带领幸存者寻找安全之地",
+          "寻找净化灵晶的来源",
+          "在魔气中守住本心"
+        ],
+        "age_min": 16,
+        "age_max": 42,
+        "character_count": 20,
+        "candidate_count": 3,
+        "faction_weights": [
+          {
+            "faction_id": "lighthouse_order",
+            "weight": 6
+          },
+          {
+            "faction_id": "ash_council",
+            "weight": 5
+          },
+          {
+            "faction_id": "rift_wardens",
+            "weight": 5
+          },
+          {
+            "faction_id": "",
+            "weight": 4
+          }
+        ]
+      },
+      "resource_definitions": {
+        "spirit_stone": {
+          "name": "灵石",
+          "description": "修真界通用货币。",
+          "starts_with_range": [
+            0,
+            3
+          ]
+        },
+        "cultivation_pill": {
+          "name": "聚气丹",
+          "description": "使用后增加 25 点修为。",
+          "starts_with_range": [
+            0,
+            1
+          ],
+          "use_cultivation_gain": 25
+        },
+        "spirit_herb": {
+          "name": "灵草",
+          "description": "常见灵药，可用于炼丹或交易。",
+          "starts_with_range": [
+            0,
+            2
+          ]
+        },
+        "healing_pill": {
+          "name": "疗伤丹",
+          "description": "使用后恢复 40 点健康。",
+          "starts_with_range": [
+            0,
+            0
+          ],
+          "use_health_gain": 40
+        },
+        "ferry_seal": {
+          "name": "渡印",
+          "description": "《最后一渡》中渡口机缘凝结的印记。",
+          "starts_with_range": [
+            0,
+            0
+          ],
+          "use_cultivation_gain": 30
+        }
+      },
+      "event_templates": {
+        "world_discovered": "{world_name} 的星图在主神殿的观测中显现，{stars} 星世界等待探索。",
+        "world_connected": "诸天投射门的光芒落在{world_name}上空，世界连接正式建立。",
+        "system_researched": "系统研究院完成了「{system_name}」的研发，{affix_count} 条词条已铭刻。",
+        "system_bound": "{host_name} 与「{system_name}」完成绑定，命运的轨迹开始偏移。",
+        "host_checkin": "{host_name} 在{region_name}完成签到，获得修为 +{cultivation_reward}。",
+        "special_checkin": "{host_name} 触发了特别签到，额外获得修为 +{cultivation_reward}。",
+        "host_cultivation": "{host_name} 在{region_name}静心修炼，修为 +{gain}。",
+        "host_rest": "{host_name} 在{region_name}调息休整，恢复精神。",
+        "host_use_item": "{host_name} 使用了{item_name}，修为 +{gain}。",
+        "host_move": "{host_name} 从{from_region}前往{to_region}。",
+        "realm_breakthrough": "{host_name} 冲关成功，境界突破至{realm_name}！",
+        "character_meeting": "{host_name} 与{other_name}在{region_name}相遇，彼此留下印象。",
+        "quest_completed": "{host_name} 完成了任务「{quest_name}」，主世界获得 {faith_reward} 点信仰回流。",
+        "faith_return": "来自{world_name}的信仰回流 +{faith_amount}，主世界信仰增长。",
+        "npc_cultivation": "{character_name} 在{region_name}自行修炼，修为 +{gain}。",
+        "npc_rest": "{character_name} 在{region_name}调息，健康恢复至 {health}。",
+        "npc_use_item": "{character_name} 使用了{item_name}。",
+        "npc_move": "{character_name} 从{from_region}前往{to_region}。",
+        "npc_explore": "{character_name} 在{region_name}探索，有所收获。",
+        "npc_social": "{character_name} 与{other_name}在{region_name}{interaction_label}。",
+        "npc_trade": "{character_name} 与{other_name}在{region_name}完成了一次交易。",
+        "npc_consult": "{character_name} 向{other_name}请教修行心得。",
+        "npc_work": "{character_name} 为{faction_name}完成委托，贡献 +{contribution}。",
+        "npc_goal": "{character_name} 为目标「{goal_text}」付诸行动。",
+        "character_work": "{character_name} 在{faction_name}中行事，贡献 +{contribution}。",
+        "life_stage_changed": "{character_name} 步入{life_stage}，年届 {age} 岁。",
+        "natural_death": "{character_name} 于{region_name}寿元耗尽，享年 {age} 岁，走完一生。",
+        "character_death": "{character_name} 于{region_name}{cause}，享年 {age} 岁。",
+        "faction_recruited": "{character_name} 加入{faction_name}。",
+        "faction_left": "{character_name} 离开{faction_name}：{reason}。",
+        "faction_task_completed": "{character_name} 完成{faction_name}的委托，贡献 +{contribution}。",
+        "faction_promotion": "{character_name} 在{faction_name}中晋升为{status}。",
+        "faction_resource_granted": "{faction_name}向{character_name}发放了修炼资源。",
+        "faction_trade": "{faction_a}与{faction_b}完成交易：{resource_name} ×{amount}。",
+        "faction_succession": "{faction_name}首领{old_leader}离世，{new_leader}继任。",
+        "personal_goal_completed": "{character_name} 完成了个人目标「{goal_text}」。",
+        "apprenticeship": "{character_name} 拜{master_name}为师，在{region_name}立下师徒名分。",
+        "encounter_same_sect": "{character_name} 在{region_name}偶遇同门{other_name}，两人攀谈起来。",
+        "cultivation_fortune": "{character_name} 在{region_name}感应到灵气汇聚，获得一份修炼机缘（修为 +{gain}）。",
+        "noticed_by_elder": "{character_name} 在{region_name}得到长老{other_name}赏识，获赠指点（声望 +6）。",
+        "apprenticeship_opportunity": "{character_name} 在{region_name}向{other_name}请教，得到一次拜师机会（{action_label}）。",
+        "peer_request": "{other_name} 在{region_name}向{character_name}求助，{action_label}。",
+        "resource_dispute": "{character_name} 与{other_name}在{region_name}因资源分配发生{action_label}。",
+        "friendship_deterioration": "{character_name} 与好友{other_name}在{region_name}关系出现波折：{action_label}。",
+        "master_injured": "{master_name} 在{region_name}重伤垂危，{character_name} 作出抉择：{action_label}。",
+        "secret_realm_opportunity": "{character_name} 在{region_name}发现秘境入口，选择{action_label}。",
+        "breakthrough_failure": "{character_name} 在{region_name}冲击境界受阻（{action_label}），修为受损。",
+        "sect_assessment": "{character_name} 在{region_name}参加宗门考核：{action_label}。",
+        "system_doubt": "{character_name} 在{region_name}对系统产生怀疑（{action_label}）。",
+        "last_ferry": "{character_name} 与{other_name}在{region_name}经历《最后一渡》：{action_label}（{outcome_label}）。",
+        "last_ferry_followup": "{character_name} 与{other_name}的渡口余波：{narrative_suffix}。",
+        "item_gifted": "{host_name} 收到来自玩家的{item_name}（信仰 -{faith_cost}），使用与否由宿主自行决定。",
+        "advice_given": "{host_name} 收到玩家建议：{advice_label}（{hint}）。",
+        "player_quest_offered": "玩家向{host_name}发布任务「{quest_title}」。",
+        "player_quest_accepted": "{host_name} 接受了玩家任务「{quest_title}」。",
+        "player_quest_refused": "{host_name} 拒绝了玩家任务「{quest_title}」：{reason}。",
+        "player_quest_completed": "{host_name} 完成了玩家任务「{quest_title}」，获得任务奖励（不产生额外信仰回流）。",
+        "player_quest_failed": "{host_name} 的玩家任务「{quest_title}」失败：{reason}。",
+        "player_quest_refunded": "玩家任务「{quest_title}」的预留奖励 {amount} 信仰已退回。",
+        "player_quest_cancelled": "玩家取消了任务「{quest_title}」。",
+        "host_request": "{host_name} 向系统发出请求：{request_text}。",
+        "life_event": "{character_name} 经历了{event_title}。",
+        "battle_result": "{winner_name} 与{loser_name}在{region_name}展开自主战斗：{outcome_label}（用时 {duration} 秒，战斗编号 {battle_id}）。",
+        "competition_simultaneous_discovery": "{actor_name} 与{other_name}在{region_name}同时发现机缘「{event_name}」，{action_label}。",
+        "competition_unique_treasure_contest": "{actor_name} 与{other_name}为唯一宝物展开争夺（{event_name}），{action_label}。",
+        "competition_secret_realm_competition": "{actor_name} 与{other_name}在{region_name}的秘境探索中相遇，{action_label}。",
+        "competition_system_quest_conflict": "{actor_name} 与{other_name}的系统任务目标发生冲突，{action_label}。",
+        "competition_sect_assessment_competition": "{actor_name} 与{other_name}在宗门考核中竞争，{action_label}。",
+        "competition_suspect_other_system": "{actor_name} 在{region_name}开始怀疑 {other_name} 也身负系统。",
+        "competition_suspect_system": "{actor_name} 在{region_name}开始怀疑 {other_name} 也身负系统。",
+        "competition_competitor_negotiation": "{actor_name} 与{other_name}在{region_name}就竞争关系展开谈判，{action_label}。",
+        "competition_temporary_cooperation": "{actor_name} 与{other_name}在{region_name}达成临时合作。",
+        "competition_reunion_revenge": "{actor_name} 与{other_name}多年后重逢，旧怨未消：{action_label}。",
+        "competition_opportunity_claimed": "{character_name} 在{region_name}取得机缘「{item_name}」。",
+        "competition_cooperation": "{actor_name} 与{other_name}在{region_name}达成合作。",
+        "competition_trade": "{actor_name} 与{other_name}在{region_name}完成竞争交易。",
+        "competition_negotiation": "{actor_name} 与{other_name}在{region_name}谈判分配机缘。",
+        "competition_abandon": "{actor_name} 在{region_name}将机缘让给{other_name}。",
+        "competition_threaten": "{actor_name} 在{region_name}向{other_name}施压（{outcome}）。",
+        "competition_flee": "{actor_name} 在{region_name}面对{other_name}选择暂避锋芒。",
+        "competition_fight": "{actor_name} 与{other_name}在{region_name}爆发战斗。",
+        "competitor_quest_completed": "{character_name} 完成了系统任务「{quest_title}」。",
+        "system_quest_completed": "{character_name} 完成了系统任务「{quest_title}」。",
+        "artifact_acquired": "神器「{artifact_name}」认主，{artifact_lore}",
+        "artifact_ruin_discovered": "旧神庭遗迹「{ruin_name}」的坐标在星图中浮现，等待宿主完成试炼。",
+        "heavenly_eye_ruin_completed": "旧神庭观测遗迹的星辉重新点亮，圣天眼在观测者面前缓缓睁开。",
+        "heavenly_mirror_ruin_completed": "两界星轨交汇之处，诸天镜的碎片重铸为一，三重世界倒影在镜中闪现。",
+        "corruption_stage_changed": "{world_name}的天魔污染进入「{stage_name}」阶段（污染值 {value}），{reason}。",
+        "corruption_source_sealed": "{actor_name}在{region_name}封印了{source_name}，世界污染下降 {reduction}。",
+        "corruption_purified": "{world_name}的污染被彻底净化，残留的魔气在灵脉中消散。",
+        "corruption_spread": "{region_name}被魔气侵蚀，污染向周围蔓延（+{amount}）。",
+        "corruption_auto_response": "{character_name}在{region_name}自主{response_label}。",
+        "corruption_character_eroded": "{character_name}受到{source_name}侵蚀，污染值升至 {value}（{stage_name}），仍保留原本的记忆与身份。",
+        "world_collapsed": "{world_name}的魔气突破临界，世界灵脉崩毁，世界最终沦陷。",
+        "world_evacuated": "{world_name}上的幸存者完成撤离，世界进入暂时封锁状态。",
+        "world_endings": "{world_name}迎来结局「{ending_name}」：{summary}。",
+        "host_corruption_warning": "{host_name}受到魔气侵蚀（污染值 {value}），系统发出危险提示：{warning}。",
+        "host_fallen": "{host_name}的污染达到临界，彻底堕魔，系统进入失控静默，人物记忆与系统绑定历史仍被保留。",
+        "host_purified": "{host_name}的魔气被净化，污染值降至 {value}，{host_name}记得自己曾被侵蚀的经历。",
+        "purification_quest": "{host_name}触发净化任务：需要将污染值降至安全范围（当前 {value}）。",
+        "story_master_shadow_started": "《师门魔影》拉开序幕：{character_name}的师父{master_name}在{region_name}失联。",
+        "story_master_shadow_node": "《师门魔影》第{act}幕：{title}——{detail}",
+        "story_master_shadow_outcome": "《师门魔影》结局「{outcome_name}」：{detail}",
+        "story_master_shadow_fallback": "{character_name}在{region_name}遭遇污染异常：{detail}。",
+        "competition_pollution_event": "{actor_name}与{other_name}围绕{event_name}展开互动：{action_label}（{outcome}）。",
+        "joint_resistance": "{actor_name}与{other_name}联手净化{region_name}的污染，双方关系显著改善。",
+        "ascension_eligible": "{character_name}已达{realm_name}圆满，具备飞升资格，潜在评级 {rank}。",
+        "corruption_combat_phase": "{actor_name}触发{phase_name}，魔气在战场上翻涌。",
+        "corruption_pollution_event": "{actor_name}与{other_name}因{event_name}产生冲突：{action_label}（{outcome}）。"
+      },
+      "template_traits": {
+        "archetype": "rift_corruption",
+        "conflict_focus": [
+          "灯塔守护",
+          "危险探索",
+          "天魔侵蚀",
+          "区域净化"
+        ],
+        "region_rules": {
+          "lighthouse_keep": "灯塔守护与封印镇压",
+          "ash_town": "避难与物资分配",
+          "chiyuan_rift": "裂隙污染源危险探索",
+          "blight_valley": "区域净化与魔化试炼",
+          "ember_vein": "地火矿脉高危采集"
+        },
+        "resource_profile": {
+          "spirit_stone": 1.1,
+          "spirit_herb": 0.8,
+          "cultivation_pill": 1.2,
+          "purification_crystal": 1.6
+        },
+        "faction_goals": {
+          "lighthouse_order": "守护灯塔并镇压赤渊裂隙",
+          "ash_council": "维持灰烬镇避难秩序",
+          "rift_wardens": "巡逻裂隙并讨伐污染强者"
+        },
+        "event_pool": [
+          "corruption_spread",
+          "corruption_character_eroded",
+          "corruption_auto_response",
+          "competition_pollution_event",
+          "story_master_shadow_node",
+          "secret_realm_opportunity"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "version": "0.8.0",
+  "barrier_sockets": 2,
+  "items": [
+    {
+      "id": "star_slayer_sword",
+      "name": "斩星剑",
+      "item_type": "weapon",
+      "rarity": "超品",
+      "description": "剑光可斩落星屑，普通攻击与投射物可穿透额外目标。",
+      "lore": "传说是某位飞升者以陨星核心淬成的第一柄剑。",
+      "passive_effects": {"attack_multiplier": 1.08, "basic_attack_pierce": 1, "projectile_pierce": 1},
+      "active_triggers": [],
+      "barrier_socket_allowed": false
+    },
+    {
+      "id": "zhenyue_ding",
+      "name": "镇岳鼎",
+      "item_type": "relic",
+      "rarity": "超品",
+      "description": "战斗开始时为全队施加镇岳护盾，并周期性再次稳固防线。",
+      "lore": "鼎身铭刻五岳真形，沉重得仿佛压住了一方天地。",
+      "passive_effects": {"defense_multiplier": 1.08},
+      "active_triggers": [
+        {"type": "ally_shield", "trigger": "battle_start", "interval": 12.0, "shield": 45.0, "duration": 8.0, "target": "all_allies", "name": "镇岳护盾", "visual_color": "#ffd76a"}
+      ],
+      "barrier_socket_allowed": false
+    },
+    {
+      "id": "jiuxiao_leiyin",
+      "name": "九霄雷印",
+      "item_type": "seal",
+      "rarity": "超品",
+      "description": "每隔数秒召来九霄雷霆，轰击最近的敌人及其周围目标。",
+      "lore": "雷印中封存着一缕九天之上的紫霄神雷。",
+      "passive_effects": {},
+      "active_triggers": [
+        {"type": "periodic_lightning", "trigger": "interval", "interval": 4.5, "damage_multiplier": 0.85, "radius": 90.0, "stun_duration": 0.35, "name": "九霄雷击", "visual_color": "#c79bff"}
+      ],
+      "barrier_socket_allowed": false
+    },
+    {
+      "id": "wandu_zhu",
+      "name": "万毒珠",
+      "item_type": "orb",
+      "rarity": "超品",
+      "description": "强化中毒效果；使敌人中毒时，毒素会向附近其他敌人蔓延。",
+      "lore": "珠内沉淀着万种毒瘴，寻常修士触之即溃。",
+      "passive_effects": {"poison_duration_multiplier": 1.25, "poison_damage_multiplier": 1.15},
+      "active_triggers": [
+        {"type": "poison_spread", "trigger": "on_poison_hit", "radius": 140.0, "stacks": 1, "duration": 3.0, "name": "万毒蔓延"}
+      ],
+      "barrier_socket_allowed": false
+    },
+    {
+      "id": "huisheng_lian",
+      "name": "回生莲",
+      "item_type": "lotus",
+      "rarity": "超品",
+      "description": "每场战斗一次，受到致命伤时以 35% 生命重新站起。",
+      "lore": "莲开九品，一息尚存便可回生。",
+      "passive_effects": {},
+      "active_triggers": [
+        {"type": "revive_once", "trigger": "lethal", "hp_ratio": 0.35, "name": "回生莲", "visual_color": "#ffb7e6"}
+      ],
+      "barrier_socket_allowed": false
+    },
+    {
+      "id": "pomo_gong",
+      "name": "破魔弓",
+      "item_type": "bow",
+      "rarity": "超品",
+      "description": "对魔族与魔化目标造成额外伤害，并略微提升攻击。",
+      "lore": "弓弦由破魔金丝绞成，箭矢所指魔气自散。",
+      "passive_effects": {"attack_multiplier": 1.05, "demon_damage_bonus": 0.35},
+      "active_triggers": [],
+      "barrier_socket_allowed": false
+    },
+    {
+      "id": "xinghe_zhenpan",
+      "name": "星河阵盘",
+      "item_type": "array",
+      "rarity": "超品",
+      "description": "可嵌入神域结界。提升结界耐久，并降低结界受到的伤害。",
+      "lore": "阵盘上星河流转，能引周天星力加固一方结界。",
+      "passive_effects": {"barrier_max_hp_multiplier": 1.30, "barrier_damage_multiplier": 0.75},
+      "active_triggers": [
+        {"type": "barrier_reinforce", "trigger": "barrier_passive", "max_hp_multiplier": 1.30, "damage_multiplier": 0.75, "name": "星河加固"}
+      ],
+      "barrier_socket_allowed": true
+    },
+    {
+      "id": "changming_deng",
+      "name": "长明灯",
+      "item_type": "lamp",
+      "rarity": "超品",
+      "description": "可嵌入神域结界。降低魔气侵蚀与结界所受伤害，魔气暴露减半。",
+      "lore": "灯火长明不灭，照见的不仅是黑暗，还有被侵蚀者残存的清明。",
+      "passive_effects": {"corruption_exposure_multiplier": 0.5, "barrier_damage_multiplier": 0.85},
+      "active_triggers": [
+        {"type": "corruption_resist", "trigger": "barrier_passive", "exposure_multiplier": 0.5, "barrier_damage_multiplier": 0.85, "name": "长明照世"}
+      ],
+      "barrier_socket_allowed": true
+    }
+  ]
+}

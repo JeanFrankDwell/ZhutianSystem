@@ -1,0 +1,320 @@
+{
+  "arena_cap_test": {
+    "cap_expected": 10,
+    "ms": 133,
+    "ok": 15,
+    "ran_sims": 15,
+    "reports_after": 10
+  },
+  "audit": "MVP 0.9 存档与读档审查",
+  "load": {
+    "mem_after_load_mb": 147.578100204468,
+    "ms": 121,
+    "ok": true,
+    "peak_mb_after_load": 165.493721008301
+  },
+  "mem_before_load_mb": 47.3666563034058,
+  "run_utc": "2026-12-23T12:18:11",
+  "save_after_arena": {
+    "bytes": 2834460,
+    "delta_bytes": 730541,
+    "ms": 198
+  },
+  "save_same_state": {
+    "bytes": 2103919,
+    "mem_mb": 155.633825302124,
+    "ms": 151,
+    "ok": true,
+    "peak_mb": 197.870859146118
+  },
+  "save_security_scan": {
+    "contains_OPENAI_API_KEY": false,
+    "contains_ai_service": false,
+    "contains_api_key": false,
+    "contains_sk_prefix": false
+  },
+  "source_save_copy_bytes": 2066628,
+  "state": {
+    "archived_worlds": 0,
+    "arena_reports_before": 1,
+    "arena_reports_cap": 10,
+    "ascended_count": 3,
+    "ascended_ids": [
+      "asc_world_0001_char_0016",
+      "asc_world_0002_char_0010",
+      "asc_world_0003_char_0017"
+    ],
+    "ascended_origin_missing_world": [],
+    "connected_worlds": 3,
+    "dead_characters_retained_in_worlds": 0,
+    "duplicate_event_worlds": [],
+    "duplicate_important_hosts": [
+      {
+        "ascended": false,
+        "character_id": "char_0001",
+        "duplicates": 2,
+        "important": 14,
+        "name": "江若雪",
+        "unique": 12,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0002",
+        "duplicates": 2,
+        "important": 13,
+        "name": "萧子墨",
+        "unique": 11,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0004",
+        "duplicates": 1,
+        "important": 13,
+        "name": "许砚",
+        "unique": 12,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0006",
+        "duplicates": 1,
+        "important": 12,
+        "name": "顾子墨",
+        "unique": 11,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0007",
+        "duplicates": 4,
+        "important": 16,
+        "name": "顾寒烟",
+        "unique": 12,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0008",
+        "duplicates": 1,
+        "important": 9,
+        "name": "江砚",
+        "unique": 8,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0010",
+        "duplicates": 2,
+        "important": 11,
+        "name": "楚砚",
+        "unique": 9,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0012",
+        "duplicates": 1,
+        "important": 12,
+        "name": "顾九歌",
+        "unique": 11,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0013",
+        "duplicates": 2,
+        "important": 12,
+        "name": "秦砚",
+        "unique": 10,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0014",
+        "duplicates": 5,
+        "important": 18,
+        "name": "许星河",
+        "unique": 13,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0015",
+        "duplicates": 2,
+        "important": 13,
+        "name": "温晚晴",
+        "unique": 11,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0017",
+        "duplicates": 3,
+        "important": 11,
+        "name": "秦惊鸿",
+        "unique": 8,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0018",
+        "duplicates": 2,
+        "important": 13,
+        "name": "陆明远",
+        "unique": 11,
+        "world": "world_0001"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0020",
+        "duplicates": 2,
+        "important": 11,
+        "name": "许怀瑾",
+        "unique": 9,
+        "world": "world_0001"
+      },
+      {
+        "ascended": true,
+        "character_id": "char_0010",
+        "duplicates": 26,
+        "important": 68,
+        "name": "许星河",
+        "unique": 42,
+        "world": "world_0002"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0014",
+        "duplicates": 27,
+        "important": 62,
+        "name": "陆听雨",
+        "unique": 35,
+        "world": "world_0002"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0017",
+        "duplicates": 1,
+        "important": 8,
+        "name": "白逸尘",
+        "unique": 7,
+        "world": "world_0002"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0008",
+        "duplicates": 1,
+        "important": 7,
+        "name": "沈青云",
+        "unique": 6,
+        "world": "world_0003"
+      },
+      {
+        "ascended": false,
+        "character_id": "char_0014",
+        "duplicates": 21,
+        "important": 53,
+        "name": "苏星河",
+        "unique": 32,
+        "world": "world_0003"
+      },
+      {
+        "ascended": true,
+        "character_id": "char_0017",
+        "duplicates": 21,
+        "important": 62,
+        "name": "柳寒烟",
+        "unique": 41,
+        "world": "world_0003"
+      }
+    ],
+    "equipment_instances": 3,
+    "equipment_invalid_owner_refs": [],
+    "faith": 486,
+    "formation_invalid_refs": [],
+    "formation_slots": {
+      "front": "asc_world_0001_char_0016",
+      "mid": "asc_world_0002_char_0010",
+      "rear": "asc_world_0003_char_0017"
+    },
+    "invasion_battle_records_present": 3,
+    "invasion_defense_results": {
+      "black_tide": 1,
+      "demon_overlord": 1,
+      "void_scout": 1
+    },
+    "invasion_defense_results_cap": "none（不删除历史）",
+    "invasion_records_cap": 10,
+    "mainline_completed": 23,
+    "total_important_memories": 682,
+    "total_personal_history": 383,
+    "world_battle_history_total": 0,
+    "worlds": [
+      {
+        "active_battle_present": false,
+        "alive": 20,
+        "ascension_state_qualified": 15,
+        "battle_history": 0,
+        "characters": 20,
+        "dead_retained": 0,
+        "decisions": 5,
+        "event_history_cap": 600,
+        "event_history_retained": 600,
+        "faith_contribution": 28,
+        "important_memories_total": 228,
+        "important_memory_duplicates": 30,
+        "name": "紫霞界",
+        "personal_history_total": 129,
+        "settled_battle_ids": 0,
+        "stars": 1,
+        "template": "qingyun_world",
+        "world_id": "world_0001",
+        "world_time": 309
+      },
+      {
+        "active_battle_present": false,
+        "alive": 20,
+        "ascension_state_qualified": 3,
+        "battle_history": 0,
+        "characters": 20,
+        "dead_retained": 0,
+        "decisions": 18,
+        "event_history_cap": 600,
+        "event_history_retained": 600,
+        "faith_contribution": 28,
+        "important_memories_total": 253,
+        "important_memory_duplicates": 54,
+        "name": "赤岩大陆",
+        "personal_history_total": 138,
+        "settled_battle_ids": 0,
+        "stars": 1,
+        "template": "cangxuan_world",
+        "world_id": "world_0002",
+        "world_time": 149
+      },
+      {
+        "active_battle_present": false,
+        "alive": 20,
+        "ascension_state_qualified": 3,
+        "battle_history": 0,
+        "characters": 20,
+        "dead_retained": 0,
+        "decisions": 14,
+        "event_history_cap": 600,
+        "event_history_retained": 600,
+        "faith_contribution": 28,
+        "important_memories_total": 201,
+        "important_memory_duplicates": 43,
+        "name": "烬海界",
+        "personal_history_total": 116,
+        "settled_battle_ids": 0,
+        "stars": 1,
+        "template": "chiyuan_world",
+        "world_id": "world_0003",
+        "world_time": 83
+      }
+    ]
+  }
+}

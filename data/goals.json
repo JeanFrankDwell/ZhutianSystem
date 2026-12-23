@@ -1,0 +1,180 @@
+{
+  "long_term_goals": {
+    "breakthrough_higher": {
+      "type": "breakthrough_higher",
+      "text": "突破更高境界",
+      "description": "修炼至下一境界，延续寿元与道途。",
+      "keywords": ["突破", "境界"],
+      "completion": {"type": "realm_at_least_target"},
+      "metric": "realm"
+    },
+    "become_elder": {
+      "type": "become_elder",
+      "text": "成为宗门长老",
+      "description": "在宗门中积累贡献与声望，晋身长老之位。",
+      "keywords": ["宗门", "功法", "长老"],
+      "completion": {"type": "social_status_in", "values": ["elder", "leader"]},
+      "metric": "social_status"
+    },
+    "repay_master": {
+      "type": "repay_master",
+      "text": "报答师恩",
+      "description": "师父有难时挺身而出，以行动回报传道之恩。",
+      "keywords": ["师恩", "师父"],
+      "completion": {"type": "all", "conditions": [
+        {"type": "has_master"},
+        {"type": "relation_trust_at_least", "target": "master", "value": 55},
+        {"type": "relation_respect_at_least", "target": "master", "value": 55},
+        {"type": "history_flag", "value": "master_saved"}
+      ]},
+      "metric": "relation_trust"
+    },
+    "family_secret": {
+      "type": "family_secret",
+      "text": "查明家族秘密",
+      "description": "踏足后山秘境，寻找家族往事留下的线索。",
+      "keywords": ["家族", "秘密", "机缘"],
+      "completion": {"type": "all", "conditions": [
+        {"type": "visited_region", "region_id": "secret_realm"},
+        {"type": "history_flag", "value": "family_clue"}
+      ]},
+      "metric": "exploration"
+    },
+    "freedom": {
+      "type": "freedom",
+      "text": "获得自由",
+      "description": "摆脱宗门与势力的束缚，自主选择人生道路。",
+      "keywords": ["自由"],
+      "completion": {"type": "all", "conditions": [
+        {"type": "no_faction"},
+        {"type": "history_flag", "value": "chose_freedom"}
+      ]},
+      "metric": "freedom"
+    },
+    "wealth": {
+      "type": "wealth",
+      "text": "积累财富",
+      "description": "积攒足够的灵石，立足修真界。",
+      "keywords": ["财富", "灵石", "振兴"],
+      "completion": {"type": "item_at_least", "item_id": "spirit_stone", "value": 8},
+      "metric": "wealth"
+    },
+    "find_kin": {
+      "type": "find_kin",
+      "text": "寻找失散亲人",
+      "description": "游历诸地，结识同道，打探失散亲人的下落。",
+      "keywords": ["亲人", "失散", "游历", "结识"],
+      "completion": {"type": "all", "conditions": [
+        {"type": "known_characters_at_least", "value": 10},
+        {"type": "visited_regions_at_least", "value": 4}
+      ]},
+      "metric": "known"
+    },
+    "protect_peace": {
+      "type": "protect_peace",
+      "text": "守护一方安宁",
+      "description": "完成势力托付，赢得众人敬重。",
+      "keywords": ["安宁", "守护"],
+      "completion": {"type": "all", "conditions": [
+        {"type": "faction_contribution_at_least", "value": 3},
+        {"type": "reputation_at_least", "value": 40}
+      ]},
+      "metric": "reputation"
+    }
+  },
+  "short_term_goals": {
+    "obtain_pill": {
+      "type": "obtain_pill",
+      "text": "获得修炼丹药",
+      "description": "获得至少 {amount} 枚{item_name}。",
+      "completion": {"type": "item_at_least", "item_id": "cultivation_pill", "value": 1},
+      "default_params": {"item_id": "cultivation_pill", "amount": 1},
+      "duration_days": 90
+    },
+    "visit_region": {
+      "type": "visit_region",
+      "text": "前往指定区域",
+      "description": "前往{target_region_name}。",
+      "completion": {"type": "visited_region", "region_id": ""},
+      "default_params": {"target_region_id": ""},
+      "duration_days": 60
+    },
+    "find_master": {
+      "type": "find_master",
+      "text": "拜师",
+      "description": "向境界更高的前辈请教并拜入其门下。",
+      "completion": {"type": "has_master"},
+      "duration_days": 120
+    },
+    "breakthrough_once": {
+      "type": "breakthrough_once",
+      "text": "完成一次突破",
+      "description": "完成一次境界突破，突破当前境界。",
+      "completion": {"type": "realm_at_least_target"},
+      "duration_days": 120
+    },
+    "improve_relation": {
+      "type": "improve_relation",
+      "text": "与{target_name}改善关系",
+      "description": "通过互动将你与{target_name}的关系提升至友好。",
+      "completion": {"type": "relation_affection_at_least", "target": "", "value": 25},
+      "default_params": {"target_id": "", "min_affection": 25},
+      "duration_days": 90
+    },
+    "faction_task": {
+      "type": "faction_task",
+      "text": "完成宗门委托",
+      "description": "为所属势力完成一次委托。",
+      "completion": {"type": "faction_task_count_at_least", "value": 1},
+      "duration_days": 90
+    },
+    "rescue_master": {
+      "type": "rescue_master",
+      "text": "救治重伤的师父",
+      "description": "师父重伤，必须在危机中作出选择并救下师父。",
+      "completion": {"type": "history_flag", "value": "master_saved"},
+      "duration_days": 30
+    },
+    "gather_herb": {
+      "type": "gather_herb",
+      "text": "采集灵草",
+      "description": "在灵雾谷或后山秘境获得至少 2 份灵草。",
+      "completion": {"type": "item_at_least", "item_id": "spirit_herb", "value": 2},
+      "duration_days": 90
+    },
+    "earn_stones": {
+      "type": "earn_stones",
+      "text": "积攒灵石",
+      "description": "通过工作、交易或探索获得至少 3 枚灵石。",
+      "completion": {"type": "item_at_least", "item_id": "spirit_stone", "value": 3},
+      "duration_days": 90
+    },
+    "explore_secret_realm": {
+      "type": "explore_secret_realm",
+      "text": "探索后山秘境",
+      "description": "前往后山秘境一探究竟。",
+      "completion": {"type": "visited_region", "region_id": "secret_realm"},
+      "duration_days": 90
+    }
+  },
+  "goal_text_mapping": [
+    {"keywords": ["突破"], "goal": "breakthrough_higher"},
+    {"keywords": ["家族"], "goal": "family_secret"},
+    {"keywords": ["宗门", "功法"], "goal": "become_elder"},
+    {"keywords": ["安宁", "守护"], "goal": "protect_peace"},
+    {"keywords": ["游历", "结识", "亲人"], "goal": "find_kin"},
+    {"keywords": ["自由"], "goal": "freedom"},
+    {"keywords": ["财富", "灵石", "机缘"], "goal": "wealth"}
+  ],
+  "rebalance_rules": [
+    {"trigger": "master_injured", "add_short": "rescue_master", "replace_long_to": "repay_master"},
+    {"trigger": "master_saved", "complete_short_type": "rescue_master", "long_flag": "master_saved"},
+    {"trigger": "apprenticeship", "add_short": "repay_master_short"},
+    {"trigger": "system_bound", "add_short": "obtain_pill"},
+    {"trigger": "breakthrough", "add_short": "breakthrough_once"},
+    {"trigger": "broke_through_high", "replace_long_to": "become_elder"},
+    {"trigger": "enemy_made", "add_short": "improve_relation", "prefer_relation_target": "enemy"},
+    {"trigger": "freedom_chosen", "long_flag": "chose_freedom"},
+    {"trigger": "family_clue_found", "long_flag": "family_clue"}
+  ]
+}

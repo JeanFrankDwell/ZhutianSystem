@@ -1,0 +1,28 @@
+{
+	"combos": [
+		{
+			"id": "stargate_resonance",
+			"name": "星门共鸣",
+			"buildings": ["observatory", "projection_gate"],
+			"effect": { "type": "exploration_cost_reduction", "value": 2 },
+			"description": "未来普通世界探索费用减少 2 信仰",
+			"color": "#7fe7ff"
+		},
+		{
+			"id": "divine_wisdom",
+			"name": "神庭智慧",
+			"buildings": ["main_temple", "system_lab"],
+			"effect": { "type": "research_time_reduction", "value": 0.2 },
+			"description": "未来系统研发时间减少 20%",
+			"color": "#b388ff"
+		},
+		{
+			"id": "sacred_flame_offering",
+			"name": "神火供奉",
+			"buildings": ["main_temple", "faith_furnace"],
+			"effect": { "type": "bonus_faith", "every_ticks": 5, "value": 1 },
+			"description": "每 5 个有效生产 tick 额外获得 1 信仰",
+			"color": "#ffd166"
+		}
+	]
+}

@@ -1,0 +1,5 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[perf] Godot=4.8-stable (official)  scenario=one  max_seconds=120  save=1
+[perf] RESULT scenario=one worlds=1 npc_per_world=20 years=100 days_per_world=36500 setup_ms=8 sim_ms=62526 simulated_days=36500/36500 capped=false speed_world_days_per_sec=583.76 global_ticks=36500 avg_global_tick_ms=1.7127 p95_tick_ms=2.2550 max_tick_ms=12.0610 avg_world_day_ms=1.7127 events_retained=600 decisions=497 pending_decisions=0 living=20/20 deaths=0 avg_realm=3.000 breakthroughs=46 total_relations=130 important_memories=2373 ai_requests=0 save_bytes=2737148 save_ms=156 static_mem_mb=188.0 peak_mem_mb=243.5 est_full_ms=-1
+[perf] done

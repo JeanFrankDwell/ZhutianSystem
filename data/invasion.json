@@ -1,0 +1,104 @@
+{
+  "version": "0.8.0",
+  "barrier": {
+    "name": "神域结界",
+    "base_segments": 3,
+    "segment_hp": 140,
+    "hp_per_building_level": 45,
+    "max_seconds": 75.0,
+    "x_ratio": 0.10,
+    "y_ratio": 0.5,
+    "radius": 38.0
+  },
+  "fallen_host_return": {
+    "title": "故人归来",
+    "memory_count": 3,
+    "event_id_prefix": "fallen_return"
+  },
+  "demon_units": {
+    "void_soldier": {
+      "name": "虚空魔卒", "school": "body", "realm": 2,
+      "max_hp": 165, "max_mp": 40, "attack": 21.0, "defense": 8.0, "move_speed": 138.0, "attack_range": 78.0,
+      "critical_rate": 0.06, "critical_multiplier": 1.5, "dodge": 0.04, "accuracy": 0.92,
+      "equipped_skills": ["void_slash"], "preferred_range": 78.0, "aggression": 0.82, "caution": 0.3,
+      "target_weights": {"barrier": 0.25, "low_hp": 1.1, "threat": 1.0}, "prefer_barrier": false, "is_boss": false,
+      "visual": {"shape": "demon_soldier", "color": "#8a54ff", "accent": "#d35bff"}, "tags": ["demon"]
+    },
+    "soul_eater": {
+      "name": "噬灵魔", "school": "mage", "realm": 2,
+      "max_hp": 130, "max_mp": 120, "attack": 19.0, "defense": 6.0, "move_speed": 112.0, "attack_range": 300.0,
+      "critical_rate": 0.08, "critical_multiplier": 1.55, "dodge": 0.05, "accuracy": 0.93,
+      "equipped_skills": ["spirit_drain"], "preferred_range": 240.0, "aggression": 0.5, "caution": 0.55,
+      "target_weights": {"high_mp": 1.4, "mage": 1.25, "barrier": 0.15, "low_hp": 0.9}, "prefer_barrier": false, "is_boss": false,
+      "visual": {"shape": "demon_soul", "color": "#5a7dff", "accent": "#7ff3ff"}, "tags": ["demon"]
+    },
+    "rift_breaker": {
+      "name": "裂界魔", "school": "body", "realm": 2,
+      "max_hp": 145, "max_mp": 50, "attack": 17.0, "defense": 5.0, "move_speed": 176.0, "attack_range": 90.0,
+      "critical_rate": 0.08, "critical_multiplier": 1.6, "dodge": 0.06, "accuracy": 0.92,
+      "equipped_skills": ["rift_charge"], "preferred_range": 86.0, "aggression": 0.95, "caution": 0.2,
+      "target_weights": {"barrier": 3.0, "low_hp": 0.7}, "prefer_barrier": true, "is_boss": false,
+      "visual": {"shape": "demon_rift", "color": "#ff4f7a", "accent": "#ffb15c"}, "tags": ["demon"]
+    },
+    "demon_guard": {
+      "name": "魔甲卫", "school": "body", "realm": 2,
+      "max_hp": 310, "max_mp": 70, "attack": 19.0, "defense": 23.0, "move_speed": 92.0, "attack_range": 88.0,
+      "critical_rate": 0.04, "critical_multiplier": 1.5, "dodge": 0.02, "accuracy": 0.9,
+      "equipped_skills": ["iron_bash", "demon_bulwark"], "preferred_range": 80.0, "aggression": 0.6, "caution": 0.45,
+      "target_weights": {"front": 1.5, "barrier": 0.25, "low_hp": 0.8}, "prefer_barrier": false, "is_boss": false,
+      "visual": {"shape": "demon_guard", "color": "#5b4b7a", "accent": "#ffcc5c"}, "tags": ["demon", "armored"]
+    },
+    "demon_overlord": {
+      "name": "天魔统领", "school": "corrupted", "realm": 3,
+      "max_hp": 560, "max_mp": 220, "attack": 30.0, "defense": 16.0, "move_speed": 106.0, "attack_range": 112.0,
+      "critical_rate": 0.10, "critical_multiplier": 1.65, "dodge": 0.05, "accuracy": 0.95,
+      "equipped_skills": ["overlord_cleave", "overlord_phase", "overlord_roar"], "preferred_range": 100.0, "aggression": 0.9, "caution": 0.35,
+      "target_weights": {"barrier": 0.35, "low_hp": 1.2, "threat": 1.1}, "prefer_barrier": false, "is_boss": true,
+      "visual": {"shape": "demon_overlord", "color": "#7a1fff", "accent": "#ff3dd8"}, "tags": ["demon", "boss"]
+    }
+  },
+  "campaigns": [
+    {
+      "id": "void_scout",
+      "order": 1,
+      "name": "虚空斥候",
+      "description": "飞升波动引来了一小队虚空魔卒，它们正在试探神域结界。",
+      "prelude": "首次飞升者的气息穿透诸天，天外有魔影循光而来。",
+      "trigger": {"type": "first_ascension"},
+      "max_seconds": 65.0,
+      "waves": [
+        {"wave": 1, "delay": 0.0, "enemies": [{"unit": "void_soldier", "count": 1}]},
+        {"wave": 2, "delay": 2.5, "enemies": [{"unit": "soul_eater", "count": 1}]}
+      ],
+      "victory_reward": {"faith": 40, "mainline_step": "repel_void_scout"}
+    },
+    {
+      "id": "black_tide",
+      "order": 2,
+      "name": "黑潮来袭",
+      "description": "虚空斥候只是前哨，真正的黑潮裹挟着裂界魔与魔甲卫压向神域。",
+      "prelude": "斥候陨落之后，天外黑潮翻涌，魔甲卫踏着裂隙而来。",
+      "trigger": {"type": "campaign_victory", "campaign": "void_scout", "mainline_required": "repel_void_scout"},
+      "max_seconds": 80.0,
+      "waves": [
+        {"wave": 1, "delay": 0.0, "enemies": [{"unit": "void_soldier", "count": 2}, {"unit": "soul_eater", "count": 2}]},
+        {"wave": 2, "delay": 3.0, "enemies": [{"unit": "rift_breaker", "count": 1}, {"unit": "demon_guard", "count": 2}, {"unit": "void_soldier", "count": 2}]}
+      ],
+      "victory_reward": {"faith": 70, "mainline_step": "complete_second_defense"}
+    },
+    {
+      "id": "demon_overlord",
+      "order": 3,
+      "name": "天魔统领",
+      "description": "天魔统领亲率亲卫降临，神域面临最严峻的正面进攻。",
+      "prelude": "黑潮退去，裂隙深处走出一位统领。它的目光落在神域结界上。",
+      "trigger": {"type": "campaign_victory", "campaign": "black_tide", "mainline_required": "complete_second_defense", "min_discovered_worlds": 2},
+      "max_seconds": 95.0,
+      "waves": [
+        {"wave": 1, "delay": 0.0, "enemies": [{"unit": "demon_guard", "count": 2}, {"unit": "soul_eater", "count": 2}]},
+        {"wave": 2, "delay": 3.0, "enemies": [{"unit": "demon_overlord", "count": 1}, {"unit": "void_soldier", "count": 3}, {"unit": "rift_breaker", "count": 1}]}
+      ],
+      "victory_reward": {"faith": 120, "mainline_step": "defeat_demon_overlord"}
+    }
+  ]
+}

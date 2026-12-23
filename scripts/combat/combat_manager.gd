@@ -1,0 +1,435 @@
+class_name CombatManager
+extends Node
+## 战斗管理器：创建/推进/恢复战斗，战前词条预留，战后一次性正式结算与回放存档。
+## 挂在主场景 Main 下，节点名 CombatManager。
+
+signal battle_started(battle_info: Dictionary)
+signal battle_finished(battle_info: Dictionary)
+
+@onready var world_manager: Node = get_node_or_null("../WorldManager")
+@onready var system_manager: Node = get_node_or_null("../SystemManager")
+@onready var event_manager: Node = get_node_or_null("../EventManager")
+@onready var quest_manager: Node = get_node_or_null("../QuestManager")
+@onready var ai_service: Node = get_node_or_null("../AIServiceClient")
+
+var _active_sims: Dictionary = {}   # battle_id -> CombatSimulation（延迟结算/前台观看）
+var _last_results: Dictionary = {}  # battle_id -> settled summary
+## 交互模式下由观看界面开启：竞争遭遇战选择“战斗”时延迟到观看界面/跳过结算
+var auto_defer_competition_battles: bool = false
+
+func _ready() -> void:
+	pass
+
+func reset_runtime_state() -> void:
+	_active_sims.clear()
+	_last_results.clear()
+
+func _make_ctx() -> Dictionary:
+	return {
+		"event_manager": event_manager,
+		"system_manager": system_manager,
+		"world_manager": world_manager,
+		"world_simulation": get_node_or_null("../WorldSimulation"),
+		"decision_manager": get_node_or_null("../DecisionManager"),
+		"quest_manager": quest_manager,
+		"combat_manager": self,
+	}
+
+# ---------------------------------------------------------------------------
+# 战斗开始
+# ---------------------------------------------------------------------------
+
+## 通用入口：team0_ids 对 team1_ids（支持 1v1 与 2v2）。返回 {ok, battle_id, ...}。
+func start_battle(world: WorldInstance, team0_ids: Array, team1_ids: Array, options: Dictionary = {}) -> Dictionary:
+	if world == null:
+		return {"ok": false, "reason": "无效世界"}
+	var participants: Array = []
+	var seen: Dictionary = {}
+	for entry in [{"team": 0, "ids": team0_ids}, {"team": 1, "ids": team1_ids}]:
+		for raw_id in entry["ids"]:
+			var cid: String = str(raw_id)
+			if cid == "" or seen.has(cid):
+				continue
+			var ch: CharacterInstance = world.get_character(cid)
+			if ch == null:
+				return {"ok": false, "reason": "参战人物不存在：%s" % cid}
+			if not ch.alive:
+				return {"ok": false, "reason": "人物已死亡：%s" % ch.name}
+			if ch.in_battle:
+				return {"ok": false, "reason": "人物正在另一场战斗中：%s" % ch.name}
+			seen[cid] = true
+			participants.append({"character_id": cid, "team_id": int(entry["team"])})
+	if team0_ids.is_empty() or team1_ids.is_empty() or participants.size() < 2:
+		return {"ok": false, "reason": "至少需要双方各一名参战者"}
+	world.next_battle_seq = int(world.next_battle_seq) + 1
+	var battle_id: String = str(options.get("battle_id", "bt_%s_%04d" % [world.world_id, int(world.next_battle_seq)]))
+	var seed_value: int = int(options.get("seed", 0))
+	if seed_value == 0:
+		seed_value = absi(int(world.seed) * 31 + int(world.world_time) * 17 + int(world.next_battle_seq) * 131 + 7)
+		if seed_value == 0:
+			seed_value = 1
+	# 战前护命预留：必须消耗真实资源与永久护命次数；战斗中不可购买/恢复
+	var life_guard_flags: Dictionary = {}
+	var reservations: Array = []
+	for p in participants:
+		var cid2: String = str(p["character_id"])
+		var ch2: CharacterInstance = world.get_character(cid2)
+		var reserved: bool = _reserve_life_guard(world, ch2, battle_id)
+		life_guard_flags[cid2] = reserved
+		if reserved:
+			reservations.append({"character_id": cid2, "item": "healing_pill", "charges_after": ch2.get_combat_affix_charge("life_guard")})
+	# 锁定参战人物：战斗中不能同时修炼/签到/移动/其他排他行动
+	for p2 in participants:
+		var ch3: CharacterInstance = world.get_character(str(p2["character_id"]))
+		if ch3 != null:
+			ch3.in_battle = true
+			ch3.in_battle_id = battle_id
+	var source: Dictionary = (options.get("source", {}) as Dictionary).duplicate(true) if typeof(options.get("source", {})) == TYPE_DICTIONARY else {}
+	if not reservations.is_empty():
+		source["protection_reservations"] = reservations
+	var sim := CombatSimulation.new()
+	sim.setup(world, participants, {
+		"battle_id": battle_id,
+		"world_id": world.world_id,
+		"seed": seed_value,
+		"world_day": int(world.world_time),
+		"source": source,
+		"system_manager": system_manager,
+		"life_guard_active": life_guard_flags,
+		"timestep": options.get("timestep", -1.0) if options.has("timestep") else -1.0,
+		"max_seconds": options.get("max_seconds", -1.0) if options.has("max_seconds") else -1.0,
+		"objective": str(options.get("objective", "defeat_all_enemies")),
+	})
+	var defer: bool = bool(options.get("defer_resolution", false))
+	var info: Dictionary = {"ok": true, "battle_id": battle_id, "world_id": world.world_id, "seed": seed_value, "deferred": defer, "participants": participants, "source": source}
+	if defer:
+		world.active_battle = sim.serialize_state()
+		_active_sims[battle_id] = sim
+		info["state"] = "running"
+		info["snapshot"] = sim.get_snapshot_for_view()
+		battle_started.emit(info)
+		return info
+	sim.run_to_end()
+	var record: Dictionary = BattleRecorder.build_record(sim, "")
+	var settled: Dictionary = settle_battle(world, sim, record)
+	info["deferred"] = false
+	info["result"] = settled.get("result", sim.result)
+	info["record"] = settled.get("record", record)
+	info["settlement_id"] = settled.get("settlement_id", "")
+	info["battle_outcome"] = str(sim.result.get("outcome", ""))
+	info["winner_id"] = str(sim.result.get("winner_id", ""))
+	info["loser_id"] = str(sim.result.get("loser_id", ""))
+	battle_started.emit(info)
+	return info
+
+func start_competition_battle(world: WorldInstance, actor: CharacterInstance, other: CharacterInstance, context: Dictionary, ctx: Dictionary = {}) -> Dictionary:
+	if world == null or actor == null or other == null:
+		return {"ok": false, "reason": "参战者无效"}
+	var defer: bool = bool(ctx.get("defer_battles", auto_defer_competition_battles)) if typeof(ctx) == TYPE_DICTIONARY else auto_defer_competition_battles
+	var source: Dictionary = {
+		"type": "competition",
+		"competition_event": str(context.get("competition_event", "")),
+		"opportunity_id": str(context.get("opportunity_id", "")),
+		"decision_id": str(context.get("decision_id", "")),
+		"context": context.duplicate(true),
+	}
+	var info: Dictionary = start_battle(world, [actor.character_id], [other.character_id], {"source": source, "defer_resolution": defer})
+	if not bool(info.get("ok", false)):
+		return info
+	if defer:
+		info["outcome"] = "fight_started"
+		return info
+	var res: Dictionary = info.get("result", {}) if typeof(info.get("result", {})) == TYPE_DICTIONARY else {}
+	return {
+		"ok": true, "battle_id": str(info.get("battle_id", "")), "outcome": "fought",
+		"winner_id": str(res.get("winner_id", "")), "loser_id": str(res.get("loser_id", "")),
+		"battle_outcome": str(res.get("outcome", "")), "settlement_id": str(info.get("settlement_id", "")),
+		"result": res.duplicate(true), "record": info.get("record", {}),
+	}
+
+func _get_system_for_character(world: WorldInstance, ch: CharacterInstance) -> SystemInstance:
+	if world == null or ch == null or ch.system_id == "":
+		return null
+	var csys := world.get_competitor_system(ch.system_id)
+	if csys != null:
+		return csys
+	if system_manager != null and system_manager.has_method("get_system"):
+		return system_manager.get_system(ch.system_id)
+	return null
+
+## 战前护命预留：消耗真实疗伤丹与 1 次永久护命次数。次数不足/无资源则不生效。
+func _reserve_life_guard(world: WorldInstance, ch: CharacterInstance, battle_id: String) -> bool:
+	if world == null or ch == null or ch.system_id == "":
+		return false
+	var sys := _get_system_for_character(world, ch)
+	if sys == null or not sys.affixes.has("life_guard"):
+		return false
+	if ch.get_combat_affix_charge("life_guard") <= 0:
+		return false
+	var adef := CompetitionManager.get_system_affix_def("life_guard")
+	var eff: Dictionary = adef.get("effect", {}) if typeof(adef.get("effect", {})) == TYPE_DICTIONARY else {}
+	var reserve_item: String = str(eff.get("reserve_item", "healing_pill"))
+	var reserve_count: int = maxi(1, int(eff.get("reserve_count", 1)))
+	if ch.get_item_count(reserve_item) < reserve_count:
+		return false
+	ch.add_item(reserve_item, -reserve_count)
+	ch.add_combat_affix_charges("life_guard", -1)
+	ch.personal_history.append({"world_day": int(world.world_time), "type": "life_guard_reserved", "battle_id": battle_id, "item": reserve_item, "text": "战前预留护命资源，护命剩余次数 %d" % ch.get_combat_affix_charge("life_guard")})
+	return true
+
+# ---------------------------------------------------------------------------
+# 正式结算（每场战斗只执行一次）
+# ---------------------------------------------------------------------------
+
+func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictionary, ctx: Dictionary = {}) -> Dictionary:
+	if world == null or sim == null:
+		return {"ok": false, "reason": "无效战斗"}
+	var battle_id: String = str(sim.battle_id)
+	var settlement_id: String = "settle_" + battle_id
+	if world.settled_battle_ids.has(settlement_id) or world.settled_battle_ids.has(battle_id) or sim.settled:
+		var existing_rec: Dictionary = {}
+		for rec in world.battle_history:
+			if typeof(rec) == TYPE_DICTIONARY and str(rec.get("battle_id", "")) == battle_id:
+				existing_rec = rec
+				break
+		return {"ok": true, "already_settled": true, "settlement_id": str(existing_rec.get("settlement_id", settlement_id)), "result": existing_rec.get("final_result", sim.result), "record": existing_rec}
+	sim.settled = true
+	var result: Dictionary = sim.result.duplicate(true)
+	result["settlement_id"] = settlement_id
+	result["settled"] = true
+	record["settlement_id"] = settlement_id
+	record["final_result"] = result.duplicate(true)
+	record["state"] = "finished"
+	record["read_only"] = true
+	record["settled"] = true
+	var sctx: Dictionary = _make_ctx()
+	if not ctx.is_empty():
+		sctx.merge(ctx, true)
+		sctx["combat_manager"] = self
+	var template = world_manager.get_world_definition(world) if world_manager != null else null
+	var winner_id: String = str(result.get("winner_id", ""))
+	var loser_id: String = str(result.get("loser_id", ""))
+	var winner: CharacterInstance = world.get_character(winner_id) if winner_id != "" else null
+	var loser: CharacterInstance = world.get_character(loser_id) if loser_id != "" else null
+	var outcome: String = str(result.get("outcome", ""))
+	var participants: Array = []
+	for cs in sim.combatants:
+		participants.append(cs.character_id)
+	var deaths: Array = []
+	var escaped_ids: Array = []
+	var character_states: Dictionary = {}
+	var loot: Dictionary = {"items": {}, "unique_items": []}
+	# 1) 生命/死亡/逃离写回真实人物；死者退出世界模拟
+	for cs in sim.combatants:
+		var ch: CharacterInstance = world.get_character(cs.character_id)
+		if ch == null:
+			continue
+		character_states[cs.character_id] = {"hp_before": ch.health, "hp_after": cs.current_hp, "alive": cs.alive, "escaped": cs.escaped, "realm": ch.realm, "school": ch.combat_school, "corruption_exposure": cs.corruption_exposure}
+		# 0.7：战斗中魔气侵蚀累积写回真实人物污染（保留人物身份/记忆/历史）
+		if ch.alive and cs.corruption_exposure >= 0.5:
+			var src_id: String = ""
+			var raw_src = record.get("source", {})
+			if typeof(raw_src) == TYPE_DICTIONARY:
+				src_id = str(raw_src.get("source_id", ""))
+			var corr_before: float = ch.corruption_value
+			CharacterCorruption.apply(world, ch, clampf(cs.corruption_exposure * 0.35, 0.5, 20.0), src_id, sctx)
+			character_states[cs.character_id]["corruption_before"] = corr_before
+			character_states[cs.character_id]["corruption_after"] = ch.corruption_value
+		if not cs.alive:
+			deaths.append(ch.character_id)
+			ch.health = 0
+			if ch.alive:
+				LifeSimulation.kill_character(world, ch, "战败身亡", sctx)
+			ch.personal_history.append({"world_day": int(world.world_time), "type": "battle_death", "battle_id": battle_id, "text": "在战斗中败亡"})
+			if ch.is_competitor:
+				var csys := world.get_competitor_system(ch.system_id)
+				if csys != null:
+					csys.deployment_state = SystemInstance.DEPLOYMENT_LOST_CONTACT
+		elif cs.escaped:
+			escaped_ids.append(ch.character_id)
+			ch.health = clampi(int(round(cs.hp_ratio() * 100.0)), 10, 80)
+			ch.personal_history.append({"world_day": int(world.world_time), "type": "battle_retreat", "battle_id": battle_id, "text": "在战斗中脱离险境（剩余生命 %d）" % ch.health})
+		else:
+			ch.health = clampi(int(round(cs.hp_ratio() * 100.0)), 5, 100)
+			if ch.character_id == winner_id:
+				ch.personal_history.append({"world_day": int(world.world_time), "type": "battle_won", "battle_id": battle_id, "opponent_id": loser_id, "text": "在战斗中击败 %s（剩余生命 %d）" % [loser.name if loser != null else "对手", ch.health]})
+			elif ch.character_id == loser_id:
+				ch.personal_history.append({"world_day": int(world.world_time), "type": "battle_lost", "battle_id": battle_id, "opponent_id": winner_id, "text": "在战斗中败给 %s，侥幸存活" % (winner.name if winner != null else "对手")})
+		ch.in_battle = false
+		ch.in_battle_id = ""
+	# 2) 战利品：唯一物品只转移不复制；败者死亡时归胜者
+	if winner != null and loser != null and not loser.alive and winner.alive:
+		var claims = world.competition_state.get("unique_claims", {})
+		if typeof(claims) != TYPE_DICTIONARY:
+			claims = {}
+			world.competition_state["unique_claims"] = claims
+		for item_id in loser.inventory.keys().duplicate():
+			var iid: String = str(item_id)
+			var is_unique: bool = iid.begins_with("unique_") or claims.has(iid)
+			if not is_unique:
+				continue
+			var cnt: int = int(loser.inventory.get(iid, 0))
+			if cnt <= 0:
+				continue
+			loser.add_item(iid, -cnt)
+			winner.add_item(iid, cnt)
+			loot["items"][iid] = cnt
+			loot["unique_items"].append(iid)
+			if claims.has(iid):
+				claims[iid]["claimed_by"] = winner.character_id
+				claims[iid]["transferred_from"] = loser.character_id
+				claims[iid]["transferred_day"] = int(world.world_time)
+			else:
+				claims[iid] = {"unique_item_id": iid, "name": iid, "claimed_by": winner.character_id, "source": "battle_loot", "world_day": int(world.world_time)}
+	# 3) 关系与势力声望
+	if winner != null and loser != null:
+		RelationshipManager.apply_directed_delta(world, winner.character_id, loser.character_id, {"hostility": 8, "familiarity": 8, "respect": 4}, "", [RelationshipManager.TAG_COMPETITOR], [])
+		RelationshipManager.apply_directed_delta(world, loser.character_id, winner.character_id, {"hostility": 25, "affection": -12, "trust": -8, "respect": 5, "familiarity": 8}, "", [RelationshipManager.TAG_ENEMY, RelationshipManager.TAG_COMPETITOR], [])
+		if winner.faction_id != "":
+			FactionManager.add_contribution(world, winner, 2)
+		if loser.faction_id != "" and loser.alive:
+			FactionManager.add_contribution(world, loser, 0)
+	# 4) 系统任务结果（玩家/竞争宿主都通过真实状态推进；不向玩家发放信仰）
+	var quest_results: Array = []
+	for cs2 in sim.combatants:
+		var ch2: CharacterInstance = world.get_character(cs2.character_id)
+		if ch2 == null or not ch2.alive:
+			continue
+		var sys := _get_system_for_character(world, ch2)
+		if sys != null and sys.system_type_id == "quest_system":
+			CompetitionManager.update_system_quests(world, ch2, sys, template, sctx, ch2.is_competitor)
+			quest_results.append({"character_id": ch2.character_id, "system_id": sys.system_id, "updated": true})
+		if not ch2.is_competitor and quest_manager != null and quest_manager.has_method("update_quests"):
+			quest_manager.update_quests(world, ch2)
+	# 5) 事件与重要记忆（模板叙事；AI 叙事只展示，不能改变战斗事实）
+	var outcome_labels: Dictionary = {"victory": "决出胜负", "defeat": "决出胜负", "draw": "双方战平", "timeout": "超时未分胜负", "retreat": "一方脱离战斗"}
+	var state_changes: Dictionary = {
+		"battle_id": battle_id, "settlement_id": settlement_id, "winner_id": winner_id, "loser_id": loser_id,
+		"winner_team_id": int(result.get("winner_team_id", -1)), "outcome": outcome,
+		"duration": float(result.get("duration", 0.0)), "steps": int(result.get("steps", 0)),
+		"deaths": deaths, "escaped": escaped_ids, "loot": loot, "character_states": character_states,
+		"system_quest_results": quest_results, "simulation_version": str(result.get("simulation_version", "")),
+		"source": record.get("source", {}),
+		"winner_faction_id": winner.faction_id if winner != null else "",
+		"loser_faction_id": loser.faction_id if loser != null else "",
+	}
+	var narrative_params: Dictionary = {
+		"winner_name": winner.name if winner != null else "无人",
+		"loser_name": loser.name if loser != null else "无人",
+		"region_name": world.get_region_name((winner.location_id if winner != null else (loser.location_id if loser != null else ""))),
+		"outcome_label": str(outcome_labels.get(outcome, outcome)),
+		"duration": "%.1f" % float(result.get("duration", 0.0)),
+		"battle_id": battle_id,
+	}
+	var battle_event: Dictionary = {}
+	if event_manager != null:
+		battle_event = event_manager.record_event(world, "battle_result", participants, winner.location_id if winner != null else (loser.location_id if loser != null else ""), state_changes, narrative_params, template)
+		var ev_id: String = str(battle_event.get("event_id", ""))
+		if ev_id != "":
+			state_changes["event_id"] = ev_id
+			record["battle_event_id"] = ev_id
+	# 6) 后续复仇/合作条件与竞争知识
+	if world.is_competition_world():
+		CompetitionManager.on_battle_settled(world, record, result, sctx)
+	# 7) 正式记录、结算 ID 与回放（只读）
+	world.settled_battle_ids.append(settlement_id)
+	BattleRecorder.append_to_world(world, record)
+	if str(world.active_battle.get("battle_id", "")) == battle_id:
+		world.active_battle = {}
+	_active_sims.erase(battle_id)
+	_last_results[battle_id] = {"settlement_id": settlement_id, "result": result.duplicate(true), "record": record}
+	# 8) AI 战后叙事（仅展示文本，不改变战斗事实/奖励）
+	if ai_service != null and event_manager != null and not battle_event.is_empty():
+		if ai_service.has_method("should_use_ai_for_event") and bool(ai_service.should_use_ai_for_event(world, "battle_result", 82)):
+			if ai_service.has_method("request_narrative"):
+				ai_service.request_narrative(world, battle_event, str(battle_event.get("narrative_text", "")))
+	var summary: Dictionary = {"ok": true, "battle_id": battle_id, "settlement_id": settlement_id, "result": result, "record": record, "deaths": deaths, "escaped": escaped_ids, "loot": loot}
+	battle_finished.emit(summary)
+	return summary
+
+# ---------------------------------------------------------------------------
+# 进行中的战斗：步进 / 快进 / 读档恢复（同一步长模拟，结果一致）
+# ---------------------------------------------------------------------------
+
+func get_active_simulation(world: WorldInstance, battle_id: String) -> CombatSimulation:
+	if _active_sims.has(battle_id):
+		return _active_sims[battle_id]
+	if world != null and typeof(world.active_battle) == TYPE_DICTIONARY and str(world.active_battle.get("battle_id", "")) == battle_id:
+		var sim := CombatSimulation.from_state(world.active_battle)
+		_active_sims[battle_id] = sim
+		return sim
+	return null
+
+func step_active_battle(world: WorldInstance, battle_id: String, steps: int = 1, dt: float = -1.0) -> Dictionary:
+	var sim := get_active_simulation(world, battle_id)
+	if sim == null:
+		return {"ok": false, "reason": "战斗不存在或已结束"}
+	for i in range(maxi(1, steps)):
+		if sim.state != "running":
+			break
+		sim.step(dt)
+	world.active_battle = sim.serialize_state()
+	if sim.state == "finished":
+		var record: Dictionary = BattleRecorder.build_record(sim, "")
+		var settled: Dictionary = settle_battle(world, sim, record)
+		return {"ok": true, "finished": true, "battle_id": battle_id, "snapshot": sim.get_snapshot_for_view(), "settlement": settled}
+	return {"ok": true, "finished": false, "battle_id": battle_id, "snapshot": sim.get_snapshot_for_view()}
+
+func run_active_battle_to_end(world: WorldInstance, battle_id: String) -> Dictionary:
+	var sim := get_active_simulation(world, battle_id)
+	if sim == null:
+		return {"ok": false, "reason": "战斗不存在或已结束"}
+	sim.run_to_end()
+	world.active_battle = sim.serialize_state()
+	var record: Dictionary = BattleRecorder.build_record(sim, "")
+	var settled: Dictionary = settle_battle(world, sim, record)
+	return {"ok": true, "finished": true, "battle_id": battle_id, "snapshot": sim.get_snapshot_for_view(), "settlement": settled}
+
+func skip_active_battle(world: WorldInstance, battle_id: String) -> Dictionary:
+	return run_active_battle_to_end(world, battle_id)
+
+func get_active_battle_snapshot(world: WorldInstance, battle_id: String) -> Dictionary:
+	var sim := get_active_simulation(world, battle_id)
+	if sim == null:
+		return {}
+	return sim.get_snapshot_for_view()
+
+## 读档后恢复进行中的战斗：从 world.active_battle 重建模拟器与参战锁定；不重置 HP/不重新生成对手。
+func restore_active_battles() -> int:
+	var restored: int = 0
+	if world_manager == null:
+		return 0
+	var worlds: Array = []
+	if world_manager.has_method("get_connected_worlds"):
+		worlds.append_array(world_manager.get_connected_worlds())
+	if world_manager.has_method("get_candidate_worlds"):
+		worlds.append_array(world_manager.get_candidate_worlds())
+	for w in worlds:
+		if w == null or typeof(w.active_battle) != TYPE_DICTIONARY or w.active_battle.is_empty():
+			continue
+		var bid: String = str(w.active_battle.get("battle_id", ""))
+		if bid == "" or w.settled_battle_ids.has("settle_" + bid):
+			w.active_battle = {}
+			continue
+		var sim := CombatSimulation.from_state(w.active_battle)
+		_active_sims[bid] = sim
+		for cs in sim.combatants:
+			var ch: CharacterInstance = w.get_character(cs.character_id)
+			if ch != null and cs.is_active():
+				ch.in_battle = true
+				ch.in_battle_id = bid
+		restored += 1
+	return restored
+
+func get_battle_history(world: WorldInstance) -> Array:
+	return world.battle_history if world != null else []
+
+func get_replay(world: WorldInstance, battle_id: String) -> Dictionary:
+	return BattleRecorder.get_replay_copy(world, battle_id)
+
+## 回放只读：返回记录副本，不触发任何结算/奖励/HP 修改。
+func get_replay_text(world: WorldInstance, battle_id: String) -> String:
+	return BattleRecorder.get_replay_text(get_replay(world, battle_id))
+
+func get_last_result(battle_id: String) -> Dictionary:
+	return _last_results.get(battle_id, {})

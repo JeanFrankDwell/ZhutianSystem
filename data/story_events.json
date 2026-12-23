@@ -1,0 +1,27 @@
+{
+  "stories": {
+    "last_ferry": {
+      "story_id": "last_ferry",
+      "title": "最后一渡",
+      "chapter": "第一章",
+      "description": "柳溪渡口灵潮暴涨，一名同道受困于渡船，一份蕴含渡印机缘的灵光在浪间浮现。",
+      "trigger_conditions": {
+        "min_world_day": 2,
+        "min_alive": 2,
+        "region_id_hint": "village",
+        "cooldown_days": 120
+      },
+      "participant_conditions": {
+        "actor_role": "any_alive_character_prefer_village_or_town",
+        "beneficiary_role": "another_alive_character"
+      },
+      "probability": 0.35,
+      "priority": 80,
+      "cooldown_days": 120,
+      "decision_kind": "last_ferry",
+      "location_id": "village",
+      "follow_up_delay_days": 3,
+      "narrative_template": "柳溪渡口风浪骤起，{character_name} 与{other_name}在渡口面临《最后一渡》的抉择。"
+    }
+  }
+}

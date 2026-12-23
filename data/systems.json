@@ -1,0 +1,131 @@
+﻿{
+	"research": {
+		"rounding": "ceil",
+		"min_ticks": 1
+	},
+	"systems": [
+		{
+			"system_type_id": "checkin_system",
+			"name": "签到系统",
+			"description": "绑定宿主后，宿主每日可在宗门或城镇签到领取奖励，并借此踏上修炼之路。第一阶段完整实装。",
+			"research_cost": 10,
+			"research_duration_ticks": 5,
+			"deploy_cost": 5,
+			"reward_rules": {
+				"base_cultivation_reward": 8,
+				"base_item_reward": { "cultivation_pill": 1 },
+				"streak_condition_days": 3,
+				"streak_bonus_item": { "cultivation_pill": 1 },
+				"special_event_every_n_days": 7,
+				"special_reward_cultivation": 20
+			},
+			"available_affixes": ["rich_reward", "streak_checkin", "spirit_affinity"]
+		},
+		{
+			"system_type_id": "treasure_system",
+			"name": "寻宝系统",
+			"description": "绑定宿主后可感知真实存在的遗迹、资源节点与特殊物品，指引宿主前往探查并争夺机缘。",
+			"research_cost": 12,
+			"research_duration_ticks": 6,
+			"deploy_cost": 5,
+			"reward_rules": {
+				"detect_radius": 1,
+				"search_cultivation_gain": 4,
+				"ruin_loot_cultivation": 12
+			},
+			"available_affixes": ["danger_sense", "swift", "spirit_affinity"]
+		},
+		{
+			"system_type_id": "quest_system",
+			"name": "任务系统",
+			"description": "根据世界事件与宿主自身目标生成可校验的任务，完成后给予规则内奖励。",
+			"research_cost": 12,
+			"research_duration_ticks": 6,
+			"deploy_cost": 5,
+			"reward_rules": {
+				"quest_cultivation_reward": 10,
+				"quest_item_reward": "spirit_stone",
+				"max_active_quests": 2
+			},
+			"available_affixes": ["battle_lust", "desperate", "spirit_affinity"]
+		},
+		{
+			"system_type_id": "combat_aux_system",
+			"name": "战斗辅助系统",
+			"description": "提供战前敌情分析、危险感知与被动战斗增益，帮助宿主在冲突中存活。",
+			"research_cost": 12,
+			"research_duration_ticks": 6,
+			"deploy_cost": 5,
+			"reward_rules": {
+				"pre_battle_analysis": true,
+				"passive_attack_bonus": 0.05,
+				"passive_defense_bonus": 0.05
+			},
+			"available_affixes": ["life_guard", "danger_sense", "swift", "battle_lust", "desperate"]
+		}
+	],
+	"affixes": [
+		{
+			"id": "rich_reward",
+			"name": "丰厚奖励",
+			"description": "提高签到奖励：签到的修为奖励 ×1.5（向上取整）。",
+			"effect": { "type": "checkin_reward_multiplier", "value": 1.5 }
+		},
+		{
+			"id": "streak_checkin",
+			"name": "连续签到",
+			"description": "连续签到达到 3 天时，额外获得 1 份修炼资源。",
+			"effect": { "type": "streak_bonus", "days": 3, "value": 1 }
+		},
+		{
+			"id": "spirit_affinity",
+			"name": "灵气亲和",
+			"description": "提高宿主修炼效率 20%。",
+			"effect": { "type": "cultivation_efficiency_bonus", "value": 0.2 }
+		},
+		{
+			"id": "life_guard",
+			"name": "护命",
+			"description": "战前预留一份疗伤丹作为护命资源：首次受到致命伤害时保留 1 点生命并自动脱离战斗。护命次数永久保存，读档/回放/重进战斗均不会恢复。",
+			"effect": { "type": "combat_life_guard", "charges": 1, "reserve_item": "healing_pill", "reserve_count": 1, "hp_after": 1, "auto_retreat": true }
+		},
+		{
+			"id": "danger_sense",
+			"name": "知险",
+			"description": "更早感知危险区域与来袭投射物，缩短危险反应延迟。",
+			"effect": { "type": "combat_danger_sense", "reaction_multiplier": 0.65, "zone_warning_lead": 0.35 }
+		},
+		{
+			"id": "swift",
+			"name": "迅捷",
+			"description": "缩短战斗反应时间并小幅提高移动速度。",
+			"effect": { "type": "combat_swift", "reaction_multiplier": 0.75, "move_speed_multiplier": 1.1 }
+		},
+		{
+			"id": "battle_lust",
+			"name": "嗜战",
+			"description": "战斗中更倾向主动进攻，攻击力提高 15%。",
+			"effect": { "type": "combat_battle_lust", "aggression_bonus": 0.25, "attack_multiplier": 1.15 }
+		},
+		{
+			"id": "desperate",
+			"name": "孤注",
+			"description": "生命低于 35% 时攻击力提高 50%，但更少考虑撤退。",
+			"effect": { "type": "combat_desperate", "hp_threshold": 0.35, "attack_multiplier": 1.5 }
+		}
+	],
+	"reserved_affixes": [
+		{
+			"id": "near_death_protection",
+			"name": "濒死保护",
+			"description": "战斗相关词条，后续版本实装，当前不会生成。",
+			"implemented": false
+		}
+	],
+	"reserved_system_types": [
+		{ "system_type_id": "quest_system", "name": "任务系统", "implemented": false },
+		{ "system_type_id": "treasure_system", "name": "寻宝系统", "implemented": false },
+		{ "system_type_id": "combat_aux_system", "name": "战斗辅助系统", "implemented": false }
+	],
+	"personalities": ["冷漠机械型", "温和引导型", "严厉导师型", "功利交易型"]
+}

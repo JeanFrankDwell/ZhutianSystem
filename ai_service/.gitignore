@@ -1,0 +1,5 @@
+# Secrets only via environment variables or a local ignored file (never commit)
+.env
+local_config.json
+__pycache__/
+*.pyc

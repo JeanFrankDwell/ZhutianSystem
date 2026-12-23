@@ -1,0 +1,235 @@
+{
+  "chance": 0.2,
+  "normal_chance": 0.8,
+  "tick_interval_days": 10,
+  "max_growth_per_tick": 12.0,
+  "purification_array_reduction": 3.0,
+  "rift_seal_immediate_reduction": 12.0,
+  "source_defs": {
+    "demon_rift": {
+      "name": "天魔裂隙",
+      "base_growth": 4.0,
+      "seal_reduction": 12.0,
+      "base_strength": 1.0,
+      "purification_requirements": {
+        "item": "purification_crystal",
+        "count": 1
+      },
+      "character_spread": 0.22,
+      "region_spread": 12.0
+    },
+    "corrupted_secret_realm": {
+      "name": "污染秘境",
+      "base_growth": 2.5,
+      "seal_reduction": 8.0,
+      "base_strength": 0.85,
+      "purification_requirements": {
+        "item": "purification_crystal",
+        "count": 1
+      },
+      "character_spread": 0.16,
+      "region_spread": 8.0
+    },
+    "corrupted_strong": {
+      "name": "被侵蚀的强者",
+      "base_growth": 3.0,
+      "seal_reduction": 6.0,
+      "base_strength": 1.1,
+      "purification_requirements": {
+        "item": "purification_crystal",
+        "count": 1
+      },
+      "character_spread": 0.3,
+      "region_spread": 6.0
+    },
+    "polluted_item": {
+      "name": "污染道具",
+      "base_growth": 1.5,
+      "seal_reduction": 3.0,
+      "base_strength": 0.7,
+      "purification_requirements": {
+        "item": "purification_crystal",
+        "count": 1
+      },
+      "character_spread": 0.1,
+      "region_spread": 4.0
+    }
+  },
+  "world_stages": [
+    {
+      "stage": 0,
+      "id": "normal",
+      "name": "正常",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "stage": 1,
+      "id": "infiltration",
+      "name": "渗透",
+      "min": 1,
+      "max": 19
+    },
+    {
+      "stage": 2,
+      "id": "erosion",
+      "name": "侵蚀",
+      "min": 20,
+      "max": 49
+    },
+    {
+      "stage": 3,
+      "id": "spread",
+      "name": "扩散",
+      "min": 50,
+      "max": 79
+    },
+    {
+      "stage": 4,
+      "id": "disaster",
+      "name": "灾变",
+      "min": 80,
+      "max": 99
+    },
+    {
+      "stage": 5,
+      "id": "fallen",
+      "name": "沦陷",
+      "min": 100,
+      "max": 100
+    }
+  ],
+  "character_stage_thresholds": [
+    0,
+    1,
+    20,
+    50,
+    80,
+    100
+  ],
+  "character_stages": [
+    {
+      "stage": 0,
+      "id": "normal",
+      "name": "正常"
+    },
+    {
+      "stage": 1,
+      "id": "infiltration",
+      "name": "渗透"
+    },
+    {
+      "stage": 2,
+      "id": "erosion",
+      "name": "侵蚀"
+    },
+    {
+      "stage": 3,
+      "id": "spread",
+      "name": "扩散"
+    },
+    {
+      "stage": 4,
+      "id": "disaster",
+      "name": "灾变"
+    },
+    {
+      "stage": 5,
+      "id": "fallen",
+      "name": "完全堕魔"
+    }
+  ],
+  "initial_world": {
+    "base_value_min": 8.0,
+    "base_value_max": 16.0,
+    "rift_count_min": 1,
+    "rift_count_max": 2,
+    "polluted_item_chance": 0.55,
+    "corrupted_strong_chance": 0.75,
+    "corrupted_secret_chance": 0.5,
+    "corrupted_character_chance": 0.75
+  },
+  "autonomous": {
+    "responders_per_tick": 4,
+    "evacuate_chance_by_caution": 0.55,
+    "seek_purification_chance": 0.52,
+    "seal_source_chance": 0.42,
+    "heal_corrupted_chance": 0.5,
+    "crusade_chance": 0.36,
+    "ally_chance": 0.35,
+    "abandon_territory_chance": 0.25,
+    "join_demon_chance": 0.12,
+    "heal_reduction_min": 10.0,
+    "heal_reduction_max": 22.0,
+    "source_suppression_reduction": 6.0
+  },
+  "host": {
+    "warning_stage": 2,
+    "advice_refuse_stage": 3,
+    "purification_quest_stage": 2,
+    "purification_target": 100.0,
+    "fallen_value": 100.0,
+    "active_resist_per_tick": 4.0
+  },
+  "story": {
+    "master_shadow_trigger_stage": 1,
+    "master_shadow_trigger_value": 20.0,
+    "find_item_success_chance": 0.55,
+    "seek_sect_success_chance": 0.62,
+    "seal_min_strength": 0.35
+  },
+  "events": {
+    "competition_event_chance": 0.45,
+    "source_discovery_chance": 0.7,
+    "hidden_pollution_extra_growth": 2.0,
+    "betrayal_hostility": 18,
+    "alliance_trust": 12
+  },
+  "world_endings": [
+    "purified",
+    "sealed",
+    "evacuated",
+    "collapsed",
+    "joint_resistance"
+  ],
+  "host_endings": [
+    "host_saved",
+    "host_sealed",
+    "host_dead",
+    "host_fallen",
+    "host_polluted"
+  ],
+  "combat": {
+    "demon_qi_status": "demon_qi",
+    "stage_skills": {
+      "1": [
+        "demon_qi_strike"
+      ],
+      "2": [
+        "demon_qi_strike",
+        "demon_berserk"
+      ],
+      "3": [
+        "demon_qi_strike",
+        "demon_berserk",
+        "demon_domain"
+      ],
+      "4": [
+        "demon_qi_strike",
+        "demon_berserk",
+        "demon_domain",
+        "demon_possession"
+      ]
+    },
+    "berserk_hp_threshold": 0.45,
+    "berserk_attack_multiplier": 1.35,
+    "berserk_defense_multiplier": 0.75,
+    "berserk_duration": 8.0,
+    "possession_hp_threshold": 0.5,
+    "possession_attack_multiplier": 1.25,
+    "possession_bonus_skills": [
+      "demon_qi_strike",
+      "demon_domain"
+    ]
+  }
+}

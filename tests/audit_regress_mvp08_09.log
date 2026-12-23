@@ -1,0 +1,8 @@
+﻿[PASS] 批量性能冒烟：20 场真实战斗全部完成并产出结果（无报错），耗时在合理范围
+[PASS] 演武场连续模拟战稳定运行，仅保留最近 10 份战报，不写入真实战斗历史
+
+===== MVP 0.8 测试汇总：通过 147 项，失败 0 项 =====
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)

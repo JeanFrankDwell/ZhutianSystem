@@ -1,0 +1,49 @@
+{
+  "relationship": {
+    "value_min": -100,
+    "value_max": 100,
+    "familiarity_min": 0,
+    "familiarity_max": 100,
+    "known_familiarity_threshold": 10,
+    "initial_tags": ["陌生人"],
+    "tag_thresholds": {
+      "朋友": {"affection": 35, "trust": 20, "familiarity": 20},
+      "恋人": {"affection": 75, "trust": 55, "familiarity": 50},
+      "竞争者": {"hostility": 20, "respect": 15},
+      "仇敌": {"hostility": 45},
+      "恩人": {"explicit": true},
+      "师徒": {"explicit": true},
+      "同门": {"auto_faction": true},
+      "家人": {"explicit": true},
+      "陌生人": {"default": true}
+    },
+    "interactions": {
+      "chat": {"familiarity": 4, "affection": 2, "trust": 1, "respect": 0, "hostility": 0, "reverse_scale": 0.8},
+      "consult": {"familiarity": 3, "affection": 1, "trust": 2, "respect": 3, "hostility": 0, "reverse_scale": 0.6},
+      "gift": {"familiarity": 4, "affection": 5, "trust": 3, "respect": 1, "hostility": -2, "reverse_scale": 0.5, "tag_receiver_owes": "恩人"},
+      "help": {"familiarity": 6, "affection": 7, "trust": 6, "respect": 4, "hostility": -5, "reverse_scale": 0.7, "tag_receiver_owes": "恩人"},
+      "trade": {"familiarity": 3, "affection": 1, "trust": 2, "respect": 0, "hostility": 0, "reverse_scale": 0.7},
+      "refuse": {"familiarity": -2, "affection": -4, "trust": -3, "respect": -1, "hostility": 3, "reverse_scale": 0.8},
+      "argue": {"familiarity": -3, "affection": -8, "trust": -6, "respect": -4, "hostility": 9, "reverse_scale": 0.9},
+      "apprentice": {"familiarity": 6, "affection": 4, "trust": 8, "respect": 12, "hostility": -5, "reverse_scale": 0.8, "set_tag": "师徒"},
+      "befriend": {"familiarity": 3, "affection": 6, "trust": 4, "respect": 2, "hostility": -3, "reverse_scale": 0.9, "set_tag": "朋友", "requires": {"min_affection": 25, "min_familiarity": 15}}
+    },
+    "limits": {
+      "max_interactions_per_day": 4,
+      "per_target_cooldown_days": 0
+    }
+  },
+  "traits": {
+    "dimensions": ["bravery", "warmth", "integrity", "discipline", "ambition", "system_reliance"],
+    "labels": {
+      "bravery": "勇敢↔谨慎",
+      "warmth": "重情↔冷漠",
+      "integrity": "正直↔功利",
+      "discipline": "自律↔懒散",
+      "ambition": "野心↔淡泊",
+      "system_reliance": "对系统依赖"
+    },
+    "range": [-100, 100]
+  },
+  "values": ["family", "freedom", "order", "knowledge", "power"]
+}

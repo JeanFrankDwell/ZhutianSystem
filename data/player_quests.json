@@ -1,0 +1,148 @@
+{
+  "quest_types": {
+    "visit_region": {
+      "label": "前往指定区域",
+      "requires": ["target_region_id"],
+      "risk": 6,
+      "deadline_days": 30,
+      "reserve_faith": 8,
+      "host_reward": {"cultivation": 12, "items": {}},
+      "completion_type": "visited_region",
+      "description_template": "前往{target_region_name}。"
+    },
+    "acquire_item": {
+      "label": "获得指定物品",
+      "requires": ["item_id", "amount"],
+      "risk": 16,
+      "deadline_days": 30,
+      "reserve_faith": 10,
+      "host_reward": {"cultivation": 8, "items": {}},
+      "completion_type": "item_at_least",
+      "description_template": "获得{item_name} ×{amount}。"
+    },
+    "cultivate_times": {
+      "label": "完成一定次数修炼",
+      "requires": ["count"],
+      "risk": 12,
+      "deadline_days": 30,
+      "reserve_faith": 10,
+      "host_reward": {"cultivation": 10, "items": {}},
+      "completion_type": "action_count",
+      "description_template": "完成 {count} 次修炼。"
+    },
+    "help_character": {
+      "label": "帮助指定人物",
+      "requires": ["target_id"],
+      "risk": 10,
+      "deadline_days": 30,
+      "reserve_faith": 10,
+      "host_reward": {"cultivation": 14, "items": {"cultivation_pill": 1}},
+      "completion_type": "helped_character",
+      "description_template": "向{target_name}伸出援手至少一次。"
+    },
+    "improve_relationship": {
+      "label": "改善指定人物关系",
+      "requires": ["target_id", "min_affection"],
+      "risk": 10,
+      "deadline_days": 30,
+      "reserve_faith": 10,
+      "host_reward": {"cultivation": 12, "items": {}},
+      "completion_type": "affection_at_least",
+      "description_template": "将你与{target_name}的好感提升至 {min_affection}。"
+    },
+    "breakthrough": {
+      "label": "完成境界突破",
+      "requires": [],
+      "risk": 26,
+      "deadline_days": 30,
+      "reserve_faith": 12,
+      "host_reward": {"cultivation": 6, "items": {}},
+      "completion_type": "breakthrough_count",
+      "description_template": "完成一次境界突破。"
+    }
+  },
+  "acceptance": {
+    "base": 30.0,
+    "trust_weight": 1.0,
+    "reward_weight": 1.0,
+    "risk_weight": 1.0,
+    "threshold": 28.0,
+    "hard_risk_threshold": 20,
+    "hard_min_trust": 10,
+    "low_health_threshold": 25,
+    "low_health_penalty": 25.0,
+    "style_bonuses": {
+      "冷漠机械型": -4.0,
+      "温和引导型": 6.0,
+      "严厉导师型": 3.0,
+      "功利交易型": 2.0
+    },
+    "reward_cultivation_weight": 0.5,
+    "reward_item_weight": 2.0,
+    "trait_discipline_weight": 3.0,
+    "trait_ambition_weight": 2.0,
+    "refuse_trust_penalty": 1
+  },
+  "gift_items": [
+    {"item_id": "cultivation_pill", "name": "聚气丹", "faith_cost": 8, "description": "使用后增加 25 点修为。宿主会自行决定是否使用。"},
+    {"item_id": "healing_pill", "name": "疗伤丹", "faith_cost": 10, "description": "使用后恢复 40 点健康。宿主会在有伤时自行决定使用。"},
+    {"item_id": "spirit_herb", "name": "灵草（基础修炼资源）", "faith_cost": 5, "description": "基础修炼资源，可供宿主炼丹或交易。"}
+  ],
+  "advice_types": {
+    "cultivate": {"label": "专注修炼", "hint": "先稳固修为，再图其他。", "action": "cultivate"},
+    "rest": {"label": "注意休养", "hint": "身体为重，先休整恢复。", "action": "rest"},
+    "system_task": {"label": "完成系统任务", "hint": "签到任务不可荒废。", "action": "checkin"},
+    "save_master": {"label": "顾念师父", "hint": "师父安危比一时突破更重要。", "action": "save_master_with_resource"}
+  },
+  "system_styles": {
+    "冷漠机械型": {
+      "greeting": "系统在线。请说明需求。",
+      "advice_prefix": "建议：",
+      "quest_prefix": "任务指令：",
+      "quest_accept": "指令已接收，开始执行。",
+      "quest_refuse": "此任务超出当前执行意愿，拒绝执行。",
+      "grant": "资源已下发。使用与否由宿主自行判断。",
+      "refuse_hint": "以现有数据判断，风险高于可接受收益。",
+      "question": "你的指令依据不足，请说明。",
+      "reaffirm": "已记录。",
+      "issue_hint": "请以结构化任务格式下达指令。"
+    },
+    "温和引导型": {
+      "greeting": "我在，慢慢说。",
+      "advice_prefix": "不妨试试：",
+      "quest_prefix": "为你准备了一件事：",
+      "quest_accept": "好呀，我尽力去做。",
+      "quest_refuse": "抱歉，这件事我现在恐怕做不好。",
+      "grant": "收下吧，希望对你有帮助。",
+      "refuse_hint": "眼下我更想先照顾好自己。",
+      "question": "我有点不确定，这样做真的合适吗？",
+      "reaffirm": "嗯，我愿意再相信一次。",
+      "issue_hint": "有什么想让我做的，慢慢说就好。"
+    },
+    "严厉导师型": {
+      "greeting": "修行不可懈怠，说正事。",
+      "advice_prefix": "听好：",
+      "quest_prefix": "这是给你的历练：",
+      "quest_accept": "领命。自当尽力而为。",
+      "quest_refuse": "此等安排不合我道，恕难从命。",
+      "grant": "拿去，别辜负。",
+      "refuse_hint": "我有自己的修行节奏。",
+      "question": "你所言与我所见不合，质疑。",
+      "reaffirm": "既如此，便再听你一回。",
+      "issue_hint": "有历练尽管安排。"
+    },
+    "功利交易型": {
+      "greeting": "有事直说，代价谈清楚。",
+      "advice_prefix": "从收益看：",
+      "quest_prefix": "有笔交易：",
+      "quest_accept": "报酬尚可，成交。",
+      "quest_refuse": "这买卖不划算，不做。",
+      "grant": "货已交付，两清。",
+      "refuse_hint": "报酬与风险不对等。",
+      "question": "你给的理由，值不回这份信任。",
+      "reaffirm": "行，这次信你。",
+      "issue_hint": "任务和酬劳说清楚。"
+    }
+  },
+  "observation_block": "当前为观察型（未进入该世界），只能查看，不能干预、发布任务或赐予道具。"
+}

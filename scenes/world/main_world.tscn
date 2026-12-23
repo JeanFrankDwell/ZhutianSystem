@@ -1,0 +1,34 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_map.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/world/grid_overlay.gd" id="2_overlay"]
+[ext_resource type="Script" path="res://scripts/world/camera_controller.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/world/build_mode_controller.gd" id="4_controller"]
+[ext_resource type="Script" path="res://scripts/world/combo_overlay.gd" id="5_top_overlay"]
+[ext_resource type="Script" path="res://scripts/world/ascended_overlay.gd" id="6_ascended"]
+
+[node name="World" type="Node2D"]
+script = ExtResource("1_map")
+
+[node name="GridOverlay" type="Node2D" parent="."]
+script = ExtResource("2_overlay")
+
+[node name="Buildings" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="TopOverlay" type="Node2D" parent="."]
+z_index = 10
+script = ExtResource("5_top_overlay")
+
+[node name="AscendedOverlay" type="Node2D" parent="."]
+z_index = 20
+script = ExtResource("6_ascended")
+
+[node name="PreviewLayer" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Camera2D" type="Camera2D" parent="."]
+script = ExtResource("3_camera")
+
+[node name="BuildModeController" type="Node" parent="."]
+script = ExtResource("4_controller")

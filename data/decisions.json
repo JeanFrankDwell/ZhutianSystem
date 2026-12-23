@@ -1,0 +1,180 @@
+{
+  "trait_scale": 40.0,
+  "relation_scale": 30.0,
+  "goal_bonus": 8.0,
+  "memory_bonus": 2.0,
+  "system_suggestion_bonus": 5.0,
+  "kinds": {
+    "master_injured": {
+      "title": "师父重伤，突破契机当前",
+      "description": "师父重伤垂危，而你的修行也来到关键节点。必须作出抉择。",
+      "max_decisions": 1,
+      "actions": [
+        {
+          "action_id": "save_master_with_resource",
+          "label": "以自身资源救治师父",
+          "description": "消耗自身丹药或灵草，立即救治师父。",
+          "base": 38.0,
+          "trait_weights": {"warmth": 0.45, "integrity": 0.4, "discipline": 0.15},
+          "relation_weights": {"master": {"affection": 0.3, "trust": 0.2}},
+          "goal_hints": ["repay_master", "rescue_master"],
+          "requires_resource": ["healing_pill", "spirit_herb", "cultivation_pill"]
+        },
+        {
+          "action_id": "seek_help_from_others",
+          "label": "向同道求助",
+          "description": "请其他人物出手相救，自己欠下一份人情。",
+          "base": 26.0,
+          "trait_weights": {"warmth": 0.3, "integrity": 0.2, "bravery": -0.1},
+          "relation_weights": {"master": {"affection": 0.15, "trust": 0.1}},
+          "goal_hints": ["repay_master", "rescue_master"],
+          "requires_other_helper": ["healing_pill", "spirit_herb", "cultivation_pill"]
+        },
+        {
+          "action_id": "prioritize_breakthrough",
+          "label": "优先把握突破契机",
+          "description": "把资源与时间投入自身突破，师父的伤势只能暂缓。",
+          "base": 30.0,
+          "trait_weights": {"ambition": 0.5, "system_reliance": 0.25, "discipline": 0.15, "warmth": -0.45, "integrity": -0.35},
+          "relation_weights": {"master": {"affection": -0.2, "trust": -0.15}},
+          "goal_hints": ["breakthrough_higher", "breakthrough_once"],
+          "requires_resource": []
+        },
+        {
+          "action_id": "leave_for_resources",
+          "label": "暂离寻找药材",
+          "description": "离开当前区域寻找救治资源，师父伤势可能因此加重。",
+          "base": 18.0,
+          "trait_weights": {"bravery": -0.2, "discipline": 0.2, "warmth": 0.1, "integrity": -0.1},
+          "relation_weights": {"master": {"affection": 0.1}},
+          "goal_hints": ["repay_master"],
+          "requires_resource": []
+        }
+      ]
+    },
+    "last_ferry": {
+      "title": "最后一渡",
+      "description": "柳溪渡口灵潮翻涌：一名同道受困，一份珍贵的渡印机缘同时现身。你会如何选择？",
+      "max_decisions": 1,
+      "actions": [
+        {
+          "action_id": "save_person",
+          "label": "先救人",
+          "description": "冒着风险救下受困之人，放弃眼前的争夺机会。",
+          "base": 22.0,
+          "trait_weights": {"warmth": 0.45, "integrity": 0.35, "bravery": 0.2},
+          "relation_weights": {"beneficiary": {"affection": 0.15, "trust": 0.1}},
+          "goal_hints": ["protect_peace", "find_kin"],
+          "requires_resource": []
+        },
+        {
+          "action_id": "provide_resource",
+          "label": "提供资源相助",
+          "description": "消耗一件自身资源帮助受困者，保留余力观察机缘。",
+          "base": 17.0,
+          "trait_weights": {"warmth": 0.25, "integrity": 0.3, "discipline": 0.1},
+          "relation_weights": {"beneficiary": {"affection": 0.1}},
+          "goal_hints": ["protect_peace", "find_kin"],
+          "requires_resource": ["healing_pill", "spirit_herb", "spirit_stone", "cultivation_pill"]
+        },
+        {
+          "action_id": "contest_seal",
+          "label": "争夺渡印机缘",
+          "description": "趁乱夺取渡印机缘，受困者将对你心生怨恨。",
+          "base": 14.0,
+          "trait_weights": {"ambition": 0.5, "warmth": -0.35, "integrity": -0.35},
+          "relation_weights": {"beneficiary": {"affection": -0.1}},
+          "goal_hints": ["wealth", "family_secret"],
+          "requires_resource": []
+        },
+        {
+          "action_id": "leave",
+          "label": "离开渡口",
+          "description": "不插手渡口之事，转身离开。",
+          "base": 14.0,
+          "trait_weights": {"bravery": -0.15, "warmth": -0.1, "ambition": -0.15},
+          "relation_weights": {},
+          "goal_hints": [],
+          "requires_resource": []
+        }
+      ]
+    },
+    "competition_encounter": {
+      "title": "竞争机缘相遇",
+      "description": "两位宿主在机缘前相遇，如何处理这段竞争关系？",
+      "max_decisions": 1,
+      "actions": [
+        {
+          "action_id": "cooperate",
+          "label": "合作",
+          "description": "暂时合作分享机缘，唯一物品仍只归一人，另一方获得补偿。",
+          "base": 22.0,
+          "trait_weights": {"warmth": 0.45, "integrity": 0.3},
+          "relation_weights": {"other": {"affection": 0.25, "trust": 0.25, "hostility": -0.2}},
+          "goal_hints": ["protect_peace", "find_kin"],
+          "requires_resource": []
+        },
+        {
+          "action_id": "trade",
+          "label": "交易",
+          "description": "以自身资源与对方交换所需之物，维持表面和气。",
+          "base": 18.0,
+          "trait_weights": {"ambition": 0.15, "discipline": 0.15},
+          "relation_weights": {"other": {"trust": 0.15, "hostility": -0.1}},
+          "goal_hints": ["wealth"],
+          "requires_resource": []
+        },
+        {
+          "action_id": "negotiate",
+          "label": "谈判",
+          "description": "按双方实力与关系分配机缘，尽量化干戈为玉帛。",
+          "base": 28.0,
+          "trait_weights": {"warmth": 0.25, "integrity": 0.2, "discipline": 0.15},
+          "relation_weights": {"other": {"trust": 0.25, "respect": 0.15, "hostility": -0.15}},
+          "goal_hints": ["protect_peace", "become_elder"],
+          "requires_resource": []
+        },
+        {
+          "action_id": "abandon",
+          "label": "放弃",
+          "description": "主动退让，将机缘让给对方。",
+          "base": 12.0,
+          "trait_weights": {"bravery": -0.35, "warmth": 0.1},
+          "relation_weights": {"other": {"affection": 0.1}},
+          "goal_hints": [],
+          "requires_resource": []
+        },
+        {
+          "action_id": "threaten",
+          "label": "威胁",
+          "description": "依仗实力逼迫对方退让，可能结下更深的仇怨。",
+          "base": 14.0,
+          "trait_weights": {"ambition": 0.35, "bravery": 0.25, "warmth": -0.3},
+          "relation_weights": {"other": {"hostility": 0.2}},
+          "goal_hints": ["wealth", "become_elder"],
+          "requires_resource": []
+        },
+        {
+          "action_id": "flee",
+          "label": "逃离",
+          "description": "暂避锋芒，离开当前区域放弃机缘。",
+          "base": 10.0,
+          "trait_weights": {"bravery": -0.4, "discipline": 0.15},
+          "relation_weights": {},
+          "goal_hints": [],
+          "requires_resource": []
+        },
+        {
+          "action_id": "fight",
+          "label": "战斗",
+          "description": "以战斗决定机缘归属；战斗由自主战斗模拟器真实结算。",
+          "base": 12.0,
+          "trait_weights": {"bravery": 0.4, "ambition": 0.25, "warmth": -0.25},
+          "relation_weights": {"other": {"hostility": 0.3}},
+          "goal_hints": ["breakthrough_higher"],
+          "requires_resource": []
+        }
+      ]
+    }
+  }
+}

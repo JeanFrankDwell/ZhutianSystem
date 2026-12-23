@@ -1,0 +1,74 @@
+{
+  "stars": {
+    "1": {
+      "stars": 1, "name": "一星世界", "enabled": true, "draw_weight": 100,
+      "realm_limit": 3, "realm_limit_name": "元婴", "ascension_rank": "A",
+      "faith_multiplier": 1.0, "resource_multiplier": 1.0,
+      "initial_realm_distribution": [0.55, 0.28, 0.13, 0.04],
+      "faction_strength_range": [0.65, 0.95], "rival_host_strength_range": [0.65, 0.95],
+      "corruption_strength": 1.0,
+      "special_item_pool": ["cultivation_pill", "spirit_herb", "purification_crystal"]
+    },
+    "2": {
+      "stars": 2, "name": "二星世界", "enabled": true, "draw_weight": 100,
+      "realm_limit": 4, "realm_limit_name": "化神", "ascension_rank": "S",
+      "faith_multiplier": 1.5, "resource_multiplier": 1.2,
+      "initial_realm_distribution": [0.36, 0.28, 0.20, 0.12, 0.04],
+      "faction_strength_range": [0.8, 1.1], "rival_host_strength_range": [0.8, 1.1],
+      "corruption_strength": 1.25,
+      "special_item_pool": ["cultivation_pill", "spirit_herb", "healing_pill", "purification_crystal"]
+    },
+    "3": {
+      "stars": 3, "name": "三星世界", "enabled": true, "draw_weight": 100,
+      "realm_limit": 5, "realm_limit_name": "合体", "ascension_rank": "SS",
+      "faith_multiplier": 2.2, "resource_multiplier": 1.5,
+      "initial_realm_distribution": [0.24, 0.26, 0.24, 0.16, 0.08, 0.02],
+      "faction_strength_range": [1.0, 1.35], "rival_host_strength_range": [1.0, 1.35],
+      "corruption_strength": 1.55,
+      "special_item_pool": ["cultivation_pill", "spirit_herb", "healing_pill", "purification_crystal", "spirit_stone"]
+    },
+    "4": {
+      "stars": 4, "name": "四星世界", "enabled": true, "draw_weight": 100,
+      "realm_limit": 6, "realm_limit_name": "大乘", "ascension_rank": "SSR",
+      "faith_multiplier": 3.5, "resource_multiplier": 1.9,
+      "initial_realm_distribution": [0.14, 0.20, 0.24, 0.22, 0.12, 0.06, 0.02],
+      "faction_strength_range": [1.2, 1.6], "rival_host_strength_range": [1.2, 1.6],
+      "corruption_strength": 1.9,
+      "special_item_pool": ["cultivation_pill", "spirit_herb", "healing_pill", "purification_crystal", "spirit_stone"]
+    },
+    "5": {
+      "stars": 5, "name": "五星世界", "enabled": true, "draw_weight": 100,
+      "realm_limit": 7, "realm_limit_name": "渡劫", "ascension_rank": "UR",
+      "faith_multiplier": 5.0, "resource_multiplier": 2.4,
+      "initial_realm_distribution": [0.08, 0.14, 0.20, 0.24, 0.18, 0.10, 0.05, 0.01],
+      "faction_strength_range": [1.5, 2.0], "rival_host_strength_range": [1.5, 2.0],
+      "corruption_strength": 2.3,
+      "special_item_pool": ["cultivation_pill", "spirit_herb", "healing_pill", "purification_crystal", "spirit_stone"]
+    },
+    "6": {
+      "stars": 6, "name": "六星世界（预留扩展）", "enabled": false, "draw_chance": 0.0,
+      "extension_only": true, "realm_limit": 7, "realm_limit_name": "渡劫", "ascension_rank": "UR",
+      "faith_multiplier": 8.0, "resource_multiplier": 3.0,
+      "initial_realm_distribution": [0.05, 0.10, 0.15, 0.22, 0.22, 0.16, 0.10],
+      "faction_strength_range": [2.0, 2.8], "rival_host_strength_range": [2.0, 2.8],
+      "corruption_strength": 3.0,
+      "special_item_pool": ["cultivation_pill", "spirit_herb", "healing_pill", "purification_crystal", "spirit_stone"]
+    }
+  },
+  "ascension_mapping": {
+    "3": "A", "4": "S", "5": "SS", "6": "SSR", "7": "UR",
+    "realm_names": {
+      "3": "元婴圆满", "4": "化神圆满", "5": "合体圆满", "6": "大乘圆满", "7": "渡劫圆满"
+    }
+  },
+  "realm_definitions": [
+    { "id": "qi_refining", "name": "炼气", "required_progress": 100, "description": "引气入体，初窥仙途。" },
+    { "id": "foundation", "name": "筑基", "required_progress": 180, "description": "灵气筑基，寿元渐长。" },
+    { "id": "golden_core", "name": "金丹", "required_progress": 360, "description": "气凝成丹，一方高手。" },
+    { "id": "nascent_soul", "name": "元婴", "required_progress": 720, "description": "丹破婴生，神游天地。" },
+    { "id": "spirit_transformation", "name": "化神", "required_progress": 1100, "description": "元婴化神，神识遨游。" },
+    { "id": "body_integration", "name": "合体", "required_progress": 1600, "description": "神与体合，法则初成。" },
+    { "id": "mahayana", "name": "大乘", "required_progress": 2300, "description": "大道将成，俯瞰诸天。" },
+    { "id": "tribulation", "name": "渡劫", "required_progress": 3200, "description": "历劫圆满，只待飞升。" }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "ai_enabled": false,
+  "baseline": {
+    "avg_final_corruption": 0.0,
+    "avg_tick_ms": 45.2491666666667,
+    "avg_world_day_ms": 4.52491666666667,
+    "case": "normal_baseline",
+    "chars_total": 1000,
+    "days": 30,
+    "events_total": 5851,
+    "living_total": 1000,
+    "p95_tick_ms": 74.583,
+    "peak_mem_mb": 126.63892364502,
+    "polluted_case": false,
+    "response_log_total": 0,
+    "setup_ms": 117,
+    "sim_ms": 1358,
+    "simulated_ticks": 30,
+    "static_mem_mb": 126.636913299561,
+    "world_outcomes": {
+      "unresolved": 10
+    },
+    "worlds": 10
+  },
+  "days": 30,
+  "npcs_per_world": 100,
+  "overhead": {
+    "avg_day_ms_delta": 0.268513333333333,
+    "avg_day_ms_ratio": 1.05934105600471,
+    "events_ratio": 1.01059647923432,
+    "sim_ms_ratio": 1.05891016200295
+  },
+  "polluted": {
+    "avg_final_corruption": 51.5121898352921,
+    "avg_tick_ms": 47.9343,
+    "avg_world_day_ms": 4.79343,
+    "case": "corrupted_worlds",
+    "chars_total": 1000,
+    "days": 30,
+    "events_total": 5913,
+    "living_total": 995,
+    "p95_tick_ms": 77.694,
+    "peak_mem_mb": 172.567960739136,
+    "polluted_case": true,
+    "response_log_total": 99,
+    "setup_ms": 120,
+    "sim_ms": 1438,
+    "simulated_ticks": 30,
+    "static_mem_mb": 172.565950393677,
+    "world_outcomes": {
+      "unresolved": 10
+    },
+    "worlds": 10
+  },
+  "seed_base": 20261223,
+  "tool": "batch_corruption_perf",
+  "worlds": 10
+}

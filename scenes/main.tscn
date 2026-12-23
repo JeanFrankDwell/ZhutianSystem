@@ -1,0 +1,553 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/building_manager.gd" id="1_buildings"]
+[ext_resource type="Script" path="res://scripts/game_state.gd" id="2_game"]
+[ext_resource type="Script" path="res://scripts/tick_manager.gd" id="3_tick"]
+[ext_resource type="Script" path="res://scripts/save_manager.gd" id="4_save"]
+[ext_resource type="Script" path="res://ui/main_ui.gd" id="5_ui"]
+[ext_resource type="PackedScene" path="res://scenes/world/main_world.tscn" id="6_world"]
+[ext_resource type="Shader" path="res://resources/sky_background.gdshader" id="7_sky"]
+[ext_resource type="Script" path="res://scripts/world/event_manager.gd" id="8_event"]
+[ext_resource type="Script" path="res://scripts/world/world_manager.gd" id="9_world"]
+[ext_resource type="Script" path="res://scripts/world/quest_manager.gd" id="10_quest"]
+[ext_resource type="Script" path="res://scripts/world/system_manager.gd" id="11_system"]
+[ext_resource type="Script" path="res://scripts/world/world_simulation.gd" id="12_sim"]
+[ext_resource type="Script" path="res://scripts/world/world_session_controller.gd" id="13_session"]
+[ext_resource type="Script" path="res://scripts/main_line_manager.gd" id="14_mainline"]
+[ext_resource type="Script" path="res://ui/world_panels.gd" id="15_panels"]
+[ext_resource type="Script" path="res://scripts/world/decision_manager.gd" id="16_decision"]
+[ext_resource type="Script" path="res://scripts/world/intervention_manager.gd" id="17_intervention"]
+[ext_resource type="Script" path="res://scripts/world/ai_service_client.gd" id="18_ai"]
+[ext_resource type="Script" path="res://scripts/combat/combat_manager.gd" id="19_combat"]
+[ext_resource type="Script" path="res://scripts/ui/battle_panel.gd" id="20_battle_panel"]
+[ext_resource type="Script" path="res://scripts/world/ascension_manager.gd" id="21_ascension"]
+[ext_resource type="Script" path="res://scripts/world/invasion_manager.gd" id="22_invasion"]
+[ext_resource type="Script" path="res://scripts/ui/ascension_ritual.gd" id="23_ritual"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("7_sky")
+
+[node name="Main" type="Node"]
+
+[node name="BuildingManager" type="Node" parent="."]
+script = ExtResource("1_buildings")
+
+[node name="GameState" type="Node" parent="."]
+script = ExtResource("2_game")
+
+[node name="TickManager" type="Node" parent="."]
+script = ExtResource("3_tick")
+
+[node name="SaveManager" type="Node" parent="."]
+script = ExtResource("4_save")
+
+[node name="EventManager" type="Node" parent="."]
+script = ExtResource("8_event")
+
+[node name="WorldManager" type="Node" parent="."]
+script = ExtResource("9_world")
+
+[node name="QuestManager" type="Node" parent="."]
+script = ExtResource("10_quest")
+
+[node name="SystemManager" type="Node" parent="."]
+script = ExtResource("11_system")
+
+[node name="WorldSimulation" type="Node" parent="."]
+script = ExtResource("12_sim")
+
+[node name="WorldSessionController" type="Node" parent="."]
+script = ExtResource("13_session")
+
+[node name="MainLineManager" type="Node" parent="."]
+script = ExtResource("14_mainline")
+
+[node name="DecisionManager" type="Node" parent="."]
+script = ExtResource("16_decision")
+
+[node name="InterventionManager" type="Node" parent="."]
+script = ExtResource("17_intervention")
+
+[node name="AIServiceClient" type="Node" parent="."]
+script = ExtResource("18_ai")
+
+[node name="CombatManager" type="Node" parent="."]
+script = ExtResource("19_combat")
+
+[node name="AscensionManager" type="Node" parent="."]
+script = ExtResource("21_ascension")
+
+[node name="InvasionManager" type="Node" parent="."]
+script = ExtResource("22_invasion")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Sky" type="ColorRect" parent="Backdrop"]
+material = SubResource("ShaderMaterial_sky")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.05, 0.15, 1)
+
+[node name="World" parent="." instance=ExtResource("6_world")]
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="MainUI" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_ui")
+
+[node name="TopBar" type="PanelContainer" parent="UI/MainUI"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 58.0
+grow_horizontal = 2
+
+[node name="TopMargin" type="MarginContainer" parent="UI/MainUI/TopBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="TopRow" type="HBoxContainer" parent="UI/MainUI/TopBar/TopMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 20
+text = "诸天系统供应商"
+
+[node name="TitleSep" type="VSeparator" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+layout_mode = 2
+
+[node name="FaithLabel" type="Label" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.62, 1)
+text = "信仰 0"
+
+[node name="ProductionLabel" type="Label" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+layout_mode = 2
+text = "每 tick 产量 0"
+
+[node name="DomainLabel" type="Label" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+layout_mode = 2
+text = "神域 Lv.0"
+
+[node name="TimeLabel" type="Label" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.86, 0.92, 1)
+text = "神历 1 日 00:00"
+
+[node name="Spacer" type="Control" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PauseButton" type="Button" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+custom_minimum_size = Vector2(64, 32)
+layout_mode = 2
+text = "暂停"
+
+[node name="Speed1Button" type="Button" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+text = "1×"
+
+[node name="Speed2Button" type="Button" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+text = "2×"
+
+[node name="Speed4Button" type="Button" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
+custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+text = "4×"
+
+[node name="LeftPanel" type="PanelContainer" parent="UI/MainUI"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 70.0
+offset_right = 292.0
+offset_bottom = -76.0
+grow_vertical = 2
+
+[node name="LeftMargin" type="MarginContainer" parent="UI/MainUI/LeftPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="LeftColumn" type="VBoxContainer" parent="UI/MainUI/LeftPanel/LeftMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="GoalTitle" type="Label" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 15
+text = "当前目标"
+
+[node name="GoalLabel" type="Label" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 13
+text = "目标"
+
+[node name="MainLineLabel" type="Label" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.70, 0.88, 0.95, 1)
+theme_override_font_sizes/font_size = 12
+text = "主线 0/10"
+
+[node name="HSep1" type="HSeparator" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn"]
+layout_mode = 2
+
+[node name="BuildTitle" type="Label" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 15
+text = "建造"
+
+[node name="CategoryBar" type="HBoxContainer" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BuildScroll" type="ScrollContainer" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="BuildList" type="VBoxContainer" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn/BuildScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="HSep2" type="HSeparator" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn"]
+layout_mode = 2
+
+[node name="ComboTitle" type="Label" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 15
+text = "已激活组合"
+
+[node name="ComboList" type="VBoxContainer" parent="UI/MainUI/LeftPanel/LeftMargin/LeftColumn"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RightPanel" type="PanelContainer" parent="UI/MainUI"]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -312.0
+offset_top = 70.0
+offset_right = -12.0
+offset_bottom = 500.0
+grow_horizontal = 0
+
+[node name="RightMargin" type="MarginContainer" parent="UI/MainUI/RightPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="RightColumn" type="VBoxContainer" parent="UI/MainUI/RightPanel/RightMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RightHeader" type="HBoxContainer" parent="UI/MainUI/RightPanel/RightMargin/RightColumn"]
+layout_mode = 2
+
+[node name="DetailName" type="Label" parent="UI/MainUI/RightPanel/RightMargin/RightColumn/RightHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 18
+text = "建筑"
+
+[node name="CloseButton" type="Button" parent="UI/MainUI/RightPanel/RightMargin/RightColumn/RightHeader"]
+custom_minimum_size = Vector2(52, 28)
+layout_mode = 2
+text = "收起"
+
+[node name="DetailLevel" type="Label" parent="UI/MainUI/RightPanel/RightMargin/RightColumn"]
+layout_mode = 2
+text = "等级：Lv.1"
+
+[node name="DetailCurrent" type="Label" parent="UI/MainUI/RightPanel/RightMargin/RightColumn"]
+layout_mode = 2
+autowrap_mode = 3
+text = "当前效果：—"
+
+[node name="DetailNext" type="Label" parent="UI/MainUI/RightPanel/RightMargin/RightColumn"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.72, 0.92, 0.82, 1)
+text = "下一级效果：—"
+
+[node name="DetailCost" type="Label" parent="UI/MainUI/RightPanel/RightMargin/RightColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+text = "升级所需：0 信仰"
+
+[node name="DetailReason" type="Label" parent="UI/MainUI/RightPanel/RightMargin/RightColumn"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.95, 0.58, 0.50, 1)
+theme_override_font_sizes/font_size = 13
+text = ""
+
+[node name="DetailActions" type="HBoxContainer" parent="UI/MainUI/RightPanel/RightMargin/RightColumn"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="UpgradeButton" type="Button" parent="UI/MainUI/RightPanel/RightMargin/RightColumn/DetailActions"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "升级"
+
+[node name="MoveButton" type="Button" parent="UI/MainUI/RightPanel/RightMargin/RightColumn/DetailActions"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "移动"
+
+[node name="SpecialButton" type="Button" parent="UI/MainUI/RightPanel/RightMargin/RightColumn/DetailActions"]
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "功能"
+
+[node name="BottomBar" type="PanelContainer" parent="UI/MainUI"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -64.0
+offset_right = 300.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="BottomMargin" type="MarginContainer" parent="UI/MainUI/BottomBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="BottomRow" type="HBoxContainer" parent="UI/MainUI/BottomBar/BottomMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="BuildButton" type="Button" parent="UI/MainUI/BottomBar/BottomMargin/BottomRow"]
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "建造"
+
+[node name="ManageButton" type="Button" parent="UI/MainUI/BottomBar/BottomMargin/BottomRow"]
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+text = "建筑管理"
+
+[node name="SaveButton" type="Button" parent="UI/MainUI/BottomBar/BottomMargin/BottomRow"]
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "存档"
+
+[node name="LoadButton" type="Button" parent="UI/MainUI/BottomBar/BottomMargin/BottomRow"]
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "读档"
+
+[node name="SettingsButton" type="Button" parent="UI/MainUI/BottomBar/BottomMargin/BottomRow"]
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "设置"
+
+[node name="CameraResetButton" type="Button" parent="UI/MainUI/BottomBar/BottomMargin/BottomRow"]
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+text = "镜头复位"
+
+[node name="ManagePanel" type="PanelContainer" parent="UI/MainUI"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -230.0
+offset_top = -380.0
+offset_right = 230.0
+offset_bottom = -76.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ManageMargin" type="MarginContainer" parent="UI/MainUI/ManagePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="ManageColumn" type="VBoxContainer" parent="UI/MainUI/ManagePanel/ManageMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ManageHeader" type="HBoxContainer" parent="UI/MainUI/ManagePanel/ManageMargin/ManageColumn"]
+layout_mode = 2
+
+[node name="ManageTitle" type="Label" parent="UI/MainUI/ManagePanel/ManageMargin/ManageColumn/ManageHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "建筑管理"
+
+[node name="ManageCloseButton" type="Button" parent="UI/MainUI/ManagePanel/ManageMargin/ManageColumn/ManageHeader"]
+custom_minimum_size = Vector2(52, 28)
+layout_mode = 2
+text = "关闭"
+
+[node name="ManageScroll" type="ScrollContainer" parent="UI/MainUI/ManagePanel/ManageMargin/ManageColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ManageList" type="VBoxContainer" parent="UI/MainUI/ManagePanel/ManageMargin/ManageColumn/ManageScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="SettingsPanel" type="PanelContainer" parent="UI/MainUI"]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -300.0
+offset_right = -12.0
+offset_bottom = -76.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="SettingsMargin" type="MarginContainer" parent="UI/MainUI/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="SettingsColumn" type="VBoxContainer" parent="UI/MainUI/SettingsPanel/SettingsMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SettingsHeader" type="HBoxContainer" parent="UI/MainUI/SettingsPanel/SettingsMargin/SettingsColumn"]
+layout_mode = 2
+
+[node name="SettingsTitle" type="Label" parent="UI/MainUI/SettingsPanel/SettingsMargin/SettingsColumn/SettingsHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "设置"
+
+[node name="SettingsCloseButton" type="Button" parent="UI/MainUI/SettingsPanel/SettingsMargin/SettingsColumn/SettingsHeader"]
+custom_minimum_size = Vector2(52, 28)
+layout_mode = 2
+text = "关闭"
+
+[node name="AIButton" type="Button" parent="UI/MainUI/SettingsPanel/SettingsMargin/SettingsColumn"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "AI 设置（可选外部服务）"
+
+[node name="GridCheck" type="CheckBox" parent="UI/MainUI/SettingsPanel/SettingsMargin/SettingsColumn"]
+layout_mode = 2
+text = "显示网格 (G)"
+
+[node name="NewGameButton" type="Button" parent="UI/MainUI/SettingsPanel/SettingsMargin/SettingsColumn"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "开始新游戏（重置当前进度）"
+
+[node name="SettingsHint" type="Label" parent="UI/MainUI/SettingsPanel/SettingsMargin/SettingsColumn"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.65, 0.72, 0.78, 1)
+theme_override_font_sizes/font_size = 12
+text = "操作：WASD/方向键平移镜头 · 滚轮缩放 · 中键拖动 · Home 复位镜头 · 左键选择建筑 · 右键/Esc 取消"
+
+[node name="ToastLabel" type="Label" parent="UI/MainUI"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 66.0
+offset_right = 320.0
+offset_bottom = 100.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.6, 1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
+
+[node name="WorldPanels" type="Control" parent="UI/MainUI"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("15_panels")
+
+[node name="AscensionRitual" type="Control" parent="UI"]
+script = ExtResource("23_ritual")
+
+[node name="BattleLayer" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="BattlePanel" type="Control" parent="BattleLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("20_battle_panel")
+
+[connection signal="tick" from="TickManager" to="GameState" method="on_tick"]
+[connection signal="tick" from="TickManager" to="SystemManager" method="on_main_tick"]
+[connection signal="tick" from="TickManager" to="WorldSimulation" method="on_main_tick"]

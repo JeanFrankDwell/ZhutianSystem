@@ -1,0 +1,243 @@
+{
+  "audit": "MVP 0.9 玩家建议影响对照实验（同一存档快照重放）",
+  "baseline": {
+    "health": 67,
+    "host_id": "char_0008",
+    "host_location": "sect_hall",
+    "host_name": "顾子墨",
+    "host_personality": "孤僻",
+    "host_talent": {
+      "cultivation_multiplier": 1.15,
+      "description": "修炼速度提升 15%",
+      "id": "sword_bone",
+      "name": "剑骨"
+    },
+    "host_traits": {
+      "ambition": 7,
+      "bravery": -14,
+      "discipline": 1,
+      "integrity": 3,
+      "system_reliance": -2,
+      "warmth": -25
+    },
+    "location_supports_checkin": true,
+    "system_type": "checkin_system",
+    "trust": 11,
+    "world_day": 15,
+    "world_rng_state": "-6149777457205394961"
+  },
+  "baseline_actions": {
+    "checkin": 3,
+    "cultivate": 9,
+    "move": 3
+  },
+  "comparisons_vs_control": [
+    {
+      "advised_action": "cultivate",
+      "advised_action_delta_extra": 0,
+      "case": "cultivate",
+      "vs_control": {
+        "checkin": 0,
+        "cultivate": 0,
+        "move": 0
+      }
+    },
+    {
+      "advised_action": "rest",
+      "advised_action_delta_extra": 0,
+      "case": "rest",
+      "vs_control": {
+        "checkin": 0,
+        "cultivate": 0,
+        "move": 0
+      }
+    },
+    {
+      "advised_action": "checkin",
+      "advised_action_delta_extra": 0,
+      "case": "system_task",
+      "vs_control": {
+        "checkin": 0,
+        "cultivate": 0,
+        "move": 0
+      }
+    }
+  ],
+  "control_delta_6d": {
+    "checkin": 0,
+    "cultivate": 6,
+    "move": 0
+  },
+  "fixture_note": "审计夹具：信仰/投射门/研究院/签到系统为脚本夹具；人物、存档、读档、建议、宿主行动全部真实模拟。独立存档 user://audit09_advice_save.json。",
+  "method": "同一存档快照（真实 SaveManager）重放：control / cultivate / rest / system_task；每次读档后推进 6 个世界日；建议有效期 3 天。",
+  "results": [
+    {
+      "advice_given_events_after": [],
+      "advice_result": {
+        "skipped": true
+      },
+      "case": "control",
+      "checkin_total_after": 3,
+      "delta_6d": {
+        "checkin": 0,
+        "cultivate": 6,
+        "move": 0
+      },
+      "end_day": 21,
+      "health_after": 55,
+      "health_before": 67,
+      "host_id": "char_0008",
+      "host_name": "顾子墨",
+      "location_after": "sect_hall",
+      "pending_advice_after": {},
+      "realm_after": 2,
+      "realm_before": 2,
+      "start_day": 15
+    },
+    {
+      "advice_given_events_after": [],
+      "advice_result": {
+        "advice": {
+          "action": "cultivate",
+          "hint": "先稳固修为，再图其他。",
+          "label": "专注修炼"
+        },
+        "advice_type": "cultivate",
+        "ok": true,
+        "pending_advice": {
+          "action": "cultivate",
+          "advice_type": "cultivate",
+          "day": 15,
+          "expires_day": 18,
+          "hint": "先稳固修为，再图其他。",
+          "label": "专注修炼",
+          "style": "冷漠机械型"
+        },
+        "reply": "建议：先稳固修为，再图其他。",
+        "style": "冷漠机械型"
+      },
+      "case": "cultivate",
+      "checkin_total_after": 3,
+      "delta_6d": {
+        "checkin": 0,
+        "cultivate": 6,
+        "move": 0
+      },
+      "end_day": 21,
+      "health_after": 55,
+      "health_before": 67,
+      "host_id": "char_0008",
+      "host_name": "顾子墨",
+      "location_after": "sect_hall",
+      "pending_advice_after": {
+        "action": "cultivate",
+        "advice_type": "cultivate",
+        "day": 15,
+        "expires_day": 18,
+        "hint": "先稳固修为，再图其他。",
+        "label": "专注修炼",
+        "style": "冷漠机械型"
+      },
+      "realm_after": 2,
+      "realm_before": 2,
+      "start_day": 15
+    },
+    {
+      "advice_given_events_after": [],
+      "advice_result": {
+        "advice": {
+          "action": "rest",
+          "hint": "身体为重，先休整恢复。",
+          "label": "注意休养"
+        },
+        "advice_type": "rest",
+        "ok": true,
+        "pending_advice": {
+          "action": "rest",
+          "advice_type": "rest",
+          "day": 15,
+          "expires_day": 18,
+          "hint": "身体为重，先休整恢复。",
+          "label": "注意休养",
+          "style": "冷漠机械型"
+        },
+        "reply": "建议：身体为重，先休整恢复。",
+        "style": "冷漠机械型"
+      },
+      "case": "rest",
+      "checkin_total_after": 3,
+      "delta_6d": {
+        "checkin": 0,
+        "cultivate": 6,
+        "move": 0
+      },
+      "end_day": 21,
+      "health_after": 55,
+      "health_before": 67,
+      "host_id": "char_0008",
+      "host_name": "顾子墨",
+      "location_after": "sect_hall",
+      "pending_advice_after": {
+        "action": "rest",
+        "advice_type": "rest",
+        "day": 15,
+        "expires_day": 18,
+        "hint": "身体为重，先休整恢复。",
+        "label": "注意休养",
+        "style": "冷漠机械型"
+      },
+      "realm_after": 2,
+      "realm_before": 2,
+      "start_day": 15
+    },
+    {
+      "advice_given_events_after": [],
+      "advice_result": {
+        "advice": {
+          "action": "checkin",
+          "hint": "签到任务不可荒废。",
+          "label": "完成系统任务"
+        },
+        "advice_type": "system_task",
+        "ok": true,
+        "pending_advice": {
+          "action": "checkin",
+          "advice_type": "system_task",
+          "day": 15,
+          "expires_day": 18,
+          "hint": "签到任务不可荒废。",
+          "label": "完成系统任务",
+          "style": "冷漠机械型"
+        },
+        "reply": "建议：签到任务不可荒废。",
+        "style": "冷漠机械型"
+      },
+      "case": "system_task",
+      "checkin_total_after": 3,
+      "delta_6d": {
+        "checkin": 0,
+        "cultivate": 6,
+        "move": 0
+      },
+      "end_day": 21,
+      "health_after": 55,
+      "health_before": 67,
+      "host_id": "char_0008",
+      "host_name": "顾子墨",
+      "location_after": "sect_hall",
+      "pending_advice_after": {
+        "action": "checkin",
+        "advice_type": "system_task",
+        "day": 15,
+        "expires_day": 18,
+        "hint": "签到任务不可荒废。",
+        "label": "完成系统任务",
+        "style": "冷漠机械型"
+      },
+      "realm_after": 2,
+      "realm_before": 2,
+      "start_day": 15
+    }
+  ],
+  "run_utc": "2026-12-23T12:06:45"
+}

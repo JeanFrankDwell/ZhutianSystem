@@ -1,0 +1,44 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "heavenly_eye",
+      "name": "圣天眼",
+      "description": "悬于神庭旧观之上的天眼，可穿透世界表层，观测势力格局、污染源流与隐藏机缘。",
+      "lore": "旧神庭以星辉铸眼，观诸天而不干涉诸天。遗迹沉睡于首次信仰回流之后，等待重新被点亮的观测者。",
+      "ability_id": "world_deep_intel",
+      "unlock_conditions": {
+        "type": "ruin_quest",
+        "quest_id": "heavenly_eye_ruin",
+        "quest_name": "旧神庭观测遗迹",
+        "requires_first_faith_return": true,
+        "requires_connected_worlds": 0,
+        "reward_id": "artifact_heavenly_eye"
+      },
+      "icon_path": "res://resources/artifacts/heavenly_eye.svg"
+    },
+    {
+      "artifact_id": "heavenly_mirror",
+      "name": "诸天镜",
+      "description": "镜面可映照三重可能。每次探索世界时显现三个候选世界，但只允许择一连接。",
+      "lore": "诸天镜碎片散落于不同世界的遗迹之中。唯有已成功连接两个不同世界的神域行者，方能重铸镜面。",
+      "ability_id": "triple_candidate_exploration",
+      "unlock_conditions": {
+        "type": "ruin_quest",
+        "quest_id": "heavenly_mirror_ruin",
+        "quest_name": "诸天镜遗迹重铸",
+        "requires_first_faith_return": false,
+        "requires_connected_worlds": 2,
+        "reward_id": "artifact_heavenly_mirror"
+      },
+      "icon_path": "res://resources/artifacts/heavenly_mirror.svg"
+    }
+  ],
+  "future_artifacts": [
+    { "artifact_id": "future_artifact_1", "name": "预留神器一", "implemented": false },
+    { "artifact_id": "future_artifact_2", "name": "预留神器二", "implemented": false },
+    { "artifact_id": "future_artifact_3", "name": "预留神器三", "implemented": false },
+    { "artifact_id": "future_artifact_4", "name": "预留神器四", "implemented": false },
+    { "artifact_id": "future_artifact_5", "name": "预留神器五", "implemented": false },
+    { "artifact_id": "future_artifact_6", "name": "预留神器六", "implemented": false }
+  ]
+}

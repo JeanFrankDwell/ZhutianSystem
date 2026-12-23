@@ -1,0 +1,107 @@
+{
+  "version": "0.8.0",
+  "ascended_stat_multiplier": 1.5,
+  "eligibility": {
+    "require_connected_world": true,
+    "allowed_world_states": ["normal", "contested", "corrupted", "purifying"],
+    "forbid_world_disaster": false,
+    "require_last_realm": true,
+    "require_full_progress": true,
+    "require_goal_or_alternative": true,
+    "alternative_goal": {
+      "min_breakthroughs": 1,
+      "min_reputation": 15,
+      "min_world_faith_contribution": 5
+    }
+  },
+  "ranks": {
+    "A": {"coefficient": 1.0, "title": "A级飞升者", "color": "#9fd8ff", "symbol": "A", "normalized_realm": 2},
+    "S": {"coefficient": 1.15, "title": "S级飞升者", "color": "#8affc1", "symbol": "S", "normalized_realm": 2},
+    "SS": {"coefficient": 1.32, "title": "SS级飞升者", "color": "#ffd76a", "symbol": "SS", "normalized_realm": 2},
+    "SSR": {"coefficient": 1.52, "title": "SSR级飞升者", "color": "#ff9b5c", "symbol": "SSR", "normalized_realm": 2},
+    "UR": {"coefficient": 1.75, "title": "UR级飞升者", "color": "#ff6ad5", "symbol": "UR", "normalized_realm": 2}
+  },
+  "decision": {
+    "base_accept": 0.48,
+    "trust_weight": 0.32,
+    "gratitude_weight": 0.10,
+    "suspicion_weight": 0.10,
+    "ambition_weight": 0.12,
+    "attachment_weight": 0.12,
+    "goals_completed_bonus": 0.05,
+    "reinvite_bonus": 0.14,
+    "defer_base_chance": 0.25,
+    "min_chance": 0.05,
+    "max_chance": 0.95,
+    "invite_cooldown_ticks": 6,
+    "rng_salt": 8017
+  },
+  "inheritance": {
+    "carry_combat_skills": true,
+    "carry_system_affixes": ["combat_danger_sense", "combat_swift", "combat_battle_lust", "combat_desperate"],
+    "carry_life_guard": true,
+    "refresh_life_guard_charges": false,
+    "carry_inventory": true,
+    "carry_equipment": true,
+    "carry_memories": true,
+    "carry_relationships": true,
+    "carry_corruption_history": true
+  },
+  "formation": {
+    "slots": [
+      {"id": "front", "name": "前卫", "order": 1, "x_ratio": 0.30, "y_offset": 0.0, "role": "front", "damage_taken_multiplier": 0.92},
+      {"id": "mid", "name": "中卫", "order": 2, "x_ratio": 0.38, "y_offset": -96.0, "role": "mid", "damage_taken_multiplier": 1.0},
+      {"id": "rear", "name": "后卫", "order": 3, "x_ratio": 0.44, "y_offset": 96.0, "role": "rear", "damage_taken_multiplier": 1.05}
+    ],
+    "presets": {
+      "balanced": {
+        "name": "均衡阵型",
+        "description": "前卫承伤、中卫策应、后卫输出，全队防御 +5%。",
+        "slots": {"front": 0, "mid": 1, "rear": 2},
+        "effect": {"type": "team_defense_multiplier", "value": 1.05}
+      },
+      "assault": {
+        "name": "突击阵型",
+        "description": "前卫与中卫同时压上，全队攻击 +10%，前卫承伤 +8%。",
+        "slots": {"front": 0, "mid": 1, "rear": 2},
+        "effect": {"type": "team_attack_multiplier", "value": 1.10}
+      },
+      "guard": {
+        "name": "守护阵型",
+        "description": "后卫退守结界，结界受到的伤害 -10%。",
+        "slots": {"front": 0, "mid": 1, "rear": 2},
+        "effect": {"type": "barrier_damage_multiplier", "value": 0.90}
+      },
+      "custom": {
+        "name": "自由编队",
+        "description": "手动安排前卫/中卫/后卫，无额外加成。",
+        "slots": {},
+        "effect": {"type": "none", "value": 1.0}
+      }
+    }
+  },
+  "recovery": {
+    "injury_recovery_ticks": 6,
+    "recovery_health_ratio": 0.6,
+    "defeat_injury_ticks": 8
+  },
+  "attachment": {
+    "positive_relation_threshold": 20
+  },
+  "stories": {
+    "gate_name": "登神长阶",
+    "melodies": {
+      "invite_grateful": "{host} 望向主神的神谕，想起 {help_count} 次在危急时被系统与主神托住的瞬间。{corruption_line}",
+      "invite_suspicious": "{host} 沉默良久。那些被当作试炼的高风险任务仍在记忆里发沉，{host} 需要一个足够可信的理由。",
+      "invite_goal": "{host} 回望自己走过的 {realm_name} 之路，{goal_line} 此刻，天外似乎有更高的答案。",
+      "invite_attachment": "{host} 想起仍在原世界牵挂的人：{attachment_names}。离开并非易事。",
+      "farewell": "{host} 在 {world_name} 的最后一夜，将随身旧物收好，向 {attachment_names} 道别。{corruption_line}",
+      "arrival_gate": "登神长阶亮起，{host} 自 {world_name} 的 {realm_name} 圆满之境踏入神域。飞升评级 {rank}，气息被重新校准。",
+      "first_meeting": "主神殿前，{host} 第一次真正看见主神。{help_line} 从此，{host} 将作为飞升者守护神域。",
+      "system_origin": "在神域藏书与星图之间，{host} 逐渐明白诸天系统并非凭空而来——它是主神投射到诸天的引路之光。",
+      "meet_ascended": "{host} 在神域遇见了早已飞升的 {other_names}，彼此交换了来自不同世界的见闻。",
+      "defer": "{host} 暂时没有给出答复。{host} 说，还需要一点时间安顿原世界的事。",
+      "decline": "{host} 最终选择留在 {world_name}。{host} 感谢主神的邀请，但这里仍有放不下的责任。"
+    }
+  }
+}

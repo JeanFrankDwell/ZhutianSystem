@@ -1,0 +1,46 @@
+{
+	"quests": [
+		{
+			"quest_id": "first_checkin",
+			"name": "完成首次签到",
+			"description": "宿主在宗门或城镇完成一次签到。",
+			"type": "checkin_total",
+			"target": 1,
+			"host_reward": { "cultivation": 15, "items": { "cultivation_pill": 1 } },
+			"faith_reward": 5,
+			"requires_system_type": "checkin_system",
+			"is_first_quest": true
+		},
+		{
+			"quest_id": "checkin_total_3",
+			"name": "累计签到三次",
+			"description": "宿主累计完成 3 次签到（连续签到可触发额外奖励）。",
+			"type": "checkin_total",
+			"target": 3,
+			"host_reward": { "cultivation": 30, "items": { "spirit_stone": 2 } },
+			"faith_reward": 8,
+			"requires_system_type": "checkin_system"
+		},
+		{
+			"quest_id": "first_breakthrough",
+			"name": "完成一次境界突破",
+			"description": "宿主积累足够修为，完成一次境界突破。",
+			"type": "breakthrough_count",
+			"target": 1,
+			"host_reward": { "cultivation": 20, "items": { "cultivation_pill": 1 } },
+			"faith_reward": 10,
+			"requires_system_type": "checkin_system"
+		},
+		{
+			"quest_id": "visit_cultivation_area",
+			"name": "前往修炼区域",
+			"description": "宿主前往一处修炼区域（如灵雾谷）。",
+			"type": "visit_region_type",
+			"target_region_type": "cultivation_area",
+			"target": 1,
+			"host_reward": { "cultivation": 15, "items": { "spirit_herb": 1 } },
+			"faith_reward": 5,
+			"requires_system_type": "checkin_system"
+		}
+	]
+}

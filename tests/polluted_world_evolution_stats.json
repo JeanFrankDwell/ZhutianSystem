@@ -1,0 +1,3166 @@
+{
+  "avg_corrupted_chars_end": 3.52,
+  "avg_days_run": 131.6,
+  "avg_ending_day": 74.9425287356322,
+  "avg_events_per_world": 550.49,
+  "avg_final_corruption": 54.1642348310492,
+  "avg_response_log_per_world": 35.18,
+  "avg_sources_sealed_per_world": 1.88,
+  "by_stars": {
+    "1": {
+      "collapsed": 1,
+      "count": 20,
+      "evacuated": 0,
+      "joint_resistance": 5,
+      "purified": 7,
+      "sealed": 3,
+      "unresolved": 0
+    },
+    "2": {
+      "collapsed": 7,
+      "count": 20,
+      "evacuated": 0,
+      "joint_resistance": 4,
+      "purified": 2,
+      "sealed": 4,
+      "unresolved": 0
+    },
+    "3": {
+      "collapsed": 6,
+      "count": 20,
+      "evacuated": 0,
+      "joint_resistance": 7,
+      "purified": 1,
+      "sealed": 1,
+      "unresolved": 0
+    },
+    "4": {
+      "collapsed": 12,
+      "count": 20,
+      "evacuated": 0,
+      "joint_resistance": 3,
+      "purified": 1,
+      "sealed": 3,
+      "unresolved": 0
+    },
+    "5": {
+      "collapsed": 15,
+      "count": 20,
+      "evacuated": 0,
+      "joint_resistance": 1,
+      "purified": 1,
+      "sealed": 3,
+      "unresolved": 0
+    }
+  },
+  "by_template": {
+    "cangxuan_world": {
+      "collapsed": 14,
+      "count": 33,
+      "evacuated": 0,
+      "joint_resistance": 7,
+      "purified": 1,
+      "sealed": 5,
+      "unresolved": 0
+    },
+    "chiyuan_world": {
+      "collapsed": 12,
+      "count": 33,
+      "evacuated": 0,
+      "joint_resistance": 5,
+      "purified": 8,
+      "sealed": 5,
+      "unresolved": 0
+    },
+    "qingyun_world": {
+      "collapsed": 15,
+      "count": 34,
+      "evacuated": 0,
+      "joint_resistance": 8,
+      "purified": 3,
+      "sealed": 4,
+      "unresolved": 0
+    }
+  },
+  "days_per_world": 180,
+  "elapsed_ms": 22554,
+  "ended_worlds": 87,
+  "host_outcome_rates": {
+    "host_dead": 0.0,
+    "host_fallen": 0.0,
+    "host_polluted": 0.01,
+    "host_saved": 0.1,
+    "host_sealed": 0.0,
+    "none": 0.89
+  },
+  "host_outcomes": {
+    "host_polluted": 1,
+    "host_saved": 10,
+    "none": 89
+  },
+  "records": [
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": 150,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 17.3349370956421,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 51,
+      "sealed_sources_end": 2,
+      "seed": 20261236,
+      "stars": 1,
+      "template_id": "qingyun_world",
+      "world_id": "evo_001",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 5,
+      "days_run": 180,
+      "ending_day": 70,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 9.74420924310285,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 2,
+      "initial_value": 22.0154337882996,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 44,
+      "sealed_sources_end": 2,
+      "seed": 20269155,
+      "stars": 2,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_002",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": 160,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 46.6814661182747,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 21.0470663070679,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 51,
+      "sealed_sources_end": 2,
+      "seed": 20277074,
+      "stars": 3,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_003",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": false,
+      "corrupted_chars_end": 2,
+      "days_run": 60,
+      "ending_day": 60,
+      "events": 465,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 26.6056488037109,
+      "rescue_interface": {
+        "archived_day": 60,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 15,
+      "sealed_sources_end": 1,
+      "seed": 20284993,
+      "stars": 4,
+      "template_id": "qingyun_world",
+      "world_id": "evo_004",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 7,
+      "days_run": 180,
+      "ending_day": 40,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 2,
+      "initial_value": 24.7985438346863,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 42,
+      "sealed_sources_end": 2,
+      "seed": 20292912,
+      "stars": 5,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_005",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": 30,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 11.3215961456299,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 40,
+      "sealed_sources_end": 2,
+      "seed": 20300831,
+      "stars": 1,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_006",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 2,
+      "days_run": 180,
+      "ending_day": 60,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 15.2954299449921,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 47,
+      "sealed_sources_end": 3,
+      "seed": 20308750,
+      "stars": 2,
+      "template_id": "qingyun_world",
+      "world_id": "evo_007",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": false,
+      "corrupted_chars_end": 3,
+      "days_run": 70,
+      "ending_day": 70,
+      "events": 584,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 25.7484955787659,
+      "rescue_interface": {
+        "archived_day": 70,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 19,
+      "sealed_sources_end": 2,
+      "seed": 20316669,
+      "stars": 3,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_008",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": 60,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 32.3872785254049,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 31.0685419082642,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 45,
+      "sealed_sources_end": 2,
+      "seed": 20324588,
+      "stars": 4,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_009",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 40,
+      "ending_day": 40,
+      "events": 404,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 38.8963791847229,
+      "rescue_interface": {
+        "archived_day": 40,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 9,
+      "sealed_sources_end": 0,
+      "seed": 20332507,
+      "stars": 5,
+      "template_id": "qingyun_world",
+      "world_id": "evo_010",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 4,
+      "days_run": 180,
+      "ending_day": 120,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 9.34337788612926,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 16.5660924911499,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 48,
+      "sealed_sources_end": 4,
+      "seed": 20340426,
+      "stars": 1,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_011",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 4,
+      "competition": false,
+      "corrupted_chars_end": 2,
+      "days_run": 70,
+      "ending_day": 70,
+      "events": 572,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 5,
+      "initial_value": 26.9287276268005,
+      "rescue_interface": {
+        "archived_day": 70,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 18,
+      "sealed_sources_end": 1,
+      "seed": 20348345,
+      "stars": 2,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_012",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 2,
+      "days_run": 180,
+      "ending_day": 60,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "host_saved",
+      "host_outcome_name": "宿主获救",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 29.0881967544556,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 52,
+      "sealed_sources_end": 4,
+      "seed": 20356264,
+      "stars": 3,
+      "template_id": "qingyun_world",
+      "world_id": "evo_013",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": false,
+      "corrupted_chars_end": 3,
+      "days_run": 60,
+      "ending_day": 60,
+      "events": 521,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 23.3128824234009,
+      "rescue_interface": {
+        "archived_day": 60,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 17,
+      "sealed_sources_end": 1,
+      "seed": 20364183,
+      "stars": 4,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_014",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": true,
+      "corrupted_chars_end": 1,
+      "days_run": 40,
+      "ending_day": 40,
+      "events": 387,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 39.832967376709,
+      "rescue_interface": {
+        "archived_day": 40,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 10,
+      "sealed_sources_end": 0,
+      "seed": 20372102,
+      "stars": 5,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_015",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": 80,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 18.4860153198242,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 42,
+      "sealed_sources_end": 3,
+      "seed": 20380021,
+      "stars": 1,
+      "template_id": "qingyun_world",
+      "world_id": "evo_016",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 3,
+      "days_run": 180,
+      "ending_day": 70,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 2,
+      "initial_value": 15.6992690563202,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 45,
+      "sealed_sources_end": 2,
+      "seed": 20387940,
+      "stars": 2,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_017",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": 60,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 26.6652338981628,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 41,
+      "sealed_sources_end": 2,
+      "seed": 20395859,
+      "stars": 3,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_018",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 4,
+      "days_run": 180,
+      "ending_day": 60,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 30.7251605987549,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 46,
+      "sealed_sources_end": 2,
+      "seed": 20403778,
+      "stars": 4,
+      "template_id": "qingyun_world",
+      "world_id": "evo_019",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": false,
+      "corrupted_chars_end": 1,
+      "days_run": 40,
+      "ending_day": 40,
+      "events": 354,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 39.8695365905762,
+      "rescue_interface": {
+        "archived_day": 40,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 10,
+      "sealed_sources_end": 0,
+      "seed": 20411697,
+      "stars": 5,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_020",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": 110,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 16.490650177002,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 49,
+      "sealed_sources_end": 3,
+      "seed": 20419616,
+      "stars": 1,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_021",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 3,
+      "days_run": 180,
+      "ending_day": 140,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 35.4658490509481,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 2,
+      "initial_value": 16.6435496807098,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 49,
+      "sealed_sources_end": 2,
+      "seed": 20427535,
+      "stars": 2,
+      "template_id": "qingyun_world",
+      "world_id": "evo_022",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": 90,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 16.6338180387044,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 21.559640789032,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 45,
+      "sealed_sources_end": 3,
+      "seed": 20435454,
+      "stars": 3,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_023",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 4,
+      "competition": false,
+      "corrupted_chars_end": 5,
+      "days_run": 40,
+      "ending_day": 40,
+      "events": 362,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 23.6204571723938,
+      "rescue_interface": {
+        "archived_day": 40,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 9,
+      "sealed_sources_end": 0,
+      "seed": 20443373,
+      "stars": 4,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_024",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 14,
+      "days_run": 180,
+      "ending_day": 60,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 25.9786669515821,
+      "host_outcome": "host_saved",
+      "host_outcome_name": "宿主获救",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 2,
+      "initial_value": 23.6595549583435,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 54,
+      "sealed_sources_end": 2,
+      "seed": 20451292,
+      "stars": 5,
+      "template_id": "qingyun_world",
+      "world_id": "evo_025",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 1,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 22.2358140075046,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 18.8175926208496,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 54,
+      "sealed_sources_end": 2,
+      "seed": 20459211,
+      "stars": 1,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_026",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 6,
+      "days_run": 180,
+      "ending_day": 140,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 1.5696374877688,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 14.5469374656677,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 52,
+      "sealed_sources_end": 3,
+      "seed": 20467130,
+      "stars": 2,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_027",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 1,
+      "competition": false,
+      "corrupted_chars_end": 4,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 41.1803879532075,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 24.3612774372101,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 55,
+      "sealed_sources_end": 2,
+      "seed": 20475049,
+      "stars": 3,
+      "template_id": "qingyun_world",
+      "world_id": "evo_028",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 5,
+      "days_run": 180,
+      "ending_day": 40,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 26.3787543296814,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 45,
+      "sealed_sources_end": 3,
+      "seed": 20482968,
+      "stars": 4,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_029",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": false,
+      "corrupted_chars_end": 3,
+      "days_run": 50,
+      "ending_day": 50,
+      "events": 424,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 2,
+      "initial_value": 34.6360857009888,
+      "rescue_interface": {
+        "archived_day": 50,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 12,
+      "sealed_sources_end": 0,
+      "seed": 20490887,
+      "stars": 5,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_030",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 3,
+      "final_value": 76.7129383326452,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 13.4381227493286,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 55,
+      "sealed_sources_end": 0,
+      "seed": 20498806,
+      "stars": 1,
+      "template_id": "qingyun_world",
+      "world_id": "evo_031",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": false,
+      "corrupted_chars_end": 4,
+      "days_run": 80,
+      "ending_day": 80,
+      "events": 600,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 24.8380670547485,
+      "rescue_interface": {
+        "archived_day": 80,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 21,
+      "sealed_sources_end": 1,
+      "seed": 20506725,
+      "stars": 2,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_032",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 7,
+      "days_run": 180,
+      "ending_day": 120,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 20.7766253194976,
+      "host_outcome": "host_saved",
+      "host_outcome_name": "宿主获救",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 5,
+      "initial_value": 21.4467908382416,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 58,
+      "sealed_sources_end": 5,
+      "seed": 20514644,
+      "stars": 3,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_033",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": false,
+      "corrupted_chars_end": 3,
+      "days_run": 60,
+      "ending_day": 60,
+      "events": 522,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 26.3993402481079,
+      "rescue_interface": {
+        "archived_day": 60,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 16,
+      "sealed_sources_end": 0,
+      "seed": 20522563,
+      "stars": 4,
+      "template_id": "qingyun_world",
+      "world_id": "evo_034",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 5,
+      "days_run": 60,
+      "ending_day": 60,
+      "events": 533,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 37.9996176719665,
+      "rescue_interface": {
+        "archived_day": 60,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 15,
+      "sealed_sources_end": 0,
+      "seed": 20530482,
+      "stars": 5,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_035",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 2,
+      "days_run": 180,
+      "ending_day": 70,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 15.7385063171387,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 41,
+      "sealed_sources_end": 3,
+      "seed": 20538401,
+      "stars": 1,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_036",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 10,
+      "days_run": 100,
+      "ending_day": 100,
+      "events": 600,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 20.1543340682983,
+      "rescue_interface": {
+        "archived_day": 100,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 27,
+      "sealed_sources_end": 2,
+      "seed": 20546320,
+      "stars": 2,
+      "template_id": "qingyun_world",
+      "world_id": "evo_037",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": 80,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 33.9352490948938,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 27.5283061504364,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 43,
+      "sealed_sources_end": 4,
+      "seed": 20554239,
+      "stars": 3,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_038",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 2,
+      "days_run": 110,
+      "ending_day": 110,
+      "events": 600,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 29.2340269088745,
+      "rescue_interface": {
+        "archived_day": 110,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 30,
+      "sealed_sources_end": 0,
+      "seed": 20562158,
+      "stars": 4,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_039",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 4,
+      "competition": false,
+      "corrupted_chars_end": 6,
+      "days_run": 30,
+      "ending_day": 30,
+      "events": 339,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 36.7504009246826,
+      "rescue_interface": {
+        "archived_day": 30,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 7,
+      "sealed_sources_end": 0,
+      "seed": 20570077,
+      "stars": 5,
+      "template_id": "qingyun_world",
+      "world_id": "evo_040",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": 70,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 17.7801780700684,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 48,
+      "sealed_sources_end": 4,
+      "seed": 20577996,
+      "stars": 1,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_041",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": 90,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 21.4293701648712,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 45,
+      "sealed_sources_end": 3,
+      "seed": 20585915,
+      "stars": 2,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_042",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 11,
+      "days_run": 70,
+      "ending_day": 70,
+      "events": 503,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 26.1409061908722,
+      "rescue_interface": {
+        "archived_day": 70,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 18,
+      "sealed_sources_end": 1,
+      "seed": 20593834,
+      "stars": 3,
+      "template_id": "qingyun_world",
+      "world_id": "evo_043",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": false,
+      "corrupted_chars_end": 4,
+      "days_run": 50,
+      "ending_day": 50,
+      "events": 454,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 31.2376401901245,
+      "rescue_interface": {
+        "archived_day": 50,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 13,
+      "sealed_sources_end": 2,
+      "seed": 20601753,
+      "stars": 4,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_044",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 6,
+      "days_run": 180,
+      "ending_day": 50,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 20.1999877011958,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 27.7969493865967,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 44,
+      "sealed_sources_end": 3,
+      "seed": 20609672,
+      "stars": 5,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_045",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": 110,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 13.2239303588867,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 48,
+      "sealed_sources_end": 3,
+      "seed": 20617591,
+      "stars": 1,
+      "template_id": "qingyun_world",
+      "world_id": "evo_046",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": true,
+      "corrupted_chars_end": 6,
+      "days_run": 70,
+      "ending_day": 70,
+      "events": 556,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 19.4221181869507,
+      "rescue_interface": {
+        "archived_day": 70,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 19,
+      "sealed_sources_end": 0,
+      "seed": 20625510,
+      "stars": 2,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_047",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 1,
+      "competition": false,
+      "corrupted_chars_end": 5,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 3,
+      "final_value": 70.96327539785,
+      "host_outcome": "host_saved",
+      "host_outcome_name": "宿主获救",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 23.9632467269897,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 57,
+      "sealed_sources_end": 3,
+      "seed": 20633429,
+      "stars": 3,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_048",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 4,
+      "competition": true,
+      "corrupted_chars_end": 5,
+      "days_run": 50,
+      "ending_day": 50,
+      "events": 446,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 4,
+      "initial_value": 26.1862370491028,
+      "rescue_interface": {
+        "archived_day": 50,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 12,
+      "sealed_sources_end": 0,
+      "seed": 20641348,
+      "stars": 4,
+      "template_id": "qingyun_world",
+      "world_id": "evo_049",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 4,
+      "competition": false,
+      "corrupted_chars_end": 2,
+      "days_run": 30,
+      "ending_day": 30,
+      "events": 299,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 5,
+      "initial_value": 32.6213302612305,
+      "rescue_interface": {
+        "archived_day": 30,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 8,
+      "sealed_sources_end": 1,
+      "seed": 20649267,
+      "stars": 5,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_050",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": 120,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "host_saved",
+      "host_outcome_name": "宿主获救",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 14.5222454071045,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 51,
+      "sealed_sources_end": 4,
+      "seed": 20657186,
+      "stars": 1,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_051",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": 110,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 4.7989415044668,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 2,
+      "initial_value": 20.3575460910797,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 46,
+      "sealed_sources_end": 2,
+      "seed": 20665105,
+      "stars": 2,
+      "template_id": "qingyun_world",
+      "world_id": "evo_052",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 9,
+      "days_run": 180,
+      "ending_day": 120,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 42.3252385365316,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 5,
+      "initial_value": 31.8597461700439,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 50,
+      "sealed_sources_end": 5,
+      "seed": 20673024,
+      "stars": 3,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_053",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": 90,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 6.03298420681591,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 25.3696405410767,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 44,
+      "sealed_sources_end": 4,
+      "seed": 20680943,
+      "stars": 4,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_054",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 4,
+      "competition": true,
+      "corrupted_chars_end": 7,
+      "days_run": 30,
+      "ending_day": 30,
+      "events": 312,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 31.2779075622559,
+      "rescue_interface": {
+        "archived_day": 30,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 7,
+      "sealed_sources_end": 0,
+      "seed": 20688862,
+      "stars": 5,
+      "template_id": "qingyun_world",
+      "world_id": "evo_055",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 3,
+      "days_run": 180,
+      "ending_day": 100,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 45.0731539082544,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 21.0612440109253,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 38,
+      "sealed_sources_end": 4,
+      "seed": 20696781,
+      "stars": 1,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_056",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 8,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 4,
+      "final_value": 90.1805524495802,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 19.5140833854675,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 54,
+      "sealed_sources_end": 1,
+      "seed": 20704700,
+      "stars": 2,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_057",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": 80,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 28.8903714179993,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 49,
+      "sealed_sources_end": 3,
+      "seed": 20712619,
+      "stars": 3,
+      "template_id": "qingyun_world",
+      "world_id": "evo_058",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 6,
+      "days_run": 70,
+      "ending_day": 70,
+      "events": 600,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "host_saved",
+      "host_outcome_name": "宿主获救",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 26.9443099021912,
+      "rescue_interface": {
+        "archived_day": 70,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 21,
+      "sealed_sources_end": 1,
+      "seed": 20720538,
+      "stars": 4,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_059",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": false,
+      "corrupted_chars_end": 3,
+      "days_run": 40,
+      "ending_day": 40,
+      "events": 374,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 39.2047367095947,
+      "rescue_interface": {
+        "archived_day": 40,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 11,
+      "sealed_sources_end": 1,
+      "seed": 20728457,
+      "stars": 5,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_060",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 1,
+      "competition": true,
+      "corrupted_chars_end": 1,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 18.7626314163208,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 55,
+      "sealed_sources_end": 1,
+      "seed": 20736376,
+      "stars": 1,
+      "template_id": "qingyun_world",
+      "world_id": "evo_061",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 1,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 3,
+      "final_value": 75.1140118368427,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 20.7359585762024,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 55,
+      "sealed_sources_end": 3,
+      "seed": 20744295,
+      "stars": 2,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_062",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 2,
+      "days_run": 180,
+      "ending_day": 60,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 2.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 18.1277593612671,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 36,
+      "sealed_sources_end": 3,
+      "seed": 20752214,
+      "stars": 3,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_063",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 4,
+      "competition": false,
+      "corrupted_chars_end": 4,
+      "days_run": 40,
+      "ending_day": 40,
+      "events": 396,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 22.3927619934082,
+      "rescue_interface": {
+        "archived_day": 40,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 10,
+      "sealed_sources_end": 0,
+      "seed": 20760133,
+      "stars": 4,
+      "template_id": "qingyun_world",
+      "world_id": "evo_064",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 6,
+      "days_run": 180,
+      "ending_day": 60,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 23.0878877838479,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 1,
+      "initial_value": 35.4222230911255,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 42,
+      "sealed_sources_end": 1,
+      "seed": 20768052,
+      "stars": 5,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_065",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 5,
+      "days_run": 180,
+      "ending_day": 110,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 5,
+      "initial_value": 21.5225772857666,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 50,
+      "sealed_sources_end": 5,
+      "seed": 20775971,
+      "stars": 1,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_066",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 2,
+      "days_run": 180,
+      "ending_day": 130,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 18.3733788433235,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 24.2775816917419,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 49,
+      "sealed_sources_end": 3,
+      "seed": 20783890,
+      "stars": 2,
+      "template_id": "qingyun_world",
+      "world_id": "evo_067",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 1,
+      "competition": false,
+      "corrupted_chars_end": 2,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 4,
+      "final_value": 87.4152446639516,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 19.1087532043457,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 54,
+      "sealed_sources_end": 3,
+      "seed": 20791809,
+      "stars": 3,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_068",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 8,
+      "days_run": 70,
+      "ending_day": 70,
+      "events": 597,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 21.774450302124,
+      "rescue_interface": {
+        "archived_day": 70,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 20,
+      "sealed_sources_end": 1,
+      "seed": 20799728,
+      "stars": 4,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_069",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 6,
+      "days_run": 180,
+      "ending_day": 40,
+      "events": 600,
+      "final_stage": 2,
+      "final_value": 22.8208180277101,
+      "host_outcome": "host_saved",
+      "host_outcome_name": "宿主获救",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 25.3077445030212,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 45,
+      "sealed_sources_end": 3,
+      "seed": 20807647,
+      "stars": 5,
+      "template_id": "qingyun_world",
+      "world_id": "evo_070",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 5,
+      "days_run": 180,
+      "ending_day": 70,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 10.0695657852569,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 13.1417322158813,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 40,
+      "sealed_sources_end": 3,
+      "seed": 20815566,
+      "stars": 1,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_071",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": false,
+      "corrupted_chars_end": 8,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 3,
+      "final_value": 69.6611596378556,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 24.3354578018188,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 52,
+      "sealed_sources_end": 1,
+      "seed": 20823485,
+      "stars": 2,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_072",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 1,
+      "competition": true,
+      "corrupted_chars_end": 2,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 3,
+      "final_value": 64.1208739062844,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 21.8892280578613,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 55,
+      "sealed_sources_end": 2,
+      "seed": 20831404,
+      "stars": 3,
+      "template_id": "qingyun_world",
+      "world_id": "evo_073",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 1,
+      "competition": false,
+      "corrupted_chars_end": 2,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 4,
+      "final_value": 80.095640869947,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 20.0589099884033,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 55,
+      "sealed_sources_end": 2,
+      "seed": 20839323,
+      "stars": 4,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_074",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 8,
+      "days_run": 50,
+      "ending_day": 50,
+      "events": 450,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "host_saved",
+      "host_outcome_name": "宿主获救",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 2,
+      "initial_value": 35.8887742996216,
+      "rescue_interface": {
+        "archived_day": 50,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 16,
+      "sealed_sources_end": 0,
+      "seed": 20847242,
+      "stars": 5,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_075",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": false,
+      "corrupted_chars_end": 2,
+      "days_run": 140,
+      "ending_day": 140,
+      "events": 600,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 21.5404920578003,
+      "rescue_interface": {
+        "archived_day": 140,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 41,
+      "sealed_sources_end": 1,
+      "seed": 20855161,
+      "stars": 1,
+      "template_id": "qingyun_world",
+      "world_id": "evo_076",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 4,
+      "days_run": 180,
+      "ending_day": 160,
+      "events": 600,
+      "final_stage": 3,
+      "final_value": 53.9959750808745,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 22.0238349437714,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 51,
+      "sealed_sources_end": 4,
+      "seed": 20863080,
+      "stars": 2,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_077",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": false,
+      "corrupted_chars_end": 2,
+      "days_run": 60,
+      "ending_day": 60,
+      "events": 504,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 29.6438414573669,
+      "rescue_interface": {
+        "archived_day": 60,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 16,
+      "sealed_sources_end": 1,
+      "seed": 20870999,
+      "stars": 3,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_078",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 12,
+      "days_run": 180,
+      "ending_day": 130,
+      "events": 600,
+      "final_stage": 3,
+      "final_value": 61.9469631605021,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 20.5150617599487,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 47,
+      "sealed_sources_end": 3,
+      "seed": 20878918,
+      "stars": 4,
+      "template_id": "qingyun_world",
+      "world_id": "evo_079",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 4,
+      "competition": false,
+      "corrupted_chars_end": 2,
+      "days_run": 30,
+      "ending_day": 30,
+      "events": 299,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 35.9349592208862,
+      "rescue_interface": {
+        "archived_day": 30,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 6,
+      "sealed_sources_end": 0,
+      "seed": 20886837,
+      "stars": 5,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_080",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 2,
+      "days_run": 180,
+      "ending_day": 110,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 4,
+      "initial_value": 15.0357189178467,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 49,
+      "sealed_sources_end": 4,
+      "seed": 20894756,
+      "stars": 1,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_081",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": 70,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 1,
+      "initial_value": 17.2638597488403,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 46,
+      "sealed_sources_end": 1,
+      "seed": 20902675,
+      "stars": 2,
+      "template_id": "qingyun_world",
+      "world_id": "evo_082",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 3,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 4,
+      "final_value": 90.7784813003824,
+      "host_outcome": "host_saved",
+      "host_outcome_name": "宿主获救",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 20.7565994262695,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 62,
+      "sealed_sources_end": 1,
+      "seed": 20910594,
+      "stars": 3,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_083",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": 30,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 1,
+      "initial_value": 21.8642225265503,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 36,
+      "sealed_sources_end": 1,
+      "seed": 20918513,
+      "stars": 4,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_084",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 3,
+      "days_run": 40,
+      "ending_day": 40,
+      "events": 395,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 2,
+      "initial_value": 36.6517749786377,
+      "rescue_interface": {
+        "archived_day": 40,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 10,
+      "sealed_sources_end": 0,
+      "seed": 20926432,
+      "stars": 5,
+      "template_id": "qingyun_world",
+      "world_id": "evo_085",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 1,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": -1,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 19.4724903106689,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 54,
+      "sealed_sources_end": 2,
+      "seed": 20934351,
+      "stars": 1,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_086",
+      "world_outcome": "unresolved"
+    },
+    {
+      "active_sources_end": 4,
+      "competition": true,
+      "corrupted_chars_end": 4,
+      "days_run": 70,
+      "ending_day": 70,
+      "events": 555,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 18.2320890426636,
+      "rescue_interface": {
+        "archived_day": 70,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 19,
+      "sealed_sources_end": 0,
+      "seed": 20942270,
+      "stars": 2,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_087",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": false,
+      "corrupted_chars_end": 11,
+      "days_run": 80,
+      "ending_day": 80,
+      "events": 600,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "host_polluted",
+      "host_outcome_name": "宿主受污染",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 5,
+      "initial_value": 27.057719707489,
+      "rescue_interface": {
+        "archived_day": 80,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 21,
+      "sealed_sources_end": 2,
+      "seed": 20950189,
+      "stars": 3,
+      "template_id": "qingyun_world",
+      "world_id": "evo_088",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": true,
+      "corrupted_chars_end": 4,
+      "days_run": 70,
+      "ending_day": 70,
+      "events": 571,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 24.5325448036194,
+      "rescue_interface": {
+        "archived_day": 70,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 20,
+      "sealed_sources_end": 1,
+      "seed": 20958108,
+      "stars": 4,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_089",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": false,
+      "corrupted_chars_end": 5,
+      "days_run": 40,
+      "ending_day": 40,
+      "events": 381,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 31.083491230011,
+      "rescue_interface": {
+        "archived_day": 40,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 10,
+      "sealed_sources_end": 1,
+      "seed": 20966027,
+      "stars": 5,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_090",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 5,
+      "days_run": 180,
+      "ending_day": 90,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 2.35191565231101,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 5,
+      "initial_value": 22.1873292922974,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 54,
+      "sealed_sources_end": 5,
+      "seed": 20973946,
+      "stars": 1,
+      "template_id": "qingyun_world",
+      "world_id": "evo_091",
+      "world_outcome": "joint_resistance"
+    },
+    {
+      "active_sources_end": 1,
+      "competition": false,
+      "corrupted_chars_end": 5,
+      "days_run": 150,
+      "ending_day": 150,
+      "events": 600,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 23.3095369338989,
+      "rescue_interface": {
+        "archived_day": 150,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 41,
+      "sealed_sources_end": 3,
+      "seed": 20981865,
+      "stars": 2,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_092",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": true,
+      "corrupted_chars_end": 7,
+      "days_run": 60,
+      "ending_day": 60,
+      "events": 476,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 5,
+      "initial_value": 26.7681974411011,
+      "rescue_interface": {
+        "archived_day": 60,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 18,
+      "sealed_sources_end": 2,
+      "seed": 20989784,
+      "stars": 3,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_093",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": false,
+      "corrupted_chars_end": 4,
+      "days_run": 60,
+      "ending_day": 60,
+      "events": 519,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "host_saved",
+      "host_outcome_name": "宿主获救",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 33.9825522422791,
+      "rescue_interface": {
+        "archived_day": 60,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 19,
+      "sealed_sources_end": 0,
+      "seed": 20997703,
+      "stars": 4,
+      "template_id": "qingyun_world",
+      "world_id": "evo_094",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": true,
+      "corrupted_chars_end": 3,
+      "days_run": 40,
+      "ending_day": 40,
+      "events": 385,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 38.31494140625,
+      "rescue_interface": {
+        "archived_day": 40,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 9,
+      "sealed_sources_end": 0,
+      "seed": 21005622,
+      "stars": 5,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_095",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 180,
+      "ending_day": 50,
+      "events": 600,
+      "final_stage": 0,
+      "final_value": 0.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 15.9763317108154,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 36,
+      "sealed_sources_end": 3,
+      "seed": 21013541,
+      "stars": 1,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_096",
+      "world_outcome": "purified"
+    },
+    {
+      "active_sources_end": 5,
+      "competition": true,
+      "corrupted_chars_end": 4,
+      "days_run": 70,
+      "ending_day": 70,
+      "events": 600,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 5,
+      "initial_value": 23.7103462219238,
+      "rescue_interface": {
+        "archived_day": 70,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 19,
+      "sealed_sources_end": 0,
+      "seed": 21021460,
+      "stars": 2,
+      "template_id": "qingyun_world",
+      "world_id": "evo_097",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 2,
+      "competition": false,
+      "corrupted_chars_end": 0,
+      "days_run": 120,
+      "ending_day": 120,
+      "events": 600,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 4,
+      "initial_value": 18.8543439865112,
+      "rescue_interface": {
+        "archived_day": 120,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 34,
+      "sealed_sources_end": 2,
+      "seed": 21029379,
+      "stars": 3,
+      "template_id": "cangxuan_world",
+      "world_id": "evo_098",
+      "world_outcome": "collapsed"
+    },
+    {
+      "active_sources_end": 0,
+      "competition": true,
+      "corrupted_chars_end": 4,
+      "days_run": 180,
+      "ending_day": 60,
+      "events": 600,
+      "final_stage": 1,
+      "final_value": 2.37211484146708,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 1,
+      "initial_sources": 3,
+      "initial_value": 24.1217451095581,
+      "rescue_interface": {
+        "available": false,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 47,
+      "sealed_sources_end": 3,
+      "seed": 21037298,
+      "stars": 4,
+      "template_id": "chiyuan_world",
+      "world_id": "evo_099",
+      "world_outcome": "sealed"
+    },
+    {
+      "active_sources_end": 3,
+      "competition": false,
+      "corrupted_chars_end": 1,
+      "days_run": 30,
+      "ending_day": 30,
+      "events": 310,
+      "final_stage": 5,
+      "final_value": 100.0,
+      "host_outcome": "none",
+      "host_outcome_name": "未结算",
+      "initial_corrupted_chars": 0,
+      "initial_sources": 3,
+      "initial_value": 40.1606864929199,
+      "rescue_interface": {
+        "archived_day": 30,
+        "available": true,
+        "methods": [
+          "rescue_ritual",
+          "purge_projection"
+        ],
+        "note": "0.8 衔接接口：仅记录，不在 0.7 执行主世界神战"
+      },
+      "response_log_entries": 7,
+      "sealed_sources_end": 0,
+      "seed": 21045217,
+      "stars": 5,
+      "template_id": "qingyun_world",
+      "world_id": "evo_100",
+      "world_outcome": "collapsed"
+    }
+  ],
+  "seed_base": 20261223,
+  "state_combos": {
+    "both": 50,
+    "corruption": 50
+  },
+  "tool": "batch_corruption_evolution",
+  "world_outcome_rates": {
+    "collapsed": 0.41,
+    "evacuated": 0.0,
+    "joint_resistance": 0.2,
+    "purified": 0.12,
+    "sealed": 0.14,
+    "unresolved": 0.13
+  },
+  "world_outcomes": {
+    "collapsed": 41,
+    "joint_resistance": 20,
+    "purified": 12,
+    "sealed": 14,
+    "unresolved": 13
+  },
+  "worlds": 100
+}

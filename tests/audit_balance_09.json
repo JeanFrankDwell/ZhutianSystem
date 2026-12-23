@@ -1,0 +1,1550 @@
+{
+  "ascended_stat_multiplier": 1.5,
+  "common_equipment_note": "普通装备（CharacterInstance.equipment 仅武器/护甲名称，无 attack_bonus/defense_bonus/hp_bonus/crit_bonus 字段）在战斗构建中不提供任何数值加成，因此“普通装备”数值等价于“无装备”；未发现独立传世装备数值。",
+  "duel_1v1_school_matrix": {
+    "order": "row=school1(team0) vs col=school2(team1)",
+    "pairs": 720,
+    "win_rate_for_row": {
+      "body": {
+        "mage": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 7.81166666666666,
+          "battles": 60,
+          "outcomes": {
+            "retreat:": 9,
+            "victory:": 51
+          },
+          "win_rate": 0.616666666666667
+        },
+        "poison": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 4.88833333333332,
+          "battles": 60,
+          "outcomes": {
+            "retreat:": 15,
+            "victory:": 45
+          },
+          "win_rate": 0.0166666666666667
+        },
+        "sword": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 6.28499999999999,
+          "battles": 60,
+          "outcomes": {
+            "retreat:": 15,
+            "victory:": 45
+          },
+          "win_rate": 0.5
+        }
+      },
+      "mage": {
+        "body": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 7.44999999999999,
+          "battles": 60,
+          "outcomes": {
+            "retreat:": 10,
+            "victory:": 50
+          },
+          "win_rate": 0.183333333333333
+        },
+        "poison": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 4.63249999999999,
+          "battles": 60,
+          "outcomes": {
+            "retreat:": 16,
+            "victory:": 44
+          },
+          "win_rate": 0.0833333333333333
+        },
+        "sword": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 6.27249999999999,
+          "battles": 60,
+          "outcomes": {
+            "retreat:": 12,
+            "victory:": 48
+          },
+          "win_rate": 0.766666666666667
+        }
+      },
+      "poison": {
+        "body": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 4.97583333333332,
+          "battles": 60,
+          "outcomes": {
+            "retreat:": 21,
+            "victory:": 39
+          },
+          "win_rate": 0.583333333333333
+        },
+        "mage": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 4.71999999999999,
+          "battles": 60,
+          "outcomes": {
+            "retreat:": 19,
+            "victory:": 41
+          },
+          "win_rate": 0.616666666666667
+        },
+        "sword": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 3.60083333333333,
+          "battles": 60,
+          "outcomes": {
+            "victory:": 60
+          },
+          "win_rate": 1.0
+        }
+      },
+      "sword": {
+        "body": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 6.45666666666665,
+          "battles": 60,
+          "outcomes": {
+            "retreat:": 18,
+            "victory:": 42
+          },
+          "win_rate": 0.166666666666667
+        },
+        "mage": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 6.28833333333332,
+          "battles": 60,
+          "outcomes": {
+            "retreat:": 15,
+            "victory:": 45
+          },
+          "win_rate": 0.0166666666666667
+        },
+        "poison": {
+          "avg_barrier_hp": 0.0,
+          "avg_duration": 3.57916666666666,
+          "battles": 60,
+          "outcomes": {
+            "victory:": 60
+          },
+          "win_rate": 0.0
+        }
+      }
+    }
+  },
+  "elapsed_ms": 85339,
+  "equipment_2A_vs_black_tide": {
+    "__none__": {
+      "avg_barrier_hp": 264.616666666667,
+      "avg_duration": 17.5025000000001,
+      "battles": 60,
+      "elapsed_ms": 1578,
+      "outcomes": {
+        "defeat:defenders_wiped": 60
+      },
+      "win_rate": 0.0
+    },
+    "changming_deng": {
+      "avg_barrier_hp": 264.616666666667,
+      "avg_duration": 17.5025000000001,
+      "battles": 60,
+      "elapsed_ms": 1586,
+      "outcomes": {
+        "defeat:defenders_wiped": 60
+      },
+      "win_rate": 0.0
+    },
+    "huisheng_lian": {
+      "avg_barrier_hp": 250.833333333333,
+      "avg_duration": 18.2150000000001,
+      "battles": 60,
+      "elapsed_ms": 1710,
+      "outcomes": {
+        "defeat:defenders_wiped": 59,
+        "victory:waves_cleared": 1
+      },
+      "win_rate": 0.0166666666666667
+    },
+    "jiuxiao_leiyin": {
+      "avg_barrier_hp": 261.116666666667,
+      "avg_duration": 17.7150000000001,
+      "battles": 60,
+      "elapsed_ms": 1592,
+      "outcomes": {
+        "defeat:defenders_wiped": 54,
+        "victory:waves_cleared": 6
+      },
+      "win_rate": 0.1
+    },
+    "pomo_gong": {
+      "avg_barrier_hp": 225.666666666667,
+      "avg_duration": 19.1675000000001,
+      "battles": 60,
+      "elapsed_ms": 1737,
+      "outcomes": {
+        "defeat:defenders_wiped": 44,
+        "victory:waves_cleared": 16
+      },
+      "win_rate": 0.266666666666667
+    },
+    "star_slayer_sword": {
+      "avg_barrier_hp": 243.916666666667,
+      "avg_duration": 18.5308333333335,
+      "battles": 60,
+      "elapsed_ms": 1659,
+      "outcomes": {
+        "defeat:barrier_destroyed": 1,
+        "defeat:defenders_wiped": 53,
+        "victory:waves_cleared": 6
+      },
+      "win_rate": 0.1
+    },
+    "wandu_zhu": {
+      "avg_barrier_hp": 264.616666666667,
+      "avg_duration": 17.5025000000001,
+      "battles": 60,
+      "elapsed_ms": 1617,
+      "outcomes": {
+        "defeat:defenders_wiped": 60
+      },
+      "win_rate": 0.0
+    },
+    "xinghe_zhenpan": {
+      "avg_barrier_hp": 264.616666666667,
+      "avg_duration": 17.5025000000001,
+      "battles": 60,
+      "elapsed_ms": 1729,
+      "outcomes": {
+        "defeat:defenders_wiped": 60
+      },
+      "win_rate": 0.0
+    },
+    "zhenyue_ding": {
+      "avg_barrier_hp": 159.316666666667,
+      "avg_duration": 22.9233333333335,
+      "battles": 60,
+      "elapsed_ms": 1981,
+      "outcomes": {
+        "defeat:barrier_destroyed": 2,
+        "defeat:defenders_wiped": 35,
+        "victory:waves_cleared": 23
+      },
+      "win_rate": 0.383333333333333
+    }
+  },
+  "equipment_3A_vs_demon_overlord": {
+    "__none__": {
+      "avg_barrier_hp": 263.6,
+      "avg_duration": 18.9766666666668,
+      "battles": 30,
+      "elapsed_ms": 936,
+      "outcomes": {
+        "defeat:defenders_wiped": 16,
+        "victory:waves_cleared": 14
+      },
+      "win_rate": 0.466666666666667
+    },
+    "changming_deng": {
+      "avg_barrier_hp": 263.6,
+      "avg_duration": 18.9766666666668,
+      "battles": 30,
+      "elapsed_ms": 941,
+      "outcomes": {
+        "defeat:defenders_wiped": 16,
+        "victory:waves_cleared": 14
+      },
+      "win_rate": 0.466666666666667
+    },
+    "huisheng_lian": {
+      "avg_barrier_hp": 252.533333333333,
+      "avg_duration": 19.7250000000001,
+      "battles": 30,
+      "elapsed_ms": 1041,
+      "outcomes": {
+        "defeat:defenders_wiped": 14,
+        "victory:waves_cleared": 16
+      },
+      "win_rate": 0.533333333333333
+    },
+    "jiuxiao_leiyin": {
+      "avg_barrier_hp": 278.7,
+      "avg_duration": 18.7600000000001,
+      "battles": 30,
+      "elapsed_ms": 941,
+      "outcomes": {
+        "defeat:defenders_wiped": 10,
+        "victory:waves_cleared": 20
+      },
+      "win_rate": 0.666666666666667
+    },
+    "pomo_gong": {
+      "avg_barrier_hp": 273.366666666667,
+      "avg_duration": 18.3983333333335,
+      "battles": 30,
+      "elapsed_ms": 991,
+      "outcomes": {
+        "defeat:defenders_wiped": 5,
+        "victory:waves_cleared": 25
+      },
+      "win_rate": 0.833333333333333
+    },
+    "star_slayer_sword": {
+      "avg_barrier_hp": 272.233333333333,
+      "avg_duration": 18.2900000000001,
+      "battles": 30,
+      "elapsed_ms": 922,
+      "outcomes": {
+        "defeat:defenders_wiped": 11,
+        "victory:waves_cleared": 19
+      },
+      "win_rate": 0.633333333333333
+    },
+    "wandu_zhu": {
+      "avg_barrier_hp": 263.6,
+      "avg_duration": 18.9766666666668,
+      "battles": 30,
+      "elapsed_ms": 975,
+      "outcomes": {
+        "defeat:defenders_wiped": 16,
+        "victory:waves_cleared": 14
+      },
+      "win_rate": 0.466666666666667
+    },
+    "xinghe_zhenpan": {
+      "avg_barrier_hp": 263.6,
+      "avg_duration": 18.9766666666668,
+      "battles": 30,
+      "elapsed_ms": 1000,
+      "outcomes": {
+        "defeat:defenders_wiped": 16,
+        "victory:waves_cleared": 14
+      },
+      "win_rate": 0.466666666666667
+    },
+    "zhenyue_ding": {
+      "avg_barrier_hp": 246.433333333333,
+      "avg_duration": 20.1916666666668,
+      "battles": 30,
+      "elapsed_ms": 1047,
+      "outcomes": {
+        "defeat:defenders_wiped": 4,
+        "victory:waves_cleared": 26
+      },
+      "win_rate": 0.866666666666667
+    }
+  },
+  "equipment_single_front_note": "每格只有前卫携带该件超品道具（单一归属，不是全队生效；星河阵盘/长明灯的结界被动在单件测试中按携带者 bundle 生效范围需以真实装备管线的 get_barrier_bundle 为准）。",
+  "formation_matrix": {
+    "assault": {
+      "black_tide": {
+        "avg_barrier_hp": 236.733333333333,
+        "avg_duration": 17.9333333333335,
+        "battles": 60,
+        "elapsed_ms": 1775,
+        "outcomes": {
+          "defeat:defenders_wiped": 2,
+          "victory:waves_cleared": 58
+        },
+        "win_rate": 0.966666666666667
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 254.9,
+        "avg_duration": 19.2516666666668,
+        "battles": 60,
+        "elapsed_ms": 1852,
+        "outcomes": {
+          "defeat:defenders_wiped": 16,
+          "victory:waves_cleared": 44
+        },
+        "win_rate": 0.733333333333333
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.24999999999999,
+        "battles": 60,
+        "elapsed_ms": 375,
+        "outcomes": {
+          "victory:waves_cleared": 60
+        },
+        "win_rate": 1.0
+      }
+    },
+    "balanced": {
+      "black_tide": {
+        "avg_barrier_hp": 215.166666666667,
+        "avg_duration": 19.1058333333335,
+        "battles": 60,
+        "elapsed_ms": 1886,
+        "outcomes": {
+          "defeat:defenders_wiped": 4,
+          "victory:waves_cleared": 56
+        },
+        "win_rate": 0.933333333333333
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 256.783333333333,
+        "avg_duration": 19.1483333333335,
+        "battles": 60,
+        "elapsed_ms": 1872,
+        "outcomes": {
+          "defeat:defenders_wiped": 26,
+          "victory:waves_cleared": 34
+        },
+        "win_rate": 0.566666666666667
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.41333333333332,
+        "battles": 60,
+        "elapsed_ms": 389,
+        "outcomes": {
+          "victory:waves_cleared": 60
+        },
+        "win_rate": 1.0
+      }
+    },
+    "custom": {
+      "black_tide": {
+        "avg_barrier_hp": 215.183333333333,
+        "avg_duration": 19.0233333333335,
+        "battles": 60,
+        "elapsed_ms": 1881,
+        "outcomes": {
+          "defeat:defenders_wiped": 5,
+          "victory:waves_cleared": 55
+        },
+        "win_rate": 0.916666666666667
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 262.933333333333,
+        "avg_duration": 18.9650000000001,
+        "battles": 60,
+        "elapsed_ms": 1859,
+        "outcomes": {
+          "defeat:defenders_wiped": 29,
+          "victory:waves_cleared": 31
+        },
+        "win_rate": 0.516666666666667
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.41333333333332,
+        "battles": 60,
+        "elapsed_ms": 390,
+        "outcomes": {
+          "victory:waves_cleared": 60
+        },
+        "win_rate": 1.0
+      }
+    },
+    "guard": {
+      "black_tide": {
+        "avg_barrier_hp": 238.733333333333,
+        "avg_duration": 19.0233333333335,
+        "battles": 60,
+        "elapsed_ms": 1879,
+        "outcomes": {
+          "defeat:defenders_wiped": 5,
+          "victory:waves_cleared": 55
+        },
+        "win_rate": 0.916666666666667
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 280.966666666667,
+        "avg_duration": 18.9650000000001,
+        "battles": 60,
+        "elapsed_ms": 1857,
+        "outcomes": {
+          "defeat:defenders_wiped": 29,
+          "victory:waves_cleared": 31
+        },
+        "win_rate": 0.516666666666667
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.41333333333332,
+        "battles": 60,
+        "elapsed_ms": 390,
+        "outcomes": {
+          "victory:waves_cleared": 60
+        },
+        "win_rate": 1.0
+      }
+    }
+  },
+  "life_guard_matrix": {
+    "life_guard": {
+      "1A_vs_black_tide": {
+        "avg_barrier_hp": 408.275,
+        "avg_duration": 9.66750000000001,
+        "battles": 40,
+        "elapsed_ms": 512,
+        "outcomes": {
+          "defeat:defenders_wiped": 40
+        },
+        "win_rate": 0.0
+      },
+      "1A_vs_void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 8.49937499999999,
+        "battles": 80,
+        "elapsed_ms": 484,
+        "outcomes": {
+          "victory:waves_cleared": 80
+        },
+        "win_rate": 1.0
+      },
+      "black_tide": {
+        "avg_barrier_hp": 230.925,
+        "avg_duration": 18.2237500000001,
+        "battles": 40,
+        "elapsed_ms": 1322,
+        "outcomes": {
+          "defeat:barrier_destroyed": 1,
+          "victory:waves_cleared": 39
+        },
+        "win_rate": 0.975
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 250.05,
+        "avg_duration": 19.4550000000001,
+        "battles": 40,
+        "elapsed_ms": 1386,
+        "outcomes": {
+          "defeat:defenders_wiped": 13,
+          "victory:waves_cleared": 27
+        },
+        "win_rate": 0.675
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.41249999999999,
+        "battles": 40,
+        "elapsed_ms": 280,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "no_life_guard": {
+      "1A_vs_black_tide": {
+        "avg_barrier_hp": 413.375,
+        "avg_duration": 8.80125,
+        "battles": 40,
+        "elapsed_ms": 463,
+        "outcomes": {
+          "defeat:defenders_wiped": 40
+        },
+        "win_rate": 0.0
+      },
+      "1A_vs_void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 8.49937499999999,
+        "battles": 80,
+        "elapsed_ms": 474,
+        "outcomes": {
+          "victory:waves_cleared": 80
+        },
+        "win_rate": 1.0
+      },
+      "black_tide": {
+        "avg_barrier_hp": 210.55,
+        "avg_duration": 19.4125000000001,
+        "battles": 40,
+        "elapsed_ms": 1369,
+        "outcomes": {
+          "defeat:defenders_wiped": 3,
+          "victory:waves_cleared": 37
+        },
+        "win_rate": 0.925
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 257.275,
+        "avg_duration": 19.1837500000001,
+        "battles": 40,
+        "elapsed_ms": 1348,
+        "outcomes": {
+          "defeat:defenders_wiped": 21,
+          "victory:waves_cleared": 19
+        },
+        "win_rate": 0.475
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.41249999999999,
+        "battles": 40,
+        "elapsed_ms": 279,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    }
+  },
+  "note": "真实 CombatSimulation；默认 3 人阵型=均衡(+5% 防御)+三人组合阵(同流派+2%防/三派+3%攻防)；结界 Lv.1 420 HP；不修改任何平衡配置。",
+  "rank_coefficients": {
+    "A": 1.0,
+    "S": 1.15,
+    "SS": 1.32,
+    "SSR": 1.52,
+    "UR": 1.75
+  },
+  "rank_matrix": {
+    "1A": {
+      "black_tide": {
+        "avg_actions_total": 73.35,
+        "avg_ally_shield": 0.35,
+        "avg_barrier_hp": 413.375,
+        "avg_basic_attacks": 18.85,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 18.35,
+        "avg_cast_start": 18.55,
+        "avg_damage_events_retained": 42.7,
+        "avg_dash_count": 1.3,
+        "avg_duration": 8.80125,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:death": 2.725,
+        "avg_log:escaped": 0.7,
+        "avg_log:projectile_hit": 9.075,
+        "avg_log:wave_cleared": 0.175,
+        "avg_log:wave_spawned": 0.175,
+        "avg_log:zone_expired": 1.0,
+        "avg_log:zone_hit": 10.425,
+        "avg_skill:demon_bulwark": 0.35,
+        "avg_skill:iron_bash": 0.225,
+        "avg_skill:liuguang_3": 1.775,
+        "avg_skill:qingfeng_qi": 3.175,
+        "avg_skill:rift_charge": 0.1,
+        "avg_skill:spirit_drain": 6.95,
+        "avg_skill:taying_step": 1.225,
+        "avg_skill:void_slash": 3.75,
+        "avg_skill:wanjian_chaos": 1.0,
+        "battles": 40,
+        "elapsed_ms": 431,
+        "outcomes": {
+          "defeat:defenders_wiped": 40
+        },
+        "win_rate": 0.0
+      },
+      "demon_overlord": {
+        "avg_actions_total": 70.5,
+        "avg_ally_shield": 2.0,
+        "avg_barrier_hp": 418.525,
+        "avg_basic_attacks": 21.05,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 16.85,
+        "avg_cast_start": 17.075,
+        "avg_damage_events_retained": 41.5,
+        "avg_dash_count": 1.0,
+        "avg_duration": 6.46874999999999,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:death": 0.925,
+        "avg_log:escaped": 0.1,
+        "avg_log:projectile_hit": 7.25,
+        "avg_log:zone_expired": 1.0,
+        "avg_log:zone_hit": 10.425,
+        "avg_skill:demon_bulwark": 2.0,
+        "avg_skill:iron_bash": 2.825,
+        "avg_skill:liuguang_3": 1.1,
+        "avg_skill:qingfeng_qi": 2.2,
+        "avg_skill:spirit_drain": 6.95,
+        "avg_skill:taying_step": 1.0,
+        "avg_skill:wanjian_chaos": 1.0,
+        "battles": 40,
+        "elapsed_ms": 396,
+        "outcomes": {
+          "defeat:defenders_wiped": 40
+        },
+        "win_rate": 0.0
+      },
+      "void_scout": {
+        "avg_actions_total": 41.625,
+        "avg_ally_shield": 0.0,
+        "avg_barrier_hp": 420.0,
+        "avg_basic_attacks": 8.3,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 12.5,
+        "avg_cast_start": 12.525,
+        "avg_damage_events_retained": 18.05,
+        "avg_dash_count": 1.975,
+        "avg_duration": 8.60249999999999,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:death": 2.0,
+        "avg_log:projectile_hit": 5.6,
+        "avg_log:wave_cleared": 1.0,
+        "avg_log:wave_spawned": 1.0,
+        "avg_log:zone_expired": 1.0,
+        "avg_log:zone_hit": 2.275,
+        "avg_skill:liuguang_3": 2.2,
+        "avg_skill:qingfeng_qi": 4.15,
+        "avg_skill:spirit_drain": 2.175,
+        "avg_skill:taying_step": 1.975,
+        "avg_skill:void_slash": 1.025,
+        "avg_skill:wanjian_chaos": 1.0,
+        "battles": 40,
+        "elapsed_ms": 224,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "2A": {
+      "black_tide": {
+        "avg_barrier_hp": 267.425,
+        "avg_duration": 17.3575000000001,
+        "battles": 40,
+        "elapsed_ms": 1045,
+        "outcomes": {
+          "defeat:defenders_wiped": 40
+        },
+        "win_rate": 0.0
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 387.3,
+        "avg_duration": 15.5100000000001,
+        "battles": 40,
+        "elapsed_ms": 902,
+        "outcomes": {
+          "defeat:defenders_wiped": 40
+        },
+        "win_rate": 0.0
+      },
+      "void_scout": {
+        "avg_barrier_hp": 417.95,
+        "avg_duration": 6.36624999999999,
+        "battles": 40,
+        "elapsed_ms": 232,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "3A": {
+      "black_tide": {
+        "avg_actions_total": 212.8,
+        "avg_ally_shield": 2.05,
+        "avg_barrier_hp": 210.55,
+        "avg_basic_attacks": 59.45,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 57.475,
+        "avg_cast_start": 58.1,
+        "avg_damage_events_retained": 123.025,
+        "avg_dash_count": 10.0,
+        "avg_duration": 19.4125000000001,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:death": 8.625,
+        "avg_log:escaped": 1.15,
+        "avg_log:projectile_hit": 31.95,
+        "avg_log:wave_cleared": 1.0,
+        "avg_log:wave_spawned": 1.0,
+        "avg_log:zone_expired": 3.0,
+        "avg_log:zone_hit": 11.2,
+        "avg_skill:demon_bulwark": 2.05,
+        "avg_skill:iron_bash": 3.7,
+        "avg_skill:liuguang_3": 8.525,
+        "avg_skill:qingfeng_qi": 19.15,
+        "avg_skill:rift_charge": 2.825,
+        "avg_skill:spirit_drain": 2.75,
+        "avg_skill:taying_step": 7.175,
+        "avg_skill:void_slash": 8.925,
+        "avg_skill:wanjian_chaos": 3.0,
+        "battles": 40,
+        "elapsed_ms": 1277,
+        "outcomes": {
+          "defeat:defenders_wiped": 3,
+          "victory:waves_cleared": 37
+        },
+        "win_rate": 0.925
+      },
+      "demon_overlord": {
+        "avg_actions_total": 227.675,
+        "avg_ally_shield": 2.0,
+        "avg_barrier_hp": 257.275,
+        "avg_basic_attacks": 55.2,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 62.0,
+        "avg_cast_start": 62.575,
+        "avg_damage_events_retained": 141.925,
+        "avg_dash_count": 9.05,
+        "avg_duration": 19.1837500000001,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:corruption_phase_change": 0.95,
+        "avg_log:death": 8.0,
+        "avg_log:escaped": 1.55,
+        "avg_log:projectile_hit": 31.025,
+        "avg_log:wave_cleared": 1.0,
+        "avg_log:wave_spawned": 1.0,
+        "avg_log:zone_expired": 4.775,
+        "avg_log:zone_hit": 31.625,
+        "avg_skill:demon_bulwark": 2.0,
+        "avg_skill:demon_qi_strike": 1.3,
+        "avg_skill:iron_bash": 2.025,
+        "avg_skill:liuguang_3": 8.525,
+        "avg_skill:overlord_cleave": 1.9,
+        "avg_skill:overlord_phase": 0.95,
+        "avg_skill:overlord_roar": 1.825,
+        "avg_skill:qingfeng_qi": 18.55,
+        "avg_skill:rift_charge": 2.35,
+        "avg_skill:spirit_drain": 3.525,
+        "avg_skill:taying_step": 6.7,
+        "avg_skill:void_slash": 9.925,
+        "avg_skill:wanjian_chaos": 3.0,
+        "battles": 40,
+        "elapsed_ms": 1259,
+        "outcomes": {
+          "defeat:defenders_wiped": 21,
+          "victory:waves_cleared": 19
+        },
+        "win_rate": 0.475
+      },
+      "void_scout": {
+        "avg_actions_total": 50.775,
+        "avg_ally_shield": 0.0,
+        "avg_barrier_hp": 420.0,
+        "avg_basic_attacks": 3.3,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 18.3,
+        "avg_cast_start": 18.7,
+        "avg_damage_events_retained": 14.575,
+        "avg_dash_count": 2.3,
+        "avg_duration": 5.41249999999999,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:death": 2.0,
+        "avg_log:projectile_hit": 9.05,
+        "avg_log:wave_cleared": 1.0,
+        "avg_log:wave_spawned": 1.0,
+        "avg_log:zone_expired": 3.0,
+        "avg_log:zone_hit": 0.9,
+        "avg_skill:liuguang_3": 5.7,
+        "avg_skill:qingfeng_qi": 6.025,
+        "avg_skill:spirit_drain": 1.0,
+        "avg_skill:taying_step": 2.3,
+        "avg_skill:void_slash": 0.675,
+        "avg_skill:wanjian_chaos": 3.0,
+        "battles": 40,
+        "elapsed_ms": 261,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "3S": {
+      "black_tide": {
+        "avg_barrier_hp": 287.425,
+        "avg_duration": 15.4725000000001,
+        "battles": 40,
+        "elapsed_ms": 1079,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 269.4,
+        "avg_duration": 18.0925000000001,
+        "battles": 40,
+        "elapsed_ms": 1217,
+        "outcomes": {
+          "defeat:defenders_wiped": 1,
+          "victory:waves_cleared": 39
+        },
+        "win_rate": 0.975
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.20749999999999,
+        "battles": 40,
+        "elapsed_ms": 248,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "3SS": {
+      "black_tide": {
+        "avg_barrier_hp": 311.375,
+        "avg_duration": 13.9225000000001,
+        "battles": 40,
+        "elapsed_ms": 1091,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 338.875,
+        "avg_duration": 15.2900000000001,
+        "battles": 40,
+        "elapsed_ms": 1155,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.06124999999999,
+        "battles": 40,
+        "elapsed_ms": 263,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "3SSR": {
+      "black_tide": {
+        "avg_barrier_hp": 341.85,
+        "avg_duration": 12.79125,
+        "battles": 40,
+        "elapsed_ms": 993,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 386.7,
+        "avg_duration": 13.0187500000001,
+        "battles": 40,
+        "elapsed_ms": 996,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.10624999999999,
+        "battles": 40,
+        "elapsed_ms": 261,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "3UR": {
+      "black_tide": {
+        "avg_barrier_hp": 351.6,
+        "avg_duration": 12.2975,
+        "battles": 40,
+        "elapsed_ms": 922,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 396.8,
+        "avg_duration": 11.81625,
+        "battles": 40,
+        "elapsed_ms": 855,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 4.90624999999999,
+        "battles": 40,
+        "elapsed_ms": 237,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "mixed_A_S_SS": {
+      "black_tide": {
+        "avg_actions_total": 171.85,
+        "avg_ally_shield": 2.0,
+        "avg_barrier_hp": 317.55,
+        "avg_basic_attacks": 39.625,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 50.2,
+        "avg_cast_start": 50.75,
+        "avg_damage_events_retained": 90.525,
+        "avg_dash_count": 7.2,
+        "avg_duration": 14.3400000000001,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:death": 9.0,
+        "avg_log:projectile_hit": 16.5,
+        "avg_log:wave_cleared": 1.0,
+        "avg_log:wave_spawned": 1.0,
+        "avg_log:zone_expired": 4.025,
+        "avg_log:zone_hit": 12.025,
+        "avg_skill:benlei_dash": 2.725,
+        "avg_skill:bingfeng_array": 2.1,
+        "avg_skill:demon_bulwark": 2.0,
+        "avg_skill:handi_strike": 2.95,
+        "avg_skill:huayan_art": 0.525,
+        "avg_skill:iron_bash": 2.575,
+        "avg_skill:jinshen_zhenyue": 1.975,
+        "avg_skill:jiuxiao_lei_yu": 1.7,
+        "avg_skill:linghuo_bolt": 7.5,
+        "avg_skill:liuguang_3": 3.15,
+        "avg_skill:qingfeng_qi": 5.725,
+        "avg_skill:rift_charge": 1.675,
+        "avg_skill:spirit_drain": 2.025,
+        "avg_skill:suiyan_fist": 6.0,
+        "avg_skill:taying_step": 2.325,
+        "avg_skill:void_slash": 4.8,
+        "avg_skill:wanjian_chaos": 1.0,
+        "battles": 40,
+        "elapsed_ms": 1058,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "demon_overlord": {
+        "avg_actions_total": 194.175,
+        "avg_ally_shield": 2.0,
+        "avg_barrier_hp": 402.75,
+        "avg_basic_attacks": 41.025,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 55.3,
+        "avg_cast_start": 56.925,
+        "avg_damage_events_retained": 114.525,
+        "avg_dash_count": 5.725,
+        "avg_duration": 15.6425000000001,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:corruption_phase_change": 0.975,
+        "avg_log:death": 9.25,
+        "avg_log:escaped": 0.525,
+        "avg_log:projectile_hit": 18.725,
+        "avg_log:wave_cleared": 1.0,
+        "avg_log:wave_spawned": 1.0,
+        "avg_log:zone_expired": 5.85,
+        "avg_log:zone_hit": 24.4,
+        "avg_skill:benlei_dash": 2.225,
+        "avg_skill:bingfeng_array": 2.1,
+        "avg_skill:demon_bulwark": 2.0,
+        "avg_skill:demon_qi_strike": 1.175,
+        "avg_skill:handi_strike": 2.425,
+        "avg_skill:huayan_art": 0.875,
+        "avg_skill:iron_bash": 2.0,
+        "avg_skill:jinshen_zhenyue": 1.475,
+        "avg_skill:jiuxiao_lei_yu": 2.0,
+        "avg_skill:linghuo_bolt": 8.075,
+        "avg_skill:liuguang_3": 3.1,
+        "avg_skill:overlord_cleave": 1.975,
+        "avg_skill:overlord_phase": 1.0,
+        "avg_skill:overlord_roar": 1.825,
+        "avg_skill:qingfeng_qi": 6.1,
+        "avg_skill:rift_charge": 0.4,
+        "avg_skill:spirit_drain": 2.05,
+        "avg_skill:suiyan_fist": 6.225,
+        "avg_skill:taying_step": 2.225,
+        "avg_skill:void_slash": 6.675,
+        "avg_skill:wanjian_chaos": 1.0,
+        "battles": 40,
+        "elapsed_ms": 1086,
+        "outcomes": {
+          "defeat:defenders_wiped": 2,
+          "victory:waves_cleared": 38
+        },
+        "win_rate": 0.95
+      },
+      "void_scout": {
+        "avg_actions_total": 39.75,
+        "avg_ally_shield": 0.0,
+        "avg_barrier_hp": 420.0,
+        "avg_basic_attacks": 3.3,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 14.025,
+        "avg_cast_start": 14.45,
+        "avg_damage_events_retained": 10.075,
+        "avg_dash_count": 1.2,
+        "avg_duration": 5.19624999999999,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:death": 2.0,
+        "avg_log:projectile_hit": 3.725,
+        "avg_log:wave_cleared": 1.0,
+        "avg_log:wave_spawned": 1.0,
+        "avg_log:zone_expired": 2.975,
+        "avg_log:zone_hit": 0.875,
+        "avg_skill:benlei_dash": 1.0,
+        "avg_skill:bingfeng_array": 1.0,
+        "avg_skill:handi_strike": 1.075,
+        "avg_skill:jinshen_zhenyue": 1.0,
+        "avg_skill:jiuxiao_lei_yu": 1.0,
+        "avg_skill:linghuo_bolt": 2.1,
+        "avg_skill:liuguang_3": 1.475,
+        "avg_skill:qingfeng_qi": 2.0,
+        "avg_skill:spirit_drain": 1.0,
+        "avg_skill:suiyan_fist": 1.6,
+        "avg_skill:taying_step": 0.2,
+        "avg_skill:wanjian_chaos": 1.0,
+        "battles": 40,
+        "elapsed_ms": 245,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    }
+  },
+  "rank_teams": [
+    {
+      "id": "1A",
+      "ranks": [
+        "A"
+      ],
+      "schools": [
+        "sword"
+      ]
+    },
+    {
+      "id": "2A",
+      "ranks": [
+        "A",
+        "A"
+      ],
+      "schools": [
+        "sword",
+        "sword"
+      ]
+    },
+    {
+      "id": "3A",
+      "ranks": [
+        "A",
+        "A",
+        "A"
+      ],
+      "schools": [
+        "sword",
+        "sword",
+        "sword"
+      ]
+    },
+    {
+      "id": "3S",
+      "ranks": [
+        "S",
+        "S",
+        "S"
+      ],
+      "schools": [
+        "sword",
+        "sword",
+        "sword"
+      ]
+    },
+    {
+      "id": "3SS",
+      "ranks": [
+        "SS",
+        "SS",
+        "SS"
+      ],
+      "schools": [
+        "sword",
+        "sword",
+        "sword"
+      ]
+    },
+    {
+      "id": "3SSR",
+      "ranks": [
+        "SSR",
+        "SSR",
+        "SSR"
+      ],
+      "schools": [
+        "sword",
+        "sword",
+        "sword"
+      ]
+    },
+    {
+      "id": "3UR",
+      "ranks": [
+        "UR",
+        "UR",
+        "UR"
+      ],
+      "schools": [
+        "sword",
+        "sword",
+        "sword"
+      ]
+    },
+    {
+      "id": "mixed_A_S_SS",
+      "ranks": [
+        "A",
+        "S",
+        "SS"
+      ],
+      "schools": [
+        "sword",
+        "body",
+        "mage"
+      ]
+    }
+  ],
+  "school_matrix": {
+    "mixed_body_mage_poison": {
+      "black_tide": {
+        "avg_barrier_hp": 307.15,
+        "avg_duration": 14.5075000000001,
+        "battles": 40,
+        "elapsed_ms": 1113,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 288.325,
+        "avg_duration": 15.6625000000001,
+        "battles": 40,
+        "elapsed_ms": 1177,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.63874999999999,
+        "battles": 40,
+        "elapsed_ms": 271,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "mixed_sword_body_mage": {
+      "black_tide": {
+        "avg_barrier_hp": 279.4,
+        "avg_duration": 16.0450000000001,
+        "battles": 40,
+        "elapsed_ms": 1158,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 293.8,
+        "avg_duration": 20.8775000000002,
+        "battles": 40,
+        "elapsed_ms": 1387,
+        "outcomes": {
+          "defeat:barrier_destroyed": 1,
+          "defeat:defenders_wiped": 13,
+          "victory:waves_cleared": 26
+        },
+        "win_rate": 0.65
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.46624999999999,
+        "battles": 40,
+        "elapsed_ms": 262,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "mono_body": {
+      "black_tide": {
+        "avg_barrier_hp": 185.075,
+        "avg_duration": 22.9037500000002,
+        "battles": 40,
+        "elapsed_ms": 1386,
+        "outcomes": {
+          "defeat:defenders_wiped": 5,
+          "victory:waves_cleared": 35
+        },
+        "win_rate": 0.875
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 272.725,
+        "avg_duration": 21.6112500000002,
+        "battles": 40,
+        "elapsed_ms": 1311,
+        "outcomes": {
+          "defeat:barrier_destroyed": 1,
+          "defeat:defenders_wiped": 36,
+          "victory:waves_cleared": 3
+        },
+        "win_rate": 0.075
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.54624999999999,
+        "battles": 40,
+        "elapsed_ms": 235,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "mono_mage": {
+      "black_tide": {
+        "avg_barrier_hp": 290.3,
+        "avg_duration": 14.6950000000001,
+        "battles": 40,
+        "elapsed_ms": 1053,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 325.45,
+        "avg_duration": 15.3162500000001,
+        "battles": 40,
+        "elapsed_ms": 1084,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.46874999999999,
+        "battles": 40,
+        "elapsed_ms": 239,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "mono_poison": {
+      "black_tide": {
+        "avg_barrier_hp": 315.3,
+        "avg_duration": 14.2537500000001,
+        "battles": 40,
+        "elapsed_ms": 1178,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      },
+      "demon_overlord": {
+        "avg_barrier_hp": 358.625,
+        "avg_duration": 14.6612500000001,
+        "battles": 40,
+        "elapsed_ms": 1232,
+        "outcomes": {
+          "defeat:defenders_wiped": 3,
+          "victory:waves_cleared": 37
+        },
+        "win_rate": 0.925
+      },
+      "void_scout": {
+        "avg_barrier_hp": 420.0,
+        "avg_duration": 5.46499999999999,
+        "battles": 40,
+        "elapsed_ms": 274,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    },
+    "mono_sword": {
+      "black_tide": {
+        "avg_actions_total": 212.8,
+        "avg_ally_shield": 2.05,
+        "avg_barrier_hp": 210.55,
+        "avg_basic_attacks": 59.45,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 57.475,
+        "avg_cast_start": 58.1,
+        "avg_damage_events_retained": 123.025,
+        "avg_dash_count": 10.0,
+        "avg_duration": 19.4125000000001,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:death": 8.625,
+        "avg_log:escaped": 1.15,
+        "avg_log:projectile_hit": 31.95,
+        "avg_log:wave_cleared": 1.0,
+        "avg_log:wave_spawned": 1.0,
+        "avg_log:zone_expired": 3.0,
+        "avg_log:zone_hit": 11.2,
+        "avg_skill:demon_bulwark": 2.05,
+        "avg_skill:iron_bash": 3.7,
+        "avg_skill:liuguang_3": 8.525,
+        "avg_skill:qingfeng_qi": 19.15,
+        "avg_skill:rift_charge": 2.825,
+        "avg_skill:spirit_drain": 2.75,
+        "avg_skill:taying_step": 7.175,
+        "avg_skill:void_slash": 8.925,
+        "avg_skill:wanjian_chaos": 3.0,
+        "battles": 40,
+        "elapsed_ms": 1281,
+        "outcomes": {
+          "defeat:defenders_wiped": 3,
+          "victory:waves_cleared": 37
+        },
+        "win_rate": 0.925
+      },
+      "demon_overlord": {
+        "avg_actions_total": 227.675,
+        "avg_ally_shield": 2.0,
+        "avg_barrier_hp": 257.275,
+        "avg_basic_attacks": 55.2,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 62.0,
+        "avg_cast_start": 62.575,
+        "avg_damage_events_retained": 141.925,
+        "avg_dash_count": 9.05,
+        "avg_duration": 19.1837500000001,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:corruption_phase_change": 0.95,
+        "avg_log:death": 8.0,
+        "avg_log:escaped": 1.55,
+        "avg_log:projectile_hit": 31.025,
+        "avg_log:wave_cleared": 1.0,
+        "avg_log:wave_spawned": 1.0,
+        "avg_log:zone_expired": 4.775,
+        "avg_log:zone_hit": 31.625,
+        "avg_skill:demon_bulwark": 2.0,
+        "avg_skill:demon_qi_strike": 1.3,
+        "avg_skill:iron_bash": 2.025,
+        "avg_skill:liuguang_3": 8.525,
+        "avg_skill:overlord_cleave": 1.9,
+        "avg_skill:overlord_phase": 0.95,
+        "avg_skill:overlord_roar": 1.825,
+        "avg_skill:qingfeng_qi": 18.55,
+        "avg_skill:rift_charge": 2.35,
+        "avg_skill:spirit_drain": 3.525,
+        "avg_skill:taying_step": 6.7,
+        "avg_skill:void_slash": 9.925,
+        "avg_skill:wanjian_chaos": 3.0,
+        "battles": 40,
+        "elapsed_ms": 1258,
+        "outcomes": {
+          "defeat:defenders_wiped": 21,
+          "victory:waves_cleared": 19
+        },
+        "win_rate": 0.475
+      },
+      "void_scout": {
+        "avg_actions_total": 50.775,
+        "avg_ally_shield": 0.0,
+        "avg_barrier_hp": 420.0,
+        "avg_basic_attacks": 3.3,
+        "avg_basic_pierce": 0.0,
+        "avg_cast_execute": 18.3,
+        "avg_cast_start": 18.7,
+        "avg_damage_events_retained": 14.575,
+        "avg_dash_count": 2.3,
+        "avg_duration": 5.41249999999999,
+        "avg_equipment_triggers": 0.0,
+        "avg_log:battle_end": 1.0,
+        "avg_log:battle_start": 1.0,
+        "avg_log:death": 2.0,
+        "avg_log:projectile_hit": 9.05,
+        "avg_log:wave_cleared": 1.0,
+        "avg_log:wave_spawned": 1.0,
+        "avg_log:zone_expired": 3.0,
+        "avg_log:zone_hit": 0.9,
+        "avg_skill:liuguang_3": 5.7,
+        "avg_skill:qingfeng_qi": 6.025,
+        "avg_skill:spirit_drain": 1.0,
+        "avg_skill:taying_step": 2.3,
+        "avg_skill:void_slash": 0.675,
+        "avg_skill:wanjian_chaos": 3.0,
+        "battles": 40,
+        "elapsed_ms": 261,
+        "outcomes": {
+          "victory:waves_cleared": 40
+        },
+        "win_rate": 1.0
+      }
+    }
+  },
+  "school_teams": [
+    {
+      "id": "mono_sword",
+      "schools": [
+        "sword",
+        "sword",
+        "sword"
+      ]
+    },
+    {
+      "id": "mono_body",
+      "schools": [
+        "body",
+        "body",
+        "body"
+      ]
+    },
+    {
+      "id": "mono_mage",
+      "schools": [
+        "mage",
+        "mage",
+        "mage"
+      ]
+    },
+    {
+      "id": "mono_poison",
+      "schools": [
+        "poison",
+        "poison",
+        "poison"
+      ]
+    },
+    {
+      "id": "mixed_sword_body_mage",
+      "schools": [
+        "sword",
+        "body",
+        "mage"
+      ]
+    },
+    {
+      "id": "mixed_body_mage_poison",
+      "schools": [
+        "body",
+        "mage",
+        "poison"
+      ]
+    }
+  ],
+  "seed_base": 20261223,
+  "version": "0.9.0-audit"
+}

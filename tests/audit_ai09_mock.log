@@ -1,0 +1,10 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[AI-INT] health={"info":{"model":"deterministic","provider":"mock","status":"ok","time":1798028372.0},"ok":true}
+[AI-INT] received=4 failed=0 calls=4
+[AI-INT] OK dialogue {"fallback":false,"provider":"mock","reply":"【MOCK·温和引导型】温和耐心地回应：你好，系统"}
+[AI-INT] OK decision {"action_id":"leave","decision_id":"dec_int_1","dialogue":"【MOCK】面对抉择，我选择「离开」。","fallback":false,"provider":"mock","reason":"mock-provider[mock]：从合法候选 [save_person,leave] 中选择 leave"}
+[AI-INT] OK narrative {"fallback":false,"provider":"mock","text":"【MOCK叙事】realm_breakthrough：突破至练气。"}
+[AI-INT] OK memory_summarize {"fallback":false,"provider":"mock","summary":"【MOCK摘要】测试宿主 的经历被凝练为 1 条记忆要点。"}
+[AI-INT] RESULT=PASS
+

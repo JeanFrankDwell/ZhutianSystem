@@ -1,0 +1,37 @@
+{
+  "days_per_year": 360,
+  "life_stages": [
+    {"id": "child", "name": "少年", "max_age": 15},
+    {"id": "youth", "name": "青年", "max_age": 29},
+    {"id": "adult", "name": "壮年", "max_age": 49},
+    {"id": "middle", "name": "中年", "max_age": 64},
+    {"id": "elder", "name": "暮年", "max_age": 999}
+  ],
+  "base_lifespan_years": [120, 180, 260, 420],
+  "lifespan_extended_on_breakthrough": true,
+  "death": {
+    "old_age_cause": "寿元耗尽",
+    "natural_death_event": "natural_death",
+    "relationship_grief": {
+      "close_tags": ["朋友", "恋人", "师徒", "家人", "恩人"],
+      "affection_keep": true,
+      "hostility_decay_ratio": 0.5,
+      "close_respect_bonus": 5
+    }
+  },
+  "needs": {
+    "default": {"cultivation": 65, "safety": 70, "belonging": 55, "esteem": 45, "rest": 80},
+    "daily_decay": {"cultivation": 3, "belonging": 1, "esteem": 1, "rest": 4},
+    "effect": {
+      "cultivate_satisfy": 18,
+      "social_satisfy_belonging": 20,
+      "work_satisfy_esteem": 8,
+      "rest_satisfy_rest": 35,
+      "faction_task_satisfy_esteem": 12
+    }
+  },
+  "aging": {
+    "low_health_threshold": 45,
+    "elder_health_decay_per_year": 0
+  }
+}

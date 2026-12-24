@@ -80,6 +80,8 @@ static func resolve_character(character: CharacterInstance, world: WorldInstance
 
 	var role: String = _resolve_role(tier, character)
 	var seed_key: String = "%s|%s|%s" % [character.world_id, character.character_id, character.name]
+	if world != null and world.world_flags.has("portrait_seed"):
+		seed_key += "|" + str(int(world.world_flags.portrait_seed))
 	return _resolve_parts(seed_key, gender, tier, eff_age, role, frame_id, character.alive)
 
 static func resolve_from_snapshot(snap_c: Dictionary, world: WorldInstance = null) -> Dictionary:

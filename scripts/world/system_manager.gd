@@ -109,6 +109,36 @@ func reset_state() -> void:
 	_rng = RandomNumberGenerator.new()
 	_rng.seed = _rng_seed
 
+## 正式开局赠送的第一个系统：已研发完成、待投放的签到系统（无词条，基础版）。
+## 不会替代研究院研发——研究院仍可研发带词条的完整系统，并解锁更多系统类型。
+func grant_starter_system(system_type_id: String = "checkin_system") -> SystemInstance:
+	if not _systems.is_empty():
+		return null
+	var def: Dictionary = get_system_definition(system_type_id)
+	if def.is_empty():
+		return null
+	var system := SystemInstance.new()
+	system.system_id = "sys_%04d" % _next_system_seq
+	_next_system_seq += 1
+	system.system_type_id = system_type_id
+	system.affixes = []
+	_rng.randomize()
+	if not _personalities.is_empty():
+		system.personality = _personalities[_rng.randi_range(0, _personalities.size() - 1)]
+	system.affix_seed = _rng.randi() & 0x7FFFFFFF
+	system.research_slot_count = 0
+	system.research_state = SystemInstance.RESEARCH_COMPLETED
+	system.deployment_state = SystemInstance.DEPLOYMENT_IDLE
+	system.paid_faith = 0
+	system.research_total_ticks = 0
+	system.research_ticks_remaining = 0
+	system.bound_host_id = ""
+	system.bound_world_id = ""
+	_systems[system.system_id] = system
+	_system_order_ids.append(system.system_id)
+	systems_changed.emit()
+	return system
+
 func create_initial_save_state() -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _rng_seed
@@ -340,6 +370,7 @@ func start_research(system_type_id: String) -> bool:
 	system.affix_seed = _rng.randi() & 0x7FFFFFFF
 	# 词条槽位在研发开始时快照；研发中途升级研究院不影响本次结果
 	system.research_slot_count = building_manager.get_affix_capacity()
+	system.paid_faith = cost
 	system.research_state = SystemInstance.RESEARCH_RESEARCHING
 	system.deployment_state = SystemInstance.DEPLOYMENT_IDLE
 	system.research_total_ticks = get_effective_research_ticks(system_type_id)
@@ -454,6 +485,8 @@ func deploy_system(system_id: String, world_id: String, host_id: String) -> bool
 	system.deployment_state = SystemInstance.DEPLOYMENT_DEPLOYED
 	host.system_id = system_id
 	host.system_bind_day = int(world.world_time)
+	world.world_flags["focus_host"] = host_id
+	host.visited_regions = [host.location_id]
 	if not world.deployed_system_ids.has(system_id):
 		world.deployed_system_ids.append(system_id)
 	var def: Dictionary = get_system_definition(system.system_type_id)
@@ -471,3 +504,42 @@ func deploy_system(system_id: String, world_id: String, host_id: String) -> bool
 	system_deployed.emit(system, world_id, host_id)
 	systems_changed.emit()
 	return true
+
+func recycle_value(system: SystemInstance) -> int:
+	if system == null or not system.is_available_for_deploy() or system.is_competitor or system.research_total_ticks <= 0:
+		return 0
+	var paid := system.paid_faith if system.paid_faith >= 0 else get_research_cost(system.system_type_id)
+	return floori(paid / 2.0)
+
+func recycle_system(id: String) -> int:
+	var refund := recycle_value(get_system(id))
+	if refund <= 0:
+		return 0
+	_system_order_ids.erase(id)
+	_systems.erase(id)
+	game_state.add_faith(refund)
+	systems_changed.emit()
+	return refund
+
+func host_pool(world: WorldInstance) -> Array[String]:
+	var ids: Array[String] = []
+	if world == null:
+		return ids
+	var order := world.candidate_host_ids.duplicate()
+	for c in world.characters:
+		if c.realm == 0 and c.age >= 16 and c.age <= 45 and not order.has(c.character_id):
+			order.append(c.character_id)
+	for raw in order:
+		var c := world.get_character(str(raw))
+		if c != null and c.alive and c.system_id == "" and not c.is_competitor and not c.ascended and not c.in_battle and not c.demon_fallen:
+			ids.append(c.character_id)
+		if ids.size() == 3:
+			break
+	return ids
+
+func draw_host(world: WorldInstance, system_id: String) -> String:
+	var ids := host_pool(world)
+	if ids.is_empty():
+		return ""
+	# 同一世界与系统只有一次抽签结果，反复开关界面不能重抽。
+	return ids[absi(hash(str(world.seed) + "|" + system_id)) % ids.size()]

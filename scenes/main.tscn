@@ -142,7 +142,7 @@ text = "信仰 0"
 
 [node name="ProductionLabel" type="Label" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
 layout_mode = 2
-text = "每 tick 产量 0"
+text = "每时辰 产量 0"
 
 [node name="DomainLabel" type="Label" parent="UI/MainUI/TopBar/TopMargin/TopRow"]
 layout_mode = 2
@@ -289,6 +289,24 @@ custom_minimum_size = Vector2(52, 28)
 layout_mode = 2
 text = "收起"
 
+[node name="BuildingPreview" type="PanelContainer" parent="UI/MainUI/RightPanel/RightMargin/RightColumn"]
+custom_minimum_size = Vector2(0, 122)
+layout_mode = 2
+
+[node name="PreviewButton" type="TextureButton" parent="UI/MainUI/RightPanel/RightMargin/RightColumn/BuildingPreview"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+focus_mode = 0
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="SpecialButton" type="Button" parent="UI/MainUI/RightPanel/RightMargin/RightColumn"]
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "功能"
+
 [node name="DetailLevel" type="Label" parent="UI/MainUI/RightPanel/RightMargin/RightColumn"]
 layout_mode = 2
 text = "等级：Lv.1"
@@ -331,13 +349,6 @@ custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "移动"
-
-[node name="SpecialButton" type="Button" parent="UI/MainUI/RightPanel/RightMargin/RightColumn/DetailActions"]
-visible = false
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "功能"
 
 [node name="BottomBar" type="PanelContainer" parent="UI/MainUI"]
 layout_mode = 1

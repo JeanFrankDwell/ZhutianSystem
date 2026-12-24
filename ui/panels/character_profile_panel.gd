@@ -24,15 +24,18 @@ func refresh(wid: String = "", cid: String = "") -> void:
 		add_child(sp._make_label("没有可查看的已连接世界。", 14, Color(0.96, 0.60, 0.52)))
 		return
 	sp._title_label.text = "人物档案 · %s" % world.name
-	sp._subtitle_label.text = "人物完整属性、六维性格、目标、关系、三层记忆与人生摘要（只读，不直接修改核心状态）。"
+	sp._subtitle_label.text = "查看宿主与旅途中结识的人。"
 	var template: WorldDefinition = sp.world_manager.get_world_definition(world)
+	var people := world.known_people()
 	var character: CharacterInstance = world.get_character(character_id)
+	if not character in people:
+		character = null
 	if character == null:
-		character = world.get_host()
-	if character == null and world.characters.size() > 0:
-		character = world.characters[0]
+		character = world.focus_host()
+	if character == null and people.size() > 0:
+		character = people[0]
 	if character == null:
-		add_child(sp._make_label("该世界暂无人物。", 14))
+		add_child(sp._make_label("投放系统后，这里会记下宿主与相识之人。", 14))
 		return
 	character_id = character.character_id
 	# 人物切换器
@@ -43,7 +46,7 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	picker.custom_minimum_size = Vector2(240, 30)
 	var idx: int = 0
 	var selected_idx: int = 0
-	for c in world.characters:
+	for c in people:
 		if not (c is CharacterInstance):
 			continue
 		picker.add_item("%s%s%s" % [c.name, "【宿主】" if c.system_id != "" else "", "" if c.alive else "（已故）"], idx)
@@ -53,7 +56,7 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	if picker.item_count > 0:
 		picker.select(selected_idx)
 	picker.item_selected.connect(func(i: int):
-		var c: CharacterInstance = world.characters[i] if i < world.characters.size() else null
+		var c: CharacterInstance = people[i] if i < people.size() else null
 		if c != null:
 			refresh(world.world_id, c.character_id)
 	)
@@ -77,22 +80,26 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	info_col.add_theme_constant_override("separation", 5)
 	info_col.add_child(sp._make_label("%s（%s）｜ %s ｜ %d 岁（%d 天，寿元 %d 年，余 %d 天）" % [character.name, gender_label, stage_label, character.get_age_years(world.world_time), age_days, int(character.lifespan / 360), remain_days], 16, Color(0.98, 0.88, 0.60)))
 	info_col.add_child(sp._make_label("身份：%s ｜ 势力：%s ｜ 流派：%s ｜ 声望：%d ｜ 境界：%s ｜ 修为 %d ｜ 健康 %d/100" % [
-		str(character.social_status), world.get_faction_name(character.faction_id), character.get_school_name(), character.reputation, realm_name,
+		character.status_name(), world.get_faction_name(character.faction_id), character.get_school_name(), character.reputation, realm_name,
 		character.cultivation_progress, character.health,
 	], 13, Color(0.86, 0.90, 0.88)))
 	info_col.add_child(sp._make_label("位置：%s ｜ 当前行动：%s（持续 %d 天）｜ 状态：%s ｜ 突破 %d 次 ｜ 到访 %d 区域" % [
-		world.get_region_name(character.location_id), HostBehavior.get_action_name(str(character.current_action)),
+		world.get_region_name(character.location_id) if world.seen_region(character.location_id) else "行踪不明", HostBehavior.get_action_name(str(character.current_action)),
 		character.action_duration, "存活" if character.alive else "已故（%s，第 %d 天）" % [character.death_cause, character.death_day],
 		character.breakthrough_count, character.visited_regions.size(),
 	], 12, Color(0.78, 0.90, 0.94)))
-	info_col.add_child(sp._make_label("天赋：%s ｜ 传统性格：%s ｜ 师父：%s ｜ 弟子：%s" % [
+	info_col.add_child(sp._make_label("天赋：%s ｜ 性格：%s ｜ 师父：%s ｜ 弟子：%s" % [
 		str(character.talent.get("name", "凡骨")), character.personality,
-		str(character.master_id) if character.master_id != "" else "无",
-		"、".join(character.apprentices) if not character.apprentices.is_empty() else "无",
+		world.get_character(character.master_id).name if world.get_character(character.master_id) in people else "未闻",
+		"、".join(people.filter(func(c): return c.character_id in character.apprentices).map(func(c): return c.name)) if not character.apprentices.is_empty() else "无",
 	], 12, Color(0.80, 0.86, 0.84)))
+	info_col.add_child(sp._make_label("所习招式：" + "  /  ".join(sp._skill_name_list(character.combat_skills)),13,PixelTheme.GOLD))
 	hero_row.add_child(info_col)
 	add_child(sp._make_card([hero_row], 8))
 
+	if character != world.focus_host():
+		add_child(sp._make_label("此人的私事尚未向宿主倾诉。"))
+		return
 	# 腐化状态（0.7）：未获得世界深层情报时不显示隐藏腐化数值/历史
 	add_child(sp._make_section("天魔腐化状态"))
 	if not IntelManager.is_deep_unlocked(world):
@@ -103,18 +110,20 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	else:
 		var pur_label_map := {"none": "未净化", "resisting": "抵抗中", "purified": "已净化（保留历史记忆）", "sealed": "已封印", "suppressed": "已压制", "fallen": "已完全魔化"}
 		var trait_parts: Array[String] = []
+		var trait_cn := {"warmth_shift": "温情偏移", "aggression_shift": "攻击性偏移", "discipline_shift": "自律偏移", "bravery_shift": "勇气偏移", "integrity_shift": "正直偏移", "ambition_shift": "野心偏移"}
 		for tk in character.corrupted_traits.keys():
-			trait_parts.append("%s: %s" % [str(tk), str(character.corrupted_traits[tk])])
+			var tname: String = str(trait_cn.get(str(tk), "性情变化"))
+			var tv: float = float(character.corrupted_traits[tk])
+			trait_parts.append("%s %+.2f" % [tname, tv])
 		var cf_lines: Array[String] = []
 		for ce in character.corruption_history:
 			if typeof(ce) == TYPE_DICTIONARY:
-				var ce_reason: String = str(ce.get("reason", ce.get("type", "")))
+				var ce_reason: String = "净化" if float(ce.get("delta", 0.0)) < 0 else "侵蚀"
 				var ce_stage: int = int(ce.get("stage", ce.get("stage_after", character.corruption_stage)))
-				cf_lines.append("第 %d 天：%+.1f（%s）→ 污染 %d · 阶段 %s · %s" % [
+				cf_lines.append("第 %d 天：%+.1f（%s）→ 污染 %d · 阶段 %s" % [
 					int(ce.get("world_day", ce.get("day", 0))), float(ce.get("delta", ce.get("amount", 0.0))), ce_reason,
 					int(round(float(ce.get("value_after", character.corruption_value)))),
 					CharacterCorruption.stage_name(ce_stage),
-					str(ce.get("source_id", "")),
 				])
 		var cf_children: Array = [
 			sp._make_label("污染值 %d / 100 ｜ 阶段：%s ｜ 精神（意识）%d / 100 ｜ 抵抗 %d" % [
@@ -123,15 +132,15 @@ func refresh(wid: String = "", cid: String = "") -> void:
 			], 14, Color(0.92, 0.78, 0.94), true),
 			sp._make_label("净化状态：%s ｜ 污染源：%s ｜ 原阵营：%s" % [
 				str(pur_label_map.get(character.purification_state, character.purification_state)),
-				character.corruption_source_id if character.corruption_source_id != "" else "无",
-				character.original_alignment if character.original_alignment != "" else "未知",
+				"魔气侵蚀" if character.corruption_source_id != "" else "无",
+				world.get_faction_name(character.original_alignment) if world.get_faction_name(character.original_alignment) != character.original_alignment else "不详",
 			], 12, Color(0.84, 0.82, 0.90), true),
 			sp._make_label("魔化特质：%s ｜ 魔化技能：%s" % [
 				"、".join(trait_parts) if not trait_parts.is_empty() else "无",
-				"、".join(character.corrupted_skills) if not character.corrupted_skills.is_empty() else "无",
+				"、".join(sp._skill_name_list(character.corrupted_skills)) if not character.corrupted_skills.is_empty() else "无",
 			], 12, Color(0.86, 0.80, 0.86), true),
-			sp._make_label("身份保留：%s（%s）｜ 原性格：%s ｜ 记忆 %d 条 · 重要长期 %d 条均保留" % [
-				character.name, character.character_id, character.personality, character.memories.size(), character.important_memories.size(),
+			sp._make_label("姓名：%s ｜ 原性格：%s ｜ 记忆 %d 条 · 重要长期 %d 条均保留" % [
+				character.name, character.personality, character.memories.size(), character.important_memories.size(),
 			], 12, Color(0.82, 0.90, 0.86), true),
 			sp._make_label("腐化/净化历史：\n" + ("\n".join(cf_lines) if not cf_lines.is_empty() else "暂无记录"), 12, Color(0.80, 0.84, 0.88), true),
 		]
@@ -150,10 +159,10 @@ func refresh(wid: String = "", cid: String = "") -> void:
 		tparts.append("%s %d" % [trait_names[k], int(character.personality_traits.get(k, 0))])
 	var vparts: Array[String] = []
 	for k in character.values:
-		vparts.append("%s %s" % [str(k), str(character.values[k])])
+		vparts.append("%s %s" % [{"family":"亲情","freedom":"自由","order":"秩序","knowledge":"求知","power":"力量"}.get(k,"其他"), str(character.values[k])])
 	var nparts: Array[String] = []
 	for k in character.needs:
-		nparts.append("%s %d" % [str(k), int(character.needs[k])])
+		nparts.append("%s %d" % [{"cultivation":"修炼","safety":"安全","belonging":"归属","esteem":"尊重","rest":"休息"}.get(k,"其他"), int(character.needs[k])])
 	add_child(sp._make_card([
 		sp._make_label("性格：%s" % " ｜ ".join(tparts), 13),
 		sp._make_label("价值观：%s" % (" ｜ ".join(vparts) if not vparts.is_empty() else "—"), 12, Color(0.82, 0.88, 0.86)),
@@ -161,16 +170,16 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	], 8))
 
 	# 目标
-	add_child(sp._make_section("短/长期目标（真实条件驱动）"))
+	add_child(sp._make_section("心愿与抱负"))
 	var goal_lines: Array[String] = []
 	for g in character.short_term_goals:
 		if typeof(g) == TYPE_DICTIONARY:
-			goal_lines.append("短期[%s] %s（进度 %d）" % [str(g.get("state", "")), str(g.get("text", g.get("type", ""))), GoalManager.goal_progress(world, character, g)])
+			goal_lines.append("短期[%s] %s（进度 %d）" % [{"active":"进行中","completed":"已完成","failed":"未达成"}.get(g.get("state"),"待定"), str(g.get("text", g.get("name","修行心愿"))), GoalManager.goal_progress(world, character, g)])
 	for g in character.long_term_goals:
 		if typeof(g) == TYPE_DICTIONARY:
-			goal_lines.append("长期[%s] %s（进度 %d）" % [str(g.get("state", "")), str(g.get("text", g.get("type", ""))), GoalManager.goal_progress(world, character, g)])
+			goal_lines.append("长期[%s] %s（进度 %d）" % [{"active":"进行中","completed":"已完成","failed":"未达成"}.get(g.get("state"),"待定"), str(g.get("text", g.get("name","修行心愿"))), GoalManager.goal_progress(world, character, g)])
 	if character.personal_goals.size() > 0:
-		goal_lines.append("原始个人目标：%s" % "、".join(character.personal_goals))
+		goal_lines.append("初心：%s" % "、".join(character.personal_goals))
 	add_child(sp._make_card([sp._make_label("\n".join(goal_lines) if not goal_lines.is_empty() else "暂无目标。", 12)], 8))
 
 	# 关系
@@ -194,9 +203,11 @@ func refresh(wid: String = "", cid: String = "") -> void:
 		if typeof(rec) != TYPE_DICTIONARY:
 			continue
 		var other: CharacterInstance = world.get_character(tid)
+		if other not in people:
+			continue
 		var tags = rec.get("relationship_tags", [])
 		rel_rows.append("%s：好感 %d ｜ 信任 %d ｜ 尊重 %d ｜ 敌意 %d ｜ 熟悉 %d ｜ 标签：%s" % [
-			other.name if other != null else tid, int(rec.get("affection", 0)), int(rec.get("trust", 0)),
+			other.name if other != null else "旧识", int(rec.get("affection", 0)), int(rec.get("trust", 0)),
 			int(rec.get("respect", 0)), int(rec.get("hostility", 0)), int(rec.get("familiarity", 0)),
 			"、".join(tags) if typeof(tags) == TYPE_ARRAY and tags.size() > 0 else "无",
 		])
@@ -214,20 +225,20 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	if character.system_id != "":
 		var sys: SystemInstance = sp.system_manager.get_system(character.system_id)
 		if sys != null:
-			sys_text = "%s（%s，%s，人格：%s）信任 %d" % [sp.system_manager.get_system_name(sys.system_type_id), sys.system_id, "已失联" if sys.is_lost_contact() else "已投放", sys.personality, character.system_trust]
+			sys_text = "%s（%s，%s，人格：%s）信任 %d" % [sp.system_manager.get_system_name(sys.system_type_id), "随身", "已失联" if sys.is_lost_contact() else "已投放", sys.personality, character.system_trust]
 	add_child(sp._make_card([
 		sp._make_label("背包：%s" % ("、".join(inv_parts) if not inv_parts.is_empty() else "空"), 12),
 		sp._make_label("系统：%s ｜ 签到 %d 次（连续 %d 天）｜ 势力贡献 %d ｜ 势力任务 %d" % [sys_text, character.checkin_total, character.checkin_streak, character.faction_contribution, character.faction_task_count], 12, Color(0.80, 0.90, 0.86)),
 	], 8))
 
 	# 三层记忆
-	add_child(sp._make_section("三层记忆与人生摘要"))
+	add_child(sp._make_section("回忆与人生摘要"))
 	var mem_lines: Array[String] = []
 	var retrieved: Array = MemoryManager.retrieve(character, {"limit": 6, "world_time": world.world_time}, world)
 	for m in retrieved:
-		mem_lines.append("[第 %d 天][%s·重要度 %d] %s" % [int(m.get("world_time", 0)), "重要长期" if str(m.get("layer", "")) == "important" else "近期", int(m.get("importance", 0)), str(m.get("text", ""))])
+		mem_lines.append("第 %d 天  ·  %s" % [maxi(1,int(m.get("world_time", 0))), world.display_text(str(m.get("text", "")))])
 	add_child(sp._make_card([
-		sp._make_label("人生摘要：%s" % (character.life_summary if character.life_summary != "" else "尚未生成（每 %d 日自动摘要）" % MemoryManager.summary_interval_days()), 12, Color(0.88, 0.92, 0.90)),
+		sp._make_label("人生摘要：%s" % (world.display_text(character.life_summary) if character.life_summary != "" else "尚未生成（每 %d 日自动摘要）" % MemoryManager.summary_interval_days()), 12, Color(0.88, 0.92, 0.90)),
 		sp._make_label("近期记忆 %d 条 ｜ 重要长期记忆 %d 条 ｜ 决策记录 %d 条" % [character.memories.size(), character.important_memories.size(), character.decision_history.size()], 12, Color(0.78, 0.86, 0.90)),
 		sp._make_label("\n".join(mem_lines) if not mem_lines.is_empty() else "暂无可检索记忆。", 12, Color(0.82, 0.86, 0.86)),
 	], 8))

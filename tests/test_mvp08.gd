@@ -262,8 +262,9 @@ func test_01_config_assets_and_visuals() -> void:
 		for sid in u.get("equipped_skills", []):
 			if SkillDefinition.get_skill(str(sid)).is_empty():
 				all_skills_ok = false
-	_check("combat.json 包含全部恶魔技能且模拟版本为 0.8.0", all_skills_ok and str(combat_cfg.get("simulation_version", "")) == "0.8.0" and not SkillDefinition.get_skill("void_slash").is_empty() and not SkillDefinition.get_skill("overlord_phase").is_empty())
+	_check("combat.json 包含全部恶魔技能且模拟版本为 0.9.2", all_skills_ok and str(combat_cfg.get("simulation_version", "")) == "0.9.2" and not SkillDefinition.get_skill("void_slash").is_empty() and not SkillDefinition.get_skill("overlord_phase").is_empty())
 	_check("4 座 0.8 新建筑定义完整（飞升台/神庭宝库/神庭演武场/神域结界）并带 visual_ref", bm.get_definition("ascension_platform") != null and bm.get_definition("celestial_treasury") != null and bm.get_definition("training_arena") != null and bm.get_definition("divine_barrier") != null and bm.get_definition("ascension_platform").visual_ref == "res://assets/buildings/ascension_platform.png" and bm.get_definition("divine_barrier").size == Vector2i(2, 2))
+	_check("飞升台为单级飞升者档案库：max_level=1，描述明确不限飞升名额", bm.get_definition("ascension_platform") != null and int(bm.get_definition("ascension_platform").max_level) == 1 and str(bm.get_definition("ascension_platform").description).find("不限制飞升名额") >= 0)
 	var sprites_ok: bool = true
 	for bid in ["ascension_platform", "celestial_treasury", "training_arena", "divine_barrier"]:
 		var tex: Texture2D = BuildingView.get_building_texture(bid)
@@ -334,7 +335,7 @@ func test_03_invitation_decision_and_stories() -> void:
 	var mech_lo: Dictionary = asc._decision_mechanics(host, w, 0)
 	_check("信任越高接受概率越高；疑虑/高风险经历会降低接受概率", float(mech_hi.get("accept_chance", 0.0)) > float(mech_lo.get("accept_chance", 0.0)) and float(mech_hi.get("trust", 0.0)) > float(mech_lo.get("trust", 0.0)), "hi=%.2f lo=%.2f" % [float(mech_hi.get("accept_chance", 0.0)), float(mech_lo.get("accept_chance", 0.0))])
 	_make_eligible(host, w)
-	var inv1: Dictionary = asc.invite_host(w.world_id, host.character_id)
+	var inv1: Dictionary = asc.invite_host(w.world_id, host.character_id, {"force_decision":"deferred"})
 	_check("发出飞升邀请成功：返回真实决定（接受/暂缓/婉拒）、机制数据与剧情 ID", bool(inv1.get("ok", false)) and str(inv1.get("decision", "")) in ["accepted", "deferred", "declined"] and str(inv1.get("story_id", "")) != "" and typeof(inv1.get("mechanics", {})) == TYPE_DICTIONARY and asc.get_invitations().size() == 1, str(inv1.get("reason", "")))
 	var story_inv: Dictionary = asc.get_story(inv1.get("story_id", ""))
 	_check("邀请剧情写入飞升纪事并包含宿主/世界真实信息", not story_inv.is_empty() and str(story_inv.get("stage", "")).begins_with("invitation") and str(story_inv.get("paragraphs", [])).find(host.name) >= 0 and str(story_inv.get("paragraphs", [])).find(w.name) >= 0)
@@ -436,12 +437,21 @@ func test_05_multi_ascension_formation_and_arena() -> void:
 	var w: WorldInstance = ctx["world"]
 	var sys: SystemInstance = ctx["system"]
 	var hosts: Array = []
-	for i in range(3):
-		var h: CharacterInstance = _pick_host(w, i)
-		if h != null:
+	var first_host: CharacterInstance = ctx["host"]
+	if first_host != null:
+		hosts.append(first_host)
+	var host_ids: Array = w.candidate_host_ids.duplicate()
+	for c in w.characters:
+		if c is CharacterInstance and not host_ids.has(c.character_id):
+			host_ids.append(c.character_id)
+	for raw_id in host_ids:
+		var h: CharacterInstance = w.get_character(str(raw_id))
+		if h != null and h.alive and not h.is_competitor and not h.ascended and not h.demon_fallen and h.system_id == "" and not hosts.has(h):
 			hosts.append(h)
-	_check("测试前置：候选宿主至少 3 名", hosts.size() >= 3)
-	if hosts.size() < 3:
+		if hosts.size() >= 4:
+			break
+	_check("测试前置：可用宿主至少 4 名", hosts.size() >= 4)
+	if hosts.size() < 4:
 		return
 	# 第一位
 	var r1: Dictionary = _ascend(w, hosts[0])
@@ -453,19 +463,21 @@ func test_05_multi_ascension_formation_and_arena() -> void:
 	var dep3: bool = sysm.deploy_system(sys.system_id, w.world_id, hosts[2].character_id)
 	var r3: Dictionary = _ascend(w, hosts[2])
 	var a3: AscendedCharacter = r3.get("ascended", null)
-	_check("同一待命系统可依次投放并接引 3 位飞升者（飞升台 Lv.1 容量 3）", dep2 and dep3 and a1 != null and a2 != null and a3 != null and asc.get_all_ascended().size() == 3 and asc.get_ascended_capacity() == 3, str(r2.get("reason", "")) + "/" + str(r3.get("reason", "")))
+	_check("同一待命系统可依次投放并接引 3 位飞升者，飞升台档案库累计归档", dep2 and dep3 and a1 != null and a2 != null and a3 != null and asc.get_all_ascended().size() == 3, str(r2.get("reason", "")) + "/" + str(r3.get("reason", "")))
 	if a1 == null or a2 == null or a3 == null:
+		return
+	var dep4: bool = sysm.deploy_system(sys.system_id, w.world_id, hosts[3].character_id)
+	var r4: Dictionary = _ascend(w, hosts[3])
+	var a4: AscendedCharacter = r4.get("ascended", null)
+	_check("飞升名额无上限：同一待命系统可继续投放并接引第 4 位飞升者并归档", dep4 and a4 != null and asc.get_all_ascended().size() == 4 and a4.origin_world_id == w.world_id and not asc.has_method("get_ascended_capacity"), str(r4.get("reason", "")))
+	if a4 == null:
 		return
 	var meet_stage: bool = false
 	for st in asc.get_story_log(a2.ascended_id):
 		if str(st.get("stage", "")) == "meet_ascended":
 			meet_stage = true
 	_check("第二位飞升者触发「结识先飞升者」剧情（meet_ascended），引用先飞升者姓名", meet_stage and str(asc.get_story_log(a2.ascended_id)).find(a1.name) >= 0)
-	_check("飞升台容量满时拒绝继续邀请（3/3）", (func():
-		var h4: CharacterInstance = _pick_host(w, 0)
-		var res: Dictionary = asc.invite_host(w.world_id, h4.character_id, {"force_decision": "accepted"})
-		return not bool(res.get("ok", true)) and (str(res.get("reason", "")).find("已飞升") >= 0 or str(res.get("reason", "")).find("容量") >= 0)
-	).call())
+	_check("飞升台不再设容量上限：第 4 位飞升者已进入档案库", asc.get_all_ascended().size() == 4 and asc.get_ascended(a4.ascended_id) != null and not asc.has_method("get_ascended_capacity"))
 	# 编队
 	var bad_dup: Dictionary = asc.set_formation("balanced", {"front": a1.ascended_id, "mid": a1.ascended_id, "rear": ""})
 	_check("编队校验：同一飞升者不能占据多个位置", not bool(bad_dup.get("ok", true)))
@@ -782,9 +794,9 @@ func test_08_invasion_state_machine_and_campaigns() -> void:
 		victory1 = bool(end0.get("victory", false))
 		_check("修复并重新挑战虚空斥候：真实战斗胜利并推进主线", victory1 and inv.get_campaign_state("void_scout") == "victory" and ml.is_step_completed("repel_void_scout"))
 	else:
-		_check("首战胜利：首次通关奖励信仰 +40 只结算一次，飞升者未死亡", gs.faith == faith_before + 40 and bool(inv.get_campaign("void_scout").get("reward_claimed", false)) and int(inv.get_campaign("void_scout").get("first_clear_tick", -1)) >= 0 and int(inv.get_campaign("void_scout").get("victories", 0)) == 1)
+		_check("首战胜利：首次通关奖励信仰 +15 只结算一次，飞升者未死亡", gs.faith == faith_before + 15 and bool(inv.get_campaign("void_scout").get("reward_claimed", false)) and int(inv.get_campaign("void_scout").get("first_clear_tick", -1)) >= 0 and int(inv.get_campaign("void_scout").get("victories", 0)) == 1)
 		var repeat_res: Dictionary = inv.run_active_battle_to_end(bid)
-		_check("重复结算/重放不会二次发放首通奖励", (not bool(repeat_res.get("ok", true)) or bool(repeat_res.get("already_settled", false))) and gs.faith == faith_before + 40)
+		_check("重复结算/重放不会二次发放首通奖励", (not bool(repeat_res.get("ok", true)) or bool(repeat_res.get("already_settled", false))) and gs.faith == faith_before + 15)
 		_check("虚空斥候胜利后自动推进主线并解锁黑潮预警", ml.is_step_completed("repel_void_scout") and inv.get_campaign_state("black_tide") == "warning")
 	_check("已胜利战役不可再次开战（victory 为终态）", not bool(inv.begin_preparation("void_scout").get("ok", true)))
 	# 黑潮：先用弱属性验证真实失败 → 恢复 → 修复重试（强属性）→ 胜利
@@ -927,7 +939,7 @@ func test_10_mainline_ui_ritual_and_overlay() -> void:
 	# 面板
 	panels.open_ascension_platform()
 	var t_plat: String = _panel_text()
-	_check("飞升台面板：标题/容量/飞升者名录/邀请按钮/宝库与演武场入口真实绑定", panels.get_current_panel() == "ascension_platform" and t_plat.find("飞升台") >= 0 and t_plat.find(a1.name) >= 0 and t_plat.find("1/3") >= 0 and t_plat.find("查看全部飞升者") >= 0 and _find_button(panels._content, "打开神庭宝库") != null)
+	_check("飞升台面板：标题/档案库说明/飞升者名录/邀请按钮/宝库与演武场入口真实绑定", panels.get_current_panel() == "ascension_platform" and t_plat.find("飞升台") >= 0 and t_plat.find("飞升者档案库") >= 0 and t_plat.find("不限飞升名额") >= 0 and t_plat.find(a1.name) >= 0 and t_plat.find("查看全部飞升者") >= 0 and _find_button(panels._content, "打开神庭宝库") != null)
 	panels.open_ascended_list()
 	var t_list: String = _panel_text()
 	_check("飞升者名录面板：列出真实飞升者（姓名/来源世界/评级/状态）并提供筛选/排序", panels.get_current_panel() == "ascended_list" and t_list.find(a1.name) >= 0 and t_list.find(w.name) >= 0 and t_list.find("筛选") >= 0 and t_list.find("排序") >= 0)
@@ -1025,15 +1037,25 @@ func test_11_save_v7_roundtrip_and_migration() -> void:
 	var invs_before: int = asc.get_invitations().size()
 	var tick_before: int = asc.get_main_tick()
 	var inv_tick_before: int = inv.get_main_tick()
+	var legacy_platform: BuildingInstance = bm.get_instance_by_building_id("ascension_platform")
+	if legacy_platform != null:
+		legacy_platform.level = 3
 	var save_ok: bool = sm.save_game()
 	var saved_text: String = FileAccess.get_file_as_string(sm.save_path)
 	var saved_json = JSON.parse_string(saved_text)
+	var saved_platform_level: int = -1
+	if typeof(saved_json) == TYPE_DICTIONARY:
+		for raw_building in saved_json.get("buildings", []):
+			if typeof(raw_building) == TYPE_DICTIONARY and str(raw_building.get("building_id", "")) == "ascension_platform":
+				saved_platform_level = int(raw_building.get("building_level", 0))
 	_check("存档 v7 写出成功：save_version=7，包含 ascension/equipment/invasion 三段", save_ok and typeof(saved_json) == TYPE_DICTIONARY and int(saved_json.get("save_version", 0)) == 7 and saved_json.has("ascension") and saved_json.has("equipment") and saved_json.has("invasion"))
 	_check("存档文本不含任何 AI 密钥/配置", saved_text.find("api_key") < 0 and saved_text.find("OPENAI_API_KEY") < 0 and saved_text.find("sk-") < 0)
 	sm.new_game()
 	await process_frame
 	_check("新游戏清空 0.8 运行态（飞升者/装备/入侵/结界/编队）", asc.get_all_ascended().is_empty() and not EquipmentManager.has_any_owned() and inv.get_active_battle_ids().is_empty() and inv.get_campaign_state("void_scout") == "locked" and int(inv.get_barrier_state().get("damage_taken", 0)) == 0 and asc.get_formation_members().is_empty())
 	var load_ok: bool = sm.load_game()
+	var loaded_platform: BuildingInstance = bm.get_instance_by_building_id("ascension_platform")
+	_check("旧存档高等级飞升台（Lv.3）读档自动规范化为单级档案库 Lv.1", load_ok and saved_platform_level == 3 and loaded_platform != null and loaded_platform.level == 1)
 	var la: AscendedCharacter = asc.get_ascended(a1.ascended_id)
 	_check("读档 v7 恢复飞升者完整状态（身份/评级/属性/记忆/关系/目标/护命/立绘/位置/态度）", load_ok and la != null and la.name == a1.name and la.origin_world_id == w.world_id and la.ascension_rank == a1.ascension_rank and la.memories.size() == a1.memories.size() and la.important_memories.size() == a1.important_memories.size() and int(la.combat_stats.get("max_hp", 0)) == 5000 and la.life_guard_charges == a1.life_guard_charges and la.portrait_spec == a1.portrait_spec and la.attitude == a1.attitude and la.gift_instance_id == a1.gift_instance_id)
 	_check("读档恢复编队与阵型（assault + 前卫）", str(asc.get_formation().get("preset", "")) == "assault" and asc.get_formation_slot(a1.ascended_id) == "front" and asc.get_formation_members().size() == 1)
@@ -1046,10 +1068,10 @@ func test_11_save_v7_roundtrip_and_migration() -> void:
 	var faith_before_end: int = gs.faith
 	var end_res: Dictionary = inv.run_active_battle_to_end(bid)
 	var victory_end: bool = bool(end_res.get("victory", false))
-	_check("读档后继续并结算防守战斗：结果真实、首通奖励只发一次", bool(end_res.get("ok", false)) and inv.get_campaign_state("void_scout") in ["victory", "defeat"] and gs.faith == faith_before_end + (40 if victory_end else 0) and inv.get_active_battle_ids().is_empty(), "victory=%s faith=%d/%d" % [str(victory_end), gs.faith, faith_before_end])
+	_check("读档后继续并结算防守战斗：结果真实、首通奖励只发一次", bool(end_res.get("ok", false)) and inv.get_campaign_state("void_scout") in ["victory", "defeat"] and gs.faith == faith_before_end + (15 if victory_end else 0) and inv.get_active_battle_ids().is_empty(), "victory=%s faith=%d/%d" % [str(victory_end), gs.faith, faith_before_end])
 	if victory_end:
 		var again_end: Dictionary = inv.run_active_battle_to_end(bid)
-		_check("读档结算后重复调用不再发放奖励", not bool(again_end.get("ok", true)) and gs.faith == faith_before_end + 40)
+		_check("读档结算后重复调用不再发放奖励", not bool(again_end.get("ok", true)) and gs.faith == faith_before_end + 15)
 	# 旧版迁移：v1–v6 均可读取并写回 v7
 	var base_save: Dictionary = JSON.parse_string(saved_text).duplicate(true)
 	base_save.erase("ascension")
@@ -1132,8 +1154,10 @@ func test_12_ai_off_world_skip_and_perf_smoke() -> void:
 	var elapsed: int = Time.get_ticks_msec() - t0
 	_check("批量性能冒烟：20 场真实战斗全部完成并产出结果（无报错），耗时在合理范围", ok_count == 20 and elapsed < 15000, "ok=%d elapsed=%dms" % [ok_count, elapsed])
 	var reports_ok: bool = true
+	var arena_history_before: int = w.battle_history.size()
 	for i in range(3):
 		var rr: Dictionary = asc.simulate_arena_battle()
+		print("ARENA_DBG ", rr.get("reason",""), " members=", asc.get_formation_members().size(), " arena=", asc.building_manager.get_instance_by_building_id("training_arena") != null)
 		if not bool(rr.get("ok", false)):
 			reports_ok = false
-	_check("演武场连续模拟战稳定运行，仅保留最近 10 份战报，不写入真实战斗历史", reports_ok and asc.get_arena_reports().size() == 3 and w.battle_history.size() == 0)
+	_check("演武场连续模拟战稳定运行，仅保留最近 10 份战报，不写入真实战斗历史", reports_ok and asc.get_arena_reports().size() == 3 and w.battle_history.size() == arena_history_before)

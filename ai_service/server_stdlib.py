@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import service  # noqa: E402
-from providers import make_provider  # noqa: E402
+from providers import make_provider, with_request_key  # noqa: E402
 
 MAX_BODY = 256 * 1024
 
@@ -73,7 +73,10 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             self._send(400, {"error": "invalid JSON"})
             return
-        code, data = handler(payload, self.provider)
+        # 游戏内「AI 设置」输入的密钥只经请求头传入并在本次请求内存中使用，不打印、不落盘。
+        request_key = self.headers.get("X-AI-Provider-Key", "") or ""
+        provider = with_request_key(self.provider, request_key)
+        code, data = handler(payload, provider)
         self._send(code, data)
 
 

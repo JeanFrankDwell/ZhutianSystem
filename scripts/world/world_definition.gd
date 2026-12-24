@@ -25,6 +25,10 @@ static func from_dict(data: Dictionary) -> WorldDefinition:
 	def.name_pool = _dict_or_empty(data.get("name_pool", {}))
 	def.cultivation_system = _dict_or_empty(data.get("cultivation_system", {}))
 	def.realm_definitions = _array_or_empty(data.get("realm_definitions", []))
+	# 老模板只列出前四境，高星实例继续沿用公共境界表。
+	var common := StarConfig.get_realm_definitions()
+	for index in range(def.realm_definitions.size(), common.size()):
+		def.realm_definitions.append(common[index].duplicate(true))
 	def.faction_templates = _array_or_empty(data.get("faction_templates", []))
 	def.region_templates = _array_or_empty(data.get("region_templates", []))
 	def.character_templates = _dict_or_empty(data.get("character_templates", {}))

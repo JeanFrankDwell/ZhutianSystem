@@ -8,9 +8,14 @@
   "max_queue_size": 32,
   "max_context_tokens": 1200,
   "max_retries": 1,
-  "budget_limit": 60,
-  "narrative_min_importance": 70,
-  "allow_in_observation": false,
-  "decision_kinds": ["master_injured", "last_ferry"],
-  "note": "API keys are never stored here or in saves. Provider keys belong to the local Python AI service environment variables."
+  "budget_limit": 0,
+  "narrative_min_importance": 35,
+  "allow_in_observation": true,
+  "decision_kinds": [
+    "master_injured",
+    "last_ferry",
+    "encounter",
+    "conflict"
+  ],
+  "note": "No credentials in project files or game saves. User AI settings may contain a Windows DPAPI-protected key."
 }

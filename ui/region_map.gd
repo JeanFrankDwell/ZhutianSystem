@@ -1,244 +1,196 @@
 class_name RegionMapControl
 extends Control
-## 世界观察面板内的交互式区域地图（纯 Control 自绘，不依赖主世界等距地图）。
-## 显示区域节点与连接、区域类型、人物数量、宿主标记与候选宿主；点击区域发出 region_clicked。
 
+signal expand_requested
+var full := false
 signal region_clicked(region_id: String)
+const REGION_TYPE_LABELS := {"sect":"宗门", "town":"城镇", "village":"村落", "cultivation_area":"灵脉", "secret_realm":"秘境"}
+var world: WorldInstance
+var selected_region_id := ""
+var _hover_region_id := ""
+var _region_rects := {}
+var _centers := {}
+var _motion := {}
+var _avatar: Control
+var _hero: CharacterInstance
 
-const REGION_TYPE_LABELS := {
-	"sect": "宗门",
-	"town": "城镇",
-	"village": "村落",
-	"cultivation_area": "修炼区域",
-	"secret_realm": "秘境",
-}
-const REGION_TYPE_COLORS := {
-	"sect": Color(0.30, 0.26, 0.52),
-	"town": Color(0.46, 0.34, 0.20),
-	"village": Color(0.22, 0.40, 0.27),
-	"cultivation_area": Color(0.14, 0.40, 0.44),
-	"secret_realm": Color(0.36, 0.20, 0.46),
-}
-const REGION_BOX_SIZE := Vector2(140.0, 90.0)
-
-var world: WorldInstance = null
-var selected_region_id: String = ""
-var _hover_region_id: String = ""
-var _region_rects: Dictionary = {}   # region_id -> Rect2
-
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	mouse_default_cursor_shape = Control.CURSOR_ARROW
-	clip_contents = false
-
-func setup(world_instance: WorldInstance) -> void:
-	world = world_instance
-	if world != null and selected_region_id != "" and world.get_region(selected_region_id).is_empty():
-		selected_region_id = ""
-	_hover_region_id = ""
+func setup(value: WorldInstance, travel: Dictionary = {}, expanded := false) -> void:
+	full = expanded
+	if not full:
+		var zoom := Button.new()
+		zoom.name = "ExpandMap"
+		zoom.tooltip_text = "查看山河全图"
+		zoom.custom_minimum_size = Vector2(42,40)
+		zoom.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		zoom.offset_left = -50
+		zoom.offset_right = -8
+		zoom.offset_top = 8
+		zoom.offset_bottom = 48
+		zoom.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		zoom.pressed.connect(func(): expand_requested.emit())
+		zoom.draw.connect(func():
+			zoom.draw_arc(Vector2(18,16),8,0,TAU,24,PixelTheme.GOLD,2.5,true)
+			zoom.draw_line(Vector2(24,22),Vector2(32,30),PixelTheme.GOLD,3,true)
+			zoom.draw_line(Vector2(14,16),Vector2(22,16),PixelTheme.PAPER,2)
+			zoom.draw_line(Vector2(18,12),Vector2(18,20),PixelTheme.PAPER,2))
+		add_child(zoom)
+	world = value
+	clip_contents = true
+	_hero = world.focus_host()
+	_motion = travel
+	if _hero != null and not full:
+		var key := str(world.seed) + "/" + world.world_id + "/" + _hero.character_id
+		if _motion.get("key","") != key or _motion.get("to","") != _hero.location_id:
+			var start: String = _motion.get("to","") if _motion.get("key","") == key else ""
+			_motion.clear()
+			_motion.merge({"key":key,"from":start,"to":_hero.location_id,"time":Time.get_ticks_msec()})
+		_avatar = PortraitView.create_for_character(_hero, world, Vector2(34,40))
+		_avatar.size = Vector2(34,40)
+		add_child(_avatar)
 	queue_redraw()
 
-func select_region(region_id: String) -> void:
-	selected_region_id = region_id
-	queue_redraw()
+func select_region(id: String) -> void:
+	if world.seen_region(id):
+		selected_region_id = id
+		queue_redraw()
+
+func _process(_dt:float) -> void:
+	if full or _hero == null or not _centers.has(_motion.get("to","")):
+		return
+	var dest: Vector2 = _centers[_motion.to]
+	var origin: Vector2 = _centers.get(_motion.from,dest)
+	var t := clampf((Time.get_ticks_msec() - int(_motion.time)) / 780.0, 0.0, 1.0)
+	_avatar.position = (origin.lerp(dest, smoothstep(0,1,t)) - Vector2(17,58 + sin(t*PI)*10)).round()
+	if t >= 1.0:
+		set_process(false)
+
+func _tri(a:Vector2,b:Vector2,c:Vector2,col:Color) -> void:
+	draw_colored_polygon(PackedVector2Array([a,b,c]),col)
+
+func _terrain() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = world.seed
+	var dry := world.template_id == "chiyuan_world"
+	var earth := Color("624446") if dry else Color("244f4e")
+	var shadow := Color("342635") if dry else Color("142c3d")
+	var light := Color("b17858") if dry else Color("60947a")
+	draw_rect(Rect2(Vector2.ZERO,size),earth)
+	for i in 160:
+		var p := Vector2(rng.randf()*size.x,rng.randf()*size.y)
+		draw_circle(p,rng.randf_range(9,65),Color(light,0.04))
+	var river := PackedVector2Array()
+	for y in range(-12,int(size.y)+18,4):
+		river.append(Vector2(size.x*0.49 + sin(y*0.028+world.seed%7)*32 + sin(y*0.062)*8,y))
+	for stroke in [[26,Color(light,0.6)],[19,Color("15394c")],[14,Color("33788b")],[3,Color("5fa9a5")]]:
+		draw_polyline(river,stroke[1],stroke[0],true)
+	for i in 95:
+		var p := Vector2(rng.randf()*size.x,rng.randf()*size.y)
+		if absf(p.x-size.x*0.49)<58:
+			continue
+		if i < 35:
+			var h := rng.randf_range(19,58)
+			var apex := p - Vector2(0,h)
+			_tri(p-Vector2(h*0.77,0),apex,p+Vector2(h*0.85,0),shadow)
+			_tri(p-Vector2(h*0.77,0),apex,p-Vector2(h*0.19,h*0.13),earth.lightened(0.18))
+			_tri(apex,apex+Vector2(-h*0.24,h*0.31),apex+Vector2(h*0.18,h*0.21),Color("afc9bd"))
+		else:
+			for j in 5:
+				var q := p + Vector2(rng.randf_range(-20,20),rng.randf_range(-8,8))
+				_tri(q+Vector2(-5,3),q+Vector2(0,-12),q+Vector2(5,3),shadow)
+				_tri(q+Vector2(-4,-4),q+Vector2(0,-16),q+Vector2(4,-4),light.darkened(0.25))
+	for i in 26:
+		var p := Vector2(rng.randf()*size.x,rng.randf()*size.y)
+		draw_line(p,p+Vector2(rng.randf_range(10,80),0),Color("ffffff28"),1.0)
+	draw_rect(Rect2(Vector2.ZERO,size),Color(0.03,0.06,0.13,0.21))
+	draw_rect(Rect2(Vector2.ZERO,size),PixelTheme.GOLD_DIM,false,3)
+
+func _landmark(p:Vector2, kind:String) -> void:
+	if kind in ["cultivation_area","secret_realm"]:
+		var glow := Color("cd9afd") if kind == "secret_realm" else Color("93ffe3")
+		for i in 3:
+			draw_circle(p,19-i*4,Color(glow,0.19))
+		draw_arc(p,14,0,TAU,32,glow,2.0,true)
+		_tri(p+Vector2(0,-12),p+Vector2(-6,2),p+Vector2(6,2),glow)
+		_tri(p+Vector2(0,11),p+Vector2(-6,2),p+Vector2(6,2),glow.darkened(0.3))
+		return
+	var n := 3 if kind == "town" else 1
+	for j in n:
+		var v := p + Vector2((j-1)*17 if n==3 else 0, 5 if j!=1 else -1)
+		for i in (3 if kind == "sect" else 1):
+			var b := v-Vector2(0,i*8)
+			draw_rect(Rect2(b-Vector2(9,9),Vector2(18,14)),Color("d5ac73"))
+			draw_rect(Rect2(b-Vector2(3,4),Vector2(6,9)),Color("512e36"))
+			_tri(b-Vector2(14,8),b-Vector2(0,18),b+Vector2(14,-8),Color("a44934"))
+			draw_line(b-Vector2(14,8),b+Vector2(14,-8),Color("ffd585"),2)
 
 func _draw() -> void:
-	_region_rects.clear()
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.045, 0.07, 0.14, 0.92)
-	bg.border_color = Color(0.80, 0.64, 0.33, 0.55)
-	bg.set_border_width_all(3)
-	bg.set_corner_radius_all(0)
-	draw_style_box(bg, Rect2(Vector2.ZERO, size))
 	if world == null:
 		return
-	var font: Font = get_theme_default_font()
-	if font == null:
-		return
-	# 背景星点（固定位置，不依赖 rng）
-	for i in range(26):
-		var px: float = fmod(float(i * 137 + 29), maxf(1.0, size.x))
-		var py: float = fmod(float(i * 79 + 17), maxf(1.0, size.y))
-		draw_rect(Rect2(Vector2(floorf(px), floorf(py)), Vector2(2, 2)), Color(0.75, 0.88, 1.0, 0.30))
-	draw_string(font, Vector2(12.0, 20.0), "%s · 区域星图" % world.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.82, 0.46, 0.92))
-	draw_string(font, Vector2(12.0, size.y - 10.0), "点击区域查看详情", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.62, 0.70, 0.78, 0.85))
-	# 圣天眼地图标记（污染区域/裂隙/封印/被侵蚀强者）；未解锁时 IntelManager 返回空数组
-	var marker_map: Dictionary = {}
-	var markers: Array = IntelManager.get_map_markers(world)
-	for m in markers:
-		if typeof(m) == TYPE_DICTIONARY:
-			var mrid: String = str(m.get("region_id", ""))
-			if mrid != "":
-				if not marker_map.has(mrid):
-					marker_map[mrid] = []
-				(marker_map[mrid] as Array).append(m)
-	if not markers.is_empty():
-		draw_string(font, Vector2(size.x - 330.0, 20.0), "图例：污=污染区域 裂=裂隙 封=封印 魔=侵蚀强者", HORIZONTAL_ALIGNMENT_RIGHT, 318.0, 10, Color(0.88, 0.76, 0.94, 0.92))
-
-	# 计算位置映射（基于区域内坐标的包围盒）
-	var min_x: float = INF
-	var max_x: float = -INF
-	var min_y: float = INF
-	var max_y: float = -INF
-	for region in world.regions:
-		if typeof(region) != TYPE_DICTIONARY:
-			continue
-		var pos: Dictionary = region.get("position", {}) if typeof(region.get("position", {})) == TYPE_DICTIONARY else {}
-		var rx: float = float(pos.get("x", 0))
-		var ry: float = float(pos.get("y", 0))
-		min_x = minf(min_x, rx)
-		max_x = maxf(max_x, rx)
-		min_y = minf(min_y, ry)
-		max_y = maxf(max_y, ry)
-	if min_x == INF:
-		return
-	var span_x: float = maxf(1.0, max_x - min_x)
-	var span_y: float = maxf(1.0, max_y - min_y)
-	var inner := Rect2(90.0, 80.0, maxf(20.0, size.x - 180.0), maxf(20.0, size.y - 160.0))
-	var centers: Dictionary = {}
-	for region in world.regions:
-		if typeof(region) != TYPE_DICTIONARY:
-			continue
-		var rid: String = str(region.get("region_id", ""))
-		var pos: Dictionary = region.get("position", {}) if typeof(region.get("position", {})) == TYPE_DICTIONARY else {}
-		var rx: float = float(pos.get("x", 0))
-		var ry: float = float(pos.get("y", 0))
-		var nx: float = (rx - min_x) / span_x if span_x > 0.0001 else 0.5
-		var ny: float = (ry - min_y) / span_y if span_y > 0.0001 else 0.5
-		var center := Vector2(inner.position.x + nx * inner.size.x, inner.position.y + ny * inner.size.y)
-		centers[rid] = center
-		_region_rects[rid] = Rect2(center - REGION_BOX_SIZE * 0.5, REGION_BOX_SIZE)
-
-	# 连接线（双向去重）
-	var drawn_links: Dictionary = {}
-	for region in world.regions:
-		if typeof(region) != TYPE_DICTIONARY:
-			continue
-		var rid: String = str(region.get("region_id", ""))
-		if not centers.has(rid):
-			continue
-		var conns = region.get("connections", [])
-		if typeof(conns) != TYPE_ARRAY:
-			continue
-		for target_raw in conns:
-			var tid: String = str(target_raw)
-			if not centers.has(tid) or tid == rid:
+	_terrain()
+	var font := get_theme_default_font()
+	_centers.clear()
+	_region_rects.clear()
+	var focus := WorldInstance.map_cell(world.get_region(_hero.location_id)) if _hero != null else Vector2i(4,2)
+	var window := Vector2i(clampi(focus.x-1,0,6),clampi(focus.y-1,0,3))
+	var known := 0
+	var frontier := {}
+	for r in world.regions:
+		var id := str(r.region_id)
+		var cell := WorldInstance.map_cell(r)
+		var seen := world.seen_region(id)
+		if seen:
+			known += 1
+		var p: Vector2
+		if full:
+			p = (Vector2(cell)+Vector2(0.5,0.43)) * ((size-Vector2(0,6))/Vector2(WorldInstance.ATLAS_SIZE))
+		else:
+			if not Rect2i(window,Vector2i(3,3)).has_point(cell):
 				continue
-			var key: String = rid + "|" + tid if rid < tid else tid + "|" + rid
-			if drawn_links.has(key):
-				continue
-			drawn_links[key] = true
-			draw_line(centers[rid], centers[tid], Color(0.62, 0.78, 0.86, 0.60), 3.0, false)
-
-	# 区域节点
-	for region in world.regions:
-		if typeof(region) != TYPE_DICTIONARY:
+			p = Vector2(78,76) + Vector2(cell-window) * (size-Vector2(156,151))*0.5
+		if not seen:
+			for to in r.connections:
+				if world.seen_region(to):
+					frontier[id] = p
 			continue
-		var rid: String = str(region.get("region_id", ""))
-		if not _region_rects.has(rid):
-			continue
-		var rect: Rect2 = _region_rects[rid]
-		var rtype: String = str(region.get("type", region.get("region_type", "")))
-		var base_color: Color = REGION_TYPE_COLORS.get(rtype, Color(0.24, 0.30, 0.46))
-		if rid == selected_region_id:
-			draw_style_box(_box(Color(0.96, 0.82, 0.46, 0.28), Color(0.98, 0.86, 0.48, 0.9), 2, 10), rect.grow(4.0))
-		elif rid == _hover_region_id:
-			draw_style_box(_box(Color(0.55, 0.85, 0.95, 0.20), Color(0.65, 0.90, 1.0, 0.8), 1, 10), rect.grow(3.0))
-		var border_color: Color = Color(0.96, 0.82, 0.46, 0.95) if rid == selected_region_id else Color(0.55, 0.72, 0.85, 0.65)
-		draw_style_box(_box(base_color, border_color, 2 if rid == selected_region_id else 1, 6), rect)
-		# 名称
-		draw_string(font, Vector2(rect.position.x + 4.0, rect.position.y + 23.0), str(region.get("name", rid)), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 8.0, 15, Color(0.98, 0.94, 0.82))
-		# 类型
-		draw_string(font, Vector2(rect.position.x + 4.0, rect.position.y + 40.0), str(REGION_TYPE_LABELS.get(rtype, rtype)), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 8.0, 11, Color(0.78, 0.86, 0.88, 0.9))
-		# 在场人物统计与标记
-		var total_chars: int = 0
-		var host_count: int = 0
-		var candidate_count: int = 0
-		for c in world.characters:
-			if not (c is CharacterInstance) or c.location_id != rid:
-				continue
-			total_chars += 1
-			if c.system_id != "":
-				host_count += 1
-			elif world.candidate_host_ids.has(c.character_id) and c.alive:
-				candidate_count += 1
-		var footer: String = "人物 %d" % total_chars
-		if host_count > 0:
-			footer += " · 宿主 %d" % host_count
-		draw_string(font, Vector2(rect.position.x + 4.0, rect.position.y + 68.0), footer, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 8.0, 10, Color(0.72, 0.90, 0.82, 0.92))
-		# 势力归属
-		var owner_text: String = "掌控：无主"
-		for fid in world.faction_states.keys():
-			var fs = world.faction_states[fid]
-			if typeof(fs) == TYPE_DICTIONARY and typeof(fs.get("controlled_regions", [])) == TYPE_ARRAY and (fs.get("controlled_regions", []) as Array).has(rid):
-				owner_text = "掌控：" + world.get_faction_name(str(fid))
-				break
-		draw_string(font, Vector2(rect.position.x + 4.0, rect.position.y + 83.0), owner_text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 8.0, 10, Color(0.88, 0.82, 0.62, 0.92))
-		# 污染/裂隙/封印/侵蚀强者标记
-		var mlist: Array = marker_map.get(rid, [])
-		var badge_i: int = 0
-		for m in mlist:
-			var mt: String = str(m.get("type", ""))
-			if mt == "polluted_region":
-				draw_style_box(_box(Color(0.24, 0.04, 0.26, 0.24), Color(0.86, 0.36, 0.82, 0.95), 2, 8), rect.grow(2.0))
-			var badge_text: String = ""
-			var badge_col: Color = Color(0.70, 0.42, 0.86)
-			match mt:
-				"polluted_region": badge_text = "污"; badge_col = Color(0.74, 0.34, 0.82)
-				"rift": badge_text = "裂"; badge_col = Color(0.56, 0.16, 0.72)
-				"sealed": badge_text = "封"; badge_col = Color(0.24, 0.62, 0.78)
-				"corrupted_strong", "strong": badge_text = "魔"; badge_col = Color(0.84, 0.22, 0.28)
-				_: badge_text = "源"; badge_col = Color(0.66, 0.36, 0.72)
-			if badge_text == "":
-				continue
-			var bc: Vector2 = Vector2(rect.position.x + rect.size.x - 14.0 - float(badge_i % 3) * 15.0, rect.position.y + 10.0 + float(badge_i / 3) * 14.0)
-			draw_circle(bc, 7.0, badge_col)
-			draw_string(font, Vector2(bc.x - 6.0, bc.y + 4.0), badge_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 1))
-			badge_i += 1
-		# 重大事件标记
-		var major_count: int = 0
-		for ev in world.event_history:
-			if typeof(ev) == TYPE_DICTIONARY and str(ev.get("location_id", "")) == rid and int(MemoryManager._importance_for(str(ev.get("event_type", "")))) >= 70:
-				major_count += 1
-		if major_count > 0:
-			draw_string(font, Vector2(rect.position.x + 5.0, rect.position.y + 16.0), "★%d" % major_count, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.86, 0.46, 0.96))
-		# 在场人物小圆点（最多 6 个；宿主金色、候选青色、普通人物灰蓝）
-		var dot_i: int = 0
-		for c in world.characters:
-			if not (c is CharacterInstance) or c.location_id != rid or not c.alive:
-				continue
-			if dot_i >= 6:
-				break
-			var dot_pos: Vector2 = Vector2(rect.position.x + rect.size.x * 0.5 - float(mini(_alive_count_at(rid), 6) - 1) * 5.0 + float(dot_i) * 10.0, rect.position.y + 53.0)
-			var dot_col: Color = Color(1.0, 0.82, 0.36) if c.system_id != "" else (Color(0.48, 0.86, 0.96) if world.candidate_host_ids.has(c.character_id) else Color(0.72, 0.78, 0.86))
-			draw_circle(dot_pos, 3.6, dot_col)
-			dot_i += 1
-		if host_count > 0:
-			var marker: Vector2 = rect.position + Vector2(rect.size.x - 10.0, 10.0)
-			draw_circle(marker, 5.5, Color(1.0, 0.82, 0.36))
-			draw_circle(marker, 2.5, Color(0.35, 0.22, 0.05))
-		elif candidate_count > 0:
-			var marker2: Vector2 = rect.position + Vector2(rect.size.x - 10.0, 10.0)
-			draw_circle(marker2, 4.0, Color(0.50, 0.85, 0.95))
-
-func _alive_count_at(rid: String) -> int:
-	var n: int = 0
-	for c in world.characters:
-		if c is CharacterInstance and c.location_id == rid and c.alive:
-			n += 1
-	return n
-
-func _box(bg: Color, border: Color, border_width: int, radius: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = bg
-	box.border_color = border
-	box.set_border_width_all(border_width)
-	box.set_corner_radius_all(0)
-	box.anti_aliasing = false
-	box.shadow_color = Color(0, 0, 0, 0.45)
-	box.shadow_size = 0
-	box.shadow_offset = Vector2(3, 3)
-	return box
+		_centers[id] = p
+		_region_rects[id] = Rect2(p-Vector2(53,26),Vector2(106,59))
+	for id in _centers:
+		for target in world.get_region(id).connections:
+			var a: Vector2 = _centers[id]
+			if _centers.has(target) and str(target)>str(id):
+				var b: Vector2 = _centers[target]
+				draw_line(a,b,Color("533a31"),6.0,true)
+				draw_dashed_line(a,b,Color("f9d899"),3,7)
+			elif frontier.has(target):
+				draw_dashed_line(a,frontier[target],Color("bccec295"),2,5)
+	for p in frontier.values():
+		draw_circle(p,14,Color("142535"))
+		draw_string(font,p+Vector2(-12,6),"?",HORIZONTAL_ALIGNMENT_CENTER,24,16,PixelTheme.PAPER)
+	for id in _centers:
+		var p: Vector2 = _centers[id]
+		var r := world.get_region(id)
+		var here: bool = _hero != null and id == _hero.location_id
+		var highlight: bool = id == _hover_region_id or id == selected_region_id
+		var tone := PixelTheme.GOLD if here else (Color("83ffea") if highlight else PixelTheme.PAPER)
+		var radius := 18 if full else 24
+		if here:
+			draw_circle(p,radius+7,Color("ffce6344"))
+		draw_circle(p,radius,Color("172834"))
+		draw_arc(p,radius,0,TAU,36,tone,3 if here or highlight else 1,true)
+		draw_set_transform(p,0,Vector2.ONE*(0.72 if full else 0.94))
+		_landmark(Vector2.ZERO,str(r.type))
+		draw_set_transform(Vector2.ZERO)
+		draw_rect(Rect2(p+Vector2(-50,13),Vector2(100,21)),Color("101d2b"))
+		draw_string(font,p+Vector2(-49,29),("◆ " if here and full else "")+str(r.name),HORIZONTAL_ALIGNMENT_CENTER,98,13,tone)
+	if not full:
+		draw_rect(Rect2(3,size.y-27,size.x-6,24),Color("132830"))
+		draw_string(font,Vector2(13,size.y-10),"附近山河    ·    已到访 %d 处    ·    点右上角查看全图" % known,HORIZONTAL_ALIGNMENT_LEFT,-1,12,PixelTheme.PAPER)
+	if _hero == null:
+		draw_string_outline(font,Vector2(0,size.y*0.5),"尚未结缘，山河未明",HORIZONTAL_ALIGNMENT_CENTER,size.x,20,6,Color("132830"))
+		draw_string(font,Vector2(0,size.y*0.5),"尚未结缘，山河未明",HORIZONTAL_ALIGNMENT_CENTER,size.x,20,PixelTheme.GOLD)
+	elif not full:
+		set_process(true)
+		_process(0)
 
 func _hit_test(point: Vector2) -> String:
 	for rid in _region_rects:

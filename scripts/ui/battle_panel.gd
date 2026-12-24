@@ -1,4 +1,4 @@
-﻿class_name BattlePanel
+class_name BattlePanel
 extends Control
 ## 战斗观看界面：实时观战 / 加速 / 跳过 / 跟随 / 查看属性技能状态 / 日志 / 结果 / 只读回放。
 ## 设计原则：玩家只能观看与调整观看方式，不能手动释放技能或改变战斗结果。
@@ -88,6 +88,11 @@ func _ready() -> void:
 	var gs = _main.get_node_or_null("GameState") if _main != null else null
 	if gs != null and gs.has_signal("game_loaded"):
 		gs.game_loaded.connect(_on_game_loaded)
+	if _main != null:
+		var ai := _main.get_node_or_null("AIServiceClient")
+		if ai != null:
+			ai.ai_request_completed.connect(_invitation_answer)
+			ai.ai_request_failed.connect(_invitation_failed)
 
 func _find_main() -> Node:
 	var n: Node = get_parent()
@@ -131,6 +136,11 @@ func _build_ui() -> void:
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_view.anchor_right = 1.0
 	_view.anchor_bottom = 1.0
+	# 战场只占据左右信息栏之间的可见区域，避免 Boss / 右侧敌人被面板遮挡
+	_view.offset_left = 256.0
+	_view.offset_right = -366.0
+	_view.offset_top = 92.0
+	_view.offset_bottom = -8.0
 	add_child(_view)
 	_view.setup(_camera)
 
@@ -164,7 +174,8 @@ func _build_ui() -> void:
 	row.add_child(spacer)
 	_top_mode = Label.new()
 	_top_mode.name = "BattleModeLabel"
-	_top_mode.text = "观战模式 · 不可操作"
+	_top_title.text = "宿主交锋"
+	_top_mode.text = "实时观战"
 	_top_mode.add_theme_color_override("font_color", Color(0.98, 0.80, 0.46))
 	_top_mode.add_theme_font_size_override("font_size", 13)
 	row.add_child(_top_mode)
@@ -202,6 +213,7 @@ func _build_ui() -> void:
 	_auto_defer_check.focus_mode = Control.FOCUS_NONE
 	_auto_defer_check.toggled.connect(_on_auto_defer_toggled)
 	row.add_child(_auto_defer_check)
+	_auto_defer_check.hide()
 	var close_btn := _make_button("关闭", 58)
 	close_btn.name = "BattleCloseButton"
 	close_btn.pressed.connect(close_panel)
@@ -233,7 +245,7 @@ func _build_ui() -> void:
 	f_title.add_theme_font_size_override("font_size", 14)
 	_fighters_box.add_child(f_title)
 	_hint_label = Label.new()
-	_hint_label.text = "仅观看：战斗由 AI 自主决策\nSpace 暂停 · 1/2/4 调速 · Esc 关闭"
+	_hint_label.text = "仅观看 · 出招积势\n三格蓄满可施展绝招\n空格暂停 · 1/2/4 调速 · Esc 关闭"
 	_hint_label.add_theme_color_override("font_color", TEXT_DIM)
 	_hint_label.add_theme_font_size_override("font_size", 11)
 	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -308,10 +320,10 @@ func _build_ui() -> void:
 	_result_panel.anchor_right = 0.5
 	_result_panel.anchor_top = 0.5
 	_result_panel.anchor_bottom = 0.5
-	_result_panel.offset_left = -310
-	_result_panel.offset_right = 310
-	_result_panel.offset_top = -240
-	_result_panel.offset_bottom = 230
+	_result_panel.offset_left = -350
+	_result_panel.offset_right = 350
+	_result_panel.offset_top = -300
+	_result_panel.offset_bottom = 285
 	_result_panel.visible = false
 	add_child(_result_panel)
 	var rcol := VBoxContainer.new()
@@ -333,14 +345,16 @@ func _build_ui() -> void:
 	_result_details = RichTextLabel.new()
 	_result_details.name = "BattleResultDetails"
 	_result_details.bbcode_enabled = true
-	_result_details.custom_minimum_size = Vector2(0, 150)
+	_result_details.scroll_active = true
+	_result_details.custom_minimum_size = Vector2(0, 160)
 	_result_details.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_result_details.add_theme_font_size_override("normal_font_size", 12)
 	rcol.add_child(_result_details)
 	_result_narrative = RichTextLabel.new()
 	_result_narrative.name = "BattleResultNarrative"
 	_result_narrative.bbcode_enabled = true
-	_result_narrative.custom_minimum_size = Vector2(0, 76)
+	_result_narrative.scroll_active = true
+	_result_narrative.custom_minimum_size = Vector2(0, 62)
 	_result_narrative.add_theme_font_size_override("normal_font_size", 12)
 	_result_narrative.add_theme_color_override("default_color", Color(0.82, 0.90, 0.82))
 	rcol.add_child(_result_narrative)
@@ -396,7 +410,8 @@ func open_live_battle(world_id: String, battle_id: String) -> bool:
 	_log_accum = 0.0
 	_selected_id = ""
 	_host_id = _get_player_host_id(w)
-	_top_mode.text = "观战模式 · 不可操作"
+	_top_title.text = "宿主交锋"
+	_top_mode.text = "实时观战"
 	_result_panel.visible = false
 	_skip_btn.disabled = false
 	_skip_btn.text = "跳过"
@@ -446,7 +461,7 @@ func open_invasion_battle(battle_id: String) -> bool:
 	_skip_btn.disabled = false
 	_skip_btn.text = "跳过"
 	_auto_defer_check.disabled = true
-	_top_title.text = "神域防守 · %s" % _invasion_campaign_id
+	_top_title.text = "神域防守 · %s" % _campaign_display_name(_invasion_campaign_id)
 	_top_mode.text = "神域防守观战 · 玩家不可操作"
 	visible = true
 	_view.view_mode = "live"
@@ -504,15 +519,33 @@ func _append_invasion_result_text() -> void:
 	var outcome_txt: String = "防守胜利" if str(_invasion_result.get("outcome", "")) == "victory" else "防守失败"
 	var reason: String = str(_invasion_result.get("failure_reason", ""))
 	var analysis: Dictionary = _invasion_result.get("analysis", {}) if typeof(_invasion_result.get("analysis", {})) == TYPE_DICTIONARY else {}
-	var extra: String = "\n\n[color=#9fd8ff]神域防守结算：%s%s[/color]" % [outcome_txt, ("（" + reason + "）") if reason != "" else ""]
+	var extra: String = "\n\n[color=#9fd8ff]神域防守结算：%s%s[/color]" % [outcome_txt, ("（" + _failure_reason_label(reason) + "）") if reason != "" else ""]
 	extra += "\n结界耐久：%d/%d ｜ 波次：%d/%d" % [int(analysis.get("barrier_hp", 0)), int(analysis.get("barrier_max_hp", 0)), int(analysis.get("waves_spawned", 0)), int(analysis.get("waves_total", 0))]
 	for ar in analysis.get("ascended", []):
 		if typeof(ar) == TYPE_DICTIONARY:
-			extra += "\n· %s：生命 %d/%d，伤情 %s%s" % [str(ar.get("name", "")), int(ar.get("hp", 0)), int(ar.get("max_hp", 0)), str(ar.get("injury_state", "healthy")), "（护命触发，剩余 %d 次）" % int(ar.get("life_guard_charges_left", 0)) if bool(ar.get("life_guard_triggered", false)) else ""]
-	if _result_summary != null:
-		_result_summary.text = _result_summary.text + extra
-	if _result_narrative != null:
+			extra += "\n· %s：生命 %d/%d，伤情 %s%s" % [str(ar.get("name", "")), int(ar.get("hp", 0)), int(ar.get("max_hp", 0)), _injury_display(str(ar.get("injury_state", "healthy"))), "（护命触发，剩余 %d 次）" % int(ar.get("life_guard_charges_left", 0)) if bool(ar.get("life_guard_triggered", false)) else ""]
+	if _result_details != null:
+		_result_details.text = _result_details.text + extra
+	elif _result_narrative != null:
 		_result_narrative.text = _result_narrative.text + extra
+
+func _campaign_display_name(campaign_id: String) -> String:
+	if _invasion_manager != null and _invasion_manager.has_method("get_config_campaign"):
+		var cfg: Dictionary = _invasion_manager.get_config_campaign(campaign_id)
+		if not cfg.is_empty():
+			return str(cfg.get("name", "神域之战"))
+	return "神域之战"
+
+func _failure_reason_label(reason: String) -> String:
+	return {
+		"barrier_broken": "结界被击破",
+		"timeout": "超时未能守住",
+		"all_defenders_down": "守卫者全部倒下",
+		"waves_not_cleared": "魔潮未被清除",
+	}.get(reason, reason)
+
+func _injury_display(state: String) -> String:
+	return {"healthy": "健康", "injured": "受伤", "recovering": "恢复中"}.get(state, state)
 
 func show_result_for(world_id: String, battle_id: String) -> bool:
 	var w: WorldInstance = _find_world(world_id)
@@ -547,20 +580,45 @@ func open_replay(world_id: String, battle_id: String) -> bool:
 	var rec: Dictionary = _combat_manager.get_replay(w, battle_id)
 	if rec.is_empty():
 		return false
+	return _play_record(w,rec)
+
+func practice(w: WorldInstance, hero: CharacterInstance, school: String) -> bool:
+	if hero == null or not hero.alive or not school in CharacterInstance.COMBAT_SCHOOLS:
+		return false
+	var training := CombatSimulation.new()
+	var rival := CombatantState.from_character(hero,w,1,{}).to_dict()
+	rival.merge({"position":{"x":748.0,"y":270.0},"character_id":"mirror","name":{"sword":"青霜剑客","mage":"赤霞术士","poison":"碧萝药师","body":"铁衣武者"}[school],
+		"school":school, "team_id":1,"_custom":true,"equipped_skills":SkillDefinition.get_school_skill_ids(school),
+		"combat_preferences":{},"system_affixes":[], "system_type_id":"","current_hp":rival.max_hp,"current_mp":rival.max_mp},true)
+	training.setup(w,[{"character_id":hero.character_id,"team_id":0},rival],{
+		"source":{"type":"practice"},"battle_id":"practice","seed":absi(hash("%s/%s/%s" % [w.seed,hero.character_id,school]))})
+	for fighter in training.combatants:
+		fighter.current_hp = fighter.max_hp
+		for entry in training.initial_state.combatants:
+			if entry.character_id == fighter.character_id:
+				entry.current_hp = fighter.max_hp
+	training.run_to_end()
+	return _play_record(w,BattleRecorder.build_record(training))
+
+func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
+	_pause_world_for_view()
+	_is_invasion = false
+	_settled_summary = {}
 	_record = rec
 	_world = w
-	_world_id = world_id
-	_battle_id = battle_id
+	_world_id = w.world_id if w != null else "main"
+	_battle_id = str(rec.get("battle_id",""))
 	_sim = null
 	_result_shown = false
 	_result_panel.visible = false
 	visible = true
+	_top_title.text = "镜中切磋" if _battle_id == "practice" else ("演武场切磋" if w == null else "宿主交锋")
 	if str(rec.get("record_type", "full")) != "full":
 		_replay_sim = null
 		_mode = "result"
 		_view.view_mode = "result"
 		_show_result(rec, "brief", true)
-		_result_details.text = "[color=#a9b8cc]该记录已压缩为简要战报，无完整回放数据：[/color]\n" + str(rec.get("summary", ""))
+		_result_details.text = "[color=#a9b8cc]该记录已压缩为简要战报，无完整回放数据：[/color]\n" + w.display_text(str(rec.get("summary", "")))
 		_replay_btn.disabled = true
 		return true
 	var init_state = rec.get("initial_state", {})
@@ -568,7 +626,7 @@ func open_replay(world_id: String, battle_id: String) -> bool:
 		_mode = "result"
 		_view.view_mode = "result"
 		_show_result(rec, "noreplay", true)
-		_result_details.text = "[color=#a9b8cc]记录缺少开局状态，无法逐帧回放。[/color]\n" + BattleRecorder.get_replay_text(rec).replace("\n", "\n")
+		_result_details.text = "[color=#a9b8cc]记录缺少开局状态，无法逐帧回放。[/color]\n" + "可在战报中查看交锋结果。"
 		_replay_btn.disabled = true
 		return true
 	_mode = "replay"
@@ -596,7 +654,7 @@ func open_replay(world_id: String, battle_id: String) -> bool:
 	_rebuild_fighter_cards(snap)
 	_update_speed_buttons()
 	_select_first_combatant(snap)
-	_top_mode.text = "只读回放 · 不产生奖励/结算"
+	_top_mode.text = "演练 · 不消耗资源" if _battle_id == "practice" else "战斗回放"
 	_refresh_view(snap, 0.0, true)
 	return true
 
@@ -626,8 +684,84 @@ func get_result_panel_visible() -> bool:
 # 信号
 # ---------------------------------------------------------------------------
 
+var _invitation: ConfirmationDialog
+
+func _consider_invitation(info: Dictionary) -> void:
+	if visible or is_instance_valid(_invitation) or info.get("source",{}).get("type","") in ["demo","training","test"]:
+		return
+	var w := _find_world(info.world_id)
+	if w == null or w.world_time - int(w.world_flags.get("last_invitation_day",-30)) < 8:
+		return
+	var hero := w.focus_host()
+	if hero == null:
+		return
+	var team := -1
+	for p in info.participants:
+		if p.character_id == hero.character_id:
+			team = p.team_id
+	if team == -1:
+		return
+	var dangerous := hero.health <= 40 or not hero.alive
+	var opponents := []
+	for p in info.participants:
+		if p.team_id == team:
+			continue
+		var foe := w.get_character(p.character_id)
+		if foe != null:
+			opponents.append(foe.name + "（" + str(foe.realm - hero.realm) + " 阶境界差）")
+			dangerous = dangerous or foe.is_competitor or foe.realm > hero.realm or foe.demon_fallen
+	var meta := {"kind":"battle_invite", "battle":info.battle_id, "world_id":w.world_id, "seed":w.seed, "host":hero.character_id, "day":w.world_time, "important":dangerous or not w.world_flags.has("last_invitation_day")}
+	var ai := _main.get_node("AIServiceClient")
+	if ai.can_use_ai_in_world(w) and ai.get_config().provider == "openai_direct":
+		var ask := {"decision_id":info.battle_id,"legal_actions":[{"action_id":"watch","label":"值得观看"},{"action_id":"skip","label":"略过"}],"问题":"判断宿主这场战斗是否值得邀请玩家观看。生死关头、宿敌重逢、越境挑战或关键转折选 watch，普通切磋选 skip。","人物":ai.character_context(w,hero),"对手":opponents,"重要交锋":dangerous,"战斗时长":info.result.get("duration",0)}
+		if ai._enqueue("/decision",ask,meta).get("queued",false):
+			return
+	_invitation_failed("","",meta)
+
+func _invitation_failed(_id: String, _why: String, meta: Dictionary) -> void:
+	if meta.get("kind") == "battle_invite" and meta.important:
+		_offer_replay(meta)
+
+func _invitation_answer(_id: String, response: Dictionary, meta: Dictionary) -> void:
+	if meta.get("kind") != "battle_invite":
+		return
+	if response.get("fallback",false) or response.get("decision_id") != meta.battle or not response.get("action_id") in ["watch","skip"]:
+		_invitation_failed("","",meta)
+	elif response.action_id == "watch":
+		_offer_replay(meta)
+
+func _offer_replay(meta: Dictionary) -> void:
+	var w := _find_world(meta.world_id)
+	if visible or is_instance_valid(_invitation) or w == null or w.seed != meta.seed or w.world_time < meta.day or w.world_time > meta.day+8:
+		return
+	if w.focus_host() == null or w.focus_host().character_id != meta.host or _combat_manager.get_replay(w,meta.battle).get("record_type","full") != "full":
+		return
+	if w.world_time - int(w.world_flags.get("last_invitation_day",-30)) < 8:
+		return
+	w.world_flags.last_invitation_day = w.world_time
+	_pause_world_for_view()
+	_invitation = ConfirmationDialog.new()
+	_invitation.title = "宿主交锋"
+	_invitation.dialog_text = "%s · 第 %d 天\n%s 遭遇了一场关键战斗。要观看这场交锋吗？\n\n跳过不影响战果与奖励。" % [w.name,meta.day,w.focus_host().name]
+	_invitation.ok_button_text = "观看战斗"
+	_invitation.cancel_button_text = "跳过战斗"
+	_invitation.confirmed.connect(_finish_invite.bind(meta,true))
+	_invitation.canceled.connect(_finish_invite.bind(meta,false))
+	_main.add_child(_invitation)
+	_invitation.popup_centered(Vector2i(450,195))
+
+func _finish_invite(meta: Dictionary, watch: bool) -> void:
+	if not is_instance_valid(_invitation):
+		return
+	_invitation.queue_free()
+	_invitation = null
+	if not watch or not open_replay(meta.world_id,meta.battle):
+		_restore_world_pause()
+
 func _on_battle_started(info: Dictionary) -> void:
 	if not bool(info.get("deferred", false)):
+		if DisplayServer.get_name() != "headless":
+			_consider_invitation.call_deferred(info)
 		return
 	if DisplayServer.get_name() == "headless":
 		return
@@ -643,9 +777,10 @@ func _on_battle_finished(info: Dictionary) -> void:
 		_finish_live_settlement()
 
 func _on_game_loaded() -> void:
+	_finish_invite({},false)
 	if not _combat_manager:
 		return
-	if visible and _mode == "live":
+	if visible:
 		close_panel()
 	if DisplayServer.get_name() == "headless":
 		return
@@ -776,11 +911,12 @@ func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> vo
 	for c in rec.get("combatants", []):
 		if typeof(c) == TYPE_DICTIONARY:
 			name_by_id[str(c.get("character_id", ""))] = str(c.get("name", c.get("character_id", "")))
-	var title: String = "神域防守结果" if _is_invasion else "战斗结果"
+	var safe := str(rec.get("source",{}).get("type","")) in ["practice","spar","npc_feud","arena_simulation"]
+	var title: String = "神域防守结果" if _is_invasion else ("切磋结果" if safe else "战斗结果")
 	var outcome_txt: String = "双方战平"
 	match str(fr.get("outcome", outcome)):
 		"victory", "retreat":
-			outcome_txt = "%s 获胜" % str(name_by_id.get(winner_id, winner_id))
+			outcome_txt = "%s 获胜" % str(name_by_id.get(winner_id, "胜方"))
 			if str(fr.get("outcome", "")) == "retreat":
 				outcome_txt += "（对手脱离战斗）"
 		"draw":
@@ -789,7 +925,7 @@ func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> vo
 			outcome_txt = "超时判定：%s 占优" % str(name_by_id.get(winner_id, "无人")) if winner_id != "" else "超时未分胜负"
 		"replay_end":
 			if winner_id != "":
-				outcome_txt = "%s 获胜" % str(name_by_id.get(winner_id, winner_id))
+				outcome_txt = "%s 获胜" % str(name_by_id.get(winner_id, "胜方"))
 			elif bool(fr.get("draw", false)):
 				outcome_txt = "双方战平"
 			else:
@@ -798,31 +934,31 @@ func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> vo
 			outcome_txt = str(rec.get("summary", outcome_txt))
 	_result_title.text = "%s · %s" % [title, outcome_txt]
 	var dur: float = float(fr.get("duration", 0.0))
-	_result_summary.text = "时长 %.2f 秒 · 步数 %d · 模拟版本 %s%s" % [dur, int(fr.get("steps", 0)), str(fr.get("simulation_version", rec.get("simulation_version", "0.6.0"))), " · 已正式结算" if not already_settled or str(rec.get("settlement_id", "")) != "" else ""]
+	_result_summary.text = "用时 %.2f 秒  ·  %s" % [dur,"演练不计入战绩" if _battle_id == "practice" else "战斗已结束"]
 	var lines: Array = []
 	lines.append("[color=#f0d27a]最终生命[/color]")
 	for cid in fr.get("final_hp", {}):
 		var fh: Dictionary = fr["final_hp"][cid]
 		var tag: String = "存活"
 		if not bool(fh.get("alive", true)):
-			tag = "阵亡"
+			tag = "落败" if safe else "阵亡"
 		elif bool(fh.get("escaped", false)):
 			tag = "脱离战斗"
-		lines.append("  %s：%d / %d（%s）" % [str(name_by_id.get(cid, cid)), int(fh.get("hp", 0)), int(fh.get("max_hp", 1)), tag])
+		lines.append("  %s：%d / %d（%s）" % [str(name_by_id.get(cid, "修士")), int(fh.get("hp", 0)), int(fh.get("max_hp", 1)), tag])
 	var deaths: Array = fr.get("dead", [])
 	var escaped: Array = fr.get("escaped", [])
 	if not deaths.is_empty():
 		var dn: Array = []
 		for d in deaths:
-			dn.append(str(name_by_id.get(str(d), d)))
-		lines.append("[color=#ff8a80]阵亡：%s[/color]" % "、".join(dn))
+			dn.append(str(name_by_id.get(str(d), "修士")))
+		lines.append("[color=#ff8a80]%s：%s[/color]" % ["落败" if safe else "阵亡","、".join(dn)])
 	if not escaped.is_empty():
 		var en: Array = []
 		for e in escaped:
-			en.append(str(name_by_id.get(str(e), e)))
+			en.append(str(name_by_id.get(str(e), "修士")))
 		lines.append("[color=#9fd8ff]脱离战斗：%s[/color]" % "、".join(en))
-	if str(rec.get("settlement_id", "")) != "":
-		lines.append("[color=#8fa6c0]结算 ID：%s（已写入世界，不可重复领取）[/color]" % str(rec.get("settlement_id", "")))
+	if str(rec.get("settlement_id", "")) != "" and rec.get("source",{}).get("type","") != "arena_simulation":
+		lines.append("[color=#8fa6c0]本场战斗结果已正式结算并写入世界，不会重复发放奖励。[/color]")
 	# 战后真实结算内容（读 world 事件与人物状态）
 	var event_id: String = str(rec.get("battle_event_id", ""))
 	if _world != null and event_id != "":
@@ -833,11 +969,11 @@ func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> vo
 				if typeof(loot) == TYPE_DICTIONARY and not (loot.get("items", {}) as Dictionary).is_empty():
 					lines.append("[color=#f0d27a]战利品[/color]")
 					for iid in loot.get("items", {}):
-						var nm: String = str(iid)
+						var nm: String = _item_display_name(iid)
 						for ci in _world.characters:
 							if ci.inventory.has(iid) and ci.character_id == winner_id:
 								nm = _item_display_name(iid)
-						lines.append("  %s ×%d → %s" % [nm, int(loot["items"][iid]), str(name_by_id.get(winner_id, winner_id))])
+						lines.append("  %s ×%d → %s" % [nm, int(loot["items"][iid]), str(name_by_id.get(winner_id, "胜方"))])
 				var sres = sc.get("system_quest_results", [])
 				if typeof(sres) == TYPE_ARRAY and not sres.is_empty():
 					lines.append("[color=#f0d27a]系统任务[/color] 已按真实战斗结果推进 %d 人" % sres.size())
@@ -846,6 +982,22 @@ func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> vo
 					lines.append("[color=#9fd8ff]护命词条[/color] 战前已预留：%d 人" % prot.size())
 				break
 	if _record.get("record_type", "full") == "full":
+		lines.append("[color=#f0d27a]招式与伤害[/color]")
+		for cid in name_by_id:
+			var skill_counts := {}
+			var total := 0
+			for action in rec.get("actions",[]):
+				if action.get("actor_id","") == cid and action.get("type","") in ["cast_execute","basic_attack"]:
+					var title_skill := _skill_display(action.skill_id)
+					skill_counts[title_skill] = int(skill_counts.get(title_skill,0))+1
+			for ev in rec.get("damage_events",[]):
+				if ev.get("attacker_id","") == cid:
+					total += int(ev.get("final_damage",0))
+			if not skill_counts.is_empty():
+				var parts := []
+				for skill in skill_counts:
+					parts.append("%s × %d" % [skill,skill_counts[skill]])
+				lines.append("  %s · 造成 %d 点伤害\n  %s" % [name_by_id[cid],total,"  /  ".join(parts)])
 		var lg: Array = _record.get("battle_log", [])
 		for entry in lg:
 			if typeof(entry) == TYPE_DICTIONARY and str(entry.get("kind", "")) == "life_guard_triggered":
@@ -856,17 +1008,28 @@ func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> vo
 	if _world != null and event_id != "":
 		for ev2 in _world.event_history:
 			if typeof(ev2) == TYPE_DICTIONARY and str(ev2.get("event_id", "")) == event_id:
-				narrative = str(ev2.get("narrative_text", ""))
+				narrative = _world.story_text(ev2)
 				break
 	if narrative == "" and _settled_summary.has("record"):
 		var r2: Dictionary = _settled_summary["record"]
 		if typeof(r2.get("narrative", "")) == TYPE_STRING:
 			narrative = str(r2.get("narrative", ""))
+	if rec.get("source",{}).get("type","") == "arena_simulation":
+		narrative = "本次演练已结束，未消耗生命、护命次数或道具。"
+	elif _battle_id == "practice":
+		narrative = "镜像消散，切磋结束。宿主的健康、物品和战绩均不受影响。"
 	_result_narrative.text = "[color=#f0d27a]战后纪事[/color]\n" + (narrative if narrative != "" else "战斗已正式载入世界史册。")
 	var can_replay: bool = not _is_invasion and str(rec.get("record_type", "full")) == "full" and typeof(rec.get("initial_state", null)) == TYPE_DICTIONARY and not (rec.get("initial_state", {}) as Dictionary).is_empty()
 	_replay_btn.disabled = not can_replay
 	_replay_btn.visible = can_replay
 	_result_close_btn.text = "关闭"
+
+	var lg: Array = _record.get("battle_log", [])
+	_name_by_id.clear()
+	for c_raw in _record.get("combatants", []):
+		if typeof(c_raw) == TYPE_DICTIONARY:
+			_name_by_id[str(c_raw.get("character_id", ""))] = str(c_raw.get("name", c_raw.get("character_id", "")))
+			_name_by_id[str(c_raw.get("name", ""))] = str(c_raw.get("name", ""))
 
 func _item_display_name(iid: String) -> String:
 	if _world != null:
@@ -875,7 +1038,11 @@ func _item_display_name(iid: String) -> String:
 			var c = claims[iid]
 			if typeof(c) == TYPE_DICTIONARY and str(c.get("name", "")) != "":
 				return str(c["name"])
-	return iid
+	if _world_manager != null and _world != null:
+		var template: WorldDefinition = _world_manager.get_world_definition(_world)
+		if template != null and template.resource_definitions.has(iid):
+			return template.get_resource_name(iid)
+	return "战利品"
 
 # ---------------------------------------------------------------------------
 # 控件回调
@@ -955,7 +1122,9 @@ func _on_auto_defer_toggled(pressed: bool) -> void:
 		_combat_manager.set("auto_defer_competition_battles", pressed)
 
 func _on_replay_pressed() -> void:
-	if _world_id != "" and _battle_id != "":
+	if _battle_id == "practice" or _record.get("source",{}).get("type","") == "arena_simulation":
+		_play_record(_world,_record)
+	elif _world_id != "" and _battle_id != "":
 		open_replay(_world_id, _battle_id)
 
 func _build_follow_options(snap: Dictionary) -> void:
@@ -995,13 +1164,31 @@ func _rebuild_fighter_cards(snap: Dictionary) -> void:
 		var frow := HBoxContainer.new()
 		frow.set_meta("fighter_card", true)
 		frow.add_theme_constant_override("separation", 6)
-		frow.add_child(PortraitView.create_for_snapshot(c, _world, Vector2(48, 56)))
+		if bool(c.get("is_barrier", false)):
+			# 神域结界不是人物：用结界建筑贴图代替人物立绘
+			var btex: Texture2D = BuildingView.get_building_texture("divine_barrier")
+			if btex != null:
+				var bicon := TextureRect.new()
+				bicon.texture = btex
+				bicon.custom_minimum_size = Vector2(48, 56)
+				bicon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				bicon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				frow.add_child(bicon)
+			else:
+				var blab := Label.new()
+				blab.text = "结界"
+				blab.custom_minimum_size = Vector2(48, 56)
+				blab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				blab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+				frow.add_child(blab)
+		else:
+			frow.add_child(PortraitView.create_for_snapshot(c, _world, Vector2(48, 56)))
 		var fcol := VBoxContainer.new()
 		fcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		fcol.add_theme_constant_override("separation", 2)
 		var btn := Button.new()
 		btn.name = "FighterCard_%s" % cid
-		btn.text = "%s · %s" % [str(c.get("name", cid)), SkillDefinition.get_school_name(str(c.get("school", "")))]
+		btn.text = "%s · %s" % [str(c.get("name", cid)), _school_label(str(c.get("school", "")))]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.custom_minimum_size = Vector2(0, 30)
 		btn.focus_mode = Control.FOCUS_NONE
@@ -1009,7 +1196,7 @@ func _rebuild_fighter_cards(snap: Dictionary) -> void:
 		fcol.add_child(btn)
 		var l := Label.new()
 		l.name = "FighterValue_%s" % cid
-		l.add_theme_font_size_override("font_size", 10)
+		l.add_theme_font_size_override("font_size", 12)
 		l.add_theme_color_override("font_color", TEXT_DIM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.text = _fighter_brief(c)
@@ -1020,12 +1207,29 @@ func _rebuild_fighter_cards(snap: Dictionary) -> void:
 func _fighter_brief(c: Dictionary) -> String:
 	var alive: bool = bool(c.get("alive", true))
 	var escaped: bool = bool(c.get("escaped", false))
-	var st: String = "存活"
+	var st: String = "在场"
 	if not alive:
-		st = "阵亡"
+		st = "落败"
 	elif escaped:
 		st = "脱离战斗"
-	return "队%d · HP %d/%d · MP %d/%d · %s%s" % [int(c.get("team_id", 0)), int(c.get("current_hp", 0)), int(c.get("max_hp", 1)), int(c.get("current_mp", 0)), int(c.get("max_mp", 1)), st, (" · 护命" if bool(c.get("life_guard_active", false)) else (" · 护命已触发" if bool(c.get("life_guard_triggered", false)) else ""))]
+	var title := "%s · %s  %d / %d" % ["我方" if int(c.team_id)==0 else "敌方",st,int(c.current_hp),int(c.max_hp)]
+	if _last_snapshot.get("combatants",[]).size() > 3 or c.is_barrier:
+		return title
+	var lines := [title,"灵力  %d / %d" % [int(c.current_mp),int(c.max_mp)],""]
+	for id in c.equipped_skills:
+		var skill := SkillDefinition.get_skill(id)
+		var cd := float(c.skill_cooldowns.get(id,0))
+		var label := "就绪" if cd<=0 else "%.1f 秒" % cd
+		if skill.get("passive",false):
+			label = "被动"
+		elif id in CombatantState.FINISHERS and _last_snapshot.get("uses_momentum",false) and c.momentum < 3:
+			label = "蓄势 %d/3" % c.momentum
+		elif c.pending_cast.get("skill_id","") == id:
+			label = "施展中"
+		elif cd<=0 and int(c.current_mp)<int(skill.get("mp_cost",0)):
+			label = "灵力不足"
+		lines.append("%s  ·  %s" % [skill.get("name","秘术"),label])
+	return "\n".join(lines)
 
 func _update_fighter_values(snap: Dictionary) -> void:
 	for c in snap.get("combatants", []):
@@ -1054,13 +1258,13 @@ func _update_inspect() -> void:
 		_inspect_portrait.set_snapshot(target, _world)
 	var state_txt: String = "存活"
 	if not bool(target.get("alive", true)):
-		state_txt = "阵亡"
+		state_txt = "落败"
 	elif bool(target.get("escaped", false)):
 		state_txt = "脱离战斗"
 	if _inspect_header_label != null:
-		_inspect_header_label.text = "%s · %s\n队伍 %d · 境界 %d · %s\nHP %d/%d · MP %d/%d" % [
-			str(target.get("name", "")), SkillDefinition.get_school_name(str(target.get("school", ""))),
-			int(target.get("team_id", 0)), int(target.get("realm", 0)), state_txt,
+		_inspect_header_label.text = "%s · %s\n%s · %s · %s\nHP %d/%d · MP %d/%d" % [
+			str(target.get("name", "")), _school_label(str(target.get("school", ""))),
+			"我方" if int(target.get("team_id", 0)) == 0 else "敌方", StarConfig.get_realm_name(int(target.get("realm", 0))), state_txt,
 			int(target.get("current_hp", 0)), int(target.get("max_hp", 1)),
 			int(target.get("current_mp", 0)), int(target.get("max_mp", 1)),
 		]
@@ -1069,29 +1273,29 @@ func _update_inspect() -> void:
 	lines.append("护盾 %d · 状态：%s" % [int(target.get("shield", 0.0)), state_txt])
 	lines.append("攻击 %.1f · 防御 %.1f · 移速 %.0f · 攻击距离 %.0f" % [float(target.get("attack", 0)), float(target.get("defense", 0)), float(target.get("move_speed", 0)), float(target.get("attack_range", 0))])
 	lines.append("暴击 %.0f%%（×%.1f）· 闪避 %.0f%% · 命中 %.0f%%" % [float(target.get("critical_rate", 0)) * 100.0, float(target.get("critical_multiplier", 1.5)), float(target.get("dodge", 0)) * 100.0, float(target.get("accuracy", 0)) * 100.0])
-	lines.append("[color=#9fd8ff]AI 状态[/color] %s · 目标 %s · 决策间隔 %.2fs · 反应延迟 %.2fs" % [str(target.get("ai_state", "")), str(target.get("target_id", "无")), float(target.get("decision_timer", 0.0)), float(target.get("reaction_timer", 0.0))])
+	var stance := str({"Idle":"凝神","AcquireTarget":"锁定","Approach":"接近","KeepDistance":"游走","Attack":"进攻","CastSkill":"运功","Dodge":"闪身","Retreat":"撤离","Chase":"追击","Stunned":"眩晕","Dead":"落败","Escaped":"离场","Guard":"守御"}.get(target.get("ai_state",""),"凝神"))
+	lines.append("[color=#9fd8ff]AI 状态 · %s[/color] · 对手 %s" % [stance, _actor_display(str(target.get("target_id","")))])
 	lines.append("[color=#9fd8ff]护命[/color] %s" % ("待触发（已预留 1 次）" if bool(target.get("life_guard_active", false)) else ("本场已触发" if bool(target.get("life_guard_triggered", false)) else "无/未激活")))
 	var prefs: Dictionary = target.get("combat_preferences", {}) if typeof(target.get("combat_preferences", {})) == TYPE_DICTIONARY else {}
-	if not prefs.is_empty():
-		lines.append("[color=#9fd8ff]战斗偏好[/color] 攻击性 %.2f · 谨慎 %.2f · 历史仇恨 %d" % [float(prefs.get("aggression", 0.5)), float(prefs.get("caution", 0.5)), int(prefs.get("historical_hatred", 0))])
 	var status_parts: Array = []
-	var status_names := {"poison": "毒", "slow": "缓速", "stun": "眩晕", "demon_qi": "魔气侵蚀", "demon_berserk": "魔化狂暴", "demon_possession": "天魔附体"}
+	var status_names := {"shield":"护盾","poison": "毒", "slow": "缓速", "stun": "眩晕", "demon_qi": "魔气侵蚀", "demon_berserk": "魔化狂暴", "demon_possession": "天魔附体"}
 	for raw in target.get("active_status_effects", []):
 		if typeof(raw) == TYPE_DICTIONARY:
-			var sid_s: String = str(raw.get("status_id", ""))
-			status_parts.append("%s×%d(%.1fs)" % [str(status_names.get(sid_s, sid_s)), int(raw.get("stacks", 1)), float(raw.get("remaining", 0.0))])
+			var sid_s: String = str(raw.get("id", raw.get("status_id", "")))
+			status_parts.append("%s×%d(%.1fs)" % [str(status_names.get(sid_s, SkillDefinition.get_status_config(sid_s).get("name","特殊状态"))), int(raw.get("stacks", 1)), float(raw.get("remaining", 0.0))])
 	lines.append("[color=#9fd8ff]状态[/color] %s" % ("、".join(status_parts) if not status_parts.is_empty() else "无"))
 	var corr_stage_i: int = int(prefs.get("corruption_stage", 0))
 	var corr_skills_i: Array = target.get("corrupted_skills", []) if typeof(target.get("corrupted_skills", [])) == TYPE_ARRAY else []
 	if corr_stage_i > 0 or not corr_skills_i.is_empty() or float(target.get("corruption_exposure", 0.0)) > 0.0:
 		lines.append("[color=#d79cff]天魔侵蚀[/color] 阶段 %s · 战斗内魔气暴露 %.1f · 魔化技能：%s · 魔化狂暴已触发：%s · 天魔附体已使用：%s" % [
 			CharacterCorruption.stage_name(corr_stage_i), float(target.get("corruption_exposure", 0.0)),
-			"、".join(corr_skills_i) if not corr_skills_i.is_empty() else "无",
+			"、".join(corr_skills_i.map(_skill_display)) if not corr_skills_i.is_empty() else "无",
 			"是" if bool(target.get("demon_berserk_triggered", false)) else "否",
 			"是" if bool(target.get("demon_possession_used", false)) else "否",
 		])
 	lines.append("[color=#f0d27a]技能[/color]")
-	lines.append("  · 普通攻击（无冷却，射程 %.0f）" % float(target.get("attack_range", 0.0)))
+	if _last_snapshot.get("uses_momentum",false):
+		lines.append("  蓄势 %d / 3    ·    普通攻击回灵 5" % int(target.get("momentum",0)))
 	var cds: Dictionary = target.get("skill_cooldowns", {}) if typeof(target.get("skill_cooldowns", {})) == TYPE_DICTIONARY else {}
 	for sid_raw in target.get("equipped_skills", []):
 		var sid: String = str(sid_raw)
@@ -1102,11 +1306,24 @@ func _update_inspect() -> void:
 			continue
 		var cd: float = float(cds.get(sid, 0.0))
 		var cd_txt: String = "就绪" if cd <= 0.0 else "冷却 %.1fs" % cd
+		if sk.get("passive",false):
+			cd_txt = "被动"
+		elif sid in CombatantState.FINISHERS and _last_snapshot.get("uses_momentum",false) and int(target.get("momentum",0)) < 3:
+			cd_txt = "蓄势中"
+		elif cd <= 0 and int(target.current_mp) < int(sk.get("mp_cost",0)):
+			cd_txt = "灵力不足"
 		lines.append("  · [b]%s[/b]（耗灵 %d，%s）%s" % [str(sk.get("name", sid)), int(sk.get("mp_cost", 0)), cd_txt, str(sk.get("description", ""))])
 	var sys_txt: String = str(target.get("system_type_id", ""))
 	if sys_txt != "":
 		var aff: Array = target.get("system_affixes", [])
-		lines.append("[color=#9fd8ff]系统[/color] %s · 词条：%s" % [sys_txt, "、".join(aff) if not aff.is_empty() else "无"])
+		var aff_names: Array = []
+		for raw_aff in aff:
+			aff_names.append(_affix_label(str(raw_aff)))
+		var sys_name: String = sys_txt
+		var sm: Node = _main.get_node_or_null("SystemManager") if _main != null else null
+		if sm != null and sm.has_method("get_system_name"):
+			sys_name = str(sm.get_system_name(sys_txt))
+		lines.append("[color=#9fd8ff]系统[/color] %s · 词条：%s" % [sys_name, "、".join(aff_names) if not aff_names.is_empty() else "无"])
 	var eq: Dictionary = target.get("equipment_snapshot", {}) if typeof(target.get("equipment_snapshot", {})) == TYPE_DICTIONARY else {}
 	if not eq.is_empty():
 		var eq_names: Array = []
@@ -1117,9 +1334,15 @@ func _update_inspect() -> void:
 		lines.append("[color=#9fd8ff]装备[/color] %s" % "、".join(eq_names))
 	_inspect_label.text = "\n".join(lines)
 
+var _name_by_id: Dictionary = {}
+
 func _update_log(snap: Dictionary) -> void:
 	if _log_label == null:
 		return
+	_name_by_id.clear()
+	for c in snap.get("combatants", []):
+		if typeof(c) == TYPE_DICTIONARY:
+			_name_by_id[str(c.get("character_id", ""))] = str(c.get("name", c.get("character_id", "")))
 	var lg: Array = snap.get("battle_log", [])
 	var start_i: int = maxi(0, lg.size() - 60)
 	var lines: Array = []
@@ -1130,6 +1353,34 @@ func _update_log(snap: Dictionary) -> void:
 		lines.append(_format_log_entry(e))
 	_log_label.text = "\n".join(lines)
 
+func _actor_display(id: String) -> String:
+	if id == "":
+		return "—"
+	if _name_by_id.has(id):
+		return str(_name_by_id[id])
+	if id.find("inv_") == 0:
+		return "魔物"
+	return "某位修士"
+
+func _skill_display(skill_id: String) -> String:
+	if skill_id.begins_with("basic_attack"):
+		return "普通攻击"
+	var sk: Dictionary = SkillDefinition.get_skill(skill_id)
+	var nm: String = str(sk.get("name", ""))
+	return nm if nm != "" else "未知招式"
+
+func _outcome_display(outcome: String) -> String:
+	return {
+		"victory": "我方胜利", "defeat": "我方败北", "draw": "平局",
+		"timeout": "超时", "retreat": "对手脱离战斗",
+	}.get(outcome, "结束")
+
+func _status_display(status_id: String) -> String:
+	return {
+		"poison": "中毒", "slow": "缓速", "stun": "眩晕", "demon_qi": "魔气侵蚀",
+		"demon_berserk": "魔化狂暴", "demon_possession": "天魔附体",
+	}.get(status_id, "特殊状态")
+
 func _format_log_entry(e: Dictionary) -> String:
 	var t: float = float(e.get("time", 0.0))
 	var kind: String = str(e.get("kind", ""))
@@ -1138,43 +1389,43 @@ func _format_log_entry(e: Dictionary) -> String:
 	match kind:
 		"battle_start":
 			if typeof(e.get("source", {})) == TYPE_DICTIONARY and str(e.get("source", {}).get("type", "")) == "invasion_defense":
-				txt = "神域防守开始（%d 人，%d 波，种子 %d）" % [int(e.get("combatants", 0)), int(e.get("waves", 0)), int(e.get("seed", 0))]
+				txt = "神域防守开始（%d 人，%d 波）" % [int(e.get("combatants", 0)), int(e.get("waves", 0))]
 			else:
-				txt = "战斗开始（%d 人，种子 %d）" % [int(e.get("combatants", 0)), int(e.get("seed", 0))]
+				txt = "战斗开始（%d 人）" % int(e.get("combatants", 0))
 		"battle_end":
-			txt = "战斗结束：%s，用时 %.2fs" % [str(e.get("outcome", "")), float(e.get("duration", 0.0))]
+			txt = "战斗结束：%s，用时 %.2fs" % [_actor_display(str(e.get("winner_id",""))) + "获胜" if e.get("winner_id","") != "" else "平局", float(e.get("duration", 0.0))]
 			color = "#f0d27a"
 		"cast_start":
-			txt = "%s 开始施放 %s" % [str(e.get("actor_id", "")), str(e.get("skill_name", e.get("skill_id", "")))]
+			txt = "%s 开始施放 %s" % [_actor_display(str(e.get("actor_id", ""))), _skill_display(str(e.get("skill_id", "")))]
 		"basic_attack":
-			txt = "%s 普通攻击 %s" % [str(e.get("actor_id", "")), str(e.get("target_id", ""))]
-		"death":
-			txt = "%s 被 %s 击败（%s）" % [str(e.get("character_id", "")), str(e.get("killer_id", "")), str(e.get("skill_id", ""))]
+			txt = "%s 普通攻击 %s" % [_actor_display(str(e.get("actor_id", ""))), _actor_display(str(e.get("target_id", "")))]
+		"death", "defeated":
+			txt = "%s 被 %s 击败（%s）" % [_actor_display(str(e.get("character_id", ""))), _actor_display(str(e.get("killer_id", ""))), _skill_display(str(e.get("skill_id", "")))]
 			color = "#ff8a80"
 		"life_guard_triggered":
-			txt = "%s 护命触发，保留生命并脱离战斗！" % str(e.get("character_id", ""))
+			txt = "%s 护命触发，保留生命并脱离战斗！" % _actor_display(str(e.get("character_id", "")))
 			color = "#8fe8ff"
 		"projectile_hit":
-			txt = "投射物命中 %s（%s）" % [str(e.get("target_id", "")), str(e.get("skill_id", ""))]
+			txt = "投射物命中 %s（%s）" % [_actor_display(str(e.get("target_id", ""))), _skill_display(str(e.get("skill_id", "")))]
 		"zone_created":
-			txt = "生成区域 %s" % str(e.get("skill_id", ""))
+			txt = "生成区域：%s" % _skill_display(str(e.get("skill_id", "")))
 		"zone_hit":
-			txt = "区域命中 %s（%s）" % [str(e.get("target_id", "")), str(e.get("skill_id", ""))]
+			txt = "区域命中 %s（%s）" % [_actor_display(str(e.get("target_id", ""))), _skill_display(str(e.get("skill_id", "")))]
 		"zone_expired":
-			txt = "区域消散 %s" % str(e.get("zone_id", ""))
+			txt = "区域消散"
 		"dodge_start":
-			txt = "%s 察觉危险，开始闪避（%s）" % [str(e.get("actor_id", "")), str(e.get("danger_type", ""))]
+			txt = "%s 察觉危险，开始闪避" % _actor_display(str(e.get("actor_id", "")))
 		"retreat_start":
-			txt = "%s 生命垂危，尝试脱离战斗" % str(e.get("actor_id", ""))
+			txt = "%s 生命垂危，尝试脱离战斗" % _actor_display(str(e.get("actor_id", "")))
 		"retreat_escaped":
-			txt = "%s 成功脱离战斗" % str(e.get("actor_id", ""))
+			txt = "%s 成功脱离战斗" % _actor_display(str(e.get("actor_id", "")))
 		"status_applied":
-			txt = "%s 被施加 %s" % [str(e.get("target_id", "")), str(e.get("status_id", ""))]
+			txt = "%s 被施加 %s" % [_actor_display(str(e.get("target_id", ""))), _status_display(str(e.get("status_id", "")))]
 		"corruption_phase_change":
-			txt = "%s 触发【天魔附体】阶段变化，技能组异变（%s）！" % [str(e.get("actor_id", "")), str(e.get("bonus_skills", []))]
+			txt = "%s 触发【天魔附体】阶段变化，技能组异变！" % _actor_display(str(e.get("actor_id", "")))
 			color = "#ff6ad5"
 		"corruption_berserk":
-			txt = "%s 生命过低触发【魔化狂暴】：攻击 ×%.2f，防御 ×%.2f，持续 %.1fs" % [str(e.get("actor_id", "")), float(e.get("attack_multiplier", 1.0)), float(e.get("defense_multiplier", 1.0)), float(e.get("duration", 0.0))]
+			txt = "%s 生命过低触发【魔化狂暴】：攻击 ×%.2f，防御 ×%.2f，持续 %.1fs" % [_actor_display(str(e.get("actor_id", ""))), float(e.get("attack_multiplier", 1.0)), float(e.get("defense_multiplier", 1.0)), float(e.get("duration", 0.0))]
 			color = "#ff6b78"
 		"wave_spawned":
 			txt = "第 %d 波魔潮抵达（%d 名敌人）" % [int(e.get("wave_index", 0)) + 1, int(e.get("count", 0))]
@@ -1183,14 +1434,30 @@ func _format_log_entry(e: Dictionary) -> String:
 			txt = "第 %d 波已清除" % [int(e.get("wave_index", 0)) + 1]
 			color = "#8fe8ff"
 		"equipment_trigger":
-			txt = "%s 触发超品道具效果【%s】" % [str(e.get("actor_id", "")), str(e.get("trigger_type", ""))]
+			txt = "%s 触发超品道具效果【%s】" % [_actor_display(str(e.get("actor_id", ""))), _trigger_display(str(e.get("trigger_type", "")))]
 			color = "#ffd76a"
 		"equipment_revive":
-			txt = "%s 触发【回生莲】，以 %d 点生命重新站起！" % [str(e.get("character_id", "")), int(e.get("hp_after", 0))]
+			txt = "%s 触发【回生莲】，以 %d 点生命重新站起！" % [_actor_display(str(e.get("character_id", ""))), int(e.get("hp_after", 0))]
 			color = "#ffb7e6"
 		_:
-			txt = kind
+			txt = "战斗进行中"
 	return "[color=#6f819b][%.2fs][/color] [color=%s]%s[/color]" % [t, color, txt]
+
+func _trigger_display(trigger_type: String) -> String:
+	return {
+		"ally_shield": "镇岳护盾", "periodic_lightning": "九霄雷击", "poison_spread": "万毒蔓延",
+		"revive_once": "回生莲", "barrier_reinforce": "星河加固", "corruption_resist": "长明照世",
+	}.get(trigger_type, "超品道具效果")
+
+func _school_label(school_id: String) -> String:
+	return {"barrier": "结界", "corrupted": "天魔"}.get(school_id, SkillDefinition.get_school_name(school_id))
+
+func _affix_label(affix_id: String) -> String:
+	if _main != null:
+		var sm: Node = _main.get_node_or_null("SystemManager")
+		if sm != null and sm.has_method("get_affix_name"):
+			return str(sm.get_affix_name(affix_id))
+	return affix_id
 
 # ---------------------------------------------------------------------------
 # 世界暂停与镜头输入

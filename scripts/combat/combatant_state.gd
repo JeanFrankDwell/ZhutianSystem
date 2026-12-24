@@ -28,6 +28,8 @@ var alive: bool = true
 var escaped: bool = false
 var active_status_effects: Array = []
 var equipped_skills: Array = []
+var momentum := 0
+const FINISHERS := ["wanjian_chaos","jinshen_zhenyue","jiuxiao_lei_yu","wandu_shixin"]
 var skill_cooldowns: Dictionary = {}
 var combat_preferences: Dictionary = {}
 # 运行时 AI / 施法 / 词条状态
@@ -399,7 +401,7 @@ func to_dict() -> Dictionary:
 		"position": {"x": position.x, "y": position.y}, "velocity": {"x": velocity.x, "y": velocity.y},
 		"radius": radius, "facing": {"x": facing.x, "y": facing.y}, "alive": alive, "escaped": escaped,
 		"active_status_effects": active_status_effects.duplicate(true), "equipped_skills": equipped_skills.duplicate(),
-		"skill_cooldowns": skill_cooldowns.duplicate(true), "combat_preferences": combat_preferences.duplicate(true),
+		"momentum": momentum, "mp_acc": get_meta("mp_acc",0.0), "skill_cooldowns": skill_cooldowns.duplicate(true), "combat_preferences": combat_preferences.duplicate(true),
 		"ai_state": ai_state, "target_id": target_id, "decision_timer": decision_timer, "reaction_timer": reaction_timer,
 		"pending_cast": pending_cast.duplicate(true), "attack_cooldown": attack_cooldown, "dodge_cooldown": dodge_cooldown,
 		"dodge_timer": dodge_timer, "dodge_direction": {"x": dodge_direction.x, "y": dodge_direction.y},
@@ -429,6 +431,8 @@ static func from_dict(data: Dictionary) -> CombatantState:
 	c.name = str(data.get("name", ""))
 	c.team_id = int(data.get("team_id", 0))
 	c.school = str(data.get("school", "sword"))
+	c.momentum = clampi(int(data.get("momentum",0)),0,3)
+	c.set_meta("mp_acc",float(data.get("mp_acc",0.0)))
 	c.realm = int(data.get("realm", 0))
 	c.max_hp = int(data.get("max_hp", 100))
 	c.current_hp = int(data.get("current_hp", c.max_hp))

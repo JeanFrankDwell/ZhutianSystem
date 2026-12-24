@@ -6,6 +6,8 @@ var sp: Control
 var world_id: String = ""
 var host_id: String = ""
 var last_result_text: String = ""
+var _host_info: Label
+var _quest_list: VBoxContainer
 var _type_select: OptionButton
 var _title_edit: LineEdit
 var _desc_edit: LineEdit
@@ -43,6 +45,7 @@ func refresh(wid: String = "", hid: String = "") -> void:
 		world_id = wid
 	if hid != "":
 		host_id = hid
+	_quest_list = null
 	for ch in get_children():
 		remove_child(ch)
 		ch.queue_free()
@@ -64,14 +67,14 @@ func refresh(wid: String = "", hid: String = "") -> void:
 	if block != "":
 		add_child(sp._make_card([sp._make_label(block, 12, Color(0.98, 0.78, 0.56))], 8))
 	var hosts: Array[CharacterInstance] = []
-	for c in world.characters:
-		if c is CharacterInstance and c.system_id != "":
+	for c in world.known_people():
+		if c is CharacterInstance and c.system_id != "" and not c.is_competitor:
 			hosts.append(c)
 	var host: CharacterInstance = world.get_character(host_id)
 	if host == null or host.system_id == "":
 		if hosts.size() > 0:
 			host = hosts[0]
-	if host == null:
+	if host == null or host.system_id == "":
 		add_child(sp._make_label("该世界尚未绑定宿主，无法发布玩家任务。", 13, Color(0.92, 0.80, 0.62)))
 		return
 	host_id = host.character_id
@@ -93,7 +96,8 @@ func refresh(wid: String = "", hid: String = "") -> void:
 			refresh(world.world_id, hosts[i].character_id)
 	)
 	head.add_child(hp)
-	head.add_child(sp._make_label("主世界信仰：%d ｜ 宿主信任：%d ｜ 健康：%d ｜ 性格：%s" % [sp.game_state.faith, host.system_trust, host.health, host.personality], 12, Color(0.78, 0.90, 0.94), true, true))
+	_host_info = sp._make_label("", 12, Color(0.78, 0.90, 0.94), true, true)
+	head.add_child(_host_info)
 	add_child(head)
 	if last_result_text != "":
 		add_child(sp._make_label("最近操作：%s" % last_result_text, 12, Color(1.0, 0.86, 0.58)))
@@ -144,7 +148,7 @@ func refresh(wid: String = "", hid: String = "") -> void:
 	add_child(_param_box)
 	var region_items: Array = []
 	for r in world.regions:
-		if typeof(r) == TYPE_DICTIONARY and str(r.get("region_id", "")) != host.location_id:
+		if typeof(r) == TYPE_DICTIONARY and world.seen_region(str(r.region_id)) and str(r.get("region_id", "")) != host.location_id:
 			region_items.append([str(r.get("name", r.get("region_id", ""))), str(r.get("region_id", ""))])
 	_region_select = _make_option(region_items)
 	_region_select.name = "ParamRegion"
@@ -166,7 +170,7 @@ func refresh(wid: String = "", hid: String = "") -> void:
 	_count_edit.custom_minimum_size = Vector2(70, 30)
 	_param_box.add_child(_labeled_row("修炼次数：", _count_edit, "count"))
 	var char_items: Array = []
-	for c in world.characters:
+	for c in world.known_people():
 		if c is CharacterInstance and c.alive and c.character_id != host.character_id:
 			char_items.append([c.name, c.character_id])
 	_char_select = _make_option(char_items)
@@ -188,13 +192,31 @@ func refresh(wid: String = "", hid: String = "") -> void:
 	add_child(publish_row)
 
 	# 当前玩家任务列表
-	add_child(sp._make_section("当前世界的玩家任务（预留/退款/状态）"))
+	add_child(sp._make_section("当前宿主的玩家任务（预留/退款/状态）"))
+	_quest_list = VBoxContainer.new()
+	_quest_list.add_theme_constant_override("separation", 8)
+	add_child(_quest_list)
+	_on_type_changed(0)
+	refresh_live_data()
+
+func refresh_live_data() -> void:
+	var world: WorldInstance = sp.world_manager.get_world(world_id)
+	var host: CharacterInstance = world.get_character(host_id) if world != null else null
+	if _quest_list == null or host == null or host.system_id == "":
+		refresh()
+		return
+	_host_info.text = "主世界信仰：%d ｜ 宿主信任：%d ｜ 健康：%d ｜ 性格：%s" % [sp.game_state.faith, host.system_trust, host.health, host.personality]
+	var im = sp.get_node_or_null("../../../InterventionManager")
+	var block: String = im.get_intervention_block_reason(world_id) if im != null else "干预管理器不可用"
+	for child in _quest_list.get_children():
+		_quest_list.remove_child(child)
+		child.queue_free()
 	var pquests: Array = []
 	for q in sp.quest_manager.get_all_quests():
-		if typeof(q) == TYPE_DICTIONARY and str(q.get("source", "")) == "player" and str(q.get("world_id", "")) == world.world_id:
+		if typeof(q) == TYPE_DICTIONARY and str(q.get("source", "")) == "player" and str(q.get("world_id", "")) == world.world_id and q.get("host_id") == host_id:
 			pquests.append(q)
 	if pquests.is_empty():
-		add_child(sp._make_label("暂无玩家任务。", 12, Color(0.76, 0.80, 0.84)))
+		_quest_list.add_child(sp._make_label("暂无玩家任务。", 12, Color(0.76, 0.80, 0.84)))
 	else:
 		for i in range(pquests.size() - 1, -1, -1):
 			var q: Dictionary = pquests[i]
@@ -202,10 +224,10 @@ func refresh(wid: String = "", hid: String = "") -> void:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
 			var info: String = "「%s」[%s] 进度 %d ｜ 预留 %d（%s%s）｜ 宿主：%s" % [
-				sp.quest_manager.get_quest_title(q), str(q.get("state", "")), int(q.get("progress", 0)),
-				int(q.get("reserved_faith", 0)), str(q.get("reservation_state", "")),
+				sp.quest_manager.get_quest_title(q), {"offered":"待接受","active":"进行中","completed":"已完成","rewarded":"已结算","declined":"已婉拒","failed":"已失败","cancelled":"已取消"}.get(q.get("state"),"已结束"), int(q.get("progress", 0)),
+				int(q.get("reserved_faith", 0)), "已退还" if q.get("reservation_refunded",false) else "任务奖励",
 				("，已退 %d" % int(q.get("refunded_faith", 0))) if bool(q.get("reservation_refunded", false)) else "",
-				str(q.get("host_id", "")),
+				world.get_character(q.host_id).name if world.get_character(q.host_id) != null else "故人",
 			]
 			var lbl: Label = sp._make_label(info, 12, Color(0.88, 0.90, 0.84), true, true)
 			row.add_child(lbl)
@@ -220,8 +242,7 @@ func refresh(wid: String = "", hid: String = "") -> void:
 				, 110, 28)
 				cancel_btn.disabled = block != ""
 				row.add_child(cancel_btn)
-			add_child(row)
-	_on_type_changed(0)
+			_quest_list.add_child(row)
 
 func _labeled_row(label_text: String, control: Control, tag: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -263,10 +284,8 @@ func _on_type_changed(_idx: int) -> void:
 				row.visible = vis
 	if _preview_label != null:
 		var host_reward: Dictionary = defc.get("host_reward", {}) if typeof(defc.get("host_reward", {})) == TYPE_DICTIONARY else {}
-		_preview_label.text = "风险 %d ｜ 预留 %d 信仰 ｜ 宿主奖励：修为 +%d %s ｜ 玩家不获得额外信仰收益 ｜ 需要参数：%s" % [
-			int(defc.get("risk", 0)), int(defc.get("reserve_faith", 0)), int(host_reward.get("cultivation", 0)),
-			str(host_reward.get("items", {})), "、".join(req_set.keys()) if not req_set.is_empty() else "无",
-		]
+		_preview_label.text = "风险 %d ｜ 预留 %d 信仰 ｜ 宿主修为 +%d ｜ 自定任务不额外产出信仰" % [
+			int(defc.get("risk",0)), int(defc.get("reserve_faith",0)),int(host_reward.get("cultivation",0))]
 
 func _on_publish_pressed() -> void:
 	var im = sp.get_node_or_null("../../../InterventionManager")

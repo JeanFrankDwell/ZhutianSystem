@@ -101,7 +101,8 @@ static func update(sim, c: CombatantState, dt: float) -> void:
 		else:
 			edge_dir = away
 		c.move_direction = edge_dir
-		c.state_timer = maxf(0.0, c.state_timer - dt)
+		if not sim.uses_momentum():
+			c.state_timer = maxf(0.0, c.state_timer - dt)
 		var at_edge: bool = c.position.x <= margin + c.radius + 4.0 or c.position.x >= w - margin - c.radius - 4.0 or c.position.y <= margin + c.radius + 4.0 or c.position.y >= h - margin - c.radius - 4.0
 		if at_edge and c.state_timer <= 0.0:
 			c.escaped = true
@@ -131,6 +132,15 @@ static func update(sim, c: CombatantState, dt: float) -> void:
 	var desired_range: float = preferred_range
 	if hp_ratio < 0.4:
 		desired_range += 55.0 * caution
+	if sim.uses_momentum() and c.school in ["mage","poison","sword"] and distance > attack_reach and absf(distance-desired_range) < 45 and c.current_mp >= 10:
+		# 技能间隙以对手为圆心横移，仍可被预警法阵和弹道命中。
+		c.ai_state = "KeepDistance"
+		var tangent := dir_to.orthogonal()
+		var arena_center := Vector2(float(sim.arena.width),float(sim.arena.height))*0.5
+		if tangent.dot(arena_center-c.position) < -50:
+			tangent = -tangent
+		c.move_direction = (tangent + dir_to*(distance-desired_range)/55.0).normalized()
+		return
 	if distance > desired_range + float(ai_cfg.get("keep_distance_tolerance", 42.0)):
 		c.ai_state = "Chase" if hp_ratio > 0.5 and aggression > 0.75 else "Approach"
 		c.move_direction = dir_to
@@ -277,6 +287,10 @@ static func _choose_skill(sim, c: CombatantState, target: CombatantState, distan
 		var cond: Dictionary = skill.get("ai_conditions", {}) if typeof(skill.get("ai_conditions", {})) == TYPE_DICTIONARY else {}
 		var cast_range: float = float(skill.get("cast_range", 0.0))
 		var score: float = float(cond.get("priority", 0.5)) * 100.0
+		if sim.uses_momentum() and skill_id in CombatantState.FINISHERS:
+			if c.momentum < 3:
+				continue
+			score += 95.0
 		var usable: bool = true
 		match stype:
 			"projectile", "multi_projectile", "multi_target":
@@ -341,6 +355,8 @@ static func _choose_skill(sim, c: CombatantState, target: CombatantState, distan
 							score -= 20.0
 				else:
 					# 纯位移/逃生技能：低血或距离过近时使用
+					if sim.uses_momentum() and distance > preferred_range*0.7:
+						continue
 					if low_hp or distance < preferred_range * 0.45:
 						score += 35.0
 					else:

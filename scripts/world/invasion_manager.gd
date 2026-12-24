@@ -718,6 +718,9 @@ func settle_active_battle(battle_id: String) -> Dictionary:
 	}
 	if camp["defense_results"] is Array:
 		(camp["defense_results"] as Array).append(result_record)
+		# 防守战报只保留最近 30 条，避免长局存档无限膨胀
+		while (camp["defense_results"] as Array).size() > 30:
+			(camp["defense_results"] as Array).pop_front()
 	camp["last_result"] = result_record.duplicate(true)
 	camp["last_analysis"] = analysis.duplicate(true)
 	camp["active_battle_id"] = ""

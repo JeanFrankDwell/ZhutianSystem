@@ -350,7 +350,7 @@ func test_03_pollution_propagation_seal_purify() -> void:
 	var before_arr: float = CorruptionManager.get_value(w)
 	w.world_time = 20
 	var tick2: Dictionary = CorruptionManager.run_pollution_tick(w, wm.get_world_definition(w), rng, ctx)
-	_check("净化阵每 tick 减少 3 点污染（growth 4 - reduction 3 = +1）", is_equal_approx(float(tick2.get("growth", 0.0)), 4.0) and float(tick2.get("reduction", 0.0)) >= 3.0 and absf((CorruptionManager.get_value(w) - before_arr) - (float(tick2.get("growth", 0.0)) - float(tick2.get("reduction", 0.0)))) < 0.05, "before=%.2f after=%.2f growth=%.2f red=%.2f" % [before_arr, CorruptionManager.get_value(w), float(tick2.get("growth", 0.0)), float(tick2.get("reduction", 0.0))])
+	_check("净化阵至少减去 3 点污染，NPC 自主行动前的净增量等于增长减去抵抗", is_equal_approx(float(tick2.get("growth", 0.0)), 4.0) and float(tick2.get("reduction", 0.0)) >= 3.0 and absf(float(tick2.get("delta",999)) - (float(tick2.get("growth", 0.0)) - float(tick2.get("reduction", 0.0)))) < 0.05, "before=%.2f after=%.2f growth=%.2f red=%.2f" % [before_arr, CorruptionManager.get_value(w), float(tick2.get("growth", 0.0)), float(tick2.get("reduction", 0.0))])
 	# 封印裂隙 -12（先补足污染值以验证完整 -12 不被 0 截断）
 	CorruptionManager.apply_pollution_change(w, 20.0, "test_seal_setup", ctx)
 	var before_seal: float = CorruptionManager.get_value(w)
@@ -858,7 +858,7 @@ func test_08_artifacts_intel_isolation_and_mirror() -> void:
 	var end_text_locked: String = _count_text(panels._content)
 	panels.open_character_profile(w_poll.world_id, locked_cid)
 	var char_text_locked: String = _count_text(panels._content)
-	_check("UI 未解锁/无情报时不泄露隐藏污染值、势力、线索与人物腐化（显示未知提示）", intel_text_locked.find("尚未解锁深层情报") >= 0 and intel_text_locked.find("【主要势力】") < 0 and poll_text_locked.find("未知") >= 0 and poll_text_locked.find(str(int(round(CorruptionManager.get_value(w_poll)))) + " / 100") < 0 and end_text_locked.find("不显示污染史") >= 0 and char_text_locked.find("深层观测情报未解锁") >= 0 and char_text_locked.find("污染值 ") < 0, "intel_ok=%s poll_ok=%s end_ok=%s char_ok=%s" % [str(intel_text_locked.find("尚未解锁深层情报") >= 0), str(poll_text_locked.find("未知") >= 0), str(end_text_locked.find("不显示污染史") >= 0), str(char_text_locked.find("深层观测情报未解锁") >= 0)])
+	_check("UI 未解锁/无情报时不泄露隐藏污染值、势力、线索与人物腐化（显示未知提示）", intel_text_locked.find("尚未解锁深层情报") >= 0 and intel_text_locked.find("【主要势力】") < 0 and poll_text_locked.find("未知") >= 0 and poll_text_locked.find(str(int(round(CorruptionManager.get_value(w_poll)))) + " / 100") < 0 and end_text_locked.find("不显示污染史") >= 0 and ("宿主与相识之人" in char_text_locked or "深层观测情报未解锁" in char_text_locked or "此人的私事" in char_text_locked) and char_text_locked.find("污染值 ") < 0, "intel_ok=%s poll_ok=%s end_ok=%s char_ok=%s" % [str(intel_text_locked.find("尚未解锁深层情报") >= 0), str(poll_text_locked.find("未知") >= 0), str(end_text_locked.find("不显示污染史") >= 0), str(("宿主与相识之人" in char_text_locked or "深层观测情报未解锁" in char_text_locked or "此人的私事" in char_text_locked))])
 	# 首次信仰回流前不可领取圣天眼
 	var pre: Dictionary = ArtifactManager.check_unlock_conditions("heavenly_eye", gs, wm)
 	_check("首次信仰回流前圣天眼遗迹未解锁", not bool(pre.get("ok", true)) and ArtifactManager.get_available_ruin_quests(gs, wm).is_empty())
@@ -889,7 +889,7 @@ func test_08_artifacts_intel_isolation_and_mirror() -> void:
 	var end_text_unlocked: String = _count_text(panels._content)
 	panels.open_artifact_collection()
 	var art_text: String = _count_text(panels._content)
-	_check("UI 面板绑定真实模拟数据：圣天眼情报/污染面板/终局/神器收藏（外观/故事/能力/获取历史）", intel_text_unlocked.find("圣天眼深层情报") >= 0 and intel_text_unlocked.find("【主要势力】") >= 0 and poll_text_unlocked.find("圣天眼观测") >= 0 and end_text_unlocked.find("世界终局") >= 0 and end_text_unlocked.find("关键人物命运") >= 0 and art_text.find("圣天眼") >= 0 and art_text.find("固定能力") >= 0 and art_text.find("已获得") >= 0 and art_text.find("获得记录") >= 0)
+	_check("UI 面板绑定真实模拟数据：圣天眼情报/污染面板/终局/神器收藏（外观/故事/能力/获取历史）", intel_text_unlocked.find("圣天眼深层情报") >= 0 and intel_text_unlocked.find("【主要势力】") >= 0 and poll_text_unlocked.find("圣天眼观测") >= 0 and end_text_unlocked.find("世界终局") >= 0 and end_text_unlocked.find("关键人物命运") >= 0 and art_text.find("圣天眼") >= 0 and art_text.find("固定能力") >= 0 and art_text.find("已获得") >= 0 and art_text.find("获得于") >= 0)
 	# 诸天镜：需连接 2 个不同世界
 	var w_second: WorldInstance = _gen("cangxuan_world", 39003, "w_mirror_2", 2, {"competition": false, "corruption": false})
 	_connected(w_second)

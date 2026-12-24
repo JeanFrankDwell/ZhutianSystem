@@ -42,6 +42,7 @@ func reset_profile() -> void:
 	profile_counts.clear()
 
 func _ready() -> void:
+	get_node("../AIServiceClient").ai_request_completed.connect(_receive_plan)
 	var parsed: Dictionary = _read_json(GAME_CONFIG_PATH)
 	_world_cfg = _dict_or_empty(parsed.get("world", {}))
 	_ai_cfg = _dict_or_empty(parsed.get("ai", {}))
@@ -192,7 +193,7 @@ func _simulate_day(world: WorldInstance) -> void:
 		if ai != null and ai.has_method("can_use_ai_in_world") and bool(ai.can_use_ai_in_world(world)):
 			var ai_req_count: int = 0
 			for c in world.characters:
-				if c is CharacterInstance and c.alive:
+				if c is CharacterInstance and c.alive and c.system_id != "" and not c.is_competitor:
 					var ar: Dictionary = ai.request_memory_summary(world, c)
 					if bool(ar.get("queued", false)):
 						ai_req_count += 1
@@ -219,11 +220,32 @@ func _simulate_host(world: WorldInstance, template: WorldDefinition, host: Chara
 		host.action_state = "corrupted_idle"
 		host.current_action = "corrupted_idle"
 		return
+	# 清理已过期的宿主建议（过期后不再显示，也不会继续影响行为）
+	if typeof(host.pending_advice) == TYPE_DICTIONARY and not host.pending_advice.is_empty():
+		if int(host.pending_advice.get("expires_day", -1)) < int(world.world_time):
+			var expired_type: String = str(host.pending_advice.get("advice_type", ""))
+			host.pending_advice = {}
+			world.system_communications.append({"day": int(world.world_time), "speaker": "system", "text": "此前的建议已过期，宿主将按自己的判断行事。", "kind": "advice_expired", "host_id": host.character_id, "advice_type": expired_type})
+			while world.system_communications.size() > 300:
+				world.system_communications.pop_front()
 	var system_def: Dictionary = system_manager.get_system_definition(system.system_type_id)
 	var quest_info: Dictionary = _build_quest_info(world, host)
 	var choice: Dictionary = HostBehavior.choose_action(world, host, template, system, system_def, _ai_cfg, rng, quest_info)
+	choice = _journey_choice(world, host, choice)
 	var action_id: String = str(choice.get("action", "idle"))
 	perform_host_action(world, host, action_id, choice, rng)
+	# 签到只占“上午”：签完到后当天还会自主做一件别的事（修炼/休整/交流等），
+	# 避免签到系统宿主 100% 天数只有“签到”一种动作。
+	if action_id == "checkin" and host.alive and not host.system_suspended and not host.demon_fallen and not host.ascended:
+		var choice2: Dictionary = HostBehavior.choose_action(world, host, template, system, system_def, _ai_cfg, rng, _build_quest_info(world, host))
+		var action2: String = str(choice2.get("action", "idle"))
+		if action2 != "idle" and action2 != "checkin":
+			perform_host_action(world, host, action2, choice2, rng)
+	if host.alive and not host.in_battle:
+		_maybe_host_encounter(world, host)
+
+	if host.alive and (world.world_time - host.system_bind_day) % 4 == 2:
+		_request_plan(world,host)
 
 func _simulate_npc(world: WorldInstance, template: WorldDefinition, npc: CharacterInstance, rng: RandomNumberGenerator) -> void:
 	if npc.ascended:
@@ -243,6 +265,8 @@ func _simulate_npc(world: WorldInstance, template: WorldDefinition, npc: Charact
 	perform_host_action(world, npc, action_id, choice, rng)
 	if profile_enabled:
 		_prof_add("06b_npc_perform", Time.get_ticks_usec() - t_perform)
+	if npc.alive and not npc.in_battle and rng.randf() < float(_dict_or_empty(_ai_cfg.get("modifiers", {})).get("npc_feud_chance", 0.02)):
+		_npc_feud(world, npc)
 
 # ---------------------------------------------------------------------------
 # MVP 0.5.1 分层世界模拟（核心每日 / 普通分批 / 背景低频聚合）
@@ -581,10 +605,30 @@ func apply_cultivation(world: WorldInstance, character: CharacterInstance, amoun
 	var def: WorldDefinition = template if template != null else world_manager.get_world_definition(world)
 	if def == null:
 		return 0
-	character.cultivation_progress += amount
+	var mods: Dictionary = _dict_or_empty(_ai_cfg.get("modifiers", {}))
+	var is_npc: bool = character.system_id == "" and not character.is_competitor
+	var npc_blocked: bool = false
+	if is_npc:
+		amount = maxi(1, int(round(float(amount) * float(mods.get("npc_growth_multiplier", 0.2)))))
+		character.cultivation_progress += amount
+		var cap: int = mini(npc_realm_cap(character), world.get_realm_limit())
+		var required_now: int = def.get_realm_required_progress(character.realm)
+		if character.realm >= cap:
+			character.cultivation_progress = mini(character.cultivation_progress, required_now)
+			npc_blocked = true
+		elif character.cultivation_progress < required_now:
+			npc_blocked = true
+		else:
+			# 瓶颈：进度满了也要看机缘，天赋越高越容易破关
+			var roll: float = float(absi(hash(character.character_id + "|" + str(world.world_time) + "|" + str(character.cultivation_progress))) % 100) / 100.0
+			if roll > float(mods.get("npc_breakthrough_chance", 0.35)) * float(character.talent.get("cultivation_multiplier", 1.0)):
+				character.cultivation_progress = required_now
+				npc_blocked = true
+	else:
+		character.cultivation_progress += amount
 	var breakthroughs: int = 0
 	var world_realm_limit: int = world.get_realm_limit()
-	while not def.is_last_realm(character.realm) and character.realm < world_realm_limit and character.cultivation_progress >= def.get_realm_required_progress(character.realm):
+	while not npc_blocked and not def.is_last_realm(character.realm) and character.realm < world_realm_limit and character.cultivation_progress >= def.get_realm_required_progress(character.realm):
 		character.cultivation_progress -= def.get_realm_required_progress(character.realm)
 		var old_realm: int = character.realm
 		character.realm += 1
@@ -603,6 +647,10 @@ func apply_cultivation(world: WorldInstance, character: CharacterInstance, amoun
 				"host_name": character.name,
 				"realm_name": def.get_realm_name(character.realm),
 			}, def)
+	# 宿主到达本界最高境界：即使尚未圆满/未完成心愿，也提示玩家飞升路线
+	if character.realm >= world_realm_limit and character.system_id != "" and not character.is_competitor and not world.world_flags.has("peak_" + character.character_id):
+		world.world_flags["peak_" + character.character_id] = true
+		event_manager.record_event(world, "host_peak_realm", [character.character_id], character.location_id, {"realm": character.realm}, {"_narrative": "%s已踏入%s，站在了%s之巅。圆满之后，便可由飞升台接引。" % [character.name, StarConfig.get_realm_name(character.realm), world.name]}, def)
 	# MVP 0.7：到达当前世界星级境界上限后仅记录飞升资格/评级，不执行真正飞升
 	if character.realm >= world_realm_limit:
 		var req_progress: int = def.get_realm_required_progress(world_realm_limit)
@@ -957,6 +1005,9 @@ func _execute_move(world: WorldInstance, host: CharacterInstance, template: Worl
 	host.location_id = next_region_id
 	if not host.visited_regions.has(next_region_id):
 		host.visited_regions.append(next_region_id)
+		if host.system_id != "" and not host.is_competitor and world.get_region(next_region_id).has("atlas_cell"):
+			event_manager.record_event(world, "trail_discovered", [host.character_id], next_region_id, {}, {
+				"_narrative":"%s从%s循路而行，初次发现了%s。%s" % [host.name,from_name,to_name,world.get_region(next_region_id).description]}, template)
 	host.action_state = "move"
 	if host.system_id != "":
 		event_manager.record_event(world, "host_move", [host.character_id], next_region_id, {
@@ -1344,3 +1395,223 @@ func _execute_pursue_goal(world, character, template, rng: RandomNumberGenerator
 	character.action_state = "pursue_goal"
 	character.current_action = "pursue_goal"
 	return true
+
+# 让模型在合法选项中给出短期打算。回复到达后，下一次行动前重新校验地点、时效和身体状况。
+func _request_plan(world: WorldInstance, actor: CharacterInstance) -> void:
+	var ai := get_node("../AIServiceClient")
+	if ai.can_use_ai_in_world(world) and ai.get_config().provider == "openai_direct":
+		var acts := [{"action_id":"cultivate","label":"闭关修行"},{"action_id":"rest","label":"休养理气"}]
+		if not world.get_region(actor.location_id).get("connections",[]).is_empty():
+			acts.append({"action_id":"move","label":"动身游历"})
+		if world.get_characters_in_region(actor.location_id).size() > 1:
+			acts.append({"action_id":"interact","label":"与当地人结交"})
+		var options := []
+		for a in acts:
+			options.append(a.action_id)
+		ai._enqueue("/decision", {"decision_id":"journey","legal_actions":acts,"人物":ai.character_context(world,actor),"问题":"根据经历和心愿，决定接下来最想做的事。reason 用第一人称说出真实动机，不要透露选项代号。"}, {"kind":"host_plan","character_id":actor.character_id,"system_id":actor.system_id,"world_id":world.world_id,"day":world.world_time,"location":actor.location_id,"options":options})
+
+func _receive_plan(_rid: String, response: Dictionary, meta: Dictionary) -> void:
+	if meta.get("kind") == "host_encounter":
+		_receive_encounter(response, meta)
+		return
+	if meta.get("kind") != "host_plan" or response.get("decision_id") != "journey" or response.get("fallback", false):
+		return
+	var world: WorldInstance = world_manager.get_connected_world(meta.world_id)
+	if world == null or not get_node("../AIServiceClient").can_use_ai_in_world(world):
+		return
+	var actor := world.get_character(meta.character_id)
+	var action := str(response.get("action_id", ""))
+	if actor == null or not actor.alive or actor.system_id != meta.system_id or world.world_time > meta.day + 8 or actor.location_id != meta.location or not action in meta.options:
+		return
+	world.world_flags["plan_" + actor.character_id] = {"action":action, "day":meta.day, "location":meta.location, "reason":str(response.get("reason","")).left(100), "line":str(response.get("dialogue","")).left(90)}
+
+func _journey_choice(world: WorldInstance, actor: CharacterInstance, normal: Dictionary) -> Dictionary:
+	var ai := get_node("../AIServiceClient")
+	var age := world.world_time - actor.system_bind_day
+	var near: Array = world.get_region(actor.location_id).get("connections", [])
+	var unknown := []
+	for id in near:
+		if not id in actor.visited_regions:
+			unknown.append(id)
+	var local := []
+	for c in world.characters:
+		if c != actor and c.alive and not c.in_battle and not c.ascended and c.location_id == actor.location_id:
+			local.append(c.character_id)
+	var key := "plan_" + actor.character_id
+	var connected: bool = ai.can_use_ai_in_world(world) and ai.get_config().provider == "openai_direct"
+	var plan: Dictionary = world.world_flags.get(key, {})
+	world.world_flags.erase(key)
+	if actor.health < 40 or not actor.pending_advice.is_empty():
+		return normal
+	# 跨区游历要走完剩余路程，避免一到中转村就被日常签到拉回原地。
+	var route_key := "destination_" + actor.character_id
+	var destination := str(world.world_flags.get(route_key,""))
+	world.world_flags.erase(route_key)
+	var action := ""
+	# 优先走完在途路线。新路按世界日生成，多宿主共享地形，各自记录足迹。
+	if destination == "" and age >= 12 and world.world_time - int(world.world_flags.get("last_trail_day", -12)) >= 18:
+		destination = world.grow_frontier(actor)
+	if destination != "" and destination not in actor.visited_regions:
+		var path := HostBehavior.find_path(world, actor.location_id, destination)
+		if path.size() > 1:
+			if path.size() > 2:
+				world.world_flags[route_key] = destination
+			return {"action":"move", "next_region_id":path[1]}
+	if connected and not plan.is_empty() and plan.location == actor.location_id and world.world_time <= int(plan.day)+6:
+		action = str(plan.action)
+	elif age > 0 and age % 6 == 0:
+		action = "move"
+	elif age > 0 and age % 6 == 1 and age > 1:
+		action = "interact"
+	else:
+		return normal
+	var result := {"action":action}
+	match action:
+		"move":
+			if unknown.is_empty() and actor.visited_regions.size() < world.regions.size():
+				var shortest := 999
+				for r in world.regions:
+					if r.region_id in actor.visited_regions:
+						continue
+					var path := HostBehavior.find_path(world,actor.location_id,r.region_id)
+					if path.size() > 1 and path.size() < shortest:
+						shortest = path.size()
+						unknown = [path[1]]
+						world.world_flags[route_key] = r.region_id
+			var places: Array = unknown if not unknown.is_empty() else near
+			if places.is_empty():
+				return normal
+			result.next_region_id = places[absi(hash(actor.character_id + str(age) + str(world.seed))) % places.size()]
+		"interact":
+			if local.is_empty():
+				return normal
+			result.target_id = local[absi(hash(actor.character_id + str(age))) % local.size()]
+		"cultivate","rest":
+			pass
+		_:
+			return normal
+	if plan.get("action", "") == action and plan.get("reason","") != "":
+		event_manager.record_event(world, "host_intent", [actor.character_id], actor.location_id, {}, {"_narrative": "%s心想：“%s”" % [actor.name,plan.reason]})
+	return result
+
+# ---------------------------------------------------------------------------
+# 际遇：AI 依据宿主性格与经历编排当天小事；规则模式按节奏兜底。切磋不致死。
+# ---------------------------------------------------------------------------
+
+const ENCOUNTER_ACTIONS := [
+	{"action_id": "duel", "label": "同门切磋"},
+	{"action_id": "rival", "label": "宿敌寻仇"},
+	{"action_id": "treasure", "label": "寻宝探秘"},
+	{"action_id": "help", "label": "相助乡邻"},
+	{"action_id": "sect_task", "label": "宗门差事"},
+]
+
+## 关系值可能是旧格式的整数或带敌意/好感字段的字典。
+static func _hostility_toward(character: CharacterInstance, other: CharacterInstance) -> int:
+	var rec = character.relationships.get(other.character_id, null)
+	if typeof(rec) == TYPE_DICTIONARY:
+		return int(rec.get("hostility", 0)) - int(int(rec.get("affection", 0)) / 2)
+	return 0 if rec == null else -int(int(rec) / 10)
+
+## 普通人物（无系统）的境界上限由天赋决定：凡骨难成金丹，天才才有望元婴。
+static func npc_realm_cap(character: CharacterInstance) -> int:
+	var mult: float = float(character.talent.get("cultivation_multiplier", 1.0))
+	return 1 + int(floor((mult - 1.0) * 10.0 + 0.25))
+
+func _encounter_opponents(world: WorldInstance, host: CharacterInstance) -> Array[CharacterInstance]:
+	var out: Array[CharacterInstance] = []
+	for c in world.get_alive_characters_in_region(host.location_id):
+		if c.character_id != host.character_id and not c.in_battle and not c.ascended and absi(c.realm - host.realm) <= 1:
+			out.append(c)
+	return out
+
+func _maybe_host_encounter(world: WorldInstance, host: CharacterInstance) -> void:
+	if host == null or not host.alive or host.in_battle or host.system_suspended or host.demon_fallen:
+		return
+	var key := "next_encounter_" + host.character_id
+	if world.world_time < int(world.world_flags.get(key, host.system_bind_day + 3)):
+		return
+	world.world_flags[key] = world.world_time + 4 + absi(hash(host.character_id + "|" + str(world.seed))) % 4
+	var ai := get_node("../AIServiceClient")
+	if ai.can_use_ai_in_world(world) and ai.get_config().provider == "openai_direct":
+		var acts: Array = ENCOUNTER_ACTIONS.duplicate(true)
+		if _encounter_opponents(world, host).is_empty():
+			acts = acts.filter(func(a): return not str(a.action_id) in ["duel", "rival"])
+		if acts.is_empty():
+			return
+		var ids: Array = []
+		for a in acts:
+			ids.append(a.action_id)
+		var ask := {"decision_id": "encounter_" + str(world.world_time), "legal_actions": acts, "人物": ai.character_context(world, host), "问题": "根据宿主的性格、心愿、近期经历与身边人物，编排今天发生的一件小事。想动武就选 duel 或 rival，想安稳就选其他。reason 用第一人称说出动机，不要透露选项代号。"}
+		if ai._enqueue("/decision", ask, {"kind": "host_encounter", "character_id": host.character_id, "world_id": world.world_id, "day": world.world_time, "location": host.location_id, "options": ids}).get("queued", false):
+			return
+	_execute_encounter(world, host, str(ENCOUNTER_ACTIONS[absi(hash(host.character_id + str(world.world_time))) % ENCOUNTER_ACTIONS.size()].action_id))
+
+func _receive_encounter(response: Dictionary, meta: Dictionary) -> void:
+	var world: WorldInstance = world_manager.get_connected_world(meta.world_id)
+	if world == null or response.get("fallback", false) or response.get("decision_id") != "encounter_" + str(meta.day):
+		return
+	var host := world.get_character(meta.character_id)
+	if host == null or not host.alive or host.in_battle or host.location_id != meta.location or world.world_time > int(meta.day) + 3 or not response.get("action_id") in meta.options:
+		return
+	if str(response.get("reason", "")) != "":
+		event_manager.record_event(world, "host_intent", [host.character_id], host.location_id, {}, {"_narrative": "%s心想：“%s”" % [host.name, str(response.reason).left(100)]})
+	_execute_encounter(world, host, str(response.action_id))
+
+func _execute_encounter(world: WorldInstance, host: CharacterInstance, action_id: String) -> void:
+	if host == null or not host.alive or host.in_battle:
+		return
+	var template: WorldDefinition = world_manager.get_world_definition(world)
+	var region_name: String = world.get_region_name(host.location_id)
+	var opponents := _encounter_opponents(world, host)
+	if action_id in ["duel", "rival"] and opponents.is_empty():
+		action_id = "treasure"
+	match action_id:
+		"duel", "rival":
+			var other: CharacterInstance = opponents[0]
+			if action_id == "rival":
+				for c in opponents:
+					if _hostility_toward(c, host) > _hostility_toward(other, host):
+						other = c
+			var spar: bool = action_id == "duel"
+			var label: String = "切磋" if spar else "寻仇"
+			event_manager.record_event(world, "host_encounter", [host.character_id, other.character_id], host.location_id, {"encounter": action_id, "other_id": other.character_id}, {"_narrative": "%s与%s在%s%s。" % [host.name, other.name, region_name, label]}, template)
+			var res: Dictionary = combat_manager.start_battle(world, [host.character_id], [other.character_id], {"source": {"type": "spar", "label": label, "encounter": action_id}})
+			if not bool(res.get("ok", false)):
+				host.add_memory(int(world.world_time), "encounter_failed", "想与%s%s，却未能成行。" % [other.name, label], 10)
+		"treasure":
+			var gain: int = maxi(3, int(round(6 * float(host.talent.get("cultivation_multiplier", 1.0)))))
+			apply_cultivation(world, host, gain, "encounter_treasure", true, template)
+			host.add_item("spirit_stone", 1)
+			host.health = maxi(1, host.health - 3)
+			event_manager.record_event(world, "host_encounter", [host.character_id], host.location_id, {"encounter": "treasure", "gain": gain}, {"_narrative": "%s在%s寻得一处遗落洞府，得灵石一枚，修为 +%d。" % [host.name, region_name, gain]}, template)
+		_:
+			var target: CharacterInstance = opponents[0] if not opponents.is_empty() else null
+			if target == null:
+				for c in world.get_alive_characters_in_region(host.location_id):
+					if c.character_id != host.character_id:
+						target = c
+						break
+			host.reputation += 2
+			host.health = maxi(1, host.health - 2)
+			var text: String = "%s在%s替宗门办了一桩差事，声望 +2。" % [host.name, region_name]
+			var ids: Array = [host.character_id]
+			if target != null:
+				RelationshipManager.apply_interaction(world, host.character_id, target.character_id, "help", {})
+				text = "%s在%s帮%s跑了一趟腿，彼此多了几分好感。" % [host.name, region_name, target.name]
+				ids.append(target.character_id)
+			event_manager.record_event(world, "host_encounter", ids, host.location_id, {"encounter": action_id, "target_id": target.character_id if target != null else ""}, {"_narrative": text}, template)
+	quest_manager.update_quests(world, host)
+
+## 普通人物之间的私斗：让世界自然产生战斗，偶尔也会波及宿主身边的人。
+func _npc_feud(world: WorldInstance, npc: CharacterInstance) -> void:
+	var foe: CharacterInstance = null
+	for c in world.get_alive_characters_in_region(npc.location_id):
+		if c.character_id == npc.character_id or c.in_battle or c.ascended:
+			continue
+		if _hostility_toward(c, npc) >= 10 or (c.faction_id != "" and c.faction_id != npc.faction_id and npc.faction_id != ""):
+			if foe == null or _hostility_toward(c, npc) > _hostility_toward(foe, npc):
+				foe = c
+	if foe == null:
+		return
+	combat_manager.start_battle(world, [npc.character_id], [foe.character_id], {"source": {"type": "npc_feud", "label": "私斗"}})

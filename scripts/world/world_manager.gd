@@ -24,6 +24,7 @@ var _discovered_world_count: int = 0
 var _exploration_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _explore_cfg: Dictionary = {}
 var _system_cfg: Dictionary = {}
+var _economy_cfg: Dictionary = {}
 # MVP 0.6 开发/测试强制世界状态：-1 按配置概率；0 强制普通世界；1 强制竞争世界
 var debug_force_competition: int = -1
 # MVP 0.7 测试强制污染：-1 按配置概率；0 不污染；1 强制污染
@@ -43,6 +44,7 @@ func _load_config() -> void:
 	var parsed: Dictionary = _read_json(GAME_CONFIG_PATH)
 	_explore_cfg = parsed.get("exploration", {}) if typeof(parsed.get("exploration", {})) == TYPE_DICTIONARY else {}
 	_system_cfg = parsed.get("systems", {}) if typeof(parsed.get("systems", {})) == TYPE_DICTIONARY else {}
+	_economy_cfg = parsed.get("economy", {}) if typeof(parsed.get("economy", {})) == TYPE_DICTIONARY else {}
 
 func _load_definitions() -> void:
 	_definitions.clear()
@@ -158,6 +160,44 @@ func restore_state(candidate_worlds: Array, connected_worlds: Array, next_world_
 		_candidate_round = {"active": true, "world_ids": ids, "round_id": "legacy_round", "cost": 0, "has_mirror": false, "star_cap": 1}
 	_connection_history = connection_history.duplicate(true) if typeof(connection_history) == TYPE_ARRAY else []
 	worlds_changed.emit()
+
+## 正式开局赠送的第一个世界：1 星普通世界，直接处于已连接状态（不占后续探索候选轮次）。
+## 玩家仍可照常通过观测台探索、连接更多世界；初始世界让玩家开局即可进入世界观察与投放系统。
+func grant_starter_world() -> WorldInstance:
+	if not _connected_worlds.is_empty():
+		return get_connected_worlds()[0]
+	if not _candidate_worlds.is_empty():
+		return null
+	var templates: Array = get_all_definitions()
+	if templates.is_empty():
+		return null
+	_exploration_rng.randomize()
+	var template: WorldDefinition = templates[_exploration_rng.randi_range(0, templates.size() - 1)]
+	var world_id: String = "world_%04d" % _next_world_seq
+	var seed_value: int = _exploration_rng.randi_range(1, 2147483646)
+	var world: WorldInstance = WorldGenerator.generate(template, seed_value, world_id, 1, {"competition": false, "corruption": false, "corruption_roll": true})
+	world.connection_state = WorldInstance.CONNECTION_CONNECTED
+	world.interaction_mode = WorldInstance.INTERACTION_OBSERVING
+	world.world_flags["starter_world"] = true
+	_initialize_world_runtime(world)
+	_connected_worlds[world_id] = world
+	_next_world_seq += 1
+	_discovered_world_count = maxi(1, _discovered_world_count)
+	var already_history: bool = false
+	for entry in _connection_history:
+		if typeof(entry) == TYPE_DICTIONARY and str(entry.get("world_id", "")) == world_id:
+			already_history = true
+			break
+	if not already_history:
+		_connection_history.append({
+			"world_id": world_id, "world_name": world.name, "template_id": world.template_id,
+			"stars": world.stars, "world_day": 0, "connected_at": Time.get_datetime_string_from_system(),
+			"starter": true,
+		})
+	if event_manager != null:
+		event_manager.record_event(world, "world_discovered", [], "", {"stars": world.stars, "competition": false, "starter": true}, {"world_name": world.name, "stars": world.stars}, template)
+	worlds_changed.emit()
+	return world
 
 # ---------------------------------------------------------------------------
 # 模板定义查询
@@ -291,10 +331,13 @@ func explore_world() -> Dictionary:
 	var mirror: bool = ArtifactManager.owns("heavenly_mirror")
 	var candidate_count: int = get_exploration_candidate_count()
 	var templates: Array = get_all_definitions()
-	# 模板按发现顺序轮换（不消耗探索 RNG，保持旧存档/旧种子首世界模板兼容）；诸天镜 3 候选来自不同模板
+	# 随机选择首个模板，避免和最近连接的世界重复；诸天镜 3 候选来自不同模板
 	var order: Array = []
 	if not templates.is_empty():
-		var start_idx: int = _discovered_world_count % templates.size()
+		var start_idx: int = _exploration_rng.randi_range(0, templates.size() - 1) if _discovered_world_count > 0 else 0
+		var recent := get_connected_worlds()
+		if templates.size() > 1 and not recent.is_empty() and templates[start_idx].template_id == recent.back().template_id:
+			start_idx = (start_idx + _exploration_rng.randi_range(1, templates.size() - 1)) % templates.size()
 		for i in range(templates.size()):
 			order.append((start_idx + i) % templates.size())
 	var supported: Array = _supported_stars_for(max_star)

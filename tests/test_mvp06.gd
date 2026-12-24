@@ -1179,8 +1179,8 @@ func test_17_battle_ui_and_competition_panels() -> void:
 	panels.open_world_view(world.world_id)
 	await process_frame
 	var txt: String = _count_text(panels)
-	_check("世界观察面板展示竞争世界/供应商/其他宿主/机缘/战斗按钮", txt.find("竞争世界") >= 0 and txt.find("其他系统供应商") >= 0 and txt.find("【其他宿主】") >= 0 and txt.find("机缘") >= 0 and txt.find("观战演示切磋") >= 0, txt.substr(0, 160))
-	_check("竞争世界面板展示触发竞争遭遇与自动观战开关", txt.find("触发竞争遭遇") >= 0 and txt.find("自动进入观战") >= 0)
+	_check("世界观察面板只显示已知见闻，不展示其他宿主或演示战斗", "世界情报" in txt and "其他系统供应商" not in txt and "【其他宿主】" not in txt and "观战演示切磋" not in txt)
+	_check("竞争世界取消手动触发遭遇与自动观战开关", "触发竞争遭遇" not in txt and "自动进入观战" not in txt)
 	panels._close_all()
 	await process_frame
 	# 演示切磋（延迟战斗 + 观战面板）
@@ -1228,7 +1228,7 @@ func test_17_battle_ui_and_competition_panels() -> void:
 	battle_panel._skip_battle()
 	await process_frame
 	_check("跳过按钮立即完成战斗并走正式一次性结算，结果面板显示", battle_panel.get_result_panel_visible() and world.battle_history.size() == 1 and world.settled_battle_ids.size() == 1 and world.active_battle.is_empty())
-	_check("结果面板展示胜负、结算 ID 与战后叙事", _count_text(battle_panel._result_panel).find("战斗结果") >= 0 and _count_text(battle_panel._result_panel).find("结算 ID") >= 0 and battle_panel._result_narrative.text.find("战后纪事") >= 0)
+	_check("结果面板展示胜负、结算 ID 与战后叙事", _count_text(battle_panel._result_panel).find("战斗结果") >= 0 and _count_text(battle_panel._result_panel).find("已正式结算") >= 0 and battle_panel._result_narrative.text.find("战后纪事") >= 0)
 	# 界面只有观看控件，没有技能/攻击/手动操作按钮
 	var btn_texts: Array = []
 	_collect_buttons(battle_panel, btn_texts)

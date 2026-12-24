@@ -39,15 +39,26 @@ func _on_ai_request_completed(_request_id: String, response: Dictionary, meta: D
 			var reply := str(response.get("reply", "")).strip_edges()
 			if reply != "":
 				# 仅追加展示型通讯文本，不修改信任/关系/资源等核心状态
-				_append_comm(world, "system", reply, "system_talk_ai", {"host_id": str(meta.get("character_id", "")), "ai_generated": true})
+				_append_comm(world, "host", reply, "system_talk_ai", {"host_id": str(meta.get("character_id", "")), "ai_generated": true})
 		"narrative":
 			var eid := str(meta.get("event_id", ""))
-			for i in range(world.event_history.size() - 1, -1, -1):
-				var ev = world.event_history[i]
-				if typeof(ev) == TYPE_DICTIONARY and str(ev.get("event_id", "")) == eid:
-					# 仅保存展示用 AI 叙事文本，不修改事件事实/状态变化
-					ev["ai_narrative"] = str(response.get("text", ""))
-					break
+			var text := str(response.get("text", "")).strip_edges()
+			var em := get_node("../EventManager")
+			if text.is_empty() or response.get("fallback", false):
+				return
+			for collection in [world.event_history, world.system_communications]:
+				for ev in collection:
+					if ev.get("event_id", "") == eid:
+						if ev.has("event_type"):
+							ev["ai_narrative"] = text
+						else:
+							ev["text"] = text
+			for key in world.world_flags:
+				if str(key).begins_with("journey_"):
+					for ev in world.world_flags[key]:
+						if ev.event_id == eid:
+							ev["ai_narrative"] = text
+			em.story_updated.emit()
 		"memory_summarize":
 			var c: CharacterInstance = world.get_character(str(meta.get("character_id", "")))
 			if c != null:
@@ -214,9 +225,9 @@ func _validate_quest_spec(world: WorldInstance, template: WorldDefinition, quest
 				return "缺少任务参数：%s" % key
 			var val = params[key]
 			if typeof(val) == TYPE_STRING and str(val) == "":
-				return "任务参数为空：%s" % key
+				return "请先随宿主发现另一处地点。" if key == "target_region_id" else "请先选择任务目标。"
 			if typeof(val) in [TYPE_INT, TYPE_FLOAT] and int(val) <= 0:
-				return "任务参数必须为正：%s" % key
+				return "目标数量须大于零。"
 	match str(defc.get("completion_type", "")):
 		"visited_region":
 			var rid: String = str(params.get("target_region_id", ""))

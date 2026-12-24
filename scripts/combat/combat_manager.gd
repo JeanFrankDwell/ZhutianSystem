@@ -218,6 +218,7 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 	var deaths: Array = []
 	var escaped_ids: Array = []
 	var character_states: Dictionary = {}
+	var spar: bool = str(record.get("source", {}).get("type", "")) in ["spar", "npc_feud"]
 	var loot: Dictionary = {"items": {}, "unique_items": []}
 	# 1) 生命/死亡/逃离写回真实人物；死者退出世界模拟
 	for cs in sim.combatants:
@@ -235,7 +236,11 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 			CharacterCorruption.apply(world, ch, clampf(cs.corruption_exposure * 0.35, 0.5, 20.0), src_id, sctx)
 			character_states[cs.character_id]["corruption_before"] = corr_before
 			character_states[cs.character_id]["corruption_after"] = ch.corruption_value
-		if not cs.alive:
+		if not cs.alive and spar:
+			# 点到为止：倒地即落败，不写死亡
+			ch.health = 8
+			ch.personal_history.append({"world_day": int(world.world_time), "type": "battle_lost", "battle_id": battle_id, "text": "切磋落败，休息几日便好"})
+		elif not cs.alive:
 			deaths.append(ch.character_id)
 			ch.health = 0
 			if ch.alive:
@@ -339,7 +344,7 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 	_active_sims.erase(battle_id)
 	_last_results[battle_id] = {"settlement_id": settlement_id, "result": result.duplicate(true), "record": record}
 	# 8) AI 战后叙事（仅展示文本，不改变战斗事实/奖励）
-	if ai_service != null and event_manager != null and not battle_event.is_empty():
+	if ai_service != null and event_manager != null and not battle_event.is_empty() and world.focus_host() != null and world.focus_host().character_id in participants:
 		if ai_service.has_method("should_use_ai_for_event") and bool(ai_service.should_use_ai_for_event(world, "battle_result", 82)):
 			if ai_service.has_method("request_narrative"):
 				ai_service.request_narrative(world, battle_event, str(battle_event.get("narrative_text", "")))

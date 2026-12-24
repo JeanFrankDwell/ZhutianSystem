@@ -25,6 +25,7 @@ func _draw() -> void:
 	var nodes: Array[CharacterInstance] = []
 	if focus != null:
 		nodes.append(focus)
+		var people := world.known_people()
 		var ids: Array = focus.relations.keys()
 		ids.sort_custom(func(a, b):
 			var ra: Dictionary = focus.relations[a]
@@ -39,7 +40,7 @@ func _draw() -> void:
 			if nodes.size() >= 10:
 				break
 			var c: CharacterInstance = world.get_character(str(tid))
-			if c != null:
+			if c in people:
 				nodes.append(c)
 	if nodes.is_empty():
 		draw_string(font, Vector2(14, 52), "暂无人物数据", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.78, 0.82, 0.86))

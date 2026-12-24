@@ -30,11 +30,14 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	world_id = world.world_id
 	sp._title_label.text = "人物关系网络 · %s" % world.name
 	sp._subtitle_label.text = "有方向关系：好感/信任/尊重/敌意/熟悉度与标签（家人/师徒/同门/朋友/恋人/竞争者/仇敌/恩人/陌生人）。"
+	var people := world.known_people()
 	var focus: CharacterInstance = world.get_character(character_id)
+	if not focus in people:
+		focus = null
 	if focus == null:
-		focus = world.get_host()
-	if focus == null and world.characters.size() > 0:
-		focus = world.characters[0]
+		focus = world.focus_host()
+	if focus == null and people.size() > 0:
+		focus = people[0]
 	if focus == null:
 		add_child(sp._make_label("该世界暂无人物。", 14))
 		return
@@ -45,16 +48,16 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	var picker := OptionButton.new()
 	picker.custom_minimum_size = Vector2(220, 30)
 	var selected_idx: int = 0
-	for i in range(world.characters.size()):
-		var c: CharacterInstance = world.characters[i]
+	for i in range(people.size()):
+		var c: CharacterInstance = people[i]
 		picker.add_item("%s%s" % [c.name, "【宿主】" if c.system_id != "" else ""], i)
 		if c.character_id == focus.character_id:
 			selected_idx = i
 	if picker.item_count > 0:
 		picker.select(selected_idx)
 	picker.item_selected.connect(func(i: int):
-		if i < world.characters.size():
-			refresh(world.world_id, world.characters[i].character_id)
+		if i < people.size():
+			refresh(world.world_id, people[i].character_id)
 	)
 	picker_row.add_child(picker)
 	picker_row.add_child(sp._make_button("打开人物档案", func(): sp.open_character_profile(world.world_id, focus.character_id), 120, 30))
@@ -69,10 +72,12 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	# 标签统计
 	var tag_counts: Dictionary = {}
 	var directed_count: int = 0
-	for c in world.characters:
+	for c in people:
 		if not (c is CharacterInstance):
 			continue
 		for tid in c.relations.keys():
+			if world.get_character(str(tid)) not in people:
+				continue
 			var rec = c.relations[tid]
 			if typeof(rec) != TYPE_DICTIONARY:
 				continue
@@ -85,9 +90,9 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	for t in ["家人", "师徒", "同门", "朋友", "恋人", "竞争者", "仇敌", "恩人"]:
 		if int(tag_counts.get(t, 0)) > 0:
 			tag_parts.append("%s %d" % [t, int(tag_counts[t])])
-	add_child(sp._make_section("世界关系概况"))
+	add_child(sp._make_section("相识之人"))
 	add_child(sp._make_card([
-		sp._make_label("有方向关系记录 %d 条 ｜ 标签分布：%s" % [directed_count, " ｜ ".join(tag_parts) if not tag_parts.is_empty() else "暂无"], 12, Color(0.84, 0.90, 0.88)),
+		sp._make_label("交往记录 %d 条 ｜ 标签分布：%s" % [directed_count, " ｜ ".join(tag_parts) if not tag_parts.is_empty() else "暂无"], 12, Color(0.84, 0.90, 0.88)),
 	], 8))
 
 	# 明细：focus 对他人（有方向）与他人对 focus（反向）
@@ -109,6 +114,8 @@ func refresh(wid: String = "", cid: String = "") -> void:
 		if typeof(rec) != TYPE_DICTIONARY:
 			continue
 		var other: CharacterInstance = world.get_character(tid)
+		if other not in people:
+			continue
 		var tags = rec.get("relationship_tags", [])
 		var label: String = RelationshipManager.relative_label(rec)
 		var line := "%s（%s）：好感 %d ｜ 信任 %d ｜ 尊重 %d ｜ 敌意 %d ｜ 熟悉 %d ｜ 标签 %s ｜ %s" % [

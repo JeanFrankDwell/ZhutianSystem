@@ -7,7 +7,7 @@
 		{
 			"system_type_id": "checkin_system",
 			"name": "签到系统",
-			"description": "绑定宿主后，宿主每日可在宗门或城镇签到领取奖励，并借此踏上修炼之路。第一阶段完整实装。",
+			"description": "绑定宿主后，宿主每日可在宗门或城镇签到领取奖励，并借此踏上修炼之路。",
 			"research_cost": 10,
 			"research_duration_ticks": 5,
 			"deploy_cost": 5,

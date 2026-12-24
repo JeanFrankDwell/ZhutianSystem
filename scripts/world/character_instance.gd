@@ -613,3 +613,6 @@ func get_age_years(world_time: int, days_per_year: int = DEFAULT_DAYS_PER_YEAR) 
 
 func is_at_end_of_lifespan(world_time: int) -> bool:
 	return get_age_days(world_time) >= lifespan
+
+func status_name() -> String:
+	return str({"resident":"居民","guard":"守卫","merchant":"商人","leader":"掌门","elder":"长老","inner_disciple":"内门弟子","outer_disciple":"外门弟子","disciple":"弟子","rogue":"散修","core_disciple":"真传弟子"}.get(social_status,"修士"))

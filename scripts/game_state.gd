@@ -23,7 +23,24 @@ var total_faith_earned: int = 0
 # 是否已经历首次宿主信仰回流（主神殿升级前置条件，存档持久化）
 var first_faith_return_done: bool = false
 
+# 正式开局赠送的初始信仰（来自 game_config.json economy.starting_faith）
+var starting_faith: int = 30
+
 @onready var building_manager: Node = get_node("../BuildingManager")
+
+func _ready() -> void:
+	_load_economy_config()
+
+func _load_economy_config() -> void:
+	var path: String = "res://data/game_config.json"
+	if not FileAccess.file_exists(path):
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var eco = parsed.get("economy", {})
+	if typeof(eco) == TYPE_DICTIONARY:
+		starting_faith = maxi(0, int(eco.get("starting_faith", 30)))
 
 ## 每次 tick 时由 TickManager.tick 触发：结算所有建筑的产出，并处理组合额外信仰。
 ## 有效生产 tick：本次 tick 的总产出 > 0。
@@ -142,6 +159,14 @@ func request_connect_world(world_id: String) -> bool:
 
 func request_deploy_system(system_id: String, world_id: String, host_id: String) -> bool:
 	var sm: Node = get_node("../SystemManager")
+	var target: WorldInstance = sm.world_manager.get_connected_world(world_id)
+	if target == null:
+		return false
+	if ArtifactManager.owns("fate_compass"):
+		if not sm.host_pool(target).has(host_id):
+			return false
+	else:
+		host_id = sm.draw_host(target, system_id)
 	return sm.deploy_system(system_id, world_id, host_id)
 
 # ---- 研究院 / 系统 ----
@@ -161,14 +186,19 @@ func request_return_to_main_world() -> void:
 	session.return_to_main_world()
 
 ## 新游戏：清空信仰、组合进度与主线进度并恢复初始建筑（世界相关模块由 SaveManager.new_game 统一重置）。
-func reset_new_game() -> void:
-	faith = 0
+## starter_pack=true 为正式开局（主神殿 + 观测台 + 投射门 + 研究院 + 初始信仰，无信仰熔炉）；
+## false 为回归测试沿用的旧初始布局。
+func reset_new_game(starter_pack: bool = true) -> void:
+	faith = starting_faith if starter_pack else 0
 	combo_tick_progress = 0
 	total_faith_earned = 0
 	first_faith_return_done = false
 	resource_changed.emit()
 	main_progress_changed.emit()
-	building_manager.reset_to_initial()
+	if starter_pack:
+		building_manager.reset_to_initial()
+	else:
+		building_manager.reset_to_initial_legacy()
 
 # ---- MVP 0.7：神器 / 圣天眼 ----
 

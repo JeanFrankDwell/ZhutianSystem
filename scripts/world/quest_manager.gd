@@ -223,6 +223,7 @@ func create_host_quests(world: WorldInstance, host: CharacterInstance, system: S
 			"world_id": world.world_id,
 			"host_id": host.character_id,
 			"source": SOURCE_SYSTEM_AUTO,
+			"bind_breakthroughs": host.breakthrough_count,
 			"state": STATE_ACTIVE,
 			"progress": 0,
 			"created_world_time": world.world_time,
@@ -390,7 +391,7 @@ func _compute_player_progress(custom: Dictionary, world: WorldInstance, host: Ch
 	match ctype:
 		"visited_region":
 			var rid := str(params.get("target_region_id", ""))
-			return {"progress": 1 if (rid != "" and host.visited_regions.has(rid)) else 0, "target": 1}
+			return {"progress": 1 if (rid != "" and host.location_id == rid) else 0, "target": 1}
 		"item_at_least":
 			var item_id := str(params.get("item_id", ""))
 			var amount: int = maxi(1, int(params.get("amount", 1)))
@@ -539,6 +540,8 @@ func update_quests(world: WorldInstance, host: CharacterInstance) -> void:
 			var def: Dictionary = get_quest_definition(str(q.get("quest_id", "")))
 			var target2: int = maxi(1, int(def.get("target", 1)))
 			var progress2: int = _compute_progress(def, world, host, template)
+			if def.get("type") == "breakthrough_count":
+				progress2 = maxi(0, progress2 - int(q.get("bind_breakthroughs",0)))
 			if progress2 != int(q.get("progress", 0)):
 				q["progress"] = progress2
 			if progress2 >= target2:
@@ -556,6 +559,8 @@ func update_quests(world: WorldInstance, host: CharacterInstance) -> void:
 func _compute_progress(def: Dictionary, world: WorldInstance, host: CharacterInstance, template: WorldDefinition) -> int:
 	var obj_type: String = str(def.get("type", ""))
 	match obj_type:
+		"journey":
+			return host.visited_regions.size()
 		"checkin_total":
 			return host.checkin_total
 		"breakthrough_count":

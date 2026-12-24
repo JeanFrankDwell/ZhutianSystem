@@ -377,7 +377,7 @@ func move_building(instance_id: String, new_position: Vector2i) -> bool:
 # 功能数值查询
 # ---------------------------------------------------------------------------
 
-## 所有启用且已完工建筑的每 tick 信仰产出总和。
+## 所有启用且已完工建筑的每时辰 信仰产出总和。
 func get_total_production() -> int:
 	var total: int = 0
 	for instance_id in _instances:
@@ -571,22 +571,41 @@ func _footprint_cell_set(inst: BuildingInstance) -> Dictionary:
 # 初始状态 / 存档整批替换 / 旧版布局修正
 # ---------------------------------------------------------------------------
 
-## 新游戏初始建筑：主神殿(3x3, Lv.1) + 信仰熔炉(2x2, Lv.1)，两者不相邻（初始不触发神火供奉）。
+## 新游戏初始建筑（正式开局）：主神殿(3x3) + 诸天观测台(2x2) + 诸天投射门(2x2) + 系统研究院(3x2)，
+## 均为 Lv.1，且彼此不相邻（不预激活组合）。
+## 信仰熔炉不在开局赠送之列，需要玩家自己花信仰建造——开局不再白送产信仰建筑。
 func create_initial_buildings() -> void:
+	_instances.clear()
+	_next_instance_seq = 1
+	_create_instance_internal("main_temple", Vector2i(0, 0))
+	_create_instance_internal("observatory", Vector2i(4, 0))
+	_create_instance_internal("projection_gate", Vector2i(7, 0))
+	_create_instance_internal("system_lab", Vector2i(4, 3))
+	_after_mutation()
+
+## 新游戏：恢复到初始建筑布局（主神殿 + 观测台 + 投射门 + 研究院，无信仰熔炉）。
+func reset_to_initial() -> void:
+	create_initial_buildings()
+
+## 回归测试/旧流程兼容布局：主神殿(3x3, Lv.1) + 信仰熔炉(2x2, Lv.1)，两者不相邻。
+func create_legacy_initial_buildings() -> void:
 	_instances.clear()
 	_next_instance_seq = 1
 	_create_instance_internal("main_temple", Vector2i(0, 0))
 	_create_instance_internal("faith_furnace", Vector2i(4, 0))
 	_after_mutation()
 
-## 新游戏：恢复到初始建筑布局。
-func reset_to_initial() -> void:
-	create_initial_buildings()
+## 回归测试/旧流程兼容：恢复旧版初始建筑布局。
+func reset_to_initial_legacy() -> void:
+	create_legacy_initial_buildings()
 
 ## 读档用：用存档里的实例整批替换当前实例（不触发建造/升级信号）。
 func replace_buildings(instances: Array[BuildingInstance], next_instance_seq: int) -> void:
 	_instances.clear()
 	for inst in instances:
+		# 飞升台现为单级档案库；旧存档中的高等级实例读档时统一规范化。
+		if str(inst.building_id) == "ascension_platform":
+			inst.level = 1
 		_instances[inst.instance_id] = inst
 	_next_instance_seq = max(1, next_instance_seq)
 	_after_mutation()
@@ -734,16 +753,16 @@ func _effect_text_for(building_id: String, level: int) -> String:
 			return "神域等级 Lv.%d（其他建筑等级上限 Lv.%d）" % [effective_level, effective_level + _get_temple_cap_offset()]
 		"faith_furnace":
 			var production: int = def.get_faith_production(effective_level) if def != null else effective_level
-			return "每 tick 产出 %d 信仰" % production
+			return "每时辰 产出 %d 信仰" % production
 		"observatory":
 			return "最高可发现 %d 星世界" % mini(5, effective_level)
 		"projection_gate":
 			return "可同时投放 %d 个世界" % effective_level
 		"system_lab":
 			var slots: int = def.get_affix_slots(effective_level) if def != null else effective_level
-			return "可锻造 %d 个词条（研发接口已预留）" % slots
+			return "每个系统最多 %d 个词条" % slots
 		"ascension_platform":
-			return "可接引飞升者上限 %d 位（邀请 / 接引 / 飞升剧情）" % (effective_level + 2)
+			return "飞升者档案库：不限飞升名额，保存评级、记忆、关系、装备与飞升纪事"
 		"celestial_treasury":
 			return "超品道具宝库 Lv.%d（可装备、卸下、查看来源与流转记录）" % effective_level
 		"training_arena":

@@ -29,49 +29,49 @@
         {
           "id": "qi_refining",
           "name": "炼气",
-          "required_progress": 100,
+          "required_progress": 220,
           "description": "引气入体，初窥仙途。"
         },
         {
           "id": "foundation",
           "name": "筑基",
-          "required_progress": 180,
+          "required_progress": 750,
           "description": "灵气筑基，寿元渐长。"
         },
         {
           "id": "golden_core",
           "name": "金丹",
-          "required_progress": 360,
+          "required_progress": 1900,
           "description": "气凝成丹，一方高手。"
         },
         {
           "id": "nascent_soul",
           "name": "元婴",
-          "required_progress": 720,
+          "required_progress": 3000,
           "description": "丹破婴生，神游天地。"
         },
         {
           "id": "spirit_transformation",
           "name": "化神",
-          "required_progress": 1100,
+          "required_progress": 4600,
           "description": "元婴化神，神识遨游。"
         },
         {
           "id": "body_integration",
           "name": "合体",
-          "required_progress": 1600,
+          "required_progress": 6600,
           "description": "神与体合，法则初成。"
         },
         {
           "id": "mahayana",
           "name": "大乘",
-          "required_progress": 2300,
+          "required_progress": 9000,
           "description": "大道将成，俯瞰诸天。"
         },
         {
           "id": "tribulation",
           "name": "渡劫",
-          "required_progress": 3200,
+          "required_progress": 12000,
           "description": "历劫圆满，只待飞升。"
         }
       ],
@@ -466,7 +466,7 @@
         "player_quest_cancelled": "玩家取消了任务「{quest_title}」。",
         "host_request": "{host_name} 向系统发出请求：{request_text}。",
         "life_event": "{character_name} 经历了{event_title}。",
-        "battle_result": "{winner_name} 与{loser_name}在{region_name}展开自主战斗：{outcome_label}（用时 {duration} 秒，战斗编号 {battle_id}）。",
+        "battle_result": "{winner_name} 与{loser_name}在{region_name}交锋，{outcome_label}。",
         "competition_simultaneous_discovery": "{actor_name} 与{other_name}在{region_name}同时发现机缘「{event_name}」，{action_label}。",
         "competition_unique_treasure_contest": "{actor_name} 与{other_name}为唯一宝物展开争夺（{event_name}），{action_label}。",
         "competition_secret_realm_competition": "{actor_name} 与{other_name}在{region_name}的秘境探索中相遇，{action_label}。",
@@ -577,25 +577,25 @@
         {
           "id": "qi_refining",
           "name": "炼气",
-          "required_progress": 100,
+          "required_progress": 220,
           "description": "引气入体，初窥仙途。"
         },
         {
           "id": "foundation",
           "name": "筑基",
-          "required_progress": 180,
+          "required_progress": 750,
           "description": "灵气筑基，寿元渐长。"
         },
         {
           "id": "golden_core",
           "name": "金丹",
-          "required_progress": 360,
+          "required_progress": 1900,
           "description": "气凝成丹，一方高手。"
         },
         {
           "id": "nascent_soul",
           "name": "元婴",
-          "required_progress": 720,
+          "required_progress": 3000,
           "description": "丹破婴生，神游天地。"
         }
       ],
@@ -987,7 +987,7 @@
         "player_quest_cancelled": "玩家取消了任务「{quest_title}」。",
         "host_request": "{host_name} 向系统发出请求：{request_text}。",
         "life_event": "{character_name} 经历了{event_title}。",
-        "battle_result": "{winner_name} 与{loser_name}在{region_name}展开自主战斗：{outcome_label}（用时 {duration} 秒，战斗编号 {battle_id}）。",
+        "battle_result": "{winner_name} 与{loser_name}在{region_name}交锋，{outcome_label}。",
         "competition_simultaneous_discovery": "{actor_name} 与{other_name}在{region_name}同时发现机缘「{event_name}」，{action_label}。",
         "competition_unique_treasure_contest": "{actor_name} 与{other_name}为唯一宝物展开争夺（{event_name}），{action_label}。",
         "competition_secret_realm_competition": "{actor_name} 与{other_name}在{region_name}的秘境探索中相遇，{action_label}。",
@@ -1099,25 +1099,25 @@
         {
           "id": "qi_refining",
           "name": "炼气",
-          "required_progress": 100,
+          "required_progress": 220,
           "description": "引气入体，初窥仙途。"
         },
         {
           "id": "foundation",
           "name": "筑基",
-          "required_progress": 180,
+          "required_progress": 750,
           "description": "灵气筑基，寿元渐长。"
         },
         {
           "id": "golden_core",
           "name": "金丹",
-          "required_progress": 360,
+          "required_progress": 1900,
           "description": "气凝成丹，一方高手。"
         },
         {
           "id": "nascent_soul",
           "name": "元婴",
-          "required_progress": 720,
+          "required_progress": 3000,
           "description": "丹破婴生，神游天地。"
         }
       ],
@@ -1506,7 +1506,7 @@
         "player_quest_cancelled": "玩家取消了任务「{quest_title}」。",
         "host_request": "{host_name} 向系统发出请求：{request_text}。",
         "life_event": "{character_name} 经历了{event_title}。",
-        "battle_result": "{winner_name} 与{loser_name}在{region_name}展开自主战斗：{outcome_label}（用时 {duration} 秒，战斗编号 {battle_id}）。",
+        "battle_result": "{winner_name} 与{loser_name}在{region_name}交锋，{outcome_label}。",
         "competition_simultaneous_discovery": "{actor_name} 与{other_name}在{region_name}同时发现机缘「{event_name}」，{action_label}。",
         "competition_unique_treasure_contest": "{actor_name} 与{other_name}为唯一宝物展开争夺（{event_name}），{action_label}。",
         "competition_secret_realm_competition": "{actor_name} 与{other_name}在{region_name}的秘境探索中相遇，{action_label}。",

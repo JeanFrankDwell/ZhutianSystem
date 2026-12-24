@@ -1,12 +1,13 @@
 """AI service providers for 《诸天系统供应商》 (stdlib only).
 
 Security notes:
-- API keys are read ONLY from environment variables (OPENAI_API_KEY / AI_PROVIDER_API_KEY).
+- Request keys override environment variables (OPENAI_API_KEY / AI_PROVIDER_API_KEY).
 - Keys are never logged, echoed in responses, or written to any file/save.
 - This service never reads or writes game saves. The Godot client owns all game state.
 """
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
@@ -217,7 +218,7 @@ class OllamaProvider(BaseProvider):
         return {"reply": reply[:400], "provider": self.name}
 
     def narrative(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        system = "你是仙侠世界叙事者，只做氛围描写，不得改变事实或数值。只输出 JSON {\"text\":\"...\"}。"
+        system = "你是仙侠世界叙事者，只做氛围描写，不得改变事实或数值；使用人物姓名与地名，不要输出 char_/evt_ 等内部编号。只输出 JSON {\"text\":\"...\"}。"
         user = json.dumps({"event_type": payload.get("event_type"), "fallback_text": payload.get("fallback_text"), "facts": payload.get("facts")}, ensure_ascii=False)
         obj = _extract_json_block(self._chat(system, user))
         text = str(obj.get("text", "")).strip()
@@ -242,12 +243,12 @@ class OpenAICompatibleProvider(BaseProvider):
         self.base_url = (base_url or os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
         self.model = model or os.environ.get("OPENAI_MODEL") or os.environ.get("AI_MODEL") or "gpt-4o-mini"
         self.timeout = timeout
-        # Key is read from environment only; never stored/logged.
+        # Default key for requests without a session key.
         self._api_key = os.environ.get("AI_PROVIDER_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
 
     def _chat(self, system: str, user: str) -> str:
         if not self._api_key:
-            raise ProviderError("missing API key environment variable")
+            raise ProviderError("missing API key")
         url = self.base_url + "/chat/completions"
         data = _http_json(url, {"model": self.model, "temperature": 0.4, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}, {"Authorization": "Bearer " + self._api_key}, self.timeout)
         choices = data.get("choices", [])
@@ -280,7 +281,7 @@ class OpenAICompatibleProvider(BaseProvider):
         return {"reply": reply[:400], "provider": self.name}
 
     def narrative(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        system = "你是仙侠世界叙事者，只做氛围描写，不得改变事实或数值。只输出 JSON {\"text\":\"...\"}。"
+        system = "你是仙侠世界叙事者，只做氛围描写，不得改变事实或数值；使用人物姓名与地名，不要输出 char_/evt_ 等内部编号。只输出 JSON {\"text\":\"...\"}。"
         user = json.dumps({"event_type": payload.get("event_type"), "fallback_text": payload.get("fallback_text"), "facts": payload.get("facts")}, ensure_ascii=False)
         obj = _extract_json_block(self._chat(system, user))
         text = str(obj.get("text", "")).strip()
@@ -296,6 +297,24 @@ class OpenAICompatibleProvider(BaseProvider):
         if not summary:
             raise ProviderError("empty summary")
         return {"summary": summary[:600], "provider": self.name}
+
+
+def with_request_key(provider: BaseProvider, api_key: str) -> BaseProvider:
+    """Return a provider view using a per-request key when the provider supports it.
+
+    The key is held only in memory for the duration of this request; it is never
+    logged, echoed in responses, or written to disk. Falls back to the provider's
+    own environment-variable key when no request key is supplied.
+    """
+    key = str(api_key or "").strip()
+    if not key or not isinstance(provider, OpenAICompatibleProvider):
+        return provider
+    try:
+        clone = copy.copy(provider)
+        clone._api_key = key
+        return clone
+    except Exception:
+        return provider
 
 
 def make_provider(name: str = "", base_url: str = "", model: str = "", timeout: float = 30.0) -> BaseProvider:

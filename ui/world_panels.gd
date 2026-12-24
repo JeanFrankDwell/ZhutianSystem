@@ -46,8 +46,9 @@ var _selected_host_id: String = ""
 var _timeline_filter: String = "all"
 var _quest_editor_result: String = ""
 var _world_view_panel: WorldViewPanel = null
+var map_motion := {}
+var _recycle_pending := ""
 var _status_token: int = 0
-var _refresh_pending: bool = false
 var _first_return_announced: bool = false
 # ---- MVP 0.8 面板状态 ----
 var _selected_ascended_id: String = ""
@@ -60,6 +61,7 @@ var _equipment_item_rows: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_process(false)
 	_build_shell()
 	_connect_signals()
 	visible = false
@@ -117,6 +119,9 @@ func _build_shell() -> void:
 	_status_label.add_theme_font_size_override("font_size", 13)
 	_status_label.add_theme_color_override("font_color", Color(0.70, 0.92, 0.82))
 	_status_label.visible = false
+	_status_label.clip_text = true
+	_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_status_label.custom_minimum_size.x = 336
 	header.add_child(_status_label)
 
 	_close_button = Button.new()
@@ -145,9 +150,11 @@ func _build_shell() -> void:
 	_content.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_content)
 
-func _apply_panel_size(world_view: bool) -> void:
+func _apply_panel_size(world_view: bool, compact: bool = false) -> void:
 	var w: float = WORLD_VIEW_WIDTH if world_view else PANEL_WIDTH
 	var h: float = WORLD_VIEW_HEIGHT if world_view else PANEL_HEIGHT
+	if compact:
+		h = 480.0
 	_panel.offset_left = -w * 0.5
 	_panel.offset_right = w * 0.5
 	_panel.offset_top = -h * 0.5
@@ -159,6 +166,7 @@ func _connect_signals() -> void:
 	quest_manager.quests_changed.connect(_request_refresh)
 	quest_manager.quest_rewarded.connect(_on_quest_rewarded)
 	event_manager.event_recorded.connect(_on_event_recorded)
+	event_manager.story_updated.connect(_request_refresh)
 	session.session_changed.connect(_on_session_changed)
 	game_state.game_loaded.connect(_on_game_loaded)
 	building_manager.building_changed.connect(_request_refresh)
@@ -175,6 +183,15 @@ func is_open() -> bool:
 
 func get_current_panel() -> String:
 	return _current_panel
+
+## 修行体系一行：体系名、灵气/修为叫法、境界阶梯与本界上限。
+func _cultivation_line(template: WorldDefinition, stars: int = 0) -> String:
+	var cs := template.cultivation_system
+	var ladder: Array[String] = []
+	var limit := StarConfig.get_realm_limit(stars if stars > 0 else template.stars)
+	for i in range(limit + 1):
+		ladder.append(template.get_realm_name(i))
+	return "修行体系：%s（%s / %s） ｜ %s  ·  本界上限 %s" % [cs.get("name", template.display_name), cs.get("energy_name", "灵气"), cs.get("resource_name", "修为"), " → ".join(ladder), ladder.back()]
 
 func open_for_building(building_id: String) -> void:
 	match building_id:
@@ -209,6 +226,9 @@ func open_host_select(world_id: String) -> void:
 	if not idle.is_empty():
 		_host_select_system_id = idle[0].system_id
 	_open_panel("host_select")
+
+func open_atlas() -> void:
+	_open_panel("atlas")
 
 func open_world_view(world_id: String) -> void:
 	if session.current_world_id != world_id:
@@ -336,14 +356,15 @@ func open_ascension_story(filter_ascended_or_char_id: String = "") -> void:
 	_open_panel("ascension_story")
 
 func _open_panel(panel_name: String) -> void:
+	_recycle_pending = ""
 	_current_panel = panel_name
 	visible = true
-	_apply_panel_size(panel_name == "world_view")
+	_apply_panel_size(panel_name in ["world_view", "atlas"], panel_name == "ai_settings")
 	_refresh_content()
 	_scroll.scroll_vertical = 0
 
 func _close_all() -> void:
-	var was_world_view: bool = _current_panel == "world_view"
+	var was_world_view: bool = session.is_in_world()
 	if was_world_view and session.is_in_world():
 		game_state.request_return_to_main_world()
 	_current_panel = ""
@@ -354,7 +375,7 @@ func _close_all() -> void:
 func _on_close_pressed() -> void:
 	if _current_panel == "world_view":
 		_close_all()
-	elif session.is_in_world() and _current_panel in ["character_profile", "relationship_graph", "event_timeline", "system_communication", "quest_editor", "ai_settings", "artifact_collection", "world_intel", "world_pollution", "world_ending"]:
+	elif session.is_in_world():
 		# 在世界内打开的功能面板：关闭后返回世界观察，而不是留下隐藏状态
 		open_world_view(session.current_world_id)
 	else:
@@ -372,12 +393,14 @@ func _on_session_changed(world_id: String, in_world: bool) -> void:
 		_refresh_content()
 		_scroll.scroll_vertical = 0
 	else:
-		if _current_panel == "world_view":
+		if _current_panel in ["world_view","atlas"]:
 			_current_panel = ""
 			visible = false
 			world_view_opened.emit(false)
 
 func _on_game_loaded() -> void:
+	map_motion.clear()
+	_recycle_pending = ""
 	# 读档 / 新游戏：关闭普通面板；若存档恢复了世界内会话则打开世界观察
 	_first_return_announced = bool(game_state.first_faith_return_done)
 	if session.is_in_world():
@@ -388,7 +411,7 @@ func _on_game_loaded() -> void:
 		world_view_opened.emit(true)
 		_refresh_content()
 		return
-	if _current_panel == "world_view":
+	if _current_panel in ["world_view","atlas"]:
 		_current_panel = ""
 		visible = false
 		world_view_opened.emit(false)
@@ -404,16 +427,34 @@ func close_panels_for_new_game() -> void:
 # 事件与刷新
 # ---------------------------------------------------------------------------
 
+# 后台信号只安排一次刷新。切页和玩家主动操作仍可同步更新。
 func _request_refresh() -> void:
-	if not visible or _refresh_pending:
-		return
-	_refresh_pending = true
-	call_deferred("_do_deferred_refresh")
+	if visible and _current_panel != "ai_settings":
+		set_process(true)
 
-func _do_deferred_refresh() -> void:
-	_refresh_pending = false
-	if visible:
-		_refresh_content()
+func _process(_delta: float) -> void:
+	if not visible or _current_panel == "ai_settings":
+		set_process(false)
+		return
+	# 按下与释放必须送到同一个控件，滚动拖动和弹出菜单也不能被打断。
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_action_pressed("ui_accept") or get_viewport().gui_is_dragging():
+		return
+	for picker in _content.find_children("*", "OptionButton", true, false):
+		if picker.get_popup().visible:
+			return
+	set_process(false)
+	var panel := _content.get_child(0) if _content.get_child_count() > 0 else null
+	# 编辑器只更新状态和列表，保留输入、光标和任务参数。
+	if panel is PlayerQuestEditorPanel or panel is SystemCommunicationPanel:
+		panel.refresh_live_data()
+		_selected_host_id = panel.host_id
+		return
+	# 子面板在本地切换人物、筛选条件，下一次刷新沿用玩家的选择。
+	if panel is CharacterProfilePanel or panel is RelationshipGraphPanel:
+		_selected_character_id = panel.character_id
+	elif panel is EventTimelinePanel:
+		_timeline_filter = panel.filter_mode
+	_refresh_content()
 
 func _on_world_candidate_created(world: WorldInstance) -> void:
 	if world == null:
@@ -429,22 +470,24 @@ func _on_quest_rewarded(quest: Dictionary, _settlement_id: String) -> void:
 	if not visible:
 		return
 	var host: String = str(quest.get("host_id", ""))
-	var host_name: String = host
+	var host_name: String = "宿主"
 	var world: WorldInstance = world_manager.get_world(str(quest.get("world_id", "")))
+	if world == null or world.world_id != session.current_world_id or world.focus_host() != world.get_character(host):
+		return
 	if world != null:
 		var c: CharacterInstance = world.get_character(host)
 		if c != null:
 			host_name = c.name
 	var quest_name: String = quest_manager.get_quest_title(quest) if str(quest.get("source", "")) == quest_manager.SOURCE_PLAYER else quest_manager.get_quest_name(str(quest.get("quest_id", "")))
-	_set_status("任务结算：%s 完成「%s」" % [host_name, quest_name], false)
+	_set_status("%s 完成「%s」" % [host_name, quest_name], false)
 
 func _on_event_recorded(event: Dictionary) -> void:
-	if str(event.get("event_type", "")) == "faith_return" and visible:
+	if str(event.get("event_type", "")) == "faith_return" and visible and event.world_id == session.current_world_id:
 		var amount: int = int(event.get("state_changes", {}).get("faith_amount", 0))
 		var is_first: bool = not _first_return_announced
 		if is_first:
 			_first_return_announced = true
-		var prefix: String = "首次宿主信仰回流已达成（+%d），主神殿升级限制解除！" % amount if is_first else "信仰回流 +%d" % amount
+		var prefix: String = "信仰 +%d · 可领取三生司命盘" % amount if is_first else "信仰回流 +%d" % amount
 		_set_status(prefix, false)
 	_request_refresh()
 
@@ -456,6 +499,7 @@ func _set_status(message: String, is_error: bool = false) -> void:
 	_status_token += 1
 	var token: int = _status_token
 	_status_label.text = message
+	_status_label.tooltip_text = message
 	_status_label.add_theme_color_override("font_color", Color(1.0, 0.58, 0.50) if is_error else Color(0.70, 0.92, 0.82))
 	_status_label.visible = true
 	if parent_ui != null and parent_ui.has_method("_toast") and _current_panel != "world_view":
@@ -471,6 +515,7 @@ func _set_status(message: String, is_error: bool = false) -> void:
 # ---------------------------------------------------------------------------
 
 func _refresh_content() -> void:
+	set_process(false)
 	if not visible or _content == null:
 		return
 	for child in _content.get_children():
@@ -487,9 +532,9 @@ func _refresh_content() -> void:
 			_title_label.text = "诸天投射门"
 			_build_gate_content()
 		"host_select":
-			_title_label.text = "选择宿主并投放系统"
+			_title_label.text = "投放系统"
 			_build_host_select_content()
-		"world_view":
+		"world_view", "atlas":
 			_build_world_view_content()
 		"character_profile":
 			var cp := CharacterProfilePanel.new()
@@ -532,7 +577,7 @@ func _refresh_content() -> void:
 			_build_artifact_collection_content()
 		"world_intel":
 			_title_label.text = "世界情报"
-			_subtitle_label.text = "真实数据与玩家情报严格隔离；未解锁深层情报前仅显示基础信息与有限异常迹象。"
+			_subtitle_label.text = "圣天眼能看见更深处的隐情。"
 			_build_world_intel_content()
 		"world_pollution":
 			_title_label.text = "世界污染面板"
@@ -544,11 +589,11 @@ func _refresh_content() -> void:
 			_build_world_ending_content()
 		"ascension_platform":
 			_title_label.text = "飞升台"
-			_subtitle_label.text = "邀请并接引满足真实条件的宿主。宿主会依据性格、记忆、关系与经历自主决定；飞升后原世界行动冻结，系统解绑但保留绑定历史。"
+			_subtitle_label.text = "接引满足真实条件的宿主并保存其完整档案；不限制飞升名额。宿主会依据性格、记忆、关系与经历自主决定，飞升后原世界行动冻结，系统解绑但保留绑定历史。"
 			_build_ascension_platform_content()
 		"ascended_list":
 			_title_label.text = "飞升者名录"
-			_subtitle_label.text = "飞升者真实存在于神域，可查看档案、来源世界、伤情与编队位置。"
+			_subtitle_label.text = "飞升台保存的飞升者完整档案名录，可查看来源世界、评级、记忆、关系、装备、伤情与编队位置。"
 			_build_ascended_list_content()
 		"ascended_profile":
 			_title_label.text = "飞升者档案"
@@ -560,7 +605,7 @@ func _refresh_content() -> void:
 			_build_celestial_treasury_content()
 		"training_arena":
 			_title_label.text = "神庭演武场"
-			_subtitle_label.text = "前卫 / 中卫 / 后卫三席编队与阵型组合；模拟战只读使用真实数据，不消耗生命、护具或护命次数。"
+			_subtitle_label.text = "前卫 / 中卫 / 后卫三席编队与阵型组合；模拟战，不消耗生命、护具或护命次数。"
 			_build_training_arena_content()
 		"divine_barrier":
 			_title_label.text = "神域结界"
@@ -707,24 +752,13 @@ func _build_observatory_content() -> void:
 			var template: WorldDefinition = world_manager.get_world_definition(candidate)
 			var lines: Array = []
 			lines.append(_make_label("【候选 %d/%d】%s · %d 星世界 · %s" % [idx + 1, total, candidate.name, candidate.stars, str(template.display_name) if template != null else ""], 16, Color(0.98, 0.88, 0.60), false))
-			lines.append(_make_label(str(template.description) if template != null else "", 13, Color(0.84, 0.86, 0.84), true))
+			lines.append(_make_label({"qingyun_world":"山川灵秀，仙门林立，求道者常在云中遇见同路人。","cangxuan_world":"灵泉散落荒原，城邦与部族争夺水脉。","chiyuan_world":"灰烬覆盖大地，长夜中仍有人守灯。"}.get(candidate.template_id,"天地未明，静待宿主探索。"), 13, Color(0.84, 0.86, 0.84), true))
+			if template != null:
+				lines.append(_make_label(_cultivation_line(template, candidate.stars), 12, Color(0.80, 0.90, 0.86), true))
 			lines.append(_make_label("可见状态：%s ｜ 连接状态：候选（不占用投射门名额） ｜ 世界时间：第 %d 天" % [
 				_state_tags_text(IntelManager.get_visible_state_tags(candidate)), maxi(1, candidate.world_time),
 			], 12, Color(0.74, 0.86, 0.92), true))
-			lines.append(_make_label("区域 %d：%s" % [candidate.regions.size(), _get_world_region_names(candidate)], 13))
-			lines.append(_make_label("势力 %d：%s ｜ 人物 %d 名" % [candidate.factions.size(), _get_world_faction_names(candidate), candidate.characters.size()], 13))
-			if candidate.is_competition_world():
-				var c_sum: Dictionary = CompetitionManager.get_competition_summary(candidate)
-				var comp_names: Array[String] = []
-				for ch_c in candidate.get_competitor_hosts():
-					if ch_c is CharacterInstance:
-						comp_names.append("%s（%s）" % [ch_c.name, ch_c.get_school_name()])
-				lines.append(_make_label("竞争世界：其他系统供应商 %d 名 ｜ 其他系统宿主 %d 名：%s ｜ 开放机缘 %d 个" % [
-					int(c_sum.get("supplier_count", 0)), int(c_sum.get("competitor_count", 0)),
-					"、".join(comp_names) if not comp_names.is_empty() else "无", int(c_sum.get("opportunities_open", 0)),
-				], 13, Color(0.98, 0.82, 0.58), true))
-			else:
-				lines.append(_make_label("世界类型：普通世界（无其他系统供应商）", 12, Color(0.76, 0.84, 0.88)))
+			lines.append(_make_label("此界另有天选者，投放后方知敌友。" if candidate.is_competition_world() else "尚无其他系统的踪迹。", 13))
 			var signs: Array = IntelManager.get_visible_anomaly_signs(candidate)
 			if not signs.is_empty():
 				var sign_texts: Array[String] = []
@@ -739,13 +773,6 @@ func _build_observatory_content() -> void:
 					str(dv.get("stage_name", "未知")), (dv.get("discovered_sources", []) as Array).size(),
 					float(dv.get("purification_progress", 0.0)),
 				], 12, Color(0.84, 0.72, 0.94), true))
-			# 候选宿主
-			var host_names: Array[String] = []
-			for cid in candidate.candidate_host_ids:
-				var ch: CharacterInstance = candidate.get_character(str(cid))
-				if ch != null:
-					host_names.append("%s（%d岁·%s·%s）" % [ch.name, ch.age, ch.personality, str(ch.talent.get("name", "凡骨"))])
-			lines.append(_make_label("候选宿主 %d 名：%s" % [host_names.size(), "；".join(host_names)], 13, Color(0.80, 0.90, 0.90), true))
 			var connect_reason: String = world_manager.get_connect_block_reason(candidate.world_id)
 			if connect_reason != "":
 				lines.append(_make_label("暂时无法连接：%s" % connect_reason, 13, Color(0.96, 0.60, 0.52)))
@@ -770,9 +797,12 @@ func _build_observatory_content() -> void:
 		_content.add_child(_make_separator())
 		_content.add_child(_make_section("已连接世界（%d / 容量 %d）" % [world_manager.get_connected_count(), building_manager.get_world_capacity()]))
 		for world in world_manager.get_connected_worlds():
-			var host: CharacterInstance = world.get_host()
+			var host: CharacterInstance = world.focus_host()
 			var host_text: String = "未投放系统" if host == null else "宿主 %s · %s" % [host.name, _host_action_label(host)]
 			var row_card_children: Array = []
+			var connected_template: WorldDefinition = world_manager.get_world_definition(world)
+			if connected_template != null:
+				row_card_children.append(_make_label(_cultivation_line(connected_template, world.stars), 12, PixelTheme.PAPER))
 			row_card_children.append(_make_label("%s · %d 星 · 第 %d 天 · %s%s" % [world.name, world.stars, world.world_time, host_text, " ｜ 竞争世界（其他宿主 %d 名）" % world.get_competitor_host_ids().size() if world.is_competition_world() else ""], 14, Color(0.92, 0.90, 0.82), true))
 			var row_btns := HBoxContainer.new()
 			row_btns.add_theme_constant_override("separation", 10)
@@ -853,7 +883,7 @@ func _on_open_world_view_pressed(world_id: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _build_lab_content() -> void:
-	_subtitle_label.text = "研发系统并抽取词条。研发消耗信仰，按主世界 tick 推进；完成后可在诸天投射门投放给宿主。"
+	_subtitle_label.text = "研发系统并抽取词条。研发消耗信仰，按神域时辰 推进；完成后可在诸天投射门投放给宿主。"
 	var lab: BuildingInstance = building_manager.get_instance_by_building_id("system_lab")
 	var multiplier: float = building_manager.get_research_time_multiplier()
 	var multiplier_percent: int = int(round(multiplier * 100.0))
@@ -890,13 +920,13 @@ func _build_lab_content() -> void:
 		for aid in affix_ids:
 			affix_names.append(system_manager.get_affix_name(aid))
 		var card_children: Array = []
-		card_children.append(_make_label("%s（%s）" % [str(def.get("name", type_id)), type_id], 16, Color(0.98, 0.88, 0.60), false))
+		card_children.append(_make_label(str(def.get("name", type_id)), 16, Color(0.98, 0.88, 0.60), false))
 		card_children.append(_make_label(str(def.get("description", "")), 13, Color(0.86, 0.88, 0.86)))
-		var time_line: String = "研发费用：%d 信仰 ｜ 基础耗时：%d tick" % [cost, base_ticks]
+		var time_line: String = "研发费用：%d 信仰 ｜ 基础耗时：%d 时辰" % [cost, base_ticks]
 		if absf(multiplier - 1.0) > 0.0001:
-			time_line += " → 实际耗时：%d tick（神庭智慧 -20%%，倍率 %d%%，按配置向上取整）" % [effective_ticks, multiplier_percent]
+			time_line += " → 实际耗时：%d 时辰（神庭智慧 -20%%，倍率 %d%%）" % [effective_ticks, multiplier_percent]
 		else:
-			time_line += " ｜ 实际耗时：%d tick（当前无神庭智慧加成）" % effective_ticks
+			time_line += " ｜ 实际耗时：%d 时辰（当前无神庭智慧加成）" % effective_ticks
 		card_children.append(_make_label(time_line, 13, Color(0.78, 0.88, 0.94)))
 		card_children.append(_make_label("词条槽位：%d ｜ 可抽取词条池：%s" % [slots, "、".join(affix_names)], 13, Color(0.82, 0.88, 0.86)))
 		# 当前是否正在研发该类型
@@ -906,8 +936,8 @@ func _build_lab_content() -> void:
 				researching_this = system
 		if researching_this != null:
 			var progress: Dictionary = system_manager.get_research_progress(researching_this.system_id)
-			card_children.append(_make_label("研发中：%s ｜ 剩余 %d / %d tick（%d%%）" % [
-				researching_this.system_id, int(progress.get("remaining", 0)), int(progress.get("total", 0)),
+			card_children.append(_make_label("研发中：%s ｜ 剩余 %d / %d 时辰（%d%%）" % [
+				system_manager.get_system_name(type_id), int(progress.get("remaining", 0)), int(progress.get("total", 0)),
 				int(round(float(progress.get("percent", 0.0)) * 100.0)),
 			], 13, Color(0.72, 0.94, 0.86)))
 			var progress_bar := ProgressBar.new()
@@ -934,30 +964,11 @@ func _build_lab_content() -> void:
 	_content.add_child(_make_section("词条说明（含战斗词条：护命/知险/迅捷/嗜战/孤注）"))
 	for affix_id in system_manager.get_all_affix_ids():
 		var adef: Dictionary = system_manager.get_affix_definition(str(affix_id))
-		_content.add_child(_make_label("◆ %s：%s" % [str(adef.get("name", affix_id)), str(adef.get("description", ""))], 13, Color(0.86, 0.88, 0.84)))
+		_content.add_child(_make_label("◆ %s：%s" % [str(adef.get("name", "特殊词条")), str(adef.get("description", ""))], 13, Color(0.86, 0.88, 0.84)))
 
-	_content.add_child(_make_section("预留内容（后续版本实装，当前不会出现）"))
-	var reserved_types: Array = system_manager.get_reserved_system_types()
-	var reserved_type_names: Array[String] = []
-	for entry in reserved_types:
-		if typeof(entry) == TYPE_DICTIONARY:
-			var rid: String = str(entry.get("system_type_id", ""))
-			if system_manager.get_system_definition(rid).is_empty():
-				reserved_type_names.append(str(entry.get("name", rid)))
-	if not reserved_type_names.is_empty():
-		_content.add_child(_make_label("预留系统类型：%s" % "、".join(reserved_type_names), 12, Color(0.62, 0.68, 0.74)))
-	else:
-		_content.add_child(_make_label("任务/寻宝/战斗辅助系统已实装，可在上方研发。", 12, Color(0.70, 0.82, 0.78)))
-	var reserved_affix_names: Array[String] = []
-	for entry in system_manager.get_reserved_affixes():
-		if typeof(entry) == TYPE_DICTIONARY:
-			reserved_affix_names.append(str(entry.get("name", entry.get("id", ""))))
-	if not reserved_affix_names.is_empty():
-		_content.add_child(_make_label("预留词条：%s" % "、".join(reserved_affix_names), 12, Color(0.62, 0.68, 0.74)))
-
-	# 已研发 / 研发中的系统实例
+	# 已研发 / 研发中的已制作的系统
 	_content.add_child(_make_separator())
-	_content.add_child(_make_section("系统实例"))
+	_content.add_child(_make_section("已制作的系统"))
 	var systems: Array[SystemInstance] = system_manager.get_all_systems()
 	if systems.is_empty():
 		_content.add_child(_make_label("尚未研发任何系统。", 13, Color(0.74, 0.78, 0.82)))
@@ -966,14 +977,14 @@ func _build_lab_content() -> void:
 			var def: Dictionary = system_manager.get_system_definition(system.system_type_id)
 			var state_text: String = ""
 			if system.is_researching():
-				state_text = "研发中 · 剩余 %d / %d tick" % [system.research_ticks_remaining, system.research_total_ticks]
+				state_text = "研发中 · 剩余 %d / %d 时辰" % [system.research_ticks_remaining, system.research_total_ticks]
 			else:
 				state_text = "研发完成"
 			var deploy_text: String = "待投放"
 			if system.is_deployed():
 				var dworld: WorldInstance = world_manager.get_world(system.bound_world_id)
 				var dhost: CharacterInstance = dworld.get_character(system.bound_host_id) if dworld != null else null
-				deploy_text = "已投放至 %s → 宿主 %s" % [dworld.name if dworld != null else system.bound_world_id, dhost.name if dhost != null else system.bound_host_id]
+				deploy_text = "已投放至 %s → 宿主 %s" % [dworld.name if dworld != null else "未知世界", dhost.name if dhost != null else "昔日宿主"]
 			var affix_text: String = "—"
 			if not system.affixes.is_empty():
 				var anames: Array[String] = []
@@ -981,14 +992,30 @@ func _build_lab_content() -> void:
 					anames.append(system_manager.get_affix_name(str(aid)))
 				affix_text = "、".join(anames)
 			_content.add_child(_make_card([
-				_make_label("%s · %s ｜ 系统性格：%s" % [system.system_id, str(def.get("name", system.system_type_id)), system.personality], 14, Color(0.96, 0.88, 0.68), true),
+				_make_label("%s ｜ 系统性格：%s" % [str(def.get("name", system.system_type_id)), system.personality], 14, Color(0.96, 0.88, 0.68), true),
 				_make_label("状态：%s ｜ 投放：%s ｜ 词条：%s" % [state_text, deploy_text, affix_text], 13),
 			], 8))
+			var refund: int = system_manager.recycle_value(system)
+			if refund > 0:
+				var caption := "确认拆解并回收" if _recycle_pending == system.system_id else "回收 · 返还 %d 信仰" % refund
+				_content.add_child(_make_button(caption, _recycle.bind(system.system_id), 200, 32))
+				if _recycle_pending == system.system_id:
+					_content.add_child(_make_button("取消回收", func(): _recycle_pending = ""; _refresh_content()))
+
+
+func _recycle(id: String) -> void:
+	if _recycle_pending == id:
+		var amount: int = system_manager.recycle_system(id)
+		_recycle_pending = ""
+		_set_status("回收完成，返还 %d 信仰。" % amount if amount > 0 else "当前无法回收。", amount <= 0)
+	else:
+		_recycle_pending = id
+	_refresh_content()
 
 func _on_start_research_pressed(system_type_id: String) -> void:
 	if game_state.request_start_research(system_type_id):
 		var effective: int = system_manager.get_effective_research_ticks(system_type_id)
-		_set_status("开始研发「%s」，预计 %d 个主世界 tick 完成" % [system_manager.get_system_name(system_type_id), effective], false)
+		_set_status("开始研发「%s」，预计 %d 个时辰 完成" % [system_manager.get_system_name(system_type_id), effective], false)
 	else:
 		var reason: String = system_manager.get_research_block_reason(system_type_id)
 		_set_status("无法开始研发：%s" % (reason if reason != "" else "条件不满足"), true)
@@ -1030,7 +1057,7 @@ func _build_gate_content() -> void:
 		_content.add_child(goto_obs)
 	else:
 		for world in connected:
-			var host: CharacterInstance = world.get_host()
+			var host: CharacterInstance = world.focus_host()
 			var host_text: String = "未投放系统"
 			if host != null:
 				var sys_name: String = "未知系统"
@@ -1042,10 +1069,13 @@ func _build_gate_content() -> void:
 			var card_children: Array = []
 			card_children.append(_make_label("%s · %d 星 ｜ 第 %d 天 ｜ %s" % [world.name, world.stars, world.world_time, mode_text], 15, Color(0.98, 0.88, 0.60), true))
 			card_children.append(_make_label("宿主状态：%s ｜ 已投放系统 %d 个 ｜ 累计信仰贡献 %d" % [host_text, world.deployed_system_ids.size(), world.faith_contribution], 13))
-			card_children.append(_make_label("候选宿主 %d 名，可从真实人物中选择一位绑定系统。" % world.candidate_host_ids.size(), 12, Color(0.72, 0.80, 0.86)))
+			var wtpl: WorldDefinition = world_manager.get_world_definition(world)
+			if wtpl != null:
+				card_children.append(_make_label(_cultivation_line(wtpl, world.stars), 12, Color(0.80, 0.90, 0.86)))
+			card_children.append(_make_label("三生司命盘已点亮，可选定一位宿主。" if ArtifactManager.owns("fate_compass") else "随机结缘。首次信仰回流后，可在神器收藏领取三生司命盘。", 12, Color(0.72, 0.80, 0.86)))
 			var btn_row := HBoxContainer.new()
 			btn_row.add_theme_constant_override("separation", 10)
-			var select_host_btn: Button = _make_button("选择宿主并投放系统", _on_select_host_pressed.bind(world.world_id), 210, 34)
+			var select_host_btn: Button = _make_button("投放系统", _on_select_host_pressed.bind(world.world_id), 210, 34)
 			btn_row.add_child(select_host_btn)
 			btn_row.add_child(_make_button("进入世界", _on_enter_world_pressed.bind(world.world_id), 120, 34))
 			card_children.append(btn_row)
@@ -1073,7 +1103,7 @@ func _build_gate_content() -> void:
 			for aid in system.affixes:
 				anames.append(system_manager.get_affix_name(str(aid)))
 			_content.add_child(_make_label("◆ %s · %s ｜ 词条：%s ｜ 投放费用 %d 信仰" % [
-				system.system_id, system_manager.get_system_name(system.system_type_id),
+				system.personality, system_manager.get_system_name(system.system_type_id),
 				"、".join(anames) if not anames.is_empty() else "无", system_manager.get_deploy_cost(),
 			], 13, Color(0.86, 0.90, 0.86)))
 
@@ -1121,7 +1151,7 @@ func _build_host_select_content() -> void:
 			var anames: Array[String] = []
 			for aid in sys.affixes:
 				anames.append(system_manager.get_affix_name(str(aid)))
-			option.add_item("%s · %s（词条：%s）" % [sys.system_id, system_manager.get_system_name(sys.system_type_id), "、".join(anames) if not anames.is_empty() else "无"])
+			option.add_item("%s · %s（词条：%s）" % [sys.personality, system_manager.get_system_name(sys.system_type_id), "、".join(anames) if not anames.is_empty() else "无"])
 			if sys.system_id == _host_select_system_id:
 				selected_index = i
 				valid_selection = true
@@ -1134,9 +1164,24 @@ func _build_host_select_content() -> void:
 		_content.add_child(system_row)
 
 	_content.add_child(_make_separator())
-	_content.add_child(_make_section("候选宿主（%d 名，来自世界真实人物，随世界种子固定）" % world.candidate_host_ids.size()))
-
-	for cid in world.candidate_host_ids:
+	var pool: Array = system_manager.host_pool(world)
+	if pool.is_empty():
+		_content.add_child(_make_label("此界暂时没有可以结缘的宿主。"))
+		return
+	if not ArtifactManager.owns("fate_compass"):
+		_content.add_child(_make_section("随缘投放"))
+		_content.add_child(_make_label("系统会在此界随机寻找一位有缘人。首次信仰回流后，可在神器收藏领取三生司命盘，从三人中挑选宿主。"))
+		if not idle.is_empty():
+			var target: String = system_manager.draw_host(world, _host_select_system_id)
+			var block: String = system_manager.get_deploy_block_reason(_host_select_system_id, world.world_id, target)
+			var deploy := _make_button("随机结缘 · 消耗 %d 信仰" % system_manager.get_deploy_cost(), _on_deploy_pressed.bind(world.world_id, ""), 240, 44)
+			deploy.disabled = block != ""
+			_content.add_child(deploy)
+			if block != "":
+				_content.add_child(_make_label(block))
+		return
+	_content.add_child(_make_section("三生司命盘 · 选定一位宿主"))
+	for cid in pool:
 		var host: CharacterInstance = world.get_character(str(cid))
 		if host == null:
 			continue
@@ -1161,7 +1206,7 @@ func _build_host_select_content() -> void:
 		info_col.add_child(_make_label("个人目标：%s" % goals_text, 13, Color(0.84, 0.86, 0.84)))
 		var bound_text: String = "尚未绑定系统"
 		if host.system_id != "":
-			bound_text = "已绑定系统 %s" % host.system_id
+			bound_text = "已绑定系统"
 		info_col.add_child(_make_label("当前状态：%s" % bound_text, 13, Color(0.78, 0.84, 0.80)))
 		var reason: String = ""
 		if _host_select_system_id == "":
@@ -1188,11 +1233,14 @@ func _on_deploy_pressed(world_id: String, host_id: String) -> void:
 	var world: WorldInstance = world_manager.get_world(world_id)
 	var host: CharacterInstance = world.get_character(host_id) if world != null else null
 	if game_state.request_deploy_system(_host_select_system_id, world_id, host_id):
+		host = world.get_character(system_manager.get_system(_host_select_system_id).bound_host_id)
 		var host_name: String = host.name if host != null else host_id
 		_set_status("投放成功：%s 已绑定系统，花费 %d 信仰" % [host_name, system_manager.get_deploy_cost()], false)
 		_host_select_system_id = ""
-		# 投放成功后返回投射门面板，展示已投放宿主
-		open_gate()
+		_selected_host_id = host.character_id
+		_selected_character_id = host.character_id
+		open_world_view(world_id)
+		event_manager.request_opening(world, host)
 		return
 	var reason: String = system_manager.get_deploy_block_reason(_host_select_system_id, world_id, host_id)
 	_set_status("投放失败：%s" % (reason if reason != "" else "条件不满足"), true)
@@ -1203,10 +1251,16 @@ func _on_deploy_pressed(world_id: String, host_id: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _build_world_view_content() -> void:
+	var current: WorldInstance = world_manager.get_world(_view_world_id)
+	if current != null and current.focus_host() != null:
+		event_manager.request_opening(current, current.focus_host())
 	_world_view_panel = WorldViewPanel.new()
 	_content.add_child(_world_view_panel)
 	_world_view_panel.setup(self, _view_world_id, _selected_region_id)
-	_world_view_panel.refresh()
+	if _current_panel == "atlas":
+		_world_view_panel.show_atlas()
+	else:
+		_world_view_panel.refresh()
 
 func _on_region_clicked(region_id: String) -> void:
 	_selected_region_id = region_id
@@ -1225,6 +1279,7 @@ func _on_world_view_deploy_pressed(world_id: String) -> void:
 # ---------------------------------------------------------------------------
 
 const ARTIFACT_ABILITY_DESC := {
+	"choose_host": "在投射门查看三位候选人的立绘与身世，并自主选择。",
 	"world_deep_intel": "解锁世界深层情报：主要势力、势力关系、控制区域、观测到的强者、已识别其他宿主、世界污染等级、已发现污染区域、被侵蚀强者线索与特殊机缘线索。",
 	"triple_candidate_exploration": "每次探索世界显现 3 个固定候选世界（均满足观测台星级上限）；仅可择一连接，关闭界面/切换/读档均不刷新候选；放弃整轮后方可重新探索。",
 }
@@ -1269,17 +1324,7 @@ func _build_artifact_collection_content() -> void:
 		card_children.append(head)
 		if owned:
 			var rec: Dictionary = raw.get("owned_record", {}) if typeof(raw.get("owned_record", {})) == TYPE_DICTIONARY else {}
-			card_children.append(_make_label("获得时间：%s ｜ 获得来源：%s ｜ 关联事件：%s ｜ 唯一奖励 ID：%s" % [
-				str(rec.get("acquired_at", "")), str(rec.get("acquired_from", "")),
-				str(rec.get("acquisition_event_id", "")), str(rec.get("reward_id", "")),
-			], 12, Color(0.78, 0.86, 0.92), true))
-			var hist: Array = raw.get("history", []) if typeof(raw.get("history", [])) == TYPE_ARRAY else []
-			var hist_lines: Array[String] = []
-			for h in hist:
-				if typeof(h) == TYPE_DICTIONARY:
-					hist_lines.append("%s · %s · 事件 %s" % [str(h.get("acquired_at", "")), str(h.get("acquired_from", "")), str(h.get("acquisition_event_id", ""))])
-			if not hist_lines.is_empty():
-				card_children.append(_make_label("获得记录：%s" % "；".join(hist_lines), 12, Color(0.72, 0.80, 0.88), true))
+			card_children.append(_make_label("获得于 %s · %s" % [str(rec.get("acquired_at", "")).replace("T"," "),str(rec.get("acquired_from",""))],12))
 		else:
 			var cond: Dictionary = raw.get("unlock_conditions", {}) if typeof(raw.get("unlock_conditions", {})) == TYPE_DICTIONARY else {}
 			var cond_parts: Array[String] = []
@@ -1300,13 +1345,6 @@ func _build_artifact_collection_content() -> void:
 				card_children.append(_make_label("暂不可领取：%s" % block, 12, Color(0.94, 0.66, 0.54)))
 		_content.add_child(_make_card(card_children, 10))
 	_content.add_child(_make_separator())
-	_content.add_child(_make_section("预留神器（0.8+）"))
-	var future: Array = ArtifactManager.get_future_artifacts()
-	var future_names: Array[String] = []
-	for f in future:
-		if typeof(f) == TYPE_DICTIONARY:
-			future_names.append(str(f.get("name", f.get("artifact_id", "预留"))))
-	_content.add_child(_make_label("暂未实装，保留扩展接口：%s" % ("、".join(future_names) if not future_names.is_empty() else "无"), 12, Color(0.68, 0.74, 0.80)))
 
 func _on_claim_artifact_pressed(artifact_id: String) -> void:
 	var result: Dictionary = game_state.request_claim_artifact(artifact_id)
@@ -1324,14 +1362,8 @@ func _build_world_intel_content() -> void:
 	var basic: Dictionary = IntelManager.get_basic_info(world)
 	var unlocked: bool = IntelManager.is_deep_unlocked(world)
 	_content.add_child(_make_card([
-		_make_label("%s · %d 星（%s）· 模板：%s" % [
-			str(basic.get("world_name", world.name)), int(basic.get("stars", world.stars)),
-			str(basic.get("star_name", StarConfig.star_name(world.stars))), str(basic.get("template_name", world.template_id)),
-		], 16, Color(0.98, 0.86, 0.50), true),
-		_make_label("可见世界状态：%s ｜ 可承载境界上限：%s ｜ 公开人物境界上限：%s" % [
-			_state_tags_text(IntelManager.get_visible_state_tags(world)), StarConfig.get_realm_name(world.get_realm_limit()),
-			StarConfig.get_realm_name(world.get_realm_limit()),
-		], 13, Color(0.82, 0.88, 0.92), true),
+		_make_label("%s · %s  ｜  %s" % [world.name, StarConfig.star_name(world.stars), _state_tags_text(IntelManager.get_visible_state_tags(world))], 16, Color(0.98, 0.86, 0.50)),
+		_make_label(_cultivation_line(world_manager.get_world_definition(world), world.stars), 13, Color(0.82, 0.88, 0.92)),
 		_make_label("公开修炼概况：%s" % _public_cultivation_text(basic), 13, Color(0.86, 0.88, 0.84), true),
 	], 10))
 	var signs: Array = IntelManager.get_visible_anomaly_signs(world)
@@ -1382,7 +1414,7 @@ func _build_world_intel_content() -> void:
 	for cid in strong.keys():
 		var s: Dictionary = strong[cid] if typeof(strong[cid]) == TYPE_DICTIONARY else {}
 		strong_lines.append("%s · %s · %s ｜ 势力：%s ｜ 流派：%s ｜ 声望 %d" % [
-			str(s.get("name", cid)), str(s.get("realm_name", "")), str(s.get("social_status", "")),
+			str(s.get("name", cid)), str(s.get("realm_name", "")), world.get_character(str(cid)).status_name() if world.get_character(str(cid)) != null else "修士",
 			str(s.get("faction_name", "")), str(s.get("school", "")), int(s.get("reputation", 0)),
 		])
 	_content.add_child(_make_card([_make_label("【观测到的重要强者】\n" + ("\n".join(strong_lines) if not strong_lines.is_empty() else "无"), 13, Color(0.90, 0.88, 0.80), true)], 8))
@@ -1421,7 +1453,7 @@ func _build_world_intel_content() -> void:
 	var opp_lines: Array[String] = []
 	for oid in opps.keys():
 		var o: Dictionary = opps[oid] if typeof(opps[oid]) == TYPE_DICTIONARY else {}
-		opp_lines.append("%s（%s ｜ 类型：%s ｜ %s）" % [str(o.get("name", oid)), str(o.get("region_name", "")), str(o.get("kind", "")), _confidence_label(str(o.get("confidence", "suspected")))])
+		opp_lines.append("%s（%s ｜ 类型：%s ｜ %s）" % [str(o.get("name", "无名机缘")), str(o.get("region_name", "")), {"secret_realm":"秘境","opportunity":"机缘","treasure":"宝藏","ruins":"遗迹"}.get(o.get("kind",""),"奇遇"), _confidence_label(str(o.get("confidence", "suspected")))])
 	_content.add_child(_make_card([_make_label("【特殊机缘线索】\n" + ("\n".join(opp_lines) if not opp_lines.is_empty() else "暂无线索"), 13, Color(0.86, 0.90, 0.78), true)], 8))
 	_content.add_child(_make_label("说明：所有深层情报均来自圣天眼对已发生/已存在事实的观测，不包含未来事件或隐藏目标。", 12, Color(0.68, 0.76, 0.84)))
 
@@ -1458,7 +1490,7 @@ func _build_world_pollution_content() -> void:
 			float(view.get("purification_progress", 0.0)) * 100.0, float(view.get("resistance_strength", 0.0)),
 		], 14, Color(0.90, 0.84, 0.90), true),
 		_make_label("危机状态：%s ｜ 世界结局：%s ｜ 宿主结局：%s" % [
-			str(view.get("crisis_state", "")) if str(view.get("crisis_state", "")) != "" else "无",
+			{"host_fallen":"宿主堕魔","sealed":"暂时封印","collapsed":"世界崩溃"}.get(view.get("crisis_state",""),"无"),
 			str(view.get("world_outcome_name", "尚未终局")), str(view.get("host_outcome_name", "尚未终局")),
 		], 13, Color(0.86, 0.82, 0.76), true),
 	], 10))
@@ -1472,7 +1504,7 @@ func _build_world_pollution_content() -> void:
 		src_lines.append("%s · %s ｜ 区域：%s ｜ 强度 %.1f ｜ %s ｜ 净化需求：%s" % [
 			str(s.get("name", s.get("source_id", ""))), "已封印" if bool(s.get("sealed", false)) else ("活跃" if bool(s.get("active", false)) else "已失效"),
 			str(s.get("region_name", s.get("region_id", ""))), float(s.get("strength", 0.0)),
-			_confidence_label(str(s.get("confidence", "confirmed"))), str(s.get("purification_requirements", {})),
+			_confidence_label(str(s.get("confidence", "confirmed"))), _purify_cost(s.get("purification_requirements",{})),
 		])
 	_content.add_child(_make_section("已发现污染源（%d）" % sources.size()))
 	_content.add_child(_make_card([_make_label("\n".join(src_lines) if not src_lines.is_empty() else "未发现污染源", 13, Color(0.88, 0.82, 0.92), true)], 8))
@@ -1488,7 +1520,7 @@ func _build_world_pollution_content() -> void:
 	for i in range(log.size() - 1, maxi(-1, log.size() - 9), -1):
 		if typeof(log[i]) == TYPE_DICTIONARY:
 			var e: Dictionary = log[i]
-			log_lines.append("第 %d 天：%+.2f（%s）%s" % [int(e.get("day", 0)), float(e.get("delta", 0.0)), str(e.get("reason", "")), " ｜ " + str(e.get("detail", "")) if str(e.get("detail", "")) != "" else ""])
+			log_lines.append("第 %d 天：%+.2f（%s）%s" % [int(e.get("day", 0)), float(e.get("delta", 0.0)), _cause(str(e.get("reason", ""))), " ｜ " + str(e.get("detail", "")) if str(e.get("detail", "")) != "" else ""])
 	_content.add_child(_make_section("污染变化记录"))
 	_content.add_child(_make_card([_make_label("\n".join(log_lines) if not log_lines.is_empty() else "暂无变化记录", 12, Color(0.80, 0.84, 0.88), true)], 8))
 
@@ -1515,7 +1547,7 @@ func _build_world_ending_content() -> void:
 		_content.add_child(_make_label("未获得圣天眼深层情报：不显示污染史、关键人物命运与势力变更等隐藏细节。", 12, Color(0.72, 0.80, 0.88)))
 		return
 	var st: Dictionary = CorruptionManager.ensure_state(world)
-	var host: CharacterInstance = world.get_host()
+	var host: CharacterInstance = world.focus_host()
 	var key_lines: Array[String] = []
 	if host != null:
 		key_lines.append("已投放宿主：%s ｜ %s ｜ 存活：%s ｜ 污染阶段：%s" % [
@@ -1532,7 +1564,7 @@ func _build_world_ending_content() -> void:
 	for fid in world.faction_states.keys():
 		var fs = world.faction_states[fid]
 		if typeof(fs) == TYPE_DICTIONARY:
-			faction_lines.append("%s ｜ 控制区域：%s ｜ 声望 %d" % [world.get_faction_name(str(fid)), str(fs.get("controlled_regions", [])), int(fs.get("reputation", 0))])
+			faction_lines.append("%s ｜ 控制区域：%s ｜ 声望 %d" % [world.get_faction_name(str(fid)), "、".join(fs.get("controlled_regions", []).map(func(r):return world.get_region_name(str(r)))) if not fs.get("controlled_regions",[]).is_empty() else "暂无", int(fs.get("reputation", 0))])
 	var coop: Dictionary = world.competition_state.get("cooperations", {}) if typeof(world.competition_state.get("cooperations", {})) == TYPE_DICTIONARY else {}
 	if not coop.is_empty():
 		faction_lines.append("竞争宿主合作关系：%d 组" % coop.size())
@@ -1545,21 +1577,21 @@ func _build_world_ending_content() -> void:
 		if typeof(e) == TYPE_DICTIONARY:
 			var etype: String = str(e.get("type", ""))
 			var ename: String = CorruptionManager.world_ending_name(str(e.get("ending", ""))) if etype == "world" else CorruptionManager.host_ending_name(str(e.get("ending", "")))
-			ending_lines.append("第 %d 天 · %s结局：%s%s" % [int(e.get("day", 0)), "世界" if etype == "world" else "宿主", ename, " ｜ " + str(e.get("reason", "")) if str(e.get("reason", "")) != "" else ""])
+			ending_lines.append("第 %d 天 · %s结局：%s%s" % [int(e.get("day", 0)), "世界" if etype == "world" else "宿主", ename, " ｜ " + _cause(str(e.get("reason", ""))) if _cause(str(e.get("reason", ""))) != "" else ""])
 	for i in range(logs.size() - 1, maxi(-1, logs.size() - 11), -1):
 		if typeof(logs[i]) == TYPE_DICTIONARY:
 			var lg: Dictionary = logs[i]
-			ending_lines.append("第 %d 天 · 污染 %+.2f（%s）" % [int(lg.get("day", 0)), float(lg.get("delta", 0.0)), str(lg.get("reason", ""))])
+			ending_lines.append("第 %d 天 · 污染 %+.2f（%s）" % [int(lg.get("day", 0)), float(lg.get("delta", 0.0)), _cause(str(lg.get("reason", "")))])
 	_content.add_child(_make_section("终局与污染历史"))
 	_content.add_child(_make_card([_make_label("\n".join(ending_lines) if not ending_lines.is_empty() else "暂无终局与污染记录", 12, Color(0.82, 0.84, 0.88), true)], 8))
 	var pq: Dictionary = st.get("purification_quest", {}) if typeof(st.get("purification_quest", {})) == TYPE_DICTIONARY else {}
 	var reward_lines: Array[String] = []
 	reward_lines.append("世界累计信仰贡献：%d ｜ 信仰倍率：×%.2f" % [world.faith_contribution, world.get_faith_multiplier()])
 	if not pq.is_empty():
-		reward_lines.append("净化任务：%s ｜ 状态：%s ｜ 奖励：%s" % [str(pq.get("title", "")), str(pq.get("state", "")), str(pq.get("rewards", {}))])
+		reward_lines.append("净化任务：%s ｜ 状态：%s ｜ 奖励：%s" % [str(pq.get("title", "")), {"active":"进行中","completed":"已完成","failed":"失败","rewarded":"已领奖"}.get(pq.get("state",""),"待领取"),"信仰 +%d" % int(pq.get("rewards",{}).get("faith",0))])
 	var arch: Dictionary = st.get("archive_snapshot", {}) if typeof(st.get("archive_snapshot", {})) == TYPE_DICTIONARY else {}
 	if not arch.is_empty():
-		reward_lines.append("最终归档：第 %d 天归档 ｜ 已释放投射门名额 ｜ 救援扩展接口：%s" % [int(arch.get("day", 0)), "保留" if bool((st.get("rescue_interface", {}) as Dictionary).get("available", false)) else "未开启"])
+		reward_lines.append("最终归档：第 %d 天归档 ｜ 已释放投射门名额 ｜ 救援：%s" % [int(arch.get("day", 0)), "保留" if bool((st.get("rescue_interface", {}) as Dictionary).get("available", false)) else "未开启"])
 	_content.add_child(_make_section("最终奖励与归档"))
 	_content.add_child(_make_card([_make_label("\n".join(reward_lines), 13, Color(0.86, 0.88, 0.80), true)], 8))
 
@@ -1613,27 +1645,26 @@ func _asc_status_text(asc: AscendedCharacter) -> String:
 	var inj: String = "健康"
 	if asc.injury_state == "injured":
 		var remain: int = maxi(0, asc.injury_until_tick - ascension_manager.get_main_tick())
-		inj = "受伤（还需 %d tick 恢复，战斗属性 ×%.1f）" % [remain, asc.get_injury_penalty()]
+		inj = "受伤（还需 %d 时辰 恢复，战斗属性 ×%.1f）" % [remain, asc.get_injury_penalty()]
 	elif asc.injury_state == "recovering":
 		var remain2: int = maxi(0, asc.injury_until_tick - ascension_manager.get_main_tick())
-		inj = "恢复中（还需 %d tick，战斗属性 ×%.2f）" % [remain2, asc.get_injury_penalty()]
-	return "状态：%s ｜ 部署：%s ｜ 编队：%s" % [inj, asc.deployment_state, slot_txt]
+		inj = "恢复中（还需 %d 时辰，战斗属性 ×%.2f）" % [remain2, asc.get_injury_penalty()]
+	return "状态：%s ｜ 部署：%s ｜ 编队：%s" % [inj, {"idle":"待命","injured":"休养","deployed":"出战","defending":"守卫"}.get(asc.deployment_state,"待命"), slot_txt]
 
 func _state_label_cn(state: String) -> String:
 	return {
 		"not_eligible": "未满足条件", "eligible": "可邀请", "invited": "已邀请",
 		"accepted": "已接受邀请", "deferred": "暂缓", "declined": "婉拒",
 		"ascending": "接引中", "ascended": "已飞升",
-	}.get(state, state)
+	}.get(state, "待定")
 
 func _build_ascension_platform_content() -> void:
 	ascension_manager.refresh_eligible_hosts()
-	var capacity: int = ascension_manager.get_ascended_capacity()
 	var ascended_list: Array = ascension_manager.get_all_ascended()
-	var lv: int = ascension_manager.get_platform_level()
+	var platform_built: bool = ascension_manager.get_platform_level() > 0
 	_content.add_child(_make_card([
-		_make_label("飞升台 Lv.%d ｜ 飞升者 %d/%d ｜ 飞升者有独立评级、来源世界、记忆、装备与编队，不重新生成人物。" % [lv, ascended_list.size(), capacity], 14, Color(0.96, 0.86, 0.58), true),
-		_make_label("尚未建造飞升台：请先在主神殿 Lv.2 后建造飞升台。" if lv <= 0 else "邀请发出后宿主会自主决定（接受 / 暂缓 / 婉拒）；尊重宿主留在原世界的选择同样被记录。", 12, Color(0.78, 0.82, 0.88), true),
+		_make_label("飞升台 · 飞升者档案库 ｜ 已归档 %d 位 ｜ 不限飞升名额" % ascended_list.size(), 14, Color(0.96, 0.86, 0.58), true),
+		_make_label("尚未建造飞升台：请先在主神殿 Lv.2 后建造飞升台。" if not platform_built else "飞升台保存评级、来源世界、记忆、关系、装备与人生纪事，不限制飞升名额；邀请发出后宿主会自主决定（接受 / 暂缓 / 婉拒），尊重其留在原世界的选择同样会被记录。", 12, Color(0.78, 0.82, 0.88), true),
 	], 10))
 	# 可接引宿主
 	_content.add_child(_make_section("可接引宿主（实时资格评估）"))
@@ -1670,14 +1701,14 @@ func _build_ascension_platform_content() -> void:
 		var rec_state: Dictionary = ascension_manager.get_candidate_record(wid, cid)
 		if not rec_state.is_empty() and rec_state.has("decision_mechanics"):
 			var mech: Dictionary = rec_state["decision_mechanics"]
-			lines.append("上次邀请：邀请次数 %d ｜ 接受概率 %.2f（roll %.2f）｜ 真正决定：%s" % [int(rec_state.get("invite_count", 0)), float(mech.get("accept_chance", 0.0)), float(mech.get("roll", 0.0)), _state_label_cn(str(rec_state.get("state", "")))])
+			lines.append("累计邀请 %d 次 ｜ 上次答复：%s" % [int(rec_state.get("invite_count", 0)), _state_label_cn(str(rec_state.get("state", "")))])
 			lines.append("依据：信任 %.2f ｜ 感激 %.2f ｜ 疑虑 %.2f ｜ 抱负 %.2f ｜ 牵挂 %.2f ｜ 帮助 %d 次 ｜ 高风险 %d 次" % [float(mech.get("trust", 0.0)), float(mech.get("gratitude", 0.0)), float(mech.get("suspicion", 0.0)), float(mech.get("ambition", 0.0)), float(mech.get("attachment", 0.0)), int(mech.get("help_count", 0)), int(mech.get("high_risk_count", 0))])
 			var mreasons: Array = mech.get("reasons", []) if typeof(mech.get("reasons", [])) == TYPE_ARRAY else []
 			if not mreasons.is_empty():
 				lines.append("宿主考量：" + "、".join(mreasons))
 			var cooldown: int = int(rec_state.get("cooldown_until_tick", 0)) - ascension_manager.get_main_tick()
 			if cooldown > 0:
-				lines.append("邀请冷却：剩余 %d 个主神 tick" % cooldown)
+				lines.append("邀请冷却：剩余 %d 个时辰" % cooldown)
 			if bool(rec_state.get("respected", false)):
 				lines.append("主神已尊重宿主留在原世界的选择（历史已记录）。")
 		var row_children: Array = []
@@ -1685,7 +1716,7 @@ func _build_ascension_platform_content() -> void:
 		row_children.append(_make_label("\n".join(lines), 12, Color(0.88, 0.90, 0.86), true))
 		var btn_row := HBoxContainer.new()
 		btn_row.add_theme_constant_override("separation", 6)
-		var can_act: bool = lv > 0
+		var can_act: bool = platform_built
 		if bool(eval.get("eligible", false)) and state != "ascended":
 			if state == "accepted":
 				var ok_btn := _make_button("举行飞升接引", _on_asc_confirm.bind(wid, cid), 132, 30)
@@ -1723,7 +1754,7 @@ func _build_ascension_platform_content() -> void:
 		var inv_lines: Array[String] = []
 		for i in range(invs.size() - 1, maxi(-1, invs.size() - 11), -1):
 			var iv: Dictionary = invs[i]
-			inv_lines.append("主神 tick %d · %s（%s）→ %s ｜ 评级 %s" % [int(iv.get("tick", 0)), str(iv.get("character_name", "")), str(iv.get("world_id", "")), _state_label_cn(str(iv.get("decision", ""))), str(iv.get("rank", ""))])
+			inv_lines.append("时辰 %d · %s（%s）→ %s ｜ 评级 %s" % [int(iv.get("tick", 0)), str(iv.get("character_name", "")), _world_display_name(str(iv.get("world_id", ""))), _state_label_cn(str(iv.get("decision", ""))), str(iv.get("rank", ""))])
 		_content.add_child(_make_card([_make_label("\n".join(inv_lines), 12, Color(0.84, 0.88, 0.92), true)], 8))
 
 func _make_rank_badge_from_rank(rank: String) -> PanelContainer:
@@ -1836,7 +1867,7 @@ func _build_ascended_list_content() -> void:
 		name_row.add_child(_make_label("%s ｜ %s" % [asc.name, asc.ascension_title], 15, Color(0.96, 0.88, 0.62), false))
 		name_row.add_child(_make_rank_badge(asc))
 		info.add_child(name_row)
-		info.add_child(_make_label("来自 %s（原 %s · %s）｜ 战斗流派：%s ｜ 当前定位：%s" % [asc.origin_world_name, asc.original_realm_name, asc.ascended_id, asc.combat_school, asc.current_role], 12, Color(0.86, 0.90, 0.92), true))
+		info.add_child(_make_label("来自 %s（原 %s）｜ 战斗流派：%s ｜ 当前定位：%s" % [asc.origin_world_name, asc.original_realm_name, _school_display_name(asc.combat_school), asc.current_role], 12, Color(0.86, 0.90, 0.92), true))
 		info.add_child(_make_label(_asc_status_text(asc), 12, Color(0.76, 0.84, 0.92), true))
 		var brow := HBoxContainer.new()
 		brow.add_theme_constant_override("separation", 6)
@@ -1879,8 +1910,8 @@ func _build_ascended_profile_content() -> void:
 	nrow.add_child(_make_label("%s" % asc.name, 20, Color(0.98, 0.88, 0.56), false))
 	nrow.add_child(_make_rank_badge(asc))
 	hinfo.add_child(nrow)
-	hinfo.add_child(_make_label("来自 %s（%d 星）｜ 原世界人物 %s ｜ 原 %s ｜ 原系统 %s（%s）" % [asc.origin_world_name, asc.origin_world_stars, asc.origin_character_id, asc.original_realm_name, asc.original_system_id, asc.system_type_id], 12, Color(0.82, 0.87, 0.94), true))
-	hinfo.add_child(_make_label("飞升主神 tick %d ｜ 世界日 %d ｜ 当前定位：%s ｜ 对主神态度：%s（%d）" % [asc.ascension_tick, asc.ascension_world_day, asc.current_role, asc.attitude_label, asc.attitude], 12, Color(0.86, 0.88, 0.84), true))
+	hinfo.add_child(_make_label("来自 %s（%d 星）｜ 原 %s ｜ 原系统 %s（%s）" % [asc.origin_world_name, asc.origin_world_stars, asc.original_realm_name, _system_display_name(asc.system_type_id), _original_system_label(asc)], 12, Color(0.82, 0.87, 0.94), true))
+	hinfo.add_child(_make_label("飞升时辰 %d ｜ 世界日 %d ｜ 当前定位：%s ｜ 对主神态度：%s（%d）" % [asc.ascension_tick, asc.ascension_world_day, asc.current_role, asc.attitude_label, asc.attitude], 12, Color(0.86, 0.88, 0.84), true))
 	hinfo.add_child(_make_label(_asc_status_text(asc), 12, Color(0.78, 0.86, 0.94), true))
 	if asc.attitude_label == "敬仰" or asc.attitude_label == "信任":
 		hinfo.add_child(_make_label("飞升前评价：%s" % asc.parting_words, 12, Color(0.92, 0.84, 0.68), true))
@@ -1891,12 +1922,12 @@ func _build_ascended_profile_content() -> void:
 	_content.add_child(_make_section("战斗属性与继承"))
 	var attr_lines: Array[String] = []
 	attr_lines.append("评级系数 ×%.2f（标准化境界 %d）｜ 生命 %d ｜ 法力 %d ｜ 攻击 %.1f ｜ 防御 %.1f ｜ 速度 %.1f" % [asc.rank_coefficient, asc.normalized_realm, int(st.get("max_hp", 0)), int(st.get("max_mp", 0)), float(st.get("attack", 0.0)), float(st.get("defense", 0.0)), float(st.get("move_speed", 0.0))])
-	attr_lines.append("原世界境界：%s（%d）｜ 流派：%s ｜ 技能：%s" % [asc.original_realm_name, asc.original_realm, asc.combat_school, "、".join(asc.combat_skills)])
+	attr_lines.append("原世界境界：%s ｜ 流派：%s ｜ 技能：%s" % [asc.original_realm_name, _school_display_name(asc.combat_school), "、".join(_skill_name_list(asc.combat_skills))])
 	if asc.inherited_affixes.is_empty():
 		attr_lines.append("继承系统词条：无")
 	else:
-		attr_lines.append("继承系统词条：%s" % "、".join(asc.inherited_affixes))
-	attr_lines.append("护命继承：剩余 %d 次（耗尽的护命次数不会因飞升刷新）%s" % [asc.life_guard_charges, " ｜ 护命配置：" + str(asc.life_guard_config.get("effect", asc.life_guard_config)) if not asc.life_guard_config.is_empty() else ""])
+		attr_lines.append("继承系统词条：%s" % "、".join(_affix_name_list(asc.inherited_affixes)))
+	attr_lines.append("护命继承：剩余 %d 次（耗尽的护命次数不会因飞升刷新）%s" % [asc.life_guard_charges, (" ｜ 护命配置：" + _life_guard_text(asc.life_guard_config)) if not asc.life_guard_config.is_empty() else ""])
 	_content.add_child(_make_card([_make_label("\n".join(attr_lines), 12, Color(0.86, 0.90, 0.92), true)], 8))
 	# 装备
 	_content.add_child(_make_section("已装备超品道具"))
@@ -1908,7 +1939,7 @@ func _build_ascended_profile_content() -> void:
 			var eq: Dictionary = raw_i
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
-			var lab := _make_label("%s ｜ %s ｜ 来源：%s" % [str(eq.get("name", "")), str(eq.get("item_type", "")), str(eq.get("acquisition_source", ""))], 13, Color(0.94, 0.88, 0.70), true)
+			var lab := _make_label("%s ｜ %s ｜ 来源：%s" % [str(eq.get("name", "")), _item_type_label(str(eq.get("item_type", ""))), _acquisition_source_label(str(eq.get("acquisition_source", "")))], 13, Color(0.94, 0.88, 0.70), true)
 			lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(lab)
 			row.add_child(_make_button("卸下", _on_unequip_item.bind(str(eq.get("instance_id", ""))), 76, 28))
@@ -1920,13 +1951,13 @@ func _build_ascended_profile_content() -> void:
 	mem_lines.append("普通记忆 %d 条 ｜ 重要记忆 %d 条 ｜ 原世界关系 %d 条 ｜ 人生目标 %d 条 ｜ 完整记忆与经历已随飞升保留。" % [asc.memories.size(), asc.important_memories.size(), asc.relationship_snapshot.size(), asc.personal_goals.size()])
 	for i in range(asc.important_memories.size() - 1, maxi(-1, asc.important_memories.size() - 6), -1):
 		var m = asc.important_memories[i]
-		var mt: String = str(m.get("text", m.get("summary", m.get("content", str(m))))) if typeof(m) == TYPE_DICTIONARY else str(m)
+		var mt: String = str(m.get("text", m.get("summary", m.get("content", "")))) if typeof(m) == TYPE_DICTIONARY else str(m)
 		if mt.strip_edges() != "":
 			mem_lines.append("· 重要记忆：" + mt)
 	var rel_names: Array[String] = []
 	for rid in asc.relationship_snapshot:
 		var orig_w: WorldInstance = world_manager.get_world(asc.origin_world_id)
-		var other_name: String = str(rid)
+		var other_name: String = "故人"
 		if orig_w != null and orig_w.get_character(str(rid)) != null:
 			other_name = orig_w.get_character(str(rid)).name
 		rel_names.append("%s(%+d)" % [other_name, int(asc.relationship_snapshot[rid])])
@@ -1935,7 +1966,7 @@ func _build_ascended_profile_content() -> void:
 	var goal_names: Array[String] = []
 	for g in asc.personal_goals:
 		if typeof(g) == TYPE_DICTIONARY:
-			goal_names.append(str(g.get("name", g.get("type", ""))))
+			goal_names.append(str(g.get("name", g.get("text", "旧愿"))))
 		else:
 			goal_names.append(str(g))
 	if not goal_names.is_empty():
@@ -1944,11 +1975,11 @@ func _build_ascended_profile_content() -> void:
 	# 污染历史
 	_content.add_child(_make_section("污染与净化历史"))
 	var corr_lines: Array[String] = []
-	corr_lines.append("原污染值 %.1f ｜ 污染阶段 %d ｜ 净化状态：%s ｜ 曾被净化：%s" % [asc.corruption_value, asc.corruption_stage if asc.get("corruption_stage") != null else 0, asc.purification_state, "是" if asc.was_purified else "否"])
+	corr_lines.append("原污染值 %.1f ｜ 污染阶段 %s ｜ 净化状态：%s ｜ 曾被净化：%s" % [asc.corruption_value, CharacterCorruption.stage_name(CharacterCorruption.stage_for_value(asc.corruption_value)), {"none":"未净化","resisting":"抵抗中","purified":"已净化","sealed":"已封印","fallen":"已堕魔"}.get(asc.purification_state,"未知"), "是" if asc.was_purified else "否"])
 	corr_lines.append("污染历史记录：%d 条" % asc.corruption_history.size())
 	for ch in asc.corruption_history:
 		if typeof(ch) == TYPE_DICTIONARY:
-			corr_lines.append("· 第 %d 天 · %s %s" % [int(ch.get("day", 0)), str(ch.get("type", ch.get("event", ""))), str(ch.get("text", ch.get("reason", "")))])
+			corr_lines.append("· 第 %d 天 · %s %s" % [int(ch.get("day", 0)), "净化" if float(ch.get("delta",0)) < 0 else "侵蚀", str(ch.get("text",""))])
 	_content.add_child(_make_card([_make_label("\n".join(corr_lines), 12, Color(0.86, 0.82, 0.92), true)], 8))
 	# 操作
 	var actions := HBoxContainer.new()
@@ -1977,20 +2008,30 @@ func _build_celestial_treasury_content() -> void:
 			var inst: Dictionary = raw
 			var iid: String = str(inst.get("instance_id", ""))
 			var loc: String = str(inst.get("location", "treasury"))
-			var loc_txt: String = {"treasury": "神庭宝库", "equipped": "已装备（%s）" % str(inst.get("equipped_by", "")), "barrier": "已嵌入神域结界", "carried": "携带中"}.get(loc, loc)
+			var loc_txt: String = {"treasury": "神庭宝库", "equipped": "已装备", "barrier": "已嵌入神域结界", "carried": "携带中"}.get(loc, "暂存")
+			if loc == "equipped":
+				var eq_owner: AscendedCharacter = ascension_manager.get_ascended(str(inst.get("equipped_by", "")))
+				if eq_owner != null:
+					loc_txt = "已装备（%s）" % eq_owner.name
 			var def: Dictionary = EquipmentManager.get_definition(str(inst.get("definition_id", "")))
 			var lines: Array[String] = []
-			lines.append("%s ｜ %s ｜ 状态：%s" % [str(inst.get("name", "")), str(inst.get("item_type", "")), loc_txt])
+			lines.append("%s ｜ %s ｜ 状态：%s" % [str(inst.get("name", "")), _item_type_label(str(inst.get("item_type", ""))), loc_txt])
 			lines.append(str(def.get("description", "")))
-			lines.append("来源：%s ｜ 原世界：%s ｜ 原人物：%s ｜ 获取 tick：%d ｜ 事件键：%s" % [str(inst.get("acquisition_source", "")), str(inst.get("origin_world_id", "—")) if str(inst.get("origin_world_id", "")) != "" else "—", str(inst.get("origin_character_id", "—")) if str(inst.get("origin_character_id", "")) != "" else "—", int(inst.get("acquired_tick", 0)), str(inst.get("acquisition_event_id", ""))])
+			var origin_world: String = _world_display_name(str(inst.get("origin_world_id", "")))
+			var origin_char: String = _character_display_name(str(inst.get("origin_world_id", "")), str(inst.get("origin_character_id", "")))
+			lines.append("来源：%s ｜ 原世界：%s ｜ 原人物：%s ｜ 获得于第 %d 时辰" % [_acquisition_source_label(str(inst.get("acquisition_source", ""))), origin_world, origin_char, int(inst.get("acquired_tick", 0))])
 			var hist: Array = inst.get("history", [])
 			if not hist.is_empty():
 				var hist_parts: Array[String] = []
 				for h in hist:
 					if typeof(h) == TYPE_DICTIONARY:
-						hist_parts.append(str(h.get("action", "")) + (("→" + str(h.get("owner_id", ""))) if str(h.get("owner_id", "")) != "" else ""))
+						var h_actor: String = str(h.get("owner_id", ""))
+						if h_actor != "":
+							var h_asc: AscendedCharacter = ascension_manager.get_ascended(h_actor)
+							h_actor = h_asc.name if h_asc != null else "神庭"
+						hist_parts.append(_history_action_label(str(h.get("action", ""))) + (("→" + h_actor) if str(h.get("owner_id", "")) != "" else ""))
 				lines.append("流转记录：" + " / ".join(hist_parts))
-			lines.append("效果：被动 %s ｜ 触发 %s" % [str(inst.get("passive_effects", {})), _summarize_triggers(inst.get("active_triggers", []))])
+			lines.append("效果：被动 %s ｜ 触发 %s" % [_passive_effect_text(inst.get("passive_effects", {})), _summarize_triggers(inst.get("active_triggers", []))])
 			var card_rows: Array = [_make_label("\n".join(lines), 12, Color(0.88, 0.90, 0.86), true)]
 			var btns := HBoxContainer.new()
 			btns.add_theme_constant_override("separation", 6)
@@ -2031,7 +2072,7 @@ func _summarize_triggers(triggers) -> String:
 	var parts: Array[String] = []
 	for t in triggers:
 		if typeof(t) == TYPE_DICTIONARY:
-			parts.append("%s（%s）" % [str(t.get("name", t.get("type", ""))), str(t.get("trigger", ""))])
+			parts.append("%s（%s）" % [str(t.get("name","法器效果")), {"battle_start":"开战","interval":"定时","on_poison_hit":"施毒命中","lethal":"受到致命伤","barrier_passive":"结界常驻"}.get(t.get("trigger",""),"被动")])
 	return "、".join(parts)
 
 func _on_equip_item(instance_id: String, owner_id: String) -> void:
@@ -2131,7 +2172,7 @@ func _build_training_arena_content() -> void:
 			ilines.append("%s：%s（攻击/防御/生命按惩罚系数折算，随时间恢复；战斗中不会永久死亡）" % [a.name, _asc_status_text(a)])
 		_content.add_child(_make_card([_make_label("负伤飞升者\n" + "\n".join(ilines), 12, Color(0.96, 0.72, 0.62), true)], 8))
 	# 模拟战
-	_content.add_child(_make_section("只读模拟战（演武场）"))
+	_content.add_child(_make_section("演武场切磋"))
 	var info_row := HBoxContainer.new()
 	info_row.add_theme_constant_override("separation", 8)
 	info_row.add_child(_make_button("开始模拟战", _on_arena_simulate, 130, 32))
@@ -2139,18 +2180,20 @@ func _build_training_arena_content() -> void:
 	info_row.add_child(_make_button("查看飞升者名录", open_ascended_list, 140, 32))
 	info_row.add_child(_make_button("返回飞升台", open_ascension_platform, 120, 32))
 	_content.add_child(info_row)
-	_content.add_child(_make_label("模拟战只读：使用当前编队与真实属性生成战斗快照与战报；不消耗生命、护具、护命次数或道具。", 12, Color(0.76, 0.82, 0.88), true))
+	_content.add_child(_make_label("使用当前编队切磋，不消耗生命、护具、护命次数或道具。", 12, Color(0.76, 0.82, 0.88), true))
 	var reports: Array = ascension_manager.get_arena_reports()
 	if not reports.is_empty():
 		var rep: Dictionary = reports[reports.size() - 1]
 		var fr: Dictionary = rep.get("result", {}) if typeof(rep.get("result", {})) == TYPE_DICTIONARY else {}
 		var rlines: Array[String] = []
-		rlines.append("最近模拟战：%s ｜ 结果：%s ｜ 用时 %.2fs ｜ 步数 %d" % [str(rep.get("battle_id", "")), str(fr.get("outcome", "")), float(fr.get("duration", 0.0)), int(fr.get("steps", 0))])
+		var fighter_names := {}
+		for fighter in rep.get("record",{}).get("combatants",[]):
+			fighter_names[fighter.character_id] = fighter.name
+		rlines.append("最近模拟战：%s ｜ 用时 %.2f 秒" % ["我方获胜" if int(fr.get("winner_team_id",-1)) == 0 else ("对方获胜" if int(fr.get("winner_team_id",-1)) == 1 else "平局"), float(fr.get("duration", 0.0))])
 		var fh: Dictionary = fr.get("final_hp", {}) if typeof(fr.get("final_hp", {})) == TYPE_DICTIONARY else {}
 		for cid in fh:
 			var one: Dictionary = fh[cid]
-			rlines.append("· %s：%d/%d（%s）" % [str(cid), int(one.get("hp", 0)), int(one.get("max_hp", 1)), "存活" if bool(one.get("alive", true)) else ("撤离" if bool(one.get("escaped", false)) else "倒下")])
-		rlines.append("只读校验：记录标记 read_only=%s" % str(rep.get("read_only", false)))
+			rlines.append("· %s：%d/%d（%s）" % [fighter_names.get(cid,"参战者"), int(one.get("hp", 0)), int(one.get("max_hp", 1)), "存活" if bool(one.get("alive", true)) else ("撤离" if bool(one.get("escaped", false)) else "倒下")])
 		_content.add_child(_make_card([_make_label("\n".join(rlines), 12, Color(0.86, 0.90, 0.86), true)], 8))
 
 func _on_preset_selected(preset: String) -> void:
@@ -2171,8 +2214,10 @@ func _on_slot_selected(index: int, slot_id: String, opt: OptionButton) -> void:
 func _on_arena_simulate() -> void:
 	var res: Dictionary = ascension_manager.simulate_arena_battle()
 	if bool(res.get("ok", false)):
-		var fr: Dictionary = res.get("report", {}).get("result", {})
-		_set_status("模拟战完成：%s（只读，不产生真实消耗）。" % str(fr.get("outcome", "")))
+		var record: Dictionary = res.get("report",{}).get("record",{})
+		if not record.is_empty():
+			_get_battle_panel()._play_record(null, record)
+		_set_status("演武场切磋已记录。")
 	else:
 		_set_status("无法开始模拟战：%s" % str(res.get("reason", "")), true)
 	_refresh_content()
@@ -2181,7 +2226,7 @@ func _build_divine_barrier_content() -> void:
 	var bs: Dictionary = invasion_manager.get_barrier_state()
 	var head_lines: Array[String] = []
 	if not bool(bs.get("available", false)):
-		head_lines.append("尚未建造神域结界。请先建造主神殿并升级飞升台、演武场后建造神域结界。")
+		head_lines.append("尚未建造神域结界。请先建造主神殿、飞升台与演武场后建造神域结界。")
 	else:
 		head_lines.append("%s Lv.%d ｜ 耐久 %d/%d（%d 段 × %d）｜ 伤害减免 %.0f%% ｜ 魔气暴露倍率 ×%.2f" % [str(bs.get("name", "神域结界")), int(bs.get("level", 0)), int(bs.get("current_hp", 0)), int(bs.get("max_hp", 0)), int(bs.get("segments", 3)), int(bs.get("segment_hp", 0)), float(bs.get("damage_reduction", 0.0)) * 100.0, float(bs.get("corruption_exposure_multiplier", 1.0))])
 		var installed: Array = bs.get("installed", []) if typeof(bs.get("installed", [])) == TYPE_ARRAY else []
@@ -2190,8 +2235,6 @@ func _build_divine_barrier_content() -> void:
 			if typeof(it) == TYPE_DICTIONARY:
 				inst_names.append(str(it.get("name", "")))
 		head_lines.append("嵌槽 %d/%d ｜ 已嵌入：%s%s" % [installed.size(), int(bs.get("sockets", 2)), "、".join(inst_names) if not inst_names.is_empty() else "无", " ｜ 结界已损坏，重试防守前会修复" if bool(bs.get("broken", false)) else ""])
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 8)
 	var hcards: Array = [_make_label("\n".join(head_lines), 13, Color(0.86, 0.92, 0.96), true)]
 	var hbtns := HBoxContainer.new()
 	hbtns.add_theme_constant_override("separation", 6)
@@ -2208,9 +2251,9 @@ func _build_divine_barrier_content() -> void:
 		var c: Dictionary = raw
 		var cid: String = str(c.get("id", ""))
 		var state: String = str(c.get("state", "locked"))
-		var state_cn: String = {"locked": "未解锁", "warning": "预警", "preparation": "备战中", "in_progress": "防守进行中", "victory": "已胜利", "defeat": "防守失败", "recovery": "恢复状态"}.get(state, state)
+		var state_cn: String = {"locked": "未解锁", "warning": "预警", "preparation": "备战中", "in_progress": "防守进行中", "victory": "已胜利", "defeat": "防守失败", "recovery": "恢复状态"}.get(state, "待定")
 		var lines: Array[String] = []
-		lines.append("【%s】%s ｜ 状态：%s ｜ 尝试 %d ｜ 胜利 %d ｜ 失败 %d" % [str(c.get("name", cid)), cid, state_cn, int(c.get("attempts", 0)), int(c.get("victories", 0)), int(c.get("defeats", 0))])
+		lines.append("【%s】 ｜ 状态：%s ｜ 尝试 %d ｜ 胜利 %d ｜ 失败 %d" % [str(c.get("name", "入侵战役")), state_cn, int(c.get("attempts", 0)), int(c.get("victories", 0)), int(c.get("defeats", 0))])
 		lines.append(str(c.get("description", "")))
 		if state == "locked":
 			lines.append("解锁条件：%s" % _campaign_trigger_text(cid))
@@ -2224,10 +2267,10 @@ func _build_divine_barrier_content() -> void:
 			if not an.is_empty():
 				lines.append("战报：结界 %d/%d ｜ 已出波次 %d/%d ｜ 飞升者负伤（非死亡），已进入恢复。" % [int(an.get("barrier_hp", 0)), int(an.get("barrier_max_hp", 0)), int(an.get("waves_spawned", 0)), int(an.get("waves_total", 0))])
 		if state == "victory":
-			lines.append("首次通关奖励：信仰 +%d ｜ 首次通关主神 tick %d" % [int(c.get("reward_faith", 0)), int(c.get("first_clear_tick", -1))])
+			lines.append("首次通关奖励：信仰 +%d ｜ 首次通关时辰 %d" % [int(c.get("reward_faith", 0)), int(c.get("first_clear_tick", -1))])
 		var fallen: Dictionary = c.get("fallen_return", {}) if typeof(c.get("fallen_return", {})) == TYPE_DICTIONARY else {}
 		if not fallen.is_empty():
-			lines.append("特殊事件：%s 以【故人归来】姿态出现（原世界 %s / 人物 %s）。" % [str(fallen.get("name", "")), str(fallen.get("world_id", "")), str(fallen.get("character_id", ""))])
+			lines.append("特殊事件：%s 以【故人归来】姿态出现（原世界 %s / 人物 %s）。" % [str(fallen.get("name", "")), _world_display_name(str(fallen.get("world_id", ""))), _character_display_name(str(fallen.get("world_id", "")), str(fallen.get("character_id", "")))])
 			var st: Dictionary = fallen.get("story", {}) if typeof(fallen.get("story", {})) == TYPE_DICTIONARY else {}
 			if not st.is_empty():
 				var paras = st.get("paragraphs", [])
@@ -2241,7 +2284,7 @@ func _build_divine_barrier_content() -> void:
 			var ar_list: Array = res.get("ascended", []) if typeof(res.get("ascended", [])) == TYPE_ARRAY else []
 			for ar in ar_list:
 				if typeof(ar) == TYPE_DICTIONARY:
-					lines.append("  · %s：生命 %d/%d ｜ 伤情 %s%s" % [str(ar.get("name", "")), int(ar.get("hp", 0)), int(ar.get("max_hp", 0)), str(ar.get("injury_state", "healthy")), " ｜ 护命触发（剩 %d 次）" % int(ar.get("life_guard_charges_left", 0)) if bool(ar.get("life_guard_triggered", false)) else ""])
+					lines.append("  · %s：生命 %d/%d ｜ 伤情 %s%s" % [str(ar.get("name", "")), int(ar.get("hp", 0)), int(ar.get("max_hp", 0)), _injury_state_label(str(ar.get("injury_state", "healthy"))), " ｜ 护命触发（剩 %d 次）" % int(ar.get("life_guard_charges_left", 0)) if bool(ar.get("life_guard_triggered", false)) else ""])
 		var crow: Array = [_make_label("\n".join(lines), 12, Color(0.88, 0.90, 0.88), true)]
 		var btns := HBoxContainer.new()
 		btns.add_theme_constant_override("separation", 6)
@@ -2276,7 +2319,7 @@ func _build_divine_barrier_content() -> void:
 		var fl: Array[String] = []
 		for raw2 in frecs:
 			if typeof(raw2) == TYPE_DICTIONARY:
-				fl.append("%s ｜ 原世界 %s / 人物 %s ｜ 结果：%s ｜ 战斗 %s ｜ 主神 tick %d" % [str(raw2.get("name", "")), str(raw2.get("world_id", "")), str(raw2.get("character_id", "")), str(raw2.get("outcome", "")), str(raw2.get("battle_id", "")), int(raw2.get("tick", 0))])
+				fl.append("%s ｜ 原世界 %s / 人物 %s ｜ 结果：%s ｜ 时辰 %d" % [str(raw2.get("name", "")), _world_display_name(str(raw2.get("world_id", ""))), _character_display_name(str(raw2.get("world_id", "")), str(raw2.get("character_id", ""))), str(raw2.get("outcome", "")), int(raw2.get("tick", 0))])
 		_content.add_child(_make_card([_make_label("\n".join(fl), 12, Color(0.90, 0.84, 0.94), true)], 8))
 
 func _campaign_trigger_text(cid: String) -> String:
@@ -2289,10 +2332,12 @@ func _campaign_trigger_text(cid: String) -> String:
 			var req: String = str(trig.get("mainline_required", ""))
 			var extra: String = ""
 			if req != "":
-				extra += " 并完成主线「%s」" % req
+				extra += " 并完成主线「%s」" % _mainline_step_label(req)
 			if int(trig.get("min_discovered_worlds", 0)) > 0:
 				extra += " 且发现至少 %d 个世界" % int(trig.get("min_discovered_worlds", 0))
-			return "击退「%s」%s" % [str(trig.get("campaign", "")), extra]
+			var prev_cid: String = str(trig.get("campaign", ""))
+			var prev_cfg: Dictionary = invasion_manager.get_config_campaign(prev_cid)
+			return "击退「%s」%s" % [str(prev_cfg.get("name", prev_cid)), extra]
 	return "满足对应主线与世界探索条件"
 
 func _on_repair_barrier() -> void:
@@ -2313,7 +2358,7 @@ func _on_campaign_ack(cid: String) -> void:
 func _on_campaign_start(cid: String) -> void:
 	var res: Dictionary = invasion_manager.start_defense(cid)
 	if bool(res.get("ok", false)):
-		_set_status("神域防守开始：%s（%s）。玩家只能观看，不能操控战斗。" % [cid, str(res.get("battle_id", ""))])
+		_set_status("神域防守开始。")
 		if DisplayServer.get_name() != "headless":
 			var bp = _get_battle_panel()
 			if bp != null and bp.has_method("open_invasion_battle"):
@@ -2325,7 +2370,7 @@ func _on_campaign_start(cid: String) -> void:
 func _on_campaign_retry(cid: String) -> void:
 	var res: Dictionary = invasion_manager.repair_and_retry(cid)
 	if bool(res.get("ok", false)):
-		_set_status("结界已修复，重新挑战：%s（%s）。" % [cid, str(res.get("battle_id", ""))])
+		_set_status("结界已修复，重新挑战。")
 		if DisplayServer.get_name() != "headless":
 			var bp = _get_battle_panel()
 			if bp != null and bp.has_method("open_invasion_battle"):
@@ -2347,7 +2392,11 @@ func _build_ascension_story_content() -> void:
 	var stories: Array = ascension_manager.get_story_log(_story_filter_ascended_id)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 8)
-	top.add_child(_make_label("当前筛选：%s ｜ 共 %d 条记录" % [_story_filter_ascended_id if _story_filter_ascended_id != "" else "全部飞升纪事", stories.size()], 12, Color(0.82, 0.86, 0.92), false))
+	var filter_text: String = "全部飞升纪事"
+	if _story_filter_ascended_id != "":
+		var filt_asc: AscendedCharacter = ascension_manager.get_ascended(_story_filter_ascended_id)
+		filter_text = filt_asc.name if filt_asc != null else "指定飞升者"
+	top.add_child(_make_label("当前筛选：%s ｜ 共 %d 条记录" % [filter_text, stories.size()], 12, Color(0.82, 0.86, 0.92), false))
 	top.add_child(_make_button("查看全部", _on_open_story_filter.bind(""), 100, 28))
 	top.add_child(_make_button("返回飞升台", open_ascension_platform, 110, 28))
 	_content.add_child(top)
@@ -2359,10 +2408,17 @@ func _build_ascension_story_content() -> void:
 			continue
 		var st: Dictionary = stories[i]
 		var meta: Dictionary = st.get("meta", {}) if typeof(st.get("meta", {})) == TYPE_DICTIONARY else {}
-		var header := HBoxContainer.new()
-		header.add_theme_constant_override("separation", 8)
-		header.add_child(_make_label("【%s】%s" % [str(st.get("stage", "")), str(st.get("title", ""))], 15, Color(0.96, 0.84, 0.56), true))
-		header.add_child(_make_label("主神 tick %d ｜ 世界 %s ｜ 人物 %s" % [int(st.get("main_tick", 0)), str(meta.get("world_id", "—")), str(meta.get("character_id", meta.get("ascended_id", "—")))], 11, Color(0.72, 0.78, 0.86), false))
+		var header := VBoxContainer.new()
+		header.add_theme_constant_override("separation", 2)
+		header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var title_lbl := _make_label("【%s】%s" % [_story_stage_label(str(st.get("stage", ""))), str(st.get("title", ""))], 15, Color(0.96, 0.84, 0.56), true)
+		title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title_lbl.custom_minimum_size = Vector2(420, 0)
+		header.add_child(title_lbl)
+		var meta_lbl := _make_label("时辰 %d ｜ 世界 %s ｜ 人物 %s" % [int(st.get("main_tick", 0)), str(meta.get("world_name", "")) if str(meta.get("world_name", "")) != "" else _world_display_name(str(meta.get("world_id", ""))), _character_display_name(str(meta.get("world_id", "")), str(meta.get("character_id", meta.get("ascended_id", ""))))], 11, Color(0.72, 0.78, 0.86), true)
+		meta_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		meta_lbl.custom_minimum_size = Vector2(420, 0)
+		header.add_child(meta_lbl)
 		var paras = st.get("paragraphs", [])
 		var body: String = ""
 		if typeof(paras) == TYPE_ARRAY:
@@ -2376,6 +2432,152 @@ func _build_ascension_story_content() -> void:
 			children.append(_make_label("可选行动：" + "、".join(choices), 12, Color(0.80, 0.84, 0.92), true))
 		if meta.has("mechanics") and typeof(meta.get("mechanics")) == TYPE_DICTIONARY:
 			var mech: Dictionary = meta["mechanics"]
-			children.append(_make_label("判定依据（真实数据）：信任 %.2f ｜ 感激 %.2f ｜ 疑虑 %.2f ｜ 抱负 %.2f ｜ 牵挂 %.2f ｜ 帮助 %d ｜ 高风险 %d ｜ 接受概率 %.2f ｜ 结果 %s" % [float(mech.get("trust", 0.0)), float(mech.get("gratitude", 0.0)), float(mech.get("suspicion", 0.0)), float(mech.get("ambition", 0.0)), float(mech.get("attachment", 0.0)), int(mech.get("help_count", 0)), int(mech.get("high_risk_count", 0)), float(mech.get("accept_chance", 0.0)), _state_label_cn(str(mech.get("decision", "")))], 11, Color(0.74, 0.80, 0.88), true))
+			children.append(_make_label("宿主的考量：信任 %.2f ｜ 感激 %.2f ｜ 疑虑 %.2f ｜ 抱负 %.2f ｜ 牵挂 %.2f ｜ 帮助 %d ｜ 高风险 %d ｜ 接受概率 %.2f ｜ 结果 %s" % [float(mech.get("trust", 0.0)), float(mech.get("gratitude", 0.0)), float(mech.get("suspicion", 0.0)), float(mech.get("ambition", 0.0)), float(mech.get("attachment", 0.0)), int(mech.get("help_count", 0)), int(mech.get("high_risk_count", 0)), float(mech.get("accept_chance", 0.0)), _state_label_cn(str(mech.get("decision", "")))], 11, Color(0.74, 0.80, 0.88), true))
 		_content.add_child(_make_card(children, 9))
 
+
+# ---------------------------------------------------------------------------
+# 显示名 / 中文文案辅助（避免把内部 ID、英文枚举、JSON 直接显示给玩家）
+# ---------------------------------------------------------------------------
+
+func _school_display_name(school_id: String) -> String:
+	if school_id == "":
+		return "—"
+	return SkillDefinition.get_school_name(school_id)
+
+func _system_display_name(system_type_id: String) -> String:
+	if system_type_id == "":
+		return "无"
+	if system_manager != null and system_manager.has_method("get_system_name"):
+		return str(system_manager.get_system_name(system_type_id))
+	return system_type_id
+
+func _original_system_label(asc: AscendedCharacter) -> String:
+	if asc.original_system_id == "":
+		return "无系统"
+	return "编号 %s" % asc.original_system_id
+
+func _skill_name_list(skill_ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for raw in skill_ids:
+		var sid: String = str(raw)
+		var sk: Dictionary = SkillDefinition.get_skill(sid)
+		out.append(str(sk.get("name", "秘术")))
+	return out
+
+func _affix_name_list(affix_ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for raw in affix_ids:
+		var aid: String = str(raw)
+		var nm: String = aid
+		if system_manager != null and system_manager.has_method("get_affix_name"):
+			nm = str(system_manager.get_affix_name(aid))
+		out.append(nm)
+	return out
+
+func _life_guard_text(cfg: Dictionary) -> String:
+	var eff: Dictionary = cfg.get("effect", cfg) if typeof(cfg.get("effect", cfg)) == TYPE_DICTIONARY else cfg
+	if not eff.is_empty():
+		var charges: int = int(eff.get("charges", 0))
+		var hp_after: int = int(eff.get("hp_after", 1))
+		return "受致命伤时保留 %d 点生命并自动脱离战斗（共 %d 次）" % [hp_after, maxi(1, charges)]
+	return "护命已配置"
+
+func _item_type_label(item_type: String) -> String:
+	return {
+		"weapon": "武器", "relic": "法宝", "seal": "印玺", "orb": "宝珠",
+		"lotus": "灵莲", "bow": "长弓", "array": "阵盘", "lamp": "灵灯",
+	}.get(item_type, item_type if item_type != "" else "道具")
+
+func _acquisition_source_label(src: String) -> String:
+	return {
+		"top_secret_realm": "顶级秘境", "corrupted_boss": "污染强者战利品",
+		"world_purified": "世界净化奖励", "special_event": "特殊世界事件",
+		"ascension_gift": "宿主飞升携带", "host_gift": "宿主主动赠予",
+	}.get(src, "其他来源")
+
+func _history_action_label(action_id: String) -> String:
+	return {
+		"acquired": "获得", "equipped": "装备", "unequipped": "卸下",
+		"installed_barrier": "嵌入结界", "removed_from_barrier": "移出结界",
+	}.get(action_id, "流转")
+
+func _passive_effect_text(raw) -> String:
+	if typeof(raw) != TYPE_DICTIONARY or (raw as Dictionary).is_empty():
+		return "无"
+	var parts: Array[String] = []
+	var names: Dictionary = {
+		"attack_multiplier": "攻击", "defense_multiplier": "防御",
+		"poison_duration_multiplier": "中毒持续时间", "poison_damage_multiplier": "中毒伤害",
+		"barrier_max_hp_multiplier": "结界耐久", "barrier_damage_multiplier": "结界承伤",
+		"corruption_exposure_multiplier": "魔气暴露",
+	}
+	for key in raw:
+		var k: String = str(key)
+		var v = raw[key]
+		if k == "basic_attack_pierce" or k == "projectile_pierce":
+			parts.append("%s额外穿透 %d 个目标" % ["普攻" if k == "basic_attack_pierce" else "投射物", int(v)])
+		elif k == "demon_damage_bonus":
+			parts.append("对魔族伤害 +%d%%" % int(round(float(v) * 100.0)))
+		elif names.has(k) and (k.find("multiplier") >= 0):
+			parts.append("%s ×%.2f" % [str(names[k]), float(v)])
+		else:
+			parts.append("附加效果已生效")
+	return "、".join(parts) if not parts.is_empty() else "无"
+
+func _world_display_name(world_id: String) -> String:
+	if world_id == "":
+		return "—"
+	if world_manager != null:
+		var w = world_manager.get_world(world_id)
+		if w != null and str(w.name) != "":
+			return str(w.name)
+	return "未知世界"
+
+func _character_display_name(world_id: String, character_id: String) -> String:
+	if character_id == "":
+		return "—"
+	if world_manager != null:
+		var w = world_manager.get_world(world_id)
+		if w != null:
+			var c = w.get_character(character_id)
+			if c != null and str(c.name) != "":
+				return str(c.name)
+	return "未知人物"
+
+func _injury_state_label(state: String) -> String:
+	return {
+		"healthy": "健康", "injured": "受伤", "recovering": "恢复中",
+	}.get(state, state if state != "" else "健康")
+
+func _mainline_step_label(step_id: String) -> String:
+	if main_line_manager != null and main_line_manager.has_method("get_step_title"):
+		var t: String = str(main_line_manager.get_step_title(step_id))
+		if t != "" and t != step_id:
+			return t
+	return {
+		"repel_void_scout": "击退虚空斥候",
+		"complete_second_defense": "完成第二次神域防守",
+		"defeat_demon_overlord": "击退天魔统领",
+	}.get(step_id, "主线任务")
+
+func _story_stage_label(stage: String) -> String:
+	return {
+		"first_meeting": "初见主神",
+		"farewell": "告别宿主",
+		"arrival": "登神长阶",
+		"origin": "系统起源",
+		"invitation": "接引邀请",
+	}.get(stage, "往事")
+
+func _purify_cost(req: Dictionary) -> String:
+	if req.is_empty():
+		return "无"
+	var item := {"purification_crystal":"净化水晶","spirit_stone":"灵石"}.get(req.get("item",""),"净化材料") as String
+	return "%s × %d" % [item,int(req.get("count",1))]
+
+func _cause(value: String) -> String:
+	var key := value.get_slice(":",0)
+	return str({"settlement_tick":"魔气蔓延","seal_source":"封印污染源","npc_suppress":"修士压制",
+		"host_fallen":"宿主堕魔","crusade":"讨伐","purification":"净化","collapse":"天地崩塌",
+		"":"", "world_collapse":"世界崩溃"}.get(key,"局势变化" if value.is_valid_ascii_identifier() or "_" in value else value))

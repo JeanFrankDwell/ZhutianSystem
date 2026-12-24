@@ -4,18 +4,18 @@ Start (after installing requirements):
   pip install -r ai_service/requirements.txt
   uvicorn app:app --app-dir ai_service --host 127.0.0.1 --port 8765
 
-Provider selection via environment variables (see README.md). API keys are read
-from environment variables only and are never logged or returned.
+Provider selection via environment variables (see README.md). API keys come from
+the request header or environment variables and are never logged or returned.
 This service never accesses game saves; the Godot client validates all results.
 """
 from __future__ import annotations
 
 import os
-from fastapi import Body, FastAPI
+from fastapi import Body, FastAPI, Header
 from fastapi.responses import JSONResponse
 
 import service
-from providers import make_provider
+from providers import make_provider, with_request_key
 
 app = FastAPI(title="诸天系统供应商 AI Service", version="0.5")
 _provider = make_provider(
@@ -37,24 +37,24 @@ def health():
 
 
 @app.post("/decision")
-def decision(payload: dict = Body(...)):
-    code, data = service.handle_decision(payload, _provider)
+def decision(payload: dict = Body(...), x_ai_provider_key: str = Header(default="")):
+    code, data = service.handle_decision(payload, with_request_key(_provider, x_ai_provider_key))
     return _json(code, data)
 
 
 @app.post("/dialogue")
-def dialogue(payload: dict = Body(...)):
-    code, data = service.handle_dialogue(payload, _provider)
+def dialogue(payload: dict = Body(...), x_ai_provider_key: str = Header(default="")):
+    code, data = service.handle_dialogue(payload, with_request_key(_provider, x_ai_provider_key))
     return _json(code, data)
 
 
 @app.post("/narrative")
-def narrative(payload: dict = Body(...)):
-    code, data = service.handle_narrative(payload, _provider)
+def narrative(payload: dict = Body(...), x_ai_provider_key: str = Header(default="")):
+    code, data = service.handle_narrative(payload, with_request_key(_provider, x_ai_provider_key))
     return _json(code, data)
 
 
 @app.post("/memory/summarize")
-def memory_summarize(payload: dict = Body(...)):
-    code, data = service.handle_memory_summarize(payload, _provider)
+def memory_summarize(payload: dict = Body(...), x_ai_provider_key: str = Header(default="")):
+    code, data = service.handle_memory_summarize(payload, with_request_key(_provider, x_ai_provider_key))
     return _json(code, data)

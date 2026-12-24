@@ -793,3 +793,154 @@ func make_rng() -> RandomNumberGenerator:
 	else:
 		rng.seed = seed
 	return rng
+
+# 以本次投放为起点。保留宿主见闻，避免后台人物的日常记录冲掉关键经历。
+func focus_host() -> CharacterInstance:
+	var c := get_character(str(world_flags.get("focus_host", "")))
+	if c != null and c.system_id != "" and not c.is_competitor and not c.ascended:
+		return c
+	return get_host()
+
+func journey_events(host: CharacterInstance) -> Array:
+	if host == null:
+		return []
+	var log_key := "journey_" + host.character_id
+	if not world_flags.has(log_key):
+		var events := []
+		for event in event_history:
+			if host.character_id in event.get("participants", []) and int(event.get("world_time", 0)) >= host.system_bind_day:
+				events.append(event)
+		world_flags[log_key] = events.slice(-120)
+	return world_flags[log_key]
+
+func remember_encounter(event: Dictionary) -> void:
+	for id in event.participants:
+		var c := get_character(str(id))
+		if c == null or c.system_id == "" or c.is_competitor or c.ascended:
+			continue
+		var events := journey_events(c)
+		if events.is_empty() or events.back().event_id != event.event_id:
+			events.append(event)
+		if events.size() > 120:
+			events.pop_front()
+		var key := "met_" + c.character_id
+		if not world_flags.has(key):
+			world_flags[key] = []
+		for other in event.participants:
+			if other != id and not other in world_flags[key] and get_character(str(other)) != null:
+				world_flags[key].append(other)
+
+func known_people() -> Array[CharacterInstance]:
+	var people: Array[CharacterInstance] = []
+	var hero := focus_host()
+	if hero == null:
+		return people
+	people.append(hero)
+	var ids: Array = world_flags.get("met_" + hero.character_id, []).duplicate()
+	for ev in journey_events(hero):
+		for id in ev.get("participants", []):
+			if not id in ids:
+				ids.append(id)
+	for id in ids:
+		var c := get_character(str(id))
+		if c != null and c != hero:
+			people.append(c)
+	return people
+
+func seen_region(id: String) -> bool:
+	var hero := focus_host()
+	return hero != null and (id == hero.location_id or id in hero.visited_regions)
+
+func story_text(event: Dictionary) -> String:
+	var text := str(event.get("ai_narrative", "")).strip_edges()
+	if text.is_empty() or text.begins_with("{") or text.begins_with("[{") or "action_id" in text or "decision_id" in text:
+		text = str(event.get("narrative_text", ""))
+	if event.event_type == "quest_completed" and not "信仰" in text and int(event.state_changes.get("faith_reward", 0)) > 0:
+		text += "  ·  神域信仰 +%d" % int(event.state_changes.faith_reward)
+	return display_text(text)
+
+func display_text(text: String) -> String:
+	# 兼容旧摘要与简报，只在呈现时解析标识。
+	var stages := {"child":"少年","youth":"青年","adult":"壮年","middle":"中年","elder":"暮年"}
+	for stage in stages:
+		text = text.replace("（%s）" % stage, "（%s）" % stages[stage])
+	if "_" in text:
+		for c in characters:
+			if c.character_id != "" and c.character_id in text:
+				text = text.replace(c.character_id,c.name)
+		for faction in factions:
+			if faction.get("faction_id","") != "":
+				text = text.replace(faction.faction_id,faction.name)
+	for r in regions:
+		text = text.replace(str(r.region_id), str(r.name))
+	for alias in REGION_ALIAS_TYPES:
+		if alias in text:
+			text = text.replace(alias,get_region_name(alias))
+	return text.replace("settlement_tick","魔气蔓延").replace(" tick"," 时辰")
+
+# 旧存档的五处地标沿用原坐标，向外拓展时占用相邻空格。
+const ATLAS_SIZE := Vector2i(9, 6)
+
+static func map_cell(region: Dictionary) -> Vector2i:
+	if region.has("atlas_cell"):
+		return Vector2i(int(region.atlas_cell.x), int(region.atlas_cell.y))
+	var pos: Dictionary = region.get("position", {})
+	var x := int(pos.get("x", 2))
+	var y := int(pos.get("y", 2))
+	return Vector2i(3 if x < 2 else (5 if x > 2 else 4), 1 if y < 2 else (3 if y >= 4 else 2))
+
+func grow_frontier(hero: CharacterInstance) -> String:
+	if regions.size() >= ATLAS_SIZE.x * ATLAS_SIZE.y:
+		return ""
+	var occupied := {}
+	for r in regions:
+		occupied[map_cell(r)] = r
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s/frontier/%d" % [seed, regions.size()])
+	var origins := [hero.location_id]
+	for rid in hero.visited_regions:
+		if rid != hero.location_id:
+			origins.append(rid)
+	for rid in origins:
+		var origin := get_region(rid)
+		if origin.is_empty():
+			continue
+		var options := []
+		for direction in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var cell: Vector2i = map_cell(origin) + direction
+			if Rect2i(Vector2i.ZERO, ATLAS_SIZE).has_point(cell) and not occupied.has(cell):
+				options.append(cell)
+		if options.is_empty():
+			continue
+		var at: Vector2i = options[rng.randi_range(0, options.size()-1)]
+		var id := "trail_%02d" % (at.y * ATLAS_SIZE.x + at.x)
+		var roots: Array = {
+			"chiyuan_world":["余烬","熔沙","夜灯","断焰","玄铁","赤霜","沉星","焦土"],
+			"cangxuan_world":["飞沙","龙泉","鸣石","金帐","白狼","流霞","月牙","落日"]
+		}.get(template_id, ["听松","流萤","寒潭","千竹","白鹿","栖霞","望仙","落梅"])
+		var sites := [
+			["村","village","几缕炊烟升起，山民在此歇脚。",0.04],
+			["渡","town","渡船停靠的集市，常有行商往来。",0.06],
+			["观","sect","石阶尽头传来钟声，道人在此传法。",0.12],
+			["泉","cultivation_area","地下灵泉涌出，适合打坐吐纳。",0.22],
+			["洞天","secret_realm","古阵时隐时现，深处似有遗宝。",0.28],
+			["峰","cultivation_area","峰顶云海汇聚，灵气充盈。",0.18],
+			["遗府","secret_realm","断壁间残留着古修士的剑痕。",0.25]]
+		var n := (at.y * ATLAS_SIZE.x + at.x + absi(seed % 56)) % 56
+		var site: Array = sites[n % sites.size()]
+		var title: String = roots[int(n / sites.size())] + site[0]
+		var links := [rid]
+		for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			var other: Dictionary = occupied.get(at + d,{})
+			if not other.is_empty() and other.region_id != rid and rng.randf() < 0.42:
+				links.append(other.region_id)
+		for link in links:
+			get_region(link).connections.append(id)
+		var coords := {"x":at.x, "y":at.y}
+		regions.append({"region_id":id,"name":title,"type":site[1],"description":site[2],
+			"position":coords,"atlas_cell":coords,"connections":links,"supports_checkin":site[1] != "secret_realm",
+			"cultivation_bonus":site[3],"corruption_risk":0.08,"resource_weights":{"spirit_herb":1.0,"spirit_stone":1.0}})
+		_adjacency_cache.clear()
+		world_flags["last_trail_day"] = world_time
+		return id
+	return ""

@@ -28,11 +28,15 @@ func refresh(wid: String = "", mode: String = "") -> void:
 		add_child(sp._make_label("没有可查看的已连接世界。", 14, Color(0.96, 0.60, 0.52)))
 		return
 	world_id = world.world_id
-	sp._title_label.text = "世界事件时间线 · %s" % world.name
-	sp._subtitle_label.text = "结构化事件历史（%d 条）：普通事件与重大人生事件区分显示；叙事文本只读，不反向修改核心状态。" % world.event_history.size()
+	var hero := world.focus_host()
+	sp._title_label.text = "人生时间线 · " + (hero.name if hero != null else world.name)
+	sp._subtitle_label.text = "记录宿主亲历的事。其他人的故事仍在世界各处继续。"
+	if hero == null:
+		add_child(sp._make_label("等待宿主结缘。"))
+		return
 	var filter_row := HBoxContainer.new()
 	filter_row.add_theme_constant_override("separation", 8)
-	for pair in [["all", "全部事件"], ["normal", "普通事件"], ["major", "重大事件"]]:
+	for pair in [["all", "全部事件"], ["normal", "普通事件"], ["major", "重大事件"], ["ai","AI 续写"]]:
 		var fid: String = str(pair[0])
 		var btn: Button = sp._make_button(str(pair[1]), func(): refresh(world_id, fid), 110, 30)
 		if filter_mode == fid:
@@ -47,58 +51,26 @@ func refresh(wid: String = "", mode: String = "") -> void:
 	, 130, 30))
 	add_child(filter_row)
 
-	var major_types: Array = []
-	var dm = sp.get_node_or_null("../../../DecisionManager")
-	if dm != null and dm.has_method("get_major_event_types"):
-		major_types = dm.get_major_event_types()
-	var names_map: Dictionary = {}
-	for c in world.characters:
-		if c is CharacterInstance:
-			names_map[c.character_id] = c.name
-	var shown: int = 0
-	var total_major: int = 0
-	var total_normal: int = 0
-	for i in range(world.event_history.size() - 1, -1, -1):
-		var ev = world.event_history[i]
-		if typeof(ev) != TYPE_DICTIONARY:
+	var events := world.journey_events(hero)
+	var count := 0
+	for i in range(events.size()-1,-1,-1):
+		var ev: Dictionary = events[i]
+		var kind := str(ev.event_type)
+		if kind == "faith_return" or (filter_mode == "ai" and not ev.has("ai_narrative") and kind != "host_intent"):
 			continue
-		var etype: String = str(ev.get("event_type", ""))
-		var sc = ev.get("state_changes", {}) if typeof(ev.get("state_changes", {})) == TYPE_DICTIONARY else {}
-		var is_major: bool = major_types.has(etype) or int(MemoryManager._importance_for(etype)) >= 70 or sc.has("decision_id")
-		if is_major:
-			total_major += 1
-		else:
-			total_normal += 1
-		if filter_mode == "major" and not is_major:
+		var major := kind in ["system_bound","quest_completed","realm_breakthrough","host_intent","master_injured","last_ferry","apprenticeship","battle_result"] or ev.has("ai_narrative") or MemoryManager._importance_for(kind) >= 70
+		if (filter_mode == "major" and not major) or (filter_mode == "normal" and major):
 			continue
-		if filter_mode == "normal" and is_major:
-			continue
-		if shown >= 80:
-			continue
-		shown += 1
-		var card_children: Array = []
-		var badge: String = "★ 重大" if is_major else "· 普通"
-		var pnames: Array[String] = []
-		var parts = ev.get("participants", [])
-		if typeof(parts) == TYPE_ARRAY:
-			for pid in parts:
-				pnames.append(str(names_map.get(str(pid), str(pid))))
-		card_children.append(sp._make_label("[第 %d 天] %s ｜ %s ｜ %s" % [
-			int(ev.get("world_time", 0)), badge, etype,
-			world.get_region_name(str(ev.get("location_id", ""))),
-		], 13, Color(1.0, 0.86, 0.48) if is_major else Color(0.74, 0.88, 0.94)))
-		card_children.append(sp._make_label(str(ev.get("narrative_text", "")), 13, Color(0.92, 0.90, 0.82) if is_major else Color(0.80, 0.84, 0.86)))
-		if pnames.size() > 0:
-			card_children.append(sp._make_label("参与者：%s ｜ 事件 ID：%s" % ["、".join(pnames), str(ev.get("event_id", ""))], 11, Color(0.68, 0.78, 0.86)))
-		if sc.has("decision_id"):
-			card_children.append(sp._make_label("决策：%s ｜ 选择：%s ｜ 来源：%s ｜ 结果：%s" % [
-				str(sc.get("decision_id", "")), str(sc.get("chosen_action", sc.get("action_label", ""))),
-				str(sc.get("source", sc.get("decision_source", ""))), str(sc.get("outcome", sc.get("result", ""))),
-			], 11, Color(1.0, 0.82, 0.60)))
-		if str(ev.get("ai_narrative", "")) != "":
-			card_children.append(sp._make_label("AI 展示叙事（不改核心状态）：%s" % str(ev.get("ai_narrative", "")), 11, Color(0.68, 0.86, 0.95)))
-		add_child(sp._make_card(card_children, 7))
-	if shown == 0:
-		add_child(sp._make_label("当前筛选条件下暂无事件。", 13, Color(0.76, 0.80, 0.84)))
-	else:
-		add_child(sp._make_label("当前显示 %d 条（重大 %d 条 / 普通 %d 条，最新在前）。" % [shown, total_major, total_normal], 11, Color(0.68, 0.76, 0.82)))
+		var tags := { "system_bound":"初遇系统","quest_completed":"任务达成","host_move":"行路","host_checkin":"签到","host_cultivation":"修炼","host_rest":"休整","realm_breakthrough":"破境","battle_result":"交锋","host_intent":"心念","character_meeting":"相逢","apprenticeship":"师缘","last_ferry":"最后一渡","master_injured":"师门变故" }
+		var title := "第 %d 天   ·   %s" % [maxi(1,int(ev.world_time)),tags.get(kind,"见闻")]
+		if ev.has("ai_narrative") or kind == "host_intent":
+			title += "    ·    AI 续写"
+		var lines := [sp._make_label(title,13,PixelTheme.GOLD if major else PixelTheme.JADE),sp._make_label(world.story_text(ev),14)]
+		if ev.has("ai_narrative") and kind != "system_bound":
+			lines.append(sp._make_label(world.display_text(str(ev.narrative_text)),12,Color(0.65,0.78,0.86)))
+		add_child(sp._make_card(lines,9))
+		count += 1
+		if count == 80:
+			break
+	if count == 0:
+		add_child(sp._make_label("启用 AI 直连后，宿主的心声与续写片段将收在这里。" if filter_mode == "ai" else "尚无此类经历。"))

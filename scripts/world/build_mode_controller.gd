@@ -7,6 +7,8 @@ extends Node
 signal mode_changed(mode: int, info: Dictionary)
 # 选中建筑变化（空字符串 = 未选中）
 signal selection_changed(instance_id: String)
+# 只有玩家再次点击已选中的建筑才进入，读档、移动和管理列表选中时不触发。
+signal building_activated
 # 操作失败提示（UI 显示原因）
 signal action_failed(message: String)
 # 操作成功提示
@@ -75,8 +77,12 @@ func _unhandled_input(event: InputEvent) -> void:
 					confirm_current()
 					get_viewport().set_input_as_handled()
 				Mode.NONE:
-					var local: Vector2 = world_map.get_local_mouse_position()
-					select_instance(world_map.get_building_at_local(local))
+					var local: Vector2 = world_map.make_canvas_position_local(event.position)
+					var target: String = world_map.get_building_at_local(local)
+					if target != "" and target == selected_instance_id:
+						building_activated.emit()
+					else:
+						select_instance(target)
 					get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if mode != Mode.NONE:

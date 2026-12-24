@@ -474,7 +474,7 @@ func _run() -> void:
 	_ui_ops += 1
 	if not ok13:
 		_blocker("飞升台建造失败 reason=" + str(bm.get_build_block_reason("ascension_platform") if bm.has_method("get_build_block_reason") else ""))
-	_end_step({"result": "ok" if ok13 else "blocked", "detail": "wait_ticks=%d platform=%s capacity=%d" % [w13, str(bm.get_instance_by_building_id("ascension_platform") != null), asc.get_ascended_capacity()]})
+	_end_step({"result": "ok" if ok13 else "blocked", "detail": "wait_ticks=%d platform=%s quota=unlimited" % [w13, str(bm.get_instance_by_building_id("ascension_platform") != null)]})
 
 	# ---- 14 培养宿主达到飞升资格 ----
 	_begin_step(14, "等待宿主自主修炼至本界最高境界圆满并达成替代目标")

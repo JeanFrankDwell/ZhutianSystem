@@ -19,7 +19,9 @@ const ACTION_NAME_MAP := {
 }
 
 static func get_action_name(action_id: String) -> String:
-	return str(ACTION_NAME_MAP.get(action_id, action_id))
+	if ACTION_NAME_MAP.has(action_id):
+		return ACTION_NAME_MAP[action_id]
+	return str(CharacterBehavior.ACTION_LABEL.get(action_id,{"corrupted_idle":"抵御魔气","ascended":"已飞升","dead":"已故","battle":"交锋","in_battle":"交锋","breakthrough":"冲关"}.get(action_id, "静观")))
 
 ## 主决策入口。返回 {"action": ..., "score": ...}，移动附带 next_region_id/target_region_id，
 ## 使用道具附带 item_id，交流附带 target_id；无合法候选时返回 idle。
@@ -47,7 +49,8 @@ static func choose_action(world: WorldInstance, host: CharacterInstance, templat
 		checkin_score += float(host.personality_traits.get("discipline", 0)) * 0.02 + float(host.personality_traits.get("system_reliance", 0)) * 0.04
 		if has_checkin_quest:
 			checkin_score += float(mods.get("checkin_active_quest_bonus", 35))
-		checkin_score -= float(host.checkin_streak) * float(mods.get("checkin_streak_penalty_per_day", 6))
+		# 连续签到惩罚封顶：保持“签到系统宿主每天会签到”，但不会把签到分扣到永远不签到
+		checkin_score -= minf(float(host.checkin_streak) * float(mods.get("checkin_streak_penalty_per_day", 6)), 12.0)
 		# 健康过低时不再把签到置于健康之上（避免系统任务无条件最高优先级）
 		if float(host.health) < low_health_threshold:
 			checkin_score -= 18.0
@@ -100,15 +103,16 @@ static func choose_action(world: WorldInstance, host: CharacterInstance, templat
 		if stype == "treasure_system":
 			var opp: Dictionary = CompetitionManager.find_open_opportunity_in_region(world, host.location_id, ["treasure", "secret_realm"])
 			if not opp.is_empty():
-				var seek_score: float = float(base.get("seek_treasure", 82)) + float(pmod.get("cultivate", 0)) + _goal_bonus(host, "seek_treasure", goal_bonuses)
+				var seek_score: float = float(base.get("seek_treasure", 82)) * 0.78 + float(pmod.get("cultivate", 0)) + _goal_bonus(host, "seek_treasure", goal_bonuses)
 				candidates.append({"action": "seek_treasure", "score": seek_score + rng.randf_range(0.0, tie_random)})
 			else:
 				var near: Dictionary = CompetitionManager.find_nearest_open_opportunity(world, host.location_id, ["treasure", "secret_realm"])
 				if not near.is_empty() and str(near.get("region_id", "")) != host.location_id:
 					var path_t: Array = HostBehavior.find_path(world, host.location_id, str(near.get("region_id", "")))
 					if path_t.size() >= 2:
-						candidates.append({"action": "move", "target_region_id": str(near.get("region_id", "")), "next_region_id": str(path_t[1]), "score": float(base.get("move_to_opportunity", 76)) + rng.randf_range(0.0, tie_random)})
-				var search_score: float = float(base.get("seek_treasure", 82)) * 0.72 + rng.randf_range(0.0, tie_random)
+						candidates.append({"action": "move", "target_region_id": str(near.get("region_id", "")), "next_region_id": str(path_t[1]), "score": float(base.get("move_to_opportunity", 76)) * 0.72 + rng.randf_range(0.0, tie_random)})
+				# 无目标时只做低权重日常探查，避免寻宝系统宿主 100% 只做 seek_treasure
+				var search_score: float = float(base.get("seek_treasure", 82)) * 0.48 + rng.randf_range(0.0, tie_random)
 				candidates.append({"action": "seek_treasure", "score": search_score})
 		elif stype == "quest_system":
 			var has_active := false
@@ -116,7 +120,7 @@ static func choose_action(world: WorldInstance, host: CharacterInstance, templat
 				if typeof(q) == TYPE_DICTIONARY and str(q.get("state", "")) == "active":
 					has_active = true
 					break
-			var q_score: float = float(base.get("system_quest", 78 if has_active else 64)) + _goal_bonus(host, "system_quest", goal_bonuses)
+			var q_score: float = float(base.get("system_quest", 78 if has_active else 64)) * (0.72 if has_active else 0.56) + _goal_bonus(host, "system_quest", goal_bonuses)
 			candidates.append({"action": "system_quest", "score": q_score + rng.randf_range(0.0, tie_random)})
 		elif stype == "combat_aux_system":
 			var rival_near := false
@@ -124,7 +128,7 @@ static func choose_action(world: WorldInstance, host: CharacterInstance, templat
 				if other.character_id != host.character_id and (other.system_id != "" or other.is_competitor):
 					rival_near = true
 					break
-			var patrol_score: float = float(base.get("combat_patrol", 72 if rival_near else 38)) + _goal_bonus(host, "combat_patrol", goal_bonuses)
+			var patrol_score: float = float(base.get("combat_patrol", 72 if rival_near else 38)) * (0.72 if rival_near else 0.62) + _goal_bonus(host, "combat_patrol", goal_bonuses)
 			candidates.append({"action": "combat_patrol", "score": patrol_score + rng.randf_range(0.0, tie_random)})
 
 	# 3) 修炼：区域灵气加成提升意愿，低健康时降低意愿
@@ -175,15 +179,25 @@ static func choose_action(world: WorldInstance, host: CharacterInstance, templat
 		if interact_score > 0.0:
 			candidates.append({"action": "interact", "target_id": target_other.character_id, "score": interact_score + rng.randf_range(0.0, tie_random)})
 
-	# 系统建议修正：仅在有效期内且宿主信任足够时参考；低信任时明显降低依从性
+	# 行为多样性：连续重复同一动作时降低权重，避免单一动作占满全部天数
+	var last_action: String = str(host.current_action) if typeof(host.current_action) == TYPE_STRING else ""
+	if last_action != "" and last_action != "idle":
+		for cand2 in candidates:
+			if str(cand2.get("action", "")) == last_action:
+				cand2["score"] = float(cand2.get("score", 0.0)) - 16.0
+
+	# 系统建议修正：有效期内显著加权；宿主信任越高越愿意遵循，低信任时仅轻微参考
 	var advice: Dictionary = host.pending_advice if typeof(host.pending_advice) == TYPE_DICTIONARY else {}
 	var advice_action: String = str(advice.get("action", ""))
-	var advice_active: bool = advice_action != "" and int(advice.get("expires_day", -1)) >= int(world.world_time)
+	var advice_active: bool = advice_action != "" and int(advice.get("expires_day", -1)) >= int(world.world_time) and not bool(advice.get("refused", false))
 	if advice_active:
-		var advice_bonus: float = 12.0 if int(host.system_trust) >= 20 else 2.0
+		var advice_bonus: float = 60.0 if int(host.system_trust) >= 20 else 22.0
 		for cand in candidates:
 			if str(cand.get("action", "")) == advice_action:
 				cand["score"] = float(cand.get("score", 0.0)) + advice_bonus
+		# 建议的“休整”在满血时没有候选：生成一个带建议加权的候选，保证建议真的能被采纳
+		if advice_action == "rest" and host.health < 100 and not _has_candidate(candidates, "rest"):
+			candidates.append({"action": "rest", "score": 30.0 + advice_bonus})
 
 	# 取最高分（平分时取更靠前的候选，空候选 = 静观）
 	var best: Dictionary = {"action": "idle", "score": -INF}
@@ -196,6 +210,12 @@ static func choose_action(world: WorldInstance, host: CharacterInstance, templat
 
 static func _as_dict(value) -> Dictionary:
 	return value if typeof(value) == TYPE_DICTIONARY else {}
+
+static func _has_candidate(candidates: Array, action_id: String) -> bool:
+	for cand in candidates:
+		if str(cand.get("action", "")) == action_id:
+			return true
+	return false
 
 ## 个人目标加成：目标文本包含关键词即累加对应行动修正。
 static func _goal_bonus(host: CharacterInstance, action_key: String, goal_bonuses: Dictionary) -> float:

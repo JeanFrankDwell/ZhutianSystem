@@ -124,12 +124,6 @@ func get_platform_level() -> int:
 		return 0
 	return int(inst.level)
 
-func get_ascended_capacity() -> int:
-	var lv: int = get_platform_level()
-	if lv <= 0:
-		return 0
-	return lv + 2
-
 func get_ascended(ascended_id: String) -> AscendedCharacter:
 	return _ascended.get(ascended_id, null)
 
@@ -250,7 +244,8 @@ func _check_eligibility(world: WorldInstance, host: CharacterInstance) -> Dictio
 		reasons.append("尚未达到本世界最高境界")
 	checks["full_progress"] = false
 	if host != null:
-		var req: int = StarConfig.get_realm_required_progress(host.realm)
+		var definition: WorldDefinition = world_manager.get_world_definition(world) if world_manager != null and world != null else null
+		var req: int = definition.get_realm_required_progress(host.realm) if definition != null else StarConfig.get_realm_required_progress(host.realm)
 		checks["full_progress"] = (not bool(elig_cfg.get("require_full_progress", true))) or host.cultivation_progress >= req
 	if not checks["full_progress"]:
 		reasons.append("最高境界尚未圆满")
@@ -509,8 +504,6 @@ func invite_host(world_id: String, host_id: String, options: Dictionary = {}) ->
 		return {"ok": false, "reason": "宿主不存在"}
 	if get_platform_level() <= 0:
 		return {"ok": false, "reason": "尚未建造飞升台"}
-	if get_all_ascended().size() >= get_ascended_capacity():
-		return {"ok": false, "reason": "飞升者容量已满（%d/%d），请升级飞升台" % [get_all_ascended().size(), get_ascended_capacity()]}
 	if host.ascended:
 		return {"ok": false, "reason": "该宿主已经飞升"}
 	var ev: Dictionary = evaluate_host(world_id, host_id)
@@ -524,7 +517,7 @@ func invite_host(world_id: String, host_id: String, options: Dictionary = {}) ->
 			return {"ok": true, "decision": "accepted", "state": "accepted", "reason": "宿主已接受邀请，可进行接引", "already": true, "record": rec.duplicate(true)}
 		var cooldown_until: int = int(rec.get("cooldown_until_tick", 0))
 		if _main_tick < cooldown_until and not bool(options.get("ignore_cooldown", false)) and str(options.get("force_decision", "")) == "":
-			return {"ok": false, "reason": "邀请冷却中，剩余 %d 个主神 tick" % (cooldown_until - _main_tick), "cooldown_until_tick": cooldown_until}
+			return {"ok": false, "reason": "邀请冷却中，剩余 %d 个时辰" % (cooldown_until - _main_tick), "cooldown_until_tick": cooldown_until}
 	var invite_count: int = int(rec.get("invite_count", 0))
 	var mech: Dictionary = _decision_mechanics(host, world, invite_count)
 	var decision: String = str(options.get("force_decision", "")) if str(options.get("force_decision", "")) in ["accepted", "deferred", "declined"] else str(mech["decision"])
@@ -635,8 +628,6 @@ func confirm_ascension(world_id: String, host_id: String, options: Dictionary = 
 		return {"ok": false, "reason": "宿主尚未接受飞升邀请"}
 	if get_platform_level() <= 0:
 		return {"ok": false, "reason": "尚未建造飞升台"}
-	if get_all_ascended().size() >= get_ascended_capacity():
-		return {"ok": false, "reason": "飞升者容量已满，请升级飞升台"}
 	var ev: Dictionary = _check_eligibility(world, host)
 	if not bool(ev.get("eligible", false)):
 		return {"ok": false, "reason": "条件已变化：" + "；".join(ev.get("reasons", []))}

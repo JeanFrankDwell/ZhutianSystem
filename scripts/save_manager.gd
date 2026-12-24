@@ -125,10 +125,26 @@ func load_game() -> bool:
 		push_warning("[SaveManager] 已把 v%d 旧存档迁移为 v%d（旧存档备份：%s）" % [from_version, SAVE_VERSION, _legacy_backup_path(from_version)])
 	return true
 
-## 新游戏：恢复初始状态（信仰清零、初始建筑、tick 计时归零、1 倍速、清空世界/系统/任务运行态）。
-func new_game() -> void:
+## 应用启动：所有节点就绪后进入正式开局（主神殿 + 初始信仰 + 赠送世界/系统）。
+## 使用 deferred，避免早于 WorldManager / SystemManager 的 _ready 执行而被其 reset_state 清空。
+func _ready() -> void:
+	call_deferred("_startup_enter_new_game")
+
+var _startup_done: bool = false
+
+func _startup_enter_new_game() -> void:
+	if _startup_done:
+		return
+	_startup_done = true
+	new_game(true)
+
+## 新游戏：恢复初始状态（tick 计时归零、1 倍速、清空世界/系统/任务运行态）。
+## starter_pack=true（默认正式开局）：主神殿 + 观测台/投射门/研究院（Lv.1，无信仰熔炉）+ 初始信仰
+## + 赠送 1 个已连接世界与 1 个已研发系统；
+## starter_pack=false（回归测试兼容）：旧初始布局（主神殿 + 信仰熔炉）、信仰 0、无赠送内容。
+func new_game(starter_pack: bool = false) -> void:
 	tick_manager.reset()
-	game_state.reset_new_game()
+	game_state.reset_new_game(starter_pack)
 	world_manager.reset_state()
 	ArtifactManager.reset_runtime_state()
 	EquipmentManager.reset_runtime_state()
@@ -153,6 +169,10 @@ func new_game() -> void:
 	var ai = get_node_or_null("../AIServiceClient")
 	if ai != null and ai.has_method("reset_runtime_state"):
 		ai.reset_runtime_state()
+	if starter_pack:
+		world_manager.grant_starter_world()
+		system_manager.grant_starter_system("checkin_system")
+		main_line_manager.refresh()
 	# 通知 UI 整体刷新（读档 / 新游戏共用同一信号）
 	game_state.game_loaded.emit()
 

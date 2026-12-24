@@ -4,13 +4,30 @@
 		"grid_height": 12,
 		"tile_width": 64,
 		"tile_height": 32,
-		"supported_sizes": [[12, 12], [16, 16], [20, 20]]
+		"supported_sizes": [
+			[
+				12,
+				12
+			],
+			[
+				16,
+				16
+			],
+			[
+				20,
+				20
+			]
+		]
 	},
 	"time": {
-		"seconds_per_tick": 2.0,
+		"seconds_per_tick": 4.0,
 		"hours_per_tick": 1,
 		"hours_per_day": 24,
-		"speeds": [1, 2, 4]
+		"speeds": [
+			1,
+			2,
+			4
+		]
 	},
 	"camera": {
 		"default_zoom": 0.9,
@@ -20,12 +37,30 @@
 		"move_speed": 520.0
 	},
 	"categories": [
-		{ "id": "all", "name": "全部" },
-		{ "id": "core", "name": "神域" },
-		{ "id": "production", "name": "信仰" },
-		{ "id": "divine", "name": "诸天" },
-		{ "id": "research", "name": "研发" },
-		{ "id": "ascension", "name": "飞升" }
+		{
+			"id": "all",
+			"name": "全部"
+		},
+		{
+			"id": "core",
+			"name": "神域"
+		},
+		{
+			"id": "production",
+			"name": "信仰"
+		},
+		{
+			"id": "divine",
+			"name": "诸天"
+		},
+		{
+			"id": "research",
+			"name": "研发"
+		},
+		{
+			"id": "ascension",
+			"name": "飞升"
+		}
 	],
 	"exploration": {
 		"base_cost": 10,
@@ -33,7 +68,13 @@
 		"candidates_per_exploration": 1,
 		"discount_combo_id": "stargate_resonance",
 		"discount_effect_type": "exploration_cost_reduction",
-		"supported_stars": [1, 2, 3, 4, 5],
+		"supported_stars": [
+			1,
+			2,
+			3,
+			4,
+			5
+		],
 		"rng_seed": 20261222
 	},
 	"world": {
@@ -75,21 +116,51 @@
 			"cultivate_health_cost": 2,
 			"rest_health_gain": 25,
 			"cultivate_base_gain": 12,
-			"tie_break_random": 4.0
+			"tie_break_random": 4.0,
+			"npc_growth_multiplier": 0.15,
+			"npc_breakthrough_chance": 0.3,
+			"npc_feud_chance": 0.02
 		},
 		"personality_modifiers": {
-			"勤勉": { "checkin": 10, "cultivate": 12 },
-			"谨慎": { "rest": 14, "cultivate": 4 },
-			"友善": { "interact": 22 },
-			"孤僻": { "interact": -18, "cultivate": 8 },
-			"好奇": { "wander": 12, "move_to_quest": 8, "interact": 8 },
-			"坚韧": { "cultivate": 12, "rest": 8 }
+			"勤勉": {
+				"checkin": 10,
+				"cultivate": 12
+			},
+			"谨慎": {
+				"rest": 14,
+				"cultivate": 4
+			},
+			"友善": {
+				"interact": 22
+			},
+			"孤僻": {
+				"interact": -18,
+				"cultivate": 8
+			},
+			"好奇": {
+				"wander": 12,
+				"move_to_quest": 8,
+				"interact": 8
+			},
+			"坚韧": {
+				"cultivate": 12,
+				"rest": 8
+			}
 		},
 		"goal_bonuses": {
-			"突破": { "cultivate": 8 },
-			"游历": { "wander": 10, "move_to_quest": 5 },
-			"安宁": { "rest": 5 },
-			"宗门": { "cultivate": 5 }
+			"突破": {
+				"cultivate": 8
+			},
+			"游历": {
+				"wander": 10,
+				"move_to_quest": 5
+			},
+			"安宁": {
+				"rest": 5
+			},
+			"宗门": {
+				"cultivate": 5
+			}
 		},
 		"npc": {
 			"cultivation_gain_min": 1,
@@ -131,8 +202,8 @@
 			"trait_work_weight": 0.14,
 			"trait_explore_weight": 0.12,
 			"trait_social_weight": 0.14,
-			"trait_trade_weight": 0.10,
-			"trait_goal_weight": 0.10,
+			"trait_trade_weight": 0.1,
+			"trait_goal_weight": 0.1,
 			"needs_weight": 0.16,
 			"goal_bonus": 22,
 			"long_goal_bonus": 7,
@@ -147,25 +218,79 @@
 			"social_energy_gain": 1
 		},
 		"trait_action_weights": {
-			"cultivate": {"discipline": 1.0, "ambition": 0.6},
-			"work": {"discipline": 0.8, "ambition": 0.8, "integrity": 0.4},
-			"explore": {"bravery": 0.9, "ambition": 0.3},
-			"social": {"warmth": 1.0, "integrity": 0.2},
-			"consult": {"warmth": 0.5, "discipline": 0.4},
-			"trade": {"integrity": 0.5, "ambition": 0.4},
-			"pursue_goal": {"ambition": 0.8, "discipline": 0.5}
+			"cultivate": {
+				"discipline": 1.0,
+				"ambition": 0.6
+			},
+			"work": {
+				"discipline": 0.8,
+				"ambition": 0.8,
+				"integrity": 0.4
+			},
+			"explore": {
+				"bravery": 0.9,
+				"ambition": 0.3
+			},
+			"social": {
+				"warmth": 1.0,
+				"integrity": 0.2
+			},
+			"consult": {
+				"warmth": 0.5,
+				"discipline": 0.4
+			},
+			"trade": {
+				"integrity": 0.5,
+				"ambition": 0.4
+			},
+			"pursue_goal": {
+				"ambition": 0.8,
+				"discipline": 0.5
+			}
 		},
 		"goal_action_hints": {
-			"obtain_pill": ["pursue_goal", "work", "trade"],
-			"gather_herb": ["pursue_goal", "explore"],
-			"earn_stones": ["pursue_goal", "work"],
-			"visit_region": ["pursue_goal", "move_goal"],
-			"explore_secret_realm": ["pursue_goal", "explore", "move_goal"],
-			"improve_relation": ["pursue_goal", "social"],
-			"find_master": ["pursue_goal", "consult"],
-			"breakthrough_once": ["pursue_goal", "cultivate"],
-			"faction_task": ["pursue_goal", "work"],
-			"rescue_master": ["pursue_goal", "consult"]
+			"obtain_pill": [
+				"pursue_goal",
+				"work",
+				"trade"
+			],
+			"gather_herb": [
+				"pursue_goal",
+				"explore"
+			],
+			"earn_stones": [
+				"pursue_goal",
+				"work"
+			],
+			"visit_region": [
+				"pursue_goal",
+				"move_goal"
+			],
+			"explore_secret_realm": [
+				"pursue_goal",
+				"explore",
+				"move_goal"
+			],
+			"improve_relation": [
+				"pursue_goal",
+				"social"
+			],
+			"find_master": [
+				"pursue_goal",
+				"consult"
+			],
+			"breakthrough_once": [
+				"pursue_goal",
+				"cultivate"
+			],
+			"faction_task": [
+				"pursue_goal",
+				"work"
+			],
+			"rescue_master": [
+				"pursue_goal",
+				"consult"
+			]
 		},
 		"action_costs": {
 			"cultivate_health": 2,
@@ -177,5 +302,10 @@
 			"explore_herb_chance": 0.55,
 			"explore_stone_chance": 0.35
 		}
+	},
+	"economy": {
+		"starting_faith": 30,
+		"starter_world": true,
+		"starter_system": "checkin_system"
 	}
 }

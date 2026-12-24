@@ -22,6 +22,7 @@ var result: Dictionary = {}
 var state: String = "running"
 var max_seconds: float = 40.0
 var arena: Dictionary = {}
+var spar: bool = false
 var objective: String = "defeat_all_enemies"
 var simulation_version: String = "0.6.0"
 var world_day: int = 0
@@ -53,6 +54,7 @@ func setup(world: WorldInstance, participants: Array, options: Dictionary = {}) 
 	rng.seed = maxi(1, battle_seed)
 	world_day = int(options.get("world_day", world.world_time if world != null else 0))
 	objective = str(options.get("objective", "defeat_all_enemies"))
+	spar = str((options.get("source", {}) as Dictionary).get("type", "")) in ["spar", "npc_feud"] if typeof(options.get("source", {})) == TYPE_DICTIONARY else false
 	source = (options.get("source", {}) as Dictionary).duplicate(true) if typeof(options.get("source", {})) == TYPE_DICTIONARY else {}
 	time = 0.0
 	step_index = 0
@@ -388,8 +390,23 @@ func move_combatant(c: CombatantState, direction: Vector2, dt: float, speed_mult
 	c.velocity = dir * speed
 	c.facing = dir
 
+func uses_momentum() -> bool:
+	return simulation_version == "0.9.2"
+
+func _gain_momentum(c: CombatantState, skill_id: String) -> void:
+	if not uses_momentum():
+		return
+	if skill_id in CombatantState.FINISHERS:
+		c.momentum = 0
+	else:
+		c.momentum = mini(3,c.momentum+1)
+		if skill_id == "basic_attack":
+			c.current_mp = mini(c.max_mp,c.current_mp+5)
+
 func start_cast(caster: CombatantState, skill_id: String, target_pos: Vector2, target_id: String = "") -> bool:
 	if caster == null or not caster.is_active() or StatusEffectManager.is_stunned(caster):
+		return false
+	if uses_momentum() and skill_id in CombatantState.FINISHERS and caster.momentum < 3:
 		return false
 	if not caster.pending_cast.is_empty():
 		return false
@@ -414,6 +431,7 @@ func start_cast(caster: CombatantState, skill_id: String, target_pos: Vector2, t
 	if dir.length() > 0.01:
 		caster.facing = dir.normalized()
 	actions.append({"time": time, "step": step_index, "type": "cast_start", "actor_id": caster.character_id, "skill_id": skill_id, "skill_name": str(skill.get("name", skill_id)), "target_id": target_id, "target_pos": {"x": target_pos.x, "y": target_pos.y}, "windup": windup})
+	_record_log("cast_start",{"actor_id":caster.character_id,"skill_id":skill_id})
 	if windup <= 0.0:
 		_execute_cast(caster, skill, target_pos, target_id)
 	else:
@@ -435,7 +453,8 @@ func _execute_cast(caster: CombatantState, skill: Dictionary, target_pos: Vector
 	if dir.length() < 0.001:
 		dir = caster.facing
 	dir = dir.normalized()
-	actions.append({"time": time, "step": step_index, "type": "cast_execute", "actor_id": caster.character_id, "skill_id": skill_id, "skill_name": str(skill.get("name", skill_id)), "skill_type": stype})
+	_gain_momentum(caster,skill_id)
+	actions.append({"time": time, "step": step_index, "type": "cast_execute", "origin": {"x":caster.position.x,"y":caster.position.y}, "direction":{"x":dir.x,"y":dir.y}, "actor_id": caster.character_id, "skill_id": skill_id, "skill_name": str(skill.get("name", skill_id)), "skill_type": stype})
 	match stype:
 		"projectile":
 			projectiles.spawn(caster, _projectile_skill_for(caster, skill), dir, -1.0, time, step_index)
@@ -507,6 +526,12 @@ func _execute_cast(caster: CombatantState, skill: Dictionary, target_pos: Vector
 			var w: float = float(arena.get("width", 960.0))
 			var h: float = float(arena.get("height", 540.0))
 			var margin: float = float(arena.get("margin", 36.0))
+			if uses_momentum() and float(skill.get("dash_damage_multiplier",0)) <= 0:
+				# 身法向侧后方拉开距离，靠墙时选择空间更大的一侧。
+				var side := dir.orthogonal()
+				if side.dot(Vector2(w,h)*0.5-start_pos) < 0:
+					side = -side
+				dir = (side*0.85-dir*0.72).normalized()
 			var dest: Vector2 = start_pos + dir * dist
 			dest.x = clampf(dest.x, margin + caster.radius, w - margin - caster.radius)
 			dest.y = clampf(dest.y, margin + caster.radius, h - margin - caster.radius)
@@ -653,7 +678,7 @@ func _handle_target_after_damage(target: CombatantState, ev: Dictionary) -> void
 		target.ai_state = "Dead"
 		target.pending_cast = {}
 		target.move_direction = Vector2.ZERO
-		_record_log("death", {"character_id": target.character_id, "killer_id": str(ev.get("attacker_id", "")), "skill_id": str(ev.get("skill_id", ""))})
+		_record_log("defeated" if spar else "death", {"character_id": target.character_id, "killer_id": str(ev.get("attacker_id", "")), "skill_id": str(ev.get("skill_id", ""))})
 	elif bool(ev.get("equipment_revive_triggered", false)):
 		target.ai_state = "Recovered"
 		target.escaped = false
@@ -669,6 +694,9 @@ func _handle_target_after_damage(target: CombatantState, ev: Dictionary) -> void
 		target.ai_state = "Escaped"
 
 func _record_damage_event(ev: Dictionary) -> void:
+	var victim := get_combatant(str(ev.get("defender_id","")))
+	if victim != null:
+		ev["impact"] = {"x":victim.position.x,"y":victim.position.y}
 	damage_events.append(ev)
 	if damage_events.size() > 4000:
 		damage_events.pop_front()
@@ -686,7 +714,9 @@ func perform_basic_attack(caster: CombatantState, target: CombatantState) -> boo
 	var dir: Vector2 = target.position - caster.position
 	if dir.length() > 0.01:
 		caster.facing = dir.normalized()
-	actions.append({"time": time, "step": step_index, "type": "basic_attack", "actor_id": caster.character_id, "target_id": target.character_id, "skill_id": "basic_attack"})
+	_gain_momentum(caster,"basic_attack")
+	_record_log("basic_attack",{"actor_id":caster.character_id,"target_id":target.character_id})
+	actions.append({"time": time, "step": step_index, "type": "basic_attack", "origin":{"x":caster.position.x,"y":caster.position.y},"direction":{"x":caster.facing.x,"y":caster.facing.y}, "actor_id": caster.character_id, "target_id": target.character_id, "skill_id": "basic_attack"})
 	var skill: Dictionary = {"skill_id": "basic_attack", "name": "普通攻击", "damage_multiplier": float(base.get("basic_attack_multiplier", 1.0)), "status_effect": ""}
 	_apply_skill_hit(caster, target, skill)
 	# 斩星剑：普通攻击可穿透额外目标
@@ -1090,7 +1120,13 @@ func is_finished() -> bool:
 	return state == "finished"
 
 func get_snapshot_for_view() -> Dictionary:
+	var recent := []
+	for i in range(actions.size()-1,-1,-1):
+		if time-float(actions[i].time) > 1.1:
+			break
+		recent.append(actions[i].duplicate(true))
 	return {
+		"recent_actions":recent, "uses_momentum":uses_momentum(),
 		"battle_id": battle_id, "world_id": world_id, "time": time, "step": step_index, "state": state,
 		"arena": arena.duplicate(true), "combatants": combatants.map(func(c): return c.to_dict()),
 		"projectiles": projectiles.projectiles.duplicate(true), "zones": zones.duplicate(true),
@@ -1167,6 +1203,7 @@ static func from_state(data: Dictionary) -> CombatSimulation:
 	var raw_src = data.get("source", {})
 	if typeof(raw_src) == TYPE_DICTIONARY:
 		sim.source = raw_src.duplicate(true)
+		sim.spar = sim.source.get("type","") in ["spar","npc_feud"]
 	sim.combatants = []
 	var raw_c = data.get("combatants", [])
 	if typeof(raw_c) == TYPE_ARRAY:

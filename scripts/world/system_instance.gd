@@ -27,6 +27,7 @@ var research_total_ticks: int = 0
 # 词条抽取种子（deterministic）
 var affix_seed: int = 0
 # 研发开始时的词条槽位快照（-1 表示旧存档未记录，回退为完成时读取；避免研发中途升级研究院改变结果）
+var paid_faith: int = -1
 var research_slot_count: int = -1
 # MVP 0.6：竞争对手系统标记与所属供应商（玩家系统为空/false）
 var is_competitor: bool = false
@@ -48,6 +49,7 @@ func to_dict() -> Dictionary:
 		"research_total_ticks": research_total_ticks,
 		"affix_seed": affix_seed,
 		"research_slot_count": research_slot_count,
+		"paid_faith": paid_faith,
 		"is_competitor": is_competitor,
 		"owner_supplier_id": owner_supplier_id,
 		"bind_history": bind_history.duplicate(true),
@@ -69,6 +71,7 @@ static func from_dict(data: Dictionary) -> SystemInstance:
 	s.research_ticks_remaining = int(data.get("research_ticks_remaining", 0))
 	s.research_total_ticks = int(data.get("research_total_ticks", 0))
 	s.affix_seed = int(data.get("affix_seed", 0))
+	s.paid_faith = int(data.get("paid_faith", -1))
 	s.research_slot_count = int(data.get("research_slot_count", -1))
 	s.is_competitor = bool(data.get("is_competitor", false))
 	s.owner_supplier_id = str(data.get("owner_supplier_id", ""))

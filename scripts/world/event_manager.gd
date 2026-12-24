@@ -5,6 +5,7 @@ extends Node
 ## 挂在主场景 Main 下，节点名 EventManager。
 
 signal event_recorded(event: Dictionary)
+signal story_updated()
 
 # 进入人物记忆的重要事件类型
 const IMPORTANT_EVENT_TYPES := [
@@ -25,6 +26,7 @@ var main_world_events: Array = []
 func reset_state() -> void:
 	_next_event_seq = 1
 	main_world_events.clear()
+	_opening_pending.clear()
 
 func collect_save_state() -> Dictionary:
 	return {
@@ -33,6 +35,7 @@ func collect_save_state() -> Dictionary:
 	}
 
 func restore_state(seq: int, main_events: Array) -> void:
+	_opening_pending.clear()
 	_next_event_seq = maxi(1, seq)
 	main_world_events = main_events.duplicate(true)
 
@@ -44,7 +47,13 @@ func record_event(world: WorldInstance, event_type: String, participants: Array,
 	var def: WorldDefinition = template if template != null else world_manager.get_world_definition(world)
 	var norm_params: Dictionary = _normalize_07_params(world, event_type, participants, location_id, state_changes, narrative_params)
 	var event: Dictionary = _build_event(world.world_id, world.world_time, event_type, participants, location_id, state_changes, norm_params, def)
+	if event_type == "system_bound" and not participants.is_empty():
+		var hero := world.get_character(str(participants[0]))
+		if hero != null and not hero.is_competitor:
+			event.narrative_text = "【%s】宿主，可愿与我同行？\n%s按住发烫的掌心：“你先告诉我，若我不愿，又会怎样？”\n【系统】那我便等你自己选。绑定后，第一份任务就在你眼前。" % [str(narrative_params.get("system_name", "系统")), hero.name]
+			world.system_communications.append({"speaker":"system","text":event.narrative_text,"day":world.world_time,"kind":"binding","event_id":event.event_id,"host_id":hero.character_id})
 	world.event_history.append(event)
+	world.remember_encounter(event)
 	while world.event_history.size() > MAX_WORLD_EVENTS:
 		world.event_history.pop_front()
 	# 三层记忆（M5.5）：近期 memories / 重要长期 important_memories / 人生摘要 separate
@@ -52,8 +61,17 @@ func record_event(world: WorldInstance, event_type: String, participants: Array,
 	event_recorded.emit(event)
 	# 重大事件叙事（仅干预型世界且 AI 启用时异步请求；默认规则模式不调用）
 	var ai := get_node_or_null("../AIServiceClient")
-	if ai != null and ai.has_method("should_use_ai_for_event") and bool(ai.should_use_ai_for_event(world, event_type, MemoryManager._importance_for(event_type))):
-		ai.request_narrative(world, event, str(event.get("narrative_text", "")))
+	if ai != null and ai.can_use_ai_in_world(world):
+		for id in participants:
+			var actor := world.get_character(str(id))
+			if actor == null or actor.system_id == "" or actor.is_competitor:
+				continue
+			var important := event_type in ["realm_breakthrough","apprenticeship","battle_finished","battle_result","character_death","special_checkin","host_encounter","host_peak_realm"]
+			var last := int(world.world_flags.get("last_scene_" + actor.character_id, -10))
+			if event_type not in ["system_bound","battle_result"] and (ai.get_config().provider == "openai_direct" or ai.should_use_ai_for_event(world,event_type,MemoryManager._importance_for(event_type))) and (important or ((event_type in ["character_meeting","host_move","quest_completed","host_intent","npc_encounter"] or MemoryManager._importance_for(event_type) >= 50) and world.world_time - last >= 2)):
+				if ai.request_narrative(world, event).get("queued", false):
+					world.world_flags["last_scene_" + actor.character_id] = world.world_time
+			break
 	return event
 
 ## 记录主世界领域事件（不隶属于任何已连接世界，例如系统研发完成）。
@@ -90,7 +108,8 @@ func _format_narrative(def: WorldDefinition, event_type: String, params: Diction
 	if def != null:
 		template_text = def.get_event_template(event_type)
 	if template_text == "":
-		return "[%s] %s" % [event_type, str(params)]
+		var who := str(params.get("host_name", params.get("character_name", "旅人")))
+		return "%s记下了这一天的见闻。" % who
 	# 自定义占位符替换：仅替换存在的参数，避免 String.format 遇到未提供键时报错
 	var re := RegEx.new()
 	re.compile("\\{([a-zA-Z0-9_]+)\\}")
@@ -271,3 +290,17 @@ func _normalize_07_params(world: WorldInstance, event_type: String, participants
 
 func get_all_events_for_world(world: WorldInstance) -> Array:
 	return world.event_history if world != null else []
+
+func request_opening(world: WorldInstance, hero: CharacterInstance) -> void:
+	var ai := get_node_or_null("../AIServiceClient")
+	if ai == null or hero == null or not ai.can_use_ai_in_world(world) or ai.get_config().provider != "openai_direct":
+		return
+	for ev in world.journey_events(hero):
+		if ev.event_type != "system_bound" or ev.has("ai_narrative") or _opening_pending.has(ev.event_id):
+			continue
+		var res: Dictionary = ai.request_narrative(world, ev)
+		if res.get("queued", false):
+			_opening_pending[ev.event_id] = true
+		break
+
+var _opening_pending := {}

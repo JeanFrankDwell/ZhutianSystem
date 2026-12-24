@@ -49,7 +49,7 @@ static func get_school_config(school_id: String) -> Dictionary:
 	return {}
 
 static func get_school_name(school_id: String) -> String:
-	return str(get_school_config(school_id).get("name", CharacterInstance.SCHOOL_NAMES.get(school_id, school_id)))
+	return str(get_school_config(school_id).get("name", CharacterInstance.SCHOOL_NAMES.get(school_id, "散修")))
 
 static func get_school_skill_ids(school_id: String) -> Array:
 	var sc := get_school_config(school_id)
@@ -72,7 +72,7 @@ static func get_ai_config() -> Dictionary:
 
 static func get_status_config(status_id: String) -> Dictionary:
 	var statuses = get_config().get("statuses", {})
-	if typeof(statuses) == TYPE_DICTIONARY and typeof(statuses.get(status_id, {})) == TYPE_DICTIONARY:
+	if typeof(statuses) == TYPE_DICTIONARY and typeof(statuses.get(status_id, null)) == TYPE_DICTIONARY:
 		return statuses[status_id]
 	return {}
 

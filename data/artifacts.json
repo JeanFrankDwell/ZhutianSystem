@@ -32,6 +32,15 @@
       },
       "icon_path": "res://resources/artifacts/heavenly_mirror.svg"
     }
+    ,{
+      "artifact_id": "fate_compass",
+      "name": "三生司命盘",
+      "description": "投放时显现三份命书，可从中指定宿主。若合适人选不足三人，则显现全部人选。",
+      "lore": "第一缕信仰归来时，盘上三枚星针一齐转动。每一针，都指向一个尚未写完的故事。",
+      "ability_id": "choose_host",
+      "unlock_conditions": {"type":"ruin_quest","quest_id":"fate_ruin","quest_name":"点亮司命台","requires_first_faith_return":true,"reward_id":"artifact_fate_compass"},
+      "icon_path":"res://resources/artifacts/fate_compass.svg"
+    }
   ],
   "future_artifacts": [
     { "artifact_id": "future_artifact_1", "name": "预留神器一", "implemented": false },

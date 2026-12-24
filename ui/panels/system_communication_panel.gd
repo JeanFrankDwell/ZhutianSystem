@@ -6,6 +6,9 @@ extends VBoxContainer
 var sp: Control
 var world_id: String = ""
 var host_id: String = ""
+var _updates: VBoxContainer
+var _system_info: Label
+var _location_info: Label
 var last_result_text: String = ""
 
 func setup(panel_host: Control) -> void:
@@ -17,6 +20,7 @@ func refresh(wid: String = "", hid: String = "") -> void:
 		world_id = wid
 	if hid != "":
 		host_id = hid
+	_updates = null
 	for ch in get_children():
 		remove_child(ch)
 		ch.queue_free()
@@ -33,20 +37,18 @@ func refresh(wid: String = "", hid: String = "") -> void:
 	world_id = world.world_id
 	sp._title_label.text = "系统通讯 · %s" % world.name
 	var block: String = im.get_intervention_block_reason(world_id) if im != null else "干预管理器不可用"
-	var mode_text: String = "干预型（可通讯/建议/发布任务/赐予道具）" if block == "" else "观察型（只读，不可干预）"
-	sp._subtitle_label.text = "当前模式：%s。系统人格影响措辞；低信任宿主会质疑但不会解除绑定；预留奖励拒绝/取消/失败退回。信仰：%d" % [mode_text, sp.game_state.faith]
 	if block != "":
 		add_child(sp._make_card([sp._make_label(block, 12, Color(0.98, 0.78, 0.56))], 8))
 	# 宿主选择
 	var hosts: Array[CharacterInstance] = []
 	for c in world.characters:
-		if c is CharacterInstance and c.system_id != "":
+		if c is CharacterInstance and c.system_id != "" and not c.is_competitor:
 			hosts.append(c)
 	var host: CharacterInstance = world.get_character(host_id)
 	if host == null or host.system_id == "":
 		if hosts.size() > 0:
 			host = hosts[0]
-	if host == null:
+	if host == null or host.system_id == "":
 		add_child(sp._make_label("该世界尚未绑定任何宿主，请先投放系统。", 13, Color(0.92, 0.80, 0.62)))
 		return
 	host_id = host.character_id
@@ -75,17 +77,10 @@ func refresh(wid: String = "", hid: String = "") -> void:
 	)
 	top.add_child(picker)
 	top_col.add_child(top)
-	var sys: SystemInstance = sp.system_manager.get_system(host.system_id)
-	var sys_label: String = "未绑定"
-	if sys != null:
-		sys_label = "%s ｜ 人格：%s ｜ 状态：%s ｜ 信任：%d" % [
-			sp.system_manager.get_system_name(sys.system_type_id), sys.personality,
-			"失联" if sys.is_lost_contact() else ("已投放" if sys.is_deployed() else sys.deployment_state), host.system_trust,
-		]
-	top_col.add_child(sp._make_label(sys_label, 12, Color(0.74, 0.90, 0.84), true, true))
-	top_col.add_child(sp._make_label("当前位置：%s ｜ 流派：%s ｜ 健康 %d/100" % [
-		world.get_region_name(host.location_id), host.get_school_name(), host.health,
-	], 12, Color(0.80, 0.86, 0.90), true, true))
+	_system_info = sp._make_label("", 12, Color(0.74, 0.90, 0.84), true, true)
+	_location_info = sp._make_label("", 12, Color(0.80, 0.86, 0.90), true, true)
+	top_col.add_child(_system_info)
+	top_col.add_child(_location_info)
 	top_card_row.add_child(top_col)
 	add_child(sp._make_card([top_card_row], 8))
 	if last_result_text != "":
@@ -154,21 +149,50 @@ func refresh(wid: String = "", hid: String = "") -> void:
 	entry_row.add_child(sp._make_button("AI设置", func(): sp.open_ai_settings(), 90, 30))
 	add_child(entry_row)
 
+	_updates = VBoxContainer.new()
+	_updates.add_theme_constant_override("separation", 8)
+	add_child(_updates)
+	refresh_live_data()
+
+func refresh_live_data() -> void:
+	var world: WorldInstance = sp.world_manager.get_world(world_id)
+	var host: CharacterInstance = world.get_character(host_id) if world != null else null
+	if _updates == null or host == null or host.system_id == "":
+		refresh()
+		return
+	var im = sp.get_node_or_null("../../../InterventionManager")
+	var block: String = im.get_intervention_block_reason(world_id) if im != null else "干预管理器不可用"
+	var mode_text: String = "干预型（可通讯/建议/发布任务/赐予道具）" if block == "" else "观察型（只读，不可干预）"
+	sp._subtitle_label.text = "当前模式：%s。系统人格影响措辞；低信任宿主会质疑但不会解除绑定；预留奖励拒绝/取消/失败退回。信仰：%d" % [mode_text, sp.game_state.faith]
+	var sys: SystemInstance = sp.system_manager.get_system(host.system_id)
+	var sys_label: String = "未绑定"
+	if sys != null:
+		sys_label = "%s ｜ 人格：%s ｜ 状态：%s ｜ 信任：%d" % [
+			sp.system_manager.get_system_name(sys.system_type_id), sys.personality,
+			"失联" if sys.is_lost_contact() else ("已投放" if sys.is_deployed() else "待命"), host.system_trust,
+		]
+	_system_info.text = sys_label
+	_location_info.text = "当前位置：%s ｜ 流派：%s ｜ 健康 %d/100" % [
+		world.get_region_name(host.location_id), host.get_school_name(), host.health,
+	]
+	for child in _updates.get_children():
+		_updates.remove_child(child)
+		child.queue_free()
 	# 宿主请求
-	add_child(sp._make_section("宿主请求"))
+	_updates.add_child(sp._make_section("宿主请求"))
 	var reqs: Array = im.get_host_requests(world.world_id, false) if im != null else []
 	var open_reqs: Array = []
 	for r in reqs:
-		if typeof(r) == TYPE_DICTIONARY and str(r.get("status", "")) == "open":
+		if typeof(r) == TYPE_DICTIONARY and str(r.get("status", "")) == "open" and r.get("host_id",host_id) == host_id:
 			open_reqs.append(r)
 	if open_reqs.is_empty():
-		add_child(sp._make_label("暂无待处理宿主请求。", 12, Color(0.76, 0.80, 0.84)))
+		_updates.add_child(sp._make_label("暂无待处理宿主请求。", 12, Color(0.76, 0.80, 0.84)))
 	else:
 		for r in open_reqs:
 			var req_row := HBoxContainer.new()
 			req_row.add_theme_constant_override("separation", 8)
 			var rid: String = str(r.get("request_id", ""))
-			req_row.add_child(sp._make_label("[第 %d 天] %s（%s）" % [int(r.get("day", 0)), str(r.get("text", "")), rid], 12, Color(0.94, 0.88, 0.72), true, true))
+			req_row.add_child(sp._make_label("[第 %d 天] %s" % [int(r.get("day", 0)), str(r.get("text", ""))], 12, Color(0.94, 0.88, 0.72), true, true))
 			var accept_btn: Button = sp._make_button("回应并同意", func():
 				var res: Dictionary = im.respond_host_request(world.world_id, rid, true, "你的请求已收到，稍后处理。")
 				last_result_text = "回应请求：%s" % ("已同意" if bool(res.get("ok", false)) else str(res.get("reason", "失败")))
@@ -183,24 +207,24 @@ func refresh(wid: String = "", hid: String = "") -> void:
 			, 70, 28)
 			decline_btn.disabled = block != ""
 			req_row.add_child(decline_btn)
-			add_child(req_row)
+			_updates.add_child(req_row)
 
 	# 通讯记录
-	add_child(sp._make_section("通讯记录（最新在前）"))
+	_updates.add_child(sp._make_section("通讯记录（最新在前）"))
 	var comms: Array = im.get_communications(world.world_id, 50) if im != null else []
 	if comms.is_empty():
-		add_child(sp._make_label("暂无通讯记录。", 12, Color(0.76, 0.80, 0.84)))
+		_updates.add_child(sp._make_label("暂无通讯记录。", 12, Color(0.76, 0.80, 0.84)))
 	else:
 		var shown: int = 0
 		for i in range(comms.size() - 1, -1, -1):
 			if shown >= 18:
 				break
 			var c = comms[i]
-			if typeof(c) != TYPE_DICTIONARY:
+			if typeof(c) != TYPE_DICTIONARY or str(c.get("host_id",host_id)) != host_id:
 				continue
 			shown += 1
 			var speaker: String = str(c.get("speaker", ""))
 			var who: String = "玩家" if speaker == "player" else ("系统" if speaker == "system" else ("宿主" if speaker == "host" else speaker))
-			var kind: String = str(c.get("kind", ""))
+			var kind: String = "宿主心声" if c.get("ai_generated",false) else "传讯"
 			var col: Color = Color(0.74, 0.88, 0.95) if speaker == "system" else (Color(1.0, 0.88, 0.62) if speaker == "host" else Color(0.82, 0.94, 0.82))
-			add_child(sp._make_label("[第 %d 天][%s·%s] %s" % [int(c.get("day", 0)), who, kind, str(c.get("text", ""))], 12, col))
+			_updates.add_child(sp._make_label("[第 %d 天][%s·%s] %s" % [maxi(1,int(c.get("day", 0))), who, kind, str(c.get("text", ""))], 12, col))

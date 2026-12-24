@@ -106,8 +106,18 @@ static func record_event_memories(world: WorldInstance, event: Dictionary, _def:
 
 static func _add_important(c: CharacterInstance, event: Dictionary, importance: int, tags: Array) -> void:
 	var event_id := str(event.get("event_id", ""))
+	var new_text := str(event.get("narrative_text", ""))
+	var new_type := str(event.get("event_type", ""))
+	var new_time := int(event.get("world_time", 0))
 	for existing in c.important_memories:
 		if typeof(existing) == TYPE_DICTIONARY and str(existing.get("event_id", "")) == event_id and event_id != "":
+			return
+		if typeof(existing) == TYPE_DICTIONARY and new_text != "" and str(existing.get("text", "")) == new_text and str(existing.get("event_type", "")) == new_type and absi(new_time - int(existing.get("world_time", 0))) <= 30:
+			# 同文本同类型重要记忆在 30 天内合并为一条计数，避免同一句话刷满记忆栏
+			existing["repeat_count"] = int(existing.get("repeat_count", 1)) + 1
+			existing["last_world_time"] = new_time
+			existing["importance"] = maxi(int(existing.get("importance", 0)), importance)
+			c.mark_memory_id(event_id)
 			return
 	var entry: Dictionary = {
 		"memory_id": "mem_%s_%s" % [c.character_id, event_id if event_id != "" else str(event.get("world_time", 0))],
@@ -360,7 +370,7 @@ static func summarize_character(world: WorldInstance, character: CharacterInstan
 				if t.length() > 30:
 					t = t.substr(0, 30) + "…"
 				recent_texts.append(t)
-		summary = "【%s·第%d日】%s（%s）重要记忆 %d 条" % [world.name if world != null else "世界", day, character.name, str(character.life_stage), items.size()]
+		summary = "【%s·第%d日】%s（%s）重要记忆 %d 条" % [world.name if world != null else "世界", day, character.name, LifeSimulation.get_life_stage_label(character), items.size()]
 		if highlights.size() > 0:
 			summary += "；要事：" + "；".join(highlights)
 		if recent_texts.size() > 0:

@@ -9,7 +9,7 @@
       "base_cost": 100,
       "upgrade_cost": {
         "type": "level_multiplier",
-        "factor": 30
+        "factor": 60
       },
       "faith_production": {},
       "size": {
@@ -32,13 +32,13 @@
     {
       "id": "faith_furnace",
       "name": "信仰熔炉",
-      "description": "每个 tick 生产信仰，默认一级每 tick 生产 1 点，每升一级增加 1 点产出。",
+      "description": "每个时辰 生产信仰，默认一级每时辰 生产 1 点，每升一级增加 1 点产出。",
       "category": "production",
       "max_level": 10,
-      "base_cost": 20,
+      "base_cost": 30,
       "upgrade_cost": {
         "type": "level_multiplier",
-        "factor": 10
+        "factor": 15
       },
       "faith_production": {
         "type": "per_level",
@@ -62,10 +62,10 @@
       "description": "决定可以发现的世界星级，一级对应一星世界，五级对应五星世界。",
       "category": "divine",
       "max_level": 5,
-      "base_cost": 20,
+      "base_cost": 40,
       "upgrade_cost": {
         "type": "level_multiplier",
-        "factor": 25
+        "factor": 30
       },
       "faith_production": {},
       "size": {
@@ -86,10 +86,10 @@
       "description": "决定同时投放系统的世界数量，一级允许投放 1 个世界，每升一级增加 1 个名额。",
       "category": "divine",
       "max_level": 5,
-      "base_cost": 30,
+      "base_cost": 50,
       "upgrade_cost": {
         "type": "level_multiplier",
-        "factor": 25
+        "factor": 30
       },
       "faith_production": {},
       "size": {
@@ -107,13 +107,13 @@
     {
       "id": "system_lab",
       "name": "系统研究院",
-      "description": "决定系统研发能力与可锻造词条数量，并为后续研发员系统预留接口。",
+      "description": "在这里研发系统、回收闲置系统。升级可解锁更多词条槽位。",
       "category": "research",
       "max_level": 5,
-      "base_cost": 30,
+      "base_cost": 60,
       "upgrade_cost": {
         "type": "level_multiplier",
-        "factor": 30
+        "factor": 40
       },
       "faith_production": {},
       "size": {
@@ -139,13 +139,13 @@
     {
       "id": "ascension_platform",
       "name": "飞升台",
-      "description": "接引圆满宿主飞升神域。每升一级可多容纳一位飞升者，并可处理飞升邀请与接引仪式。",
+      "description": "用于处理飞升邀请与接引仪式，并保存飞升者的评级、记忆、关系、装备与人生纪事。不限制飞升名额。",
       "category": "ascension",
-      "max_level": 5,
-      "base_cost": 60,
+      "max_level": 1,
+      "base_cost": 80,
       "upgrade_cost": {
         "type": "level_multiplier",
-        "factor": 35
+        "factor": 50
       },
       "faith_production": {},
       "size": {
@@ -171,10 +171,10 @@
       "description": "存放与整备超品道具的核心建筑。每升一级提升宝库容量，可在此装备、卸下、查看来源与流转记录。",
       "category": "ascension",
       "max_level": 5,
-      "base_cost": 50,
+      "base_cost": 120,
       "upgrade_cost": {
         "type": "level_multiplier",
-        "factor": 30
+        "factor": 40
       },
       "faith_production": {},
       "size": {
@@ -200,10 +200,10 @@
       "description": "飞升者编队与模拟战训练之地。每升一级提升编队演练效果，在此安排前卫/中卫/后卫与阵型。",
       "category": "ascension",
       "max_level": 5,
-      "base_cost": 80,
+      "base_cost": 200,
       "upgrade_cost": {
         "type": "level_multiplier",
-        "factor": 35
+        "factor": 60
       },
       "faith_production": {},
       "size": {
@@ -229,10 +229,10 @@
       "description": "守护主世界的神域结界。每升一级提升结界耐久，天外之魔入侵时首当其冲。",
       "category": "ascension",
       "max_level": 5,
-      "base_cost": 80,
+      "base_cost": 200,
       "upgrade_cost": {
         "type": "level_multiplier",
-        "factor": 40
+        "factor": 70
       },
       "faith_production": {},
       "size": {

@@ -24,6 +24,7 @@ static func generate(definition: WorldDefinition, seed_value: int, world_id: Str
 	if star_rng.seed == 0:
 		star_rng.seed = 1
 	world.world_flags = {
+		"portrait_seed": seed_value,
 		"world_state": WorldInstance.WORLD_STATE_NORMAL,
 		"is_six_star_special": world.stars >= 6,
 		"star_config_id": world.star_config_id,
@@ -296,11 +297,8 @@ static func _select_candidate_hosts(definition: WorldDefinition, world: WorldIns
 			continue
 		if c.age < 16 or c.age > 45:
 			continue
-		var mult: float = float(c.talent.get("cultivation_multiplier", 1.0))
-		var realm_def: Dictionary = definition.get_realm(c.realm)
-		var required: int = maxi(1, int(realm_def.get("required_progress", 100)))
-		var proximity: float = float(c.cultivation_progress) / float(required)
-		var score: float = mult * 10.0 + proximity * 8.0 + float(50 - absi(c.age - 22)) * 0.05 + rng.randf_range(0.0, 3.0)
+		# 优先未入门的年轻人，不再专挑临近突破的天才。
+		var score: float = rng.randf() - c.realm * 2.0
 		scored.append({"id": c.character_id, "score": score})
 	# 简单按分数降序（分数相同按 ID 升序保证稳定）
 	scored.sort_custom(func(a, b):
@@ -312,8 +310,7 @@ static func _select_candidate_hosts(definition: WorldDefinition, world: WorldIns
 	for i in range(mini(candidate_count, scored.size())):
 		var cid: String = str(scored[i]["id"])
 		selected.append(cid)
-		# 候选人初始修为保底 45~70（保证可推进主线）
 		var ch: CharacterInstance = world.get_character(cid)
-		if ch != null:
-			ch.cultivation_progress = maxi(ch.cultivation_progress, rng.randi_range(45, 70))
+		ch.realm = 0
+		ch.cultivation_progress = rng.randi_range(4, 28)
 	return selected

@@ -44,6 +44,19 @@ $godot = '..\Godot_v4.8-stable_win64_console.exe'
 
 ## 验证
 
+Windows 本地优先使用下列入口。脚本会创建临时项目副本、导入资源并隔离用户目录。打包前必须通过全部测试，打包后自动验证 EXE 版本、ZIP 内容和 SHA-256。安装和参数见 [HANDOFF.md](HANDOFF.md)。
+
+```powershell
+.\tools\run_tests.ps1                            # TDD 和四组回归
+.\tools\run_tests.ps1 -Filter integration/world  # 只运行指定 TDD 模块
+.\tools\build_windows.ps1                        # 全量验证并生成 build/ 下的 Windows 包
+.\tests\test_windows_package.ps1                 # 独立复验生成的包
+```
+
+本地构建版本由 `VERSION` 控制。发版时同步更新 `project.godot` 和 `CHANGELOG.md`，不要将构建产物或模板提交到 Git。新增顶层游戏资源目录时，检查 `tools/local_build.ps1` 的项目复制清单。
+
+### 直接运行 Godot
+
 从仓库根目录运行 PowerShell。下面采用本机的引擎相对路径，其他安装位置只需改第一行。首次检出或资源、全局类缓存需要刷新时先执行导入。
 
 ```powershell

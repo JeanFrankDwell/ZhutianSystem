@@ -95,12 +95,25 @@ func _sim_ctx() -> Dictionary:
 		"game_state": game_state,
 	}
 
+## 按世界日而非宿主行动计时，参战或暂停行动也会过期。只遍历已投放的系统。
+func _expire_host_advice(world: WorldInstance) -> void:
+	for system_id in world.deployed_system_ids:
+		var system: SystemInstance = system_manager.get_system(system_id)
+		if system == null:
+			continue
+		var host := world.get_character(system.bound_host_id)
+		if host == null or host.pending_advice.is_empty():
+			continue
+		if world.world_time > int(host.pending_advice.get("expires_day", -1)):
+			host.pending_advice.clear()
+
 func _simulate_day(world: WorldInstance) -> void:
 	var t_day: int = Time.get_ticks_usec() if profile_enabled else 0
 	world.world_time += 1
 	var template: WorldDefinition = world_manager.get_world_definition(world)
 	if template == null:
 		return
+	_expire_host_advice(world)
 	var t0: int = Time.get_ticks_usec() if profile_enabled else 0
 	var rng: RandomNumberGenerator = world.make_rng()
 	var ctx: Dictionary = _sim_ctx()

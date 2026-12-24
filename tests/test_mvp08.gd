@@ -262,7 +262,7 @@ func test_01_config_assets_and_visuals() -> void:
 		for sid in u.get("equipped_skills", []):
 			if SkillDefinition.get_skill(str(sid)).is_empty():
 				all_skills_ok = false
-	_check("combat.json 包含全部恶魔技能且模拟版本为 0.9.2", all_skills_ok and str(combat_cfg.get("simulation_version", "")) == "0.9.2" and not SkillDefinition.get_skill("void_slash").is_empty() and not SkillDefinition.get_skill("overlord_phase").is_empty())
+	_check("combat.json 包含全部恶魔技能且模拟版本为 0.9.3", all_skills_ok and str(combat_cfg.get("simulation_version", "")) == "0.9.3" and not SkillDefinition.get_skill("void_slash").is_empty() and not SkillDefinition.get_skill("overlord_phase").is_empty())
 	_check("4 座 0.8 新建筑定义完整（飞升台/神庭宝库/神庭演武场/神域结界）并带 visual_ref", bm.get_definition("ascension_platform") != null and bm.get_definition("celestial_treasury") != null and bm.get_definition("training_arena") != null and bm.get_definition("divine_barrier") != null and bm.get_definition("ascension_platform").visual_ref == "res://assets/buildings/ascension_platform.png" and bm.get_definition("divine_barrier").size == Vector2i(2, 2))
 	_check("飞升台为单级飞升者档案库：max_level=1，描述明确不限飞升名额", bm.get_definition("ascension_platform") != null and int(bm.get_definition("ascension_platform").max_level) == 1 and str(bm.get_definition("ascension_platform").description).find("不限制飞升名额") >= 0)
 	var sprites_ok: bool = true

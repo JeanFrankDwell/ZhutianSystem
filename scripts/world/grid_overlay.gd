@@ -4,7 +4,7 @@ extends Node2D
 
 var building_manager: Node = null
 
-var show_grid: bool = true
+var show_grid: bool = false
 # 普通鼠标悬停的逻辑格（mode == NONE 时显示金色边框）
 var cursor_grid: Vector2i = Vector2i(-999, -999)
 # 兼容旧字段（由 build_mode_controller 同步写入，供其它模块查询）
@@ -16,7 +16,7 @@ func setup(manager: Node) -> void:
 	building_manager = manager
 
 func _draw() -> void:
-	if show_grid:
+	if show_grid or footprint_visible:
 		_draw_grid_lines()
 	if cursor_grid.x >= 0 and GridUtils.is_inside_map(cursor_grid):
 		_draw_cursor_highlight()

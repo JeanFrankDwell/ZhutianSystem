@@ -391,7 +391,7 @@ func move_combatant(c: CombatantState, direction: Vector2, dt: float, speed_mult
 	c.facing = dir
 
 func uses_momentum() -> bool:
-	return simulation_version == "0.9.2"
+	return simulation_version in ["0.9.2","0.9.3"]
 
 func _gain_momentum(c: CombatantState, skill_id: String) -> void:
 	if not uses_momentum():

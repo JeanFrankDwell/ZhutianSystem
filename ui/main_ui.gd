@@ -120,7 +120,7 @@ func _build_shortcuts() -> void:
 	_shortcuts.name = "QuickAccess"
 	add_child(_shortcuts)
 	_shortcuts.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_shortcuts.offset_left = -144
+	_shortcuts.offset_left = -157
 	_shortcuts.offset_right = -16
 	_shortcuts.offset_top = 98
 	_shortcuts.offset_bottom = 98
@@ -129,9 +129,17 @@ func _build_shortcuts() -> void:
 	for key in ["host"] + QUICK_BUILDINGS + ["artifacts"]:
 		var btn := Button.new()
 		btn.name = key
-		btn.custom_minimum_size = Vector2(122, 42)
+		btn.custom_minimum_size = Vector2(138, 43)
 		btn.add_theme_font_size_override("font_size", 14)
 		btn.pressed.connect(_on_quick.bind(key))
+		if key in QUICK_BUILDINGS:
+			btn.icon = BuildingView.get_building_texture(key)
+			btn.expand_icon = true
+			btn.add_theme_constant_override("icon_max_width", 27)
+			btn.add_theme_constant_override("h_separation", 6)
+		else:
+			btn.add_theme_color_override("font_color", PixelTheme.GOLD)
+			btn.add_theme_stylebox_override("normal", PixelTheme.card_box(8, true))
 		_shortcuts.add_child(btn)
 	right_panel.visibility_changed.connect(_refresh_shortcuts)
 	world_panels.visibility_changed.connect(_refresh_shortcuts)
@@ -429,7 +437,7 @@ func _on_speed_pressed(speed: int) -> void:
 
 func _refresh_top_bar() -> void:
 	faith_label.text = "信仰 %d" % game_state.faith
-	production_label.text = "每时辰 产量 %d" % building_manager.get_total_production()
+	production_label.text = "每时辰 +%d" % building_manager.get_total_production()
 	domain_label.text = "神域 Lv.%d" % building_manager.get_domain_level()
 	_refresh_time_label()
 	_refresh_speed_buttons()
@@ -564,9 +572,10 @@ func _rebuild_build_list() -> void:
 		row.add_child(top_row)
 		row.add_child(info_label)
 		row.add_child(reason_label)
-		build_list.add_child(row)
-		if _build_rows.size() > 0:
-			build_list.add_child(HSeparator.new())
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", PixelTheme.card_box(7))
+		card.add_child(row)
+		build_list.add_child(card)
 		_build_rows.append({
 			"building_id": def.id,
 			"button": build_btn,
@@ -585,7 +594,9 @@ func _refresh_build_rows() -> void:
 		info.text = "成本 %d 信仰 · %s" % [def.base_cost, building_manager.get_preview_effect_text(building_id)]
 		var reason: String = building_manager.get_build_block_reason(building_id)
 		var reason_label: Label = entry["reason_label"]
-		reason_label.text = reason
+		var built := building_manager.get_instance_by_building_id(building_id) != null and reason == "唯一建筑，已经建造过了"
+		reason_label.add_theme_color_override("font_color", PixelTheme.JADE if built else Color("f39d86"))
+		reason_label.text = "已建成" if built else reason
 		reason_label.visible = reason != ""
 		var button: Button = entry["button"]
 		button.disabled = reason != ""

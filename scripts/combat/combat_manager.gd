@@ -69,12 +69,13 @@ func start_battle(world: WorldInstance, team0_ids: Array, team1_ids: Array, opti
 		if seed_value == 0:
 			seed_value = 1
 	# 战前护命预留：必须消耗真实资源与永久护命次数；战斗中不可购买/恢复
+	var exhibition:bool = options.get("source",{}).get("encounter","")=="story"
 	var life_guard_flags: Dictionary = {}
 	var reservations: Array = []
 	for p in participants:
 		var cid2: String = str(p["character_id"])
 		var ch2: CharacterInstance = world.get_character(cid2)
-		var reserved: bool = _reserve_life_guard(world, ch2, battle_id)
+		var reserved: bool = not exhibition and _reserve_life_guard(world, ch2, battle_id)
 		life_guard_flags[cid2] = reserved
 		if reserved:
 			reservations.append({"character_id": cid2, "item": "healing_pill", "charges_after": ch2.get_combat_affix_charge("life_guard")})
@@ -236,7 +237,15 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 			CharacterCorruption.apply(world, ch, clampf(cs.corruption_exposure * 0.35, 0.5, 20.0), src_id, sctx)
 			character_states[cs.character_id]["corruption_before"] = corr_before
 			character_states[cs.character_id]["corruption_after"] = ch.corruption_value
-		if not cs.alive and spar:
+		if record.get("source",{}).get("encounter","")=="story":
+			# 约战不消耗护命，避免每日模拟将切磋落败误作重伤或死亡。
+			ch.health = maxi(1,ch.health-(6 if ch.character_id==loser_id else 2))
+			var line := "赴约参加%s，%s。" % [record.source.label, "小胜一场" if ch.character_id==winner_id else ("惜败收招" if ch.character_id==loser_id else "未分高下")]
+			ch.personal_history.append({"world_day":world.world_time,"type":"host_encounter","battle_id":battle_id,"text":line})
+			ch.add_memory(world.world_time,"host_encounter",line,45)
+			character_states[cs.character_id].hp_after = ch.health
+			character_states[cs.character_id].alive = true
+		elif not cs.alive and spar:
 			# 点到为止：倒地即落败，不写死亡
 			ch.health = 8
 			ch.personal_history.append({"world_day": int(world.world_time), "type": "battle_lost", "battle_id": battle_id, "text": "切磋落败，休息几日便好"})
@@ -326,9 +335,15 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 		"duration": "%.1f" % float(result.get("duration", 0.0)),
 		"battle_id": battle_id,
 	}
+	var arena_id:String = winner.location_id if winner!=null else (loser.location_id if loser!=null else "")
+	if record.get("source",{}).get("encounter","")=="story":
+		var tale:Dictionary=record.source.scene
+		var lead:=world.get_character(tale.cast[0])
+		if lead!=null: arena_id=lead.location_id
+		narrative_params.region_name=tale.place
 	var battle_event: Dictionary = {}
 	if event_manager != null:
-		battle_event = event_manager.record_event(world, "battle_result", participants, winner.location_id if winner != null else (loser.location_id if loser != null else ""), state_changes, narrative_params, template)
+		battle_event = event_manager.record_event(world, "battle_result", participants, arena_id, state_changes, narrative_params, template)
 		var ev_id: String = str(battle_event.get("event_id", ""))
 		if ev_id != "":
 			state_changes["event_id"] = ev_id

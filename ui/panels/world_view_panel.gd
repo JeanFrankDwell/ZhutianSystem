@@ -45,6 +45,11 @@ func refresh() -> void:
 	add_child(top_row)
 	var top_row2 := HBoxContainer.new()
 	top_row2.add_theme_constant_override("separation", 8)
+	if host_any!=null:
+		var chapters:Button = sp._make_button("浮生录",sp.open_chapters,90,32)
+		chapters.name="Chapters"
+		chapters.add_theme_color_override("font_color",PixelTheme.GOLD)
+		top_row2.add_child(chapters)
 	top_row2.add_child(sp._make_button("世界情报", func(): sp.open_world_intel(world.world_id), 96, 32))
 	top_row2.add_child(sp._make_button("污染面板", func(): sp.open_world_pollution(world.world_id), 96, 32))
 	top_row2.add_child(sp._make_button("世界终局", func(): sp.open_world_ending(world.world_id), 96, 32))
@@ -78,7 +83,8 @@ func refresh() -> void:
 	map_control.expand_requested.connect(sp.open_atlas)
 	left_col.add_child(map_control)
 	region_info_label = sp._make_label(_build_region_info_text(world, template, selected_region_id), 12, Color(0.82, 0.88, 0.90))
-	region_info_label.custom_minimum_size = Vector2(0, 94)
+	region_info_label.custom_minimum_size = Vector2(0, 82)
+	region_info_label.add_theme_stylebox_override("normal", PixelTheme.card_box(8))
 	region_info_label.name = "RegionInfoLabel"
 	left_col.add_child(region_info_label)
 	if host_any != null:
@@ -91,7 +97,22 @@ func refresh() -> void:
 			portraits.columns = 4
 			portraits.add_theme_constant_override("h_separation", 12)
 			left_col.add_child(portraits)
-			for i in range(1,mini(friends.size(),9)):
+			var page_key := str(world.seed)+"/"+world_id+"/"+host_any.character_id
+			var pages := ceili((friends.size()-1)/8.0)
+			var page := clampi(sp.friend_pages.get(page_key,0),0,pages-1)
+			if pages>1:
+				var nav := HBoxContainer.new()
+				var prev: Button = sp._make_button("上一页",_friend_page.bind(page_key,page-1),86,28)
+				var next: Button = sp._make_button("下一页",_friend_page.bind(page_key,page+1),86,28)
+				prev.disabled = page==0
+				next.disabled = page==pages-1
+				next.name = "NextFriends"
+				nav.add_child(prev)
+				nav.add_child(sp._make_label("  第 %d / %d 页  " % [page+1,pages],14,PixelTheme.GOLD,false))
+				nav.add_child(next)
+				left_col.add_child(nav)
+				left_col.move_child(nav,portraits.get_index())
+			for i in range(1+page*8,mini(friends.size(),9+page*8)):
 				var friend: CharacterInstance = friends[i]
 				var col := VBoxContainer.new()
 				var portrait := PortraitView.create_for_character(friend,world,Vector2(80,93))
@@ -105,8 +126,11 @@ func refresh() -> void:
 	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_col.add_theme_constant_override("separation", 8)
 	body.add_child(right_col)
-	right_col.add_child(sp._make_section("宿主状态"))
 	var events := world.journey_events(host_any)
+	_build_feed(world, host_any, events, right_col)
+	if host_any != null:
+		right_col.add_child(_duels(world,host_any))
+	right_col.add_child(sp._make_section("宿主状态"))
 	var quests: Array = []
 	if host_any == null:
 		right_col.add_child(sp._make_label("投放一个系统后，宿主走过的地方会逐一出现在地图上。"))
@@ -124,7 +148,6 @@ func refresh() -> void:
 			lines.append(sp._make_button("前往飞升台", sp.open_ascension_platform, 140, 32))
 			right_col.add_child(sp._make_section("飞升之路"))
 			right_col.add_child(sp._make_card(lines, 8))
-		right_col.add_child(_duels(world,host_any))
 		var latest: Dictionary = {}
 		for i in range(events.size()-1,-1,-1):
 			var ev: Dictionary = events[i]
@@ -140,28 +163,63 @@ func refresh() -> void:
 	if quests.is_empty():
 		right_col.add_child(sp._make_label("暂无系统任务（投放系统后自动生成）。", 13, Color(0.74, 0.78, 0.82)))
 	else:
-		var shown_q: int = 0
+		var claimed := []
+		var titles := PackedStringArray()
 		for q in quests:
-			if shown_q >= 8:
-				break
-			shown_q += 1
-			right_col.add_child(sp._make_card([_build_quest_row(world, q)], 6))
+			if q.state == "rewarded":
+				claimed.append(q)
+				titles.append(sp.quest_manager.get_quest_title(q))
+			else:
+				right_col.add_child(sp._make_card([_build_quest_row(world, q)], 6))
+		if not claimed.is_empty():
+			var toggle: Button = sp._make_button(("收起" if sp.rewards_expanded else "展开") + "已领奖励（%d）" % claimed.size(), sp.toggle_rewards, 160, 30)
+			right_col.add_child(toggle)
+			if sp.rewards_expanded:
+				for q in claimed:
+					right_col.add_child(sp._make_card([_build_quest_row(world, q)], 6))
+			else:
+				var summary: Label = sp._make_label("、".join(titles), 12, Color("91a7bf"), false)
+				summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+				summary.clip_text = true
+				right_col.add_child(summary)
 
-	add_child(sp._make_separator())
-	add_child(sp._make_section("人生事件时间线（最近事件，最新的在前）"))
-
-	if events.is_empty():
-		add_child(sp._make_label("尚无事件记录。", 13, Color(0.74, 0.78, 0.82)))
-	else:
-		var shown: int = 0
-		for i in range(events.size() - 1, -1, -1):
-			if shown >= 14:
+func _build_feed(world: WorldInstance, host: CharacterInstance, events: Array, column: VBoxContainer) -> void:
+	var heading := HBoxContainer.new()
+	heading.add_child(sp._make_label("人生事件时间线", 18, PixelTheme.GOLD, false, true))
+	if host != null:
+		heading.add_child(sp._make_button("更多记录", sp.open_event_timeline.bind(world_id, "all"), 100, 28))
+	column.add_child(heading)
+	var recent := []
+	for i in range(events.size() - 1, -1, -1):
+		var ev = events[i]
+		if ev is Dictionary and sp.journey_worthy(ev):
+			recent.append(ev)
+			if recent.size() == 6:
 				break
-			var ev = events[i]
-			if typeof(ev) != TYPE_DICTIONARY or ev.event_type == "faith_return":
-				continue
-			shown += 1
-			add_child(_build_event_row(ev))
+	sp.sync_journey(world,host,{} if recent.is_empty() else recent[0])
+	if recent.is_empty():
+		column.add_child(sp._make_label("投放系统后，宿主的经历会记录在这里。" if host == null else "尚无事件记录。"))
+		return
+	var first: Dictionary = recent[0]
+	var day: Label = sp._make_label("最新   ·   第 %d 天" % maxi(1, int(first.world_time)), 14, PixelTheme.JADE)
+	var story: Label = sp._make_label(world.story_text(first), 16, PixelTheme.PAPER)
+	_limit_preview(story, 3)
+	var lead: PanelContainer = sp._make_card([day, story])
+	lead.add_theme_stylebox_override("panel", sp.journey_style())
+	column.add_child(lead)
+	for index in range(1, recent.size()):
+		column.add_child(_build_event_row(recent[index]))
+	column.add_child(sp._make_separator())
+
+func _limit_preview(label: Label, lines: int) -> void:
+	label.max_lines_visible = lines
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.tooltip_text = label.text
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+
+func _friend_page(key:String,page:int) -> void:
+	sp.friend_pages[key] = page
+	sp._refresh_content()
 
 func _follow(world: WorldInstance, id: String) -> void:
 	world.world_flags.focus_host = id
@@ -280,9 +338,9 @@ func _build_event_row(ev: Dictionary) -> HBoxContainer:
 	row.add_theme_constant_override("separation", 8)
 	var ev_type: String = str(ev.get("event_type", ""))
 	var time_label := Label.new()
-	time_label.text = "[第 %d 天]" % maxi(1,int(ev.get("world_time", 0)))
+	time_label.text = "第 %d 天" % maxi(1,int(ev.get("world_time", 0)))
 	time_label.custom_minimum_size = Vector2(84, 0)
-	time_label.add_theme_font_size_override("font_size", 12)
+	time_label.add_theme_font_size_override("font_size", 13)
 	time_label.add_theme_color_override("font_color", Color(0.62, 0.74, 0.86))
 	row.add_child(time_label)
 	var narrative: String = sp.world_manager.get_world(world_id).story_text(ev)
@@ -291,7 +349,8 @@ func _build_event_row(ev: Dictionary) -> HBoxContainer:
 	text_label.text = narrative
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_label.add_theme_font_size_override("font_size", 13)
+	text_label.add_theme_font_size_override("font_size", 14)
+	_limit_preview(text_label, 2)
 	text_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.58) if highlight else Color(0.86, 0.88, 0.86))
 	row.add_child(text_label)
 	return row
@@ -334,7 +393,9 @@ func show_atlas() -> void:
 	atlas.select_region(selected_region_id)
 	atlas.region_clicked.connect(sp._on_region_clicked)
 	add_child(atlas)
-	add_child(sp._make_label(_build_region_info_text(world,null,selected_region_id),13,PixelTheme.PAPER))
+	var description: Label = sp._make_label(_build_region_info_text(world,null,selected_region_id),13,PixelTheme.PAPER)
+	description.add_theme_stylebox_override("normal",PixelTheme.card_box(8))
+	add_child(description)
 
 func _duels(world: WorldInstance, hero: CharacterInstance) -> VBoxContainer:
 	var box := VBoxContainer.new()

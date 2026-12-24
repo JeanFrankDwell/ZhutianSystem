@@ -851,9 +851,41 @@ func seen_region(id: String) -> bool:
 	var hero := focus_host()
 	return hero != null and (id == hero.location_id or id in hero.visited_regions)
 
+# 旧存档和模型输出都可能含内部枚举。只格式化展示字符串，不修改数据。
+static var _codes := RegEx.create_from_string(r"(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+|(?<![A-Za-z])[A-Za-z]{3,}[0-9]*(?![A-Za-z])")
+static var _payload := RegEx.create_from_string(r"(?i)\x60{3}|\{[^}]*\}|[\x22'](?:text|reason|name|reply|summary|[a-z_]+_id)[\x22']\s*:|(?:action_id|decision_id|state_changes|character_id|narrative_text|request_id)\s*[:=]")
+const WORDS := {"host_cultivation":"潜心修炼","cultivate":"修炼","rest":"休息","host_checkin":"签到","checkin":"签到","special_checkin":"特别签到","realm_breakthrough":"突破境界","battle_result":"交锋","host_encounter":"奇遇","character_meeting":"相识","system_bound":"系统结缘","host_intent":"心声","training":"演练","quest_completed":"任务完成","npc_social":"往来","npc_move":"游历","move":"赶路","interact":"结交","explore":"探索","consult":"请教","use_item":"使用道具","idle":"休整","pursue_goal":"追寻心愿","odd_job":"办差","quest_system":"任务系统","checkin_system":"签到系统","cultivation_system":"修炼系统","spirit_stone":"灵石","healing_pill":"疗伤丹","cultivation_pill":"修为丹","active":"进行中","completed":"已完成","failed":"未达成","expired":"已过期","rewarded":"已领奖","normal":"平稳","unknown":"尚未查明","sword":"剑修","body":"体修","mage":"法修","poison":"毒修","demon_qi":"魔气侵蚀","demon_berserk":"魔化狂暴","demon_possession":"天魔附体","settlement_tick":"魔气蔓延","tick":"时辰","child":"少年","youth":"青年","adult":"壮年","middle":"中年","elder":"暮年","friend":"友人","enemy":"仇敌","rival":"宿敌","master":"师父","disciple":"弟子","spar":"切磋","victory":"获胜","defeat":"落败","retreat":"撤离","true":"是","false":"否","null":"暂无","system":"系统","host":"宿主","npc":"修士","hero":"宿主","bravery":"勇气","discipline":"自律","integrity":"正直","ambition":"抱负","warmth":"亲和","system_reliance":"系统依赖","trust":"信任","hostility":"敌意","affection":"好感","reputation":"声望","health":"健康","cultivation":"修为","cultivation_progress":"修为进度","realm":"境界","training_arena":"神庭演武场","divine_barrier":"神域结界","ascension_platform":"飞升台","celestial_treasury":"神庭宝库","main_temple":"主神殿","system_lab":"系统研究院","projection_gate":"诸天投射门","observatory":"诸天观测台","faith_furnace":"信仰熔炉"}
+
+static func contains_payload(text:String) -> bool:
+	return _payload.search(text)!=null or text.strip_edges().begins_with("{")
+
+static func clean_ui(text:String) -> String:
+	if contains_payload(text): return "这段记录尚未整理完毕。"
+	var result:=""
+	var start:=0
+	for hit in _codes.search_all(text):
+		var code:=hit.get_string()
+		var readable:=code
+		if WORDS.has(code.to_lower()):
+			readable=WORDS[code.to_lower()]
+		elif code.begins_with("char_") or code.begins_with("npc_"):
+			readable="一位修士"
+		elif code.begins_with("region_"):
+			readable="一处未名之地"
+		elif code.begins_with("faction_"):
+			readable="一方势力"
+		elif "_" in code:
+			var skill:=SkillDefinition.get_skill(code)
+			readable=str(skill.get("name","未详"))
+		elif code==code.to_lower() and code.length()>=3:
+			readable="未详"
+		result+=text.substr(start,hit.get_start()-start)+readable
+		start=hit.get_end()
+	return result+text.substr(start)
+
 func story_text(event: Dictionary) -> String:
 	var text := str(event.get("ai_narrative", "")).strip_edges()
-	if text.is_empty() or text.begins_with("{") or text.begins_with("[{") or "action_id" in text or "decision_id" in text:
+	if text.is_empty() or contains_payload(text) or text.begins_with("{") or text.begins_with("[{") or "action_id" in text or "decision_id" in text:
 		text = str(event.get("narrative_text", ""))
 	if event.event_type == "quest_completed" and not "信仰" in text and int(event.state_changes.get("faith_reward", 0)) > 0:
 		text += "  ·  神域信仰 +%d" % int(event.state_changes.faith_reward)
@@ -876,7 +908,7 @@ func display_text(text: String) -> String:
 	for alias in REGION_ALIAS_TYPES:
 		if alias in text:
 			text = text.replace(alias,get_region_name(alias))
-	return text.replace("settlement_tick","魔气蔓延").replace(" tick"," 时辰")
+	return clean_ui(text)
 
 # 旧存档的五处地标沿用原坐标，向外拓展时占用相邻空格。
 const ATLAS_SIZE := Vector2i(9, 6)

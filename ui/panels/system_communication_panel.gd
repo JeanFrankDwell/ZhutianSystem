@@ -224,7 +224,7 @@ func refresh_live_data() -> void:
 				continue
 			shown += 1
 			var speaker: String = str(c.get("speaker", ""))
-			var who: String = "玩家" if speaker == "player" else ("系统" if speaker == "system" else ("宿主" if speaker == "host" else speaker))
+			var who: String = "玩家" if speaker == "player" else ("系统" if speaker == "system" else ("宿主" if speaker == "host" else "来信"))
 			var kind: String = "宿主心声" if c.get("ai_generated",false) else "传讯"
 			var col: Color = Color(0.74, 0.88, 0.95) if speaker == "system" else (Color(1.0, 0.88, 0.62) if speaker == "host" else Color(0.82, 0.94, 0.82))
-			_updates.add_child(sp._make_label("[第 %d 天][%s·%s] %s" % [maxi(1,int(c.get("day", 0))), who, kind, str(c.get("text", ""))], 12, col))
+			_updates.add_child(sp._make_label("[第 %d 天][%s·%s] %s" % [maxi(1,int(c.get("day", 0))), who, kind, world.display_text(str(c.get("text", ""))) if speaker!="player" else str(c.get("text",""))], 12, col))

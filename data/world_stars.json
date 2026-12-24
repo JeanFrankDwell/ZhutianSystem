@@ -62,13 +62,13 @@
     }
   },
   "realm_definitions": [
-    { "id": "qi_refining", "name": "炼气", "required_progress": 220, "description": "引气入体，初窥仙途。" },
-    { "id": "foundation", "name": "筑基", "required_progress": 750, "description": "灵气筑基，寿元渐长。" },
-    { "id": "golden_core", "name": "金丹", "required_progress": 1900, "description": "气凝成丹，一方高手。" },
-    { "id": "nascent_soul", "name": "元婴", "required_progress": 3000, "description": "丹破婴生，神游天地。" },
-    { "id": "spirit_transformation", "name": "化神", "required_progress": 4600, "description": "元婴化神，神识遨游。" },
-    { "id": "body_integration", "name": "合体", "required_progress": 6600, "description": "神与体合，法则初成。" },
-    { "id": "mahayana", "name": "大乘", "required_progress": 9000, "description": "大道将成，俯瞰诸天。" },
-    { "id": "tribulation", "name": "渡劫", "required_progress": 12000, "description": "历劫圆满，只待飞升。" }
+    { "id": "qi_refining", "name": "炼气", "required_progress": 300, "description": "引气入体，初窥仙途。" },
+    { "id": "foundation", "name": "筑基", "required_progress": 1500, "description": "灵气筑基，寿元渐长。" },
+    { "id": "golden_core", "name": "金丹", "required_progress": 3800, "description": "气凝成丹，一方高手。" },
+    { "id": "nascent_soul", "name": "元婴", "required_progress": 6000, "description": "丹破婴生，神游天地。" },
+    { "id": "spirit_transformation", "name": "化神", "required_progress": 9200, "description": "元婴化神，神识遨游。" },
+    { "id": "body_integration", "name": "合体", "required_progress": 13200, "description": "神与体合，法则初成。" },
+    { "id": "mahayana", "name": "大乘", "required_progress": 18000, "description": "大道将成，俯瞰诸天。" },
+    { "id": "tribulation", "name": "渡劫", "required_progress": 24000, "description": "历劫圆满，只待飞升。" }
   ]
 }

@@ -27,6 +27,7 @@ const WORLD_VIEW_HEIGHT := 680.0
 
 var _backdrop: ColorRect
 var _panel: PanelContainer
+var _header_icon := TextureRect.new()
 var _title_label: Label
 var _subtitle_label: Label
 var _status_label: Label
@@ -47,6 +48,7 @@ var _timeline_filter: String = "all"
 var _quest_editor_result: String = ""
 var _world_view_panel: WorldViewPanel = null
 var map_motion := {}
+var friend_pages := {}
 var _recycle_pending := ""
 var _status_token: int = 0
 var _first_return_announced: bool = false
@@ -59,10 +61,73 @@ var _equipment_target_id: String = ""
 var _formation_option_slots: Dictionary = {}
 var _equipment_item_rows: Dictionary = {}
 
+var _journey_slot := Control.new()
+var _journey_notice := Label.new()
+var _notice_motion: Tween
+var _journey_key := ""
+var _latest_id := ""
+var rewards_expanded := false
+
+func _reset_journey() -> void:
+	if _notice_motion != null:
+		_notice_motion.kill()
+		_notice_motion = null
+	_journey_slot.hide()
+	_journey_key = ""
+	_latest_id = ""
+	rewards_expanded = false
+
+func toggle_rewards() -> void:
+	rewards_expanded = not rewards_expanded
+	_refresh_content()
+
+static func journey_worthy(ev:Dictionary) -> bool:
+	if ev.get("event_type","") in ["host_cultivation","npc_cultivation","host_checkin","special_checkin","faith_return"]:
+		return false
+	var line := (str(ev.get("narrative_text",""))+str(ev.get("ai_narrative",""))).replace(" ","").replace("＋","+")
+	return not ("修为+" in line and not ev.get("event_type","") in ["quest_completed","realm_breakthrough","host_peak_realm"])
+
+func sync_journey(world: WorldInstance, hero: CharacterInstance, latest: Dictionary) -> void:
+	var key := world.world_id + "/" + (hero.character_id if hero != null else "")
+	var id := str(latest.get("event_id", ""))
+	# 首次进入或切换宿主只建立基准，避免把历史事件误报为新消息。
+	if key != _journey_key:
+		_reset_journey()
+		_journey_key = key
+		_latest_id = id
+		return
+	if id == _latest_id:
+		return
+	_latest_id = id
+	if id.is_empty() or not journey_worthy(latest):
+		return
+	if _notice_motion != null:
+		_notice_motion.kill()
+	_journey_notice.text = "新动态  ·  第 %d 天    %s" % [maxi(1, int(latest.world_time)), world.story_text(latest).replace("\n", " ")]
+	_journey_slot.show()
+	_journey_notice.modulate.a = 0
+	_journey_notice.position.y = -12
+	_notice_motion = create_tween()
+	_notice_motion.tween_property(_journey_notice, "position:y", 0.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_notice_motion.parallel().tween_property(_journey_notice, "modulate:a", 1.0, 0.16)
+	_notice_motion.tween_interval(2.6)
+	_notice_motion.tween_property(_journey_notice, "modulate:a", 0.0, 0.36)
+	_notice_motion.tween_callback(_journey_slot.hide)
+
+func journey_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("103338")
+	style.border_color = Color("398779")
+	style.set_border_width_all(1)
+	style.border_width_left = 4
+	style.set_content_margin_all(10)
+	return style
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_process(false)
 	_build_shell()
+	visibility_changed.connect(_reset_journey)
 	_connect_signals()
 	visible = false
 
@@ -109,11 +174,35 @@ func _build_shell() -> void:
 	header.add_theme_constant_override("separation", 12)
 	column.add_child(header)
 
+	_header_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_header_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_header_icon.custom_minimum_size = Vector2(34,34)
+	_header_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(_header_icon)
 	_title_label = Label.new()
 	_title_label.add_theme_font_size_override("font_size", 20)
 	_title_label.add_theme_color_override("font_color", Color(0.96, 0.82, 0.46))
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title_label)
+
+	# 动画独立于每次刷新时重建的滚动区，留出右侧状态和关闭按钮。
+	var slot := _journey_slot
+	slot.hide()
+	slot.custom_minimum_size = Vector2(422, 30)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(slot)
+	slot.add_child(_journey_notice)
+	_journey_notice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_journey_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_journey_notice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_journey_notice.clip_text = true
+	_journey_notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_journey_notice.add_theme_font_size_override("font_size", 14)
+	_journey_notice.add_theme_color_override("font_color", PixelTheme.JADE)
+	var style := journey_style()
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	_journey_notice.add_theme_stylebox_override("normal", style)
 
 	_status_label = Label.new()
 	_status_label.add_theme_font_size_override("font_size", 13)
@@ -355,6 +444,50 @@ func open_ascension_story(filter_ascended_or_char_id: String = "") -> void:
 	_story_filter_ascended_id = filter_ascended_or_char_id
 	_open_panel("ascension_story")
 
+func open_chapters() -> void:
+	_open_panel("chapters")
+
+func _build_chapters() -> void:
+	_title_label.text="浮生录"
+	_subtitle_label.text="按时间倒序收录宿主的际遇。旧战报压缩后，仍可阅读前因与结局。"
+	var w:WorldInstance=world_manager.get_world(_view_world_id)
+	if w==null or w.focus_host()==null:
+		_content.add_child(_make_label("尚未结缘。"))
+		return
+	var hero:=w.focus_host()
+	var bp:=_get_battle_panel()
+	var entries: Array=[]
+	for rec in w.battle_history:
+		var story:Dictionary=rec.get("source",{}).get("scene",{})
+		if not story.is_empty() and story.cast[0]==hero.character_id:
+			entries.append({"scene":story,"record":rec})
+	for scene in w.world_flags.get("days_"+hero.character_id,[]):
+		entries.append({"scene":scene,"record":{}})
+	entries.sort_custom(func(a,b):return a.scene.day>b.scene.day)
+	if entries.is_empty():
+		_content.add_child(_make_label("初入江湖，故事尚未落笔。结缘数日后，留意第一张比武帖。"))
+	for i in mini(40,entries.size()):
+		var item:Dictionary=entries[i]
+		var data:Dictionary=item.scene
+		var row:=HBoxContainer.new()
+		var words:=VBoxContainer.new()
+		words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		var guest:=w.get_character(data.cast[1])
+		if guest!=null:
+			row.add_child(PortraitView.create_for_character(guest,w,Vector2(66,77)))
+		row.add_child(words)
+		words.add_child(_make_label("第 %d 天   ·   %s    %s" % [data.day,data.title,data.place],16,PixelTheme.GOLD))
+		words.add_child(_make_label("%s  ×  %s" % [data.names[0],data.names[1]],13,PixelTheme.JADE))
+		words.add_child(_make_label(str(data.lines[0][1]),13))
+		var act:Button
+		if item.record.is_empty():
+			act=_make_button("阅读",bp.open_story.bind(w,data),108,36)
+		else:
+			act=_make_button("剧情与战斗" if item.record.get("record_type","")=="full" else "回顾剧情",bp.open_replay.bind(w.world_id,item.record.battle_id),108,36)
+		act.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		row.add_child(act)
+		_content.add_child(_make_card([row],6))
+
 func _open_panel(panel_name: String) -> void:
 	_recycle_pending = ""
 	_current_panel = panel_name
@@ -399,6 +532,7 @@ func _on_session_changed(world_id: String, in_world: bool) -> void:
 			world_view_opened.emit(false)
 
 func _on_game_loaded() -> void:
+	_reset_journey()
 	map_motion.clear()
 	_recycle_pending = ""
 	# 读档 / 新游戏：关闭普通面板；若存档恢复了世界内会话则打开世界观察
@@ -498,7 +632,7 @@ func _on_event_recorded(event: Dictionary) -> void:
 func _set_status(message: String, is_error: bool = false) -> void:
 	_status_token += 1
 	var token: int = _status_token
-	_status_label.text = message
+	_status_label.text = WorldInstance.clean_ui(message) if _current_panel!="ai_settings" else message
 	_status_label.tooltip_text = message
 	_status_label.add_theme_color_override("font_color", Color(1.0, 0.58, 0.50) if is_error else Color(0.70, 0.92, 0.82))
 	_status_label.visible = true
@@ -515,13 +649,20 @@ func _set_status(message: String, is_error: bool = false) -> void:
 # ---------------------------------------------------------------------------
 
 func _refresh_content() -> void:
+	if _current_panel != "world_view" and not _journey_key.is_empty():
+		_reset_journey()
 	set_process(false)
 	if not visible or _content == null:
 		return
 	for child in _content.get_children():
 		_content.remove_child(child)
 		child.queue_free()
+	var emblems := {"observatory":"observatory","gate":"projection_gate","host_select":"projection_gate","lab":"system_lab","ascension_platform":"ascension_platform","training_arena":"training_arena","celestial_treasury":"celestial_treasury","divine_barrier":"divine_barrier"}
+	_header_icon.texture = BuildingView.get_building_texture(emblems[_current_panel]) if emblems.has(_current_panel) else null
+	_header_icon.visible = _header_icon.texture != null
 	match _current_panel:
+		"chapters":
+			_build_chapters()
 		"observatory":
 			_title_label.text = "诸天观测台"
 			_build_observatory_content()
@@ -625,6 +766,9 @@ func _refresh_content() -> void:
 
 func _make_label(text: String, font_size: int = 14, color: Color = Color(0.93, 0.90, 0.80), wrap: bool = true, expand: bool = false) -> Label:
 	var label := Label.new()
+	if _current_panel!="ai_settings" and ("_" in text or "{" in text):
+		var w:WorldInstance=world_manager.get_world(_view_world_id) if not _view_world_id.is_empty() else null
+		text=w.display_text(text) if w!=null else WorldInstance.clean_ui(text)
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
@@ -637,6 +781,10 @@ func _make_label(text: String, font_size: int = 14, color: Color = Color(0.93, 0
 func _make_section(title: String) -> Label:
 	var label := _make_label(title, 16, Color(0.96, 0.82, 0.46), false)
 	label.custom_minimum_size = Vector2(0, 26)
+	var stripe := PixelTheme._flat(Color("23485066"), PixelTheme.GOLD_DIM, 0, 9, 2)
+	stripe.border_width_left = 3
+	label.add_theme_stylebox_override("normal", stripe)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return label
 
 func _make_separator() -> HSeparator:

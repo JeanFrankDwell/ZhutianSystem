@@ -3,8 +3,8 @@ extends Control
 ## 战斗观看界面：实时观战 / 加速 / 跳过 / 跟随 / 查看属性技能状态 / 日志 / 结果 / 只读回放。
 ## 设计原则：玩家只能观看与调整观看方式，不能手动释放技能或改变战斗结果。
 
-const PANEL_BG := Color(0.055, 0.07, 0.105, 0.94)
-const PANEL_BORDER := Color(0.34, 0.46, 0.64, 0.7)
+const PANEL_BG := Color("0c202bf7")
+const PANEL_BORDER := Color("8b7955")
 const GOLD := Color(0.96, 0.82, 0.46, 1.0)
 const TEXT_MAIN := Color(0.90, 0.93, 0.97, 1.0)
 const TEXT_DIM := Color(0.64, 0.72, 0.82, 1.0)
@@ -26,6 +26,7 @@ var _skip_btn: Button = null
 var _follow_opt: OptionButton = null
 var _auto_defer_check: CheckBox = null
 var _inspect_portrait: PortraitView = null
+var _barrier_icon := TextureRect.new()
 var _inspect_header_label: Label = null
 var _inspect_label: RichTextLabel = null
 var _log_label: RichTextLabel = null
@@ -63,6 +64,7 @@ var _invasion_campaign_id: String = ""
 var _invasion_result: Dictionary = {}
 
 func _ready() -> void:
+	add_child(writer)
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	anchors_preset = Control.PRESET_FULL_RECT
@@ -137,8 +139,8 @@ func _build_ui() -> void:
 	_view.anchor_right = 1.0
 	_view.anchor_bottom = 1.0
 	# 战场只占据左右信息栏之间的可见区域，避免 Boss / 右侧敌人被面板遮挡
-	_view.offset_left = 256.0
-	_view.offset_right = -366.0
+	_view.offset_left = 230.0
+	_view.offset_right = -315.0
 	_view.offset_top = 92.0
 	_view.offset_bottom = -8.0
 	add_child(_view)
@@ -214,6 +216,11 @@ func _build_ui() -> void:
 	_auto_defer_check.toggled.connect(_on_auto_defer_toggled)
 	row.add_child(_auto_defer_check)
 	_auto_defer_check.hide()
+	var wide := _make_button("全景",64)
+	wide.name = "CinemaView"
+	wide.toggle_mode = true
+	wide.tooltip_text = "收起两侧面板，放大战场"
+	row.add_child(wide)
 	var close_btn := _make_button("关闭", 58)
 	close_btn.name = "BattleCloseButton"
 	close_btn.pressed.connect(close_panel)
@@ -229,7 +236,7 @@ func _build_ui() -> void:
 	left.anchor_bottom = 1.0
 	left.offset_left = 12
 	left.offset_top = 96
-	left.offset_right = 252
+	left.offset_right = 226
 	left.offset_bottom = -16
 	add_child(left)
 	var left_scroll := ScrollContainer.new()
@@ -259,11 +266,18 @@ func _build_ui() -> void:
 	right.anchor_right = 1.0
 	right.anchor_top = 0.0
 	right.anchor_bottom = 1.0
-	right.offset_left = -370
+	right.offset_left = -311
 	right.offset_top = 96
 	right.offset_right = -12
 	right.offset_bottom = -16
 	add_child(right)
+	wide.toggled.connect(func(expanded:bool):
+		left.visible = not expanded
+		right.visible = not expanded
+		_view.offset_left = 8. if expanded else 230.
+		_view.offset_right = -8. if expanded else -315.
+		wide.text = "详情" if expanded else "全景"
+		wide.tooltip_text = "展开人物与战报" if expanded else "收起两侧面板，放大战场")
 	var rbox := VBoxContainer.new()
 	rbox.add_theme_constant_override("separation", 6)
 	right.add_child(rbox)
@@ -279,6 +293,12 @@ func _build_ui() -> void:
 	_inspect_portrait.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_inspect_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	inspect_hdr.add_child(_inspect_portrait)
+	_barrier_icon.custom_minimum_size = Vector2(52,61)
+	_barrier_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_barrier_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_barrier_icon.texture = BuildingView.get_building_texture("divine_barrier")
+	_barrier_icon.hide()
+	inspect_hdr.add_child(_barrier_icon)
 	_inspect_header_label = Label.new()
 	_inspect_header_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inspect_header_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -573,6 +593,75 @@ func show_result_for(world_id: String, battle_id: String) -> bool:
 	_show_result(rec, str(rec.get("final_result", {}).get("outcome", "")), true)
 	return true
 
+const Stage = preload("res://ui/encounter_stage.gd")
+const Dramas = preload("res://scripts/world/encounter_scenes.gd")
+var writer:=preload("res://scripts/ui/local_scene_writer.gd").new()
+var _stage:Control
+var _story_tip:Button
+
+func _clear_stage() -> void:
+	if is_instance_valid(_stage):
+		_stage.hide()
+		_stage.queue_free()
+	_stage=null
+
+func _hide_tip() -> void:
+	if is_instance_valid(_story_tip):
+		_story_tip.hide()
+		_story_tip.queue_free()
+	_story_tip=null
+
+func _tip_for(w:WorldInstance,info:Dictionary) -> void:
+	var hero := w.focus_host()
+	var scene:Dictionary=info.source.scene
+	if hero==null or scene.cast[0]!=hero.character_id or w.world_time>int(scene.day)+2:
+		return
+	if w.world_flags.get("last_invitation_day",-1)>w.world_time:
+		return
+	_hide_tip()
+	_story_tip=Button.new()
+	_story_tip.name="EncounterTip"
+	_story_tip.theme=theme
+	_story_tip.text="  %s  ·  %s  邀战  %s     查看剧情  ›  " % [scene.title,scene.names[1],hero.name]
+	_story_tip.add_theme_stylebox_override("normal",PixelTheme.card_box(12,true))
+	_story_tip.add_theme_color_override("font_color",PixelTheme.GOLD)
+	get_parent().add_child(_story_tip)
+	_story_tip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_story_tip.offset_left=-216
+	_story_tip.offset_right=216
+	_story_tip.offset_top=-113
+	_story_tip.offset_bottom=-69
+	var bid:=str(info.battle_id)
+	_story_tip.pressed.connect(func():
+		_hide_tip()
+		if not visible and _find_world(w.world_id)==w:
+			open_replay(w.world_id,bid))
+	var tw:=_story_tip.create_tween()
+	tw.tween_interval(6)
+	tw.tween_property(_story_tip,"modulate:a",0.,0.45)
+	tw.tween_callback(_hide_tip)
+
+func _start_stage(w:WorldInstance,scene:Dictionary,can_watch:bool) -> void:
+	_clear_stage()
+	_hide_tip()
+	_stage=Stage.new()
+	add_child(_stage)
+	_stage.setup(w,scene,can_watch)
+	_stage.finished.connect(_end_stage,CONNECT_ONE_SHOT)
+
+func _end_stage(watch:bool) -> void:
+	_clear_stage()
+	if not watch:
+		close_panel()
+
+func open_story(w:WorldInstance,scene:Dictionary) -> void:
+	_pause_world_for_view()
+	_mode="result"
+	_world=w
+	visible=true
+	_result_panel.hide()
+	_start_stage(w,scene,false)
+
 func open_replay(world_id: String, battle_id: String) -> bool:
 	var w: WorldInstance = _find_world(world_id)
 	if w == null or _combat_manager == null:
@@ -580,7 +669,16 @@ func open_replay(world_id: String, battle_id: String) -> bool:
 	var rec: Dictionary = _combat_manager.get_replay(w, battle_id)
 	if rec.is_empty():
 		return false
-	return _play_record(w,rec)
+	var scene:Dictionary=rec.get("source",{}).get("scene",{})
+	if not scene.is_empty() and rec.get("record_type","full")!="full":
+		scene=scene.duplicate(true)
+		scene.lines.append(Dramas.ending(scene,rec.get("final_result",{})))
+		open_story(w,scene)
+		return true
+	var ok:=_play_record(w,rec)
+	if ok and not scene.is_empty():
+		_start_stage(w,scene,true)
+	return ok
 
 func practice(w: WorldInstance, hero: CharacterInstance, school: String) -> bool:
 	if hero == null or not hero.alive or not school in CharacterInstance.COMBAT_SCHOOLS:
@@ -659,6 +757,7 @@ func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
 	return true
 
 func close_panel() -> void:
+	_clear_stage()
 	visible = false
 	_restore_world_pause()
 	_mode = "live"
@@ -690,6 +789,11 @@ func _consider_invitation(info: Dictionary) -> void:
 	if visible or is_instance_valid(_invitation) or info.get("source",{}).get("type","") in ["demo","training","test"]:
 		return
 	var w := _find_world(info.world_id)
+	if w!=null and info.get("source",{}).has("scene"):
+		_tip_for(w,info)
+		return
+	if info.get("source",{}).get("type","")=="spar":
+		return
 	if w == null or w.world_time - int(w.world_flags.get("last_invitation_day",-30)) < 8:
 		return
 	var hero := w.focus_host()
@@ -777,6 +881,7 @@ func _on_battle_finished(info: Dictionary) -> void:
 		_finish_live_settlement()
 
 func _on_game_loaded() -> void:
+	_hide_tip()
 	_finish_invite({},false)
 	if not _combat_manager:
 		return
@@ -805,7 +910,7 @@ func _on_game_loaded() -> void:
 # ---------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	if not visible:
+	if is_instance_valid(_stage) or not visible:
 		return
 	var sim: CombatSimulation = _sim if _mode == "live" else _replay_sim
 	if _mode == "result" or sim == null:
@@ -845,6 +950,7 @@ func _process(delta: float) -> void:
 func _refresh_view(snap: Dictionary, delta: float, force_log: bool) -> void:
 	_last_snapshot = snap
 	_camera.update_follow(snap, delta, _host_id)
+	_view.encounter = _record.get("source",{}).get("scene",{})
 	_view.set_snapshot(snap, _view.view_mode)
 	var sim_t: float = float(snap.get("time", 0.0))
 	_top_time.text = "%.2fs · %d×%s" % [sim_t, _speed, " · 已暂停" if _paused else ""]
@@ -910,7 +1016,7 @@ func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> vo
 	var name_by_id: Dictionary = {}
 	for c in rec.get("combatants", []):
 		if typeof(c) == TYPE_DICTIONARY:
-			name_by_id[str(c.get("character_id", ""))] = str(c.get("name", c.get("character_id", "")))
+			name_by_id[str(c.get("character_id", ""))] = str(c.get("name", "修士"))
 	var safe := str(rec.get("source",{}).get("type","")) in ["practice","spar","npc_feud","arena_simulation"]
 	var title: String = "神域防守结果" if _is_invasion else ("切磋结果" if safe else "战斗结果")
 	var outcome_txt: String = "双方战平"
@@ -1018,6 +1124,10 @@ func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> vo
 		narrative = "本次演练已结束，未消耗生命、护命次数或道具。"
 	elif _battle_id == "practice":
 		narrative = "镜像消散，切磋结束。宿主的健康、物品和战绩均不受影响。"
+	var tale:Dictionary=rec.get("source",{}).get("scene",{})
+	if not tale.is_empty():
+		var end:=Dramas.ending(tale,fr)
+		narrative=("%s：“%s”" % [tale.names[end[0]],end[1]] if end[0]>=0 else str(end[1]))+"\n"+narrative
 	_result_narrative.text = "[color=#f0d27a]战后纪事[/color]\n" + (narrative if narrative != "" else "战斗已正式载入世界史册。")
 	var can_replay: bool = not _is_invasion and str(rec.get("record_type", "full")) == "full" and typeof(rec.get("initial_state", null)) == TYPE_DICTIONARY and not (rec.get("initial_state", {}) as Dictionary).is_empty()
 	_replay_btn.disabled = not can_replay
@@ -1134,7 +1244,7 @@ func _build_follow_options(snap: Dictionary) -> void:
 	_follow_opt.add_item("镜头：自动")
 	for c in snap.get("combatants", []):
 		if typeof(c) == TYPE_DICTIONARY:
-			_follow_opt.add_item("跟随：%s" % str(c.get("name", c.get("character_id", ""))))
+			_follow_opt.add_item("跟随：%s" % str(c.get("name", "修士")))
 	_follow_opt.select(0)
 
 func _select_first_combatant(snap: Dictionary) -> void:
@@ -1188,7 +1298,7 @@ func _rebuild_fighter_cards(snap: Dictionary) -> void:
 		fcol.add_theme_constant_override("separation", 2)
 		var btn := Button.new()
 		btn.name = "FighterCard_%s" % cid
-		btn.text = "%s · %s" % [str(c.get("name", cid)), _school_label(str(c.get("school", "")))]
+		btn.text = "神域结界" if c.is_barrier else "%s · %s" % [str(c.get("name", cid)), _school_label(str(c.get("school", "")))]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.custom_minimum_size = Vector2(0, 30)
 		btn.focus_mode = Control.FOCUS_NONE
@@ -1254,8 +1364,13 @@ func _update_inspect() -> void:
 			break
 	if target.is_empty():
 		return
-	if _inspect_portrait != null:
-		_inspect_portrait.set_snapshot(target, _world)
+	_barrier_icon.visible = target.is_barrier
+	_inspect_portrait.visible = not target.is_barrier
+	if target.is_barrier:
+		_inspect_header_label.text = "神域结界 · 防守目标\n耐久  %d / %d" % [target.current_hp,target.max_hp]
+		_inspect_label.text = "守住结界，抵御来袭的天魔。\n\n选择左侧参战者查看其技能与状态。"
+		return
+	_inspect_portrait.set_snapshot(target, _world)
 	var state_txt: String = "存活"
 	if not bool(target.get("alive", true)):
 		state_txt = "落败"
@@ -1342,7 +1457,7 @@ func _update_log(snap: Dictionary) -> void:
 	_name_by_id.clear()
 	for c in snap.get("combatants", []):
 		if typeof(c) == TYPE_DICTIONARY:
-			_name_by_id[str(c.get("character_id", ""))] = str(c.get("name", c.get("character_id", "")))
+			_name_by_id[str(c.get("character_id", ""))] = str(c.get("name", "修士"))
 	var lg: Array = snap.get("battle_log", [])
 	var start_i: int = maxi(0, lg.size() - 60)
 	var lines: Array = []
@@ -1480,7 +1595,7 @@ func _restore_world_pause() -> void:
 	_paused_world = false
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
+	if is_instance_valid(_stage) or not visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:

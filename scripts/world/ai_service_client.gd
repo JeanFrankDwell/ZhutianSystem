@@ -596,7 +596,7 @@ func _validate_response(endpoint: String, parsed) -> Dictionary:
 		if not d[key] is String:
 			return {"ok":false,"reason":"bad_response"}
 		var prose := str(d[key]).strip_edges()
-		if prose.begins_with("{") or prose.begins_with("[{") or prose.begins_with("```") or "action_id" in prose or "decision_id" in prose:
+		if WorldInstance.contains_payload(prose) or prose.begins_with("{") or prose.begins_with("[{") or prose.begins_with("```") or "action_id" in prose or "decision_id" in prose:
 			return {"ok":false,"reason":"bad_response"}
 	match endpoint:
 		ENDPOINT_DECISION:

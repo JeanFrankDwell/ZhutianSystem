@@ -132,6 +132,26 @@ static func update(sim, c: CombatantState, dt: float) -> void:
 	var desired_range: float = preferred_range
 	if hp_ratio < 0.4:
 		desired_range += 55.0 * caution
+	# 新版走位仅用于新战斗，旧回放按初始状态里的模拟版本运行。
+	if sim.simulation_version == "0.9.3" and not c.is_training_dummy and not target.is_barrier:
+		var side_dir := dir_to.orthogonal()
+		var beat := int((sim.time + float(hash(c.character_id) & 7)*0.13)/1.25)
+		if beat % 2 == 0:
+			side_dir = -side_dir
+		var mid := Vector2(float(sim.arena.width),float(sim.arena.height))*0.5
+		if side_dir.dot(mid-c.position) < -minf(mid.x,mid.y)*0.58:
+			side_dir = -side_dir
+		if distance < attack_reach+6 and c.attack_cooldown > 0.12 and target.is_active():
+			# 近战收招时沿攻击圈切侧，远程斜撤给下一招留出空间。
+			var spacing := attack_reach * (0.71 if c.school=="body" else 0.90)
+			var bias := clampf((distance-spacing)/34.0,-0.72,0.72)
+			c.ai_state = "KeepDistance"
+			c.move_direction = (side_dir*0.68+dir_to*bias).normalized()
+			return
+		if distance > maxf(desired_range,attack_reach)+72.0:
+			c.ai_state = "Approach"
+			c.move_direction = (dir_to + side_dir*(0.20 if c.school=="body" else 0.36)).normalized()
+			return
 	if sim.uses_momentum() and c.school in ["mage","poison","sword"] and distance > attack_reach and absf(distance-desired_range) < 45 and c.current_mp >= 10:
 		# 技能间隙以对手为圆心横移，仍可被预警法阵和弹道命中。
 		c.ai_state = "KeepDistance"

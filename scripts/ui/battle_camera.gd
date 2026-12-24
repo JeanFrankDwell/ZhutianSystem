@@ -9,18 +9,22 @@ var zoom: float = 1.0
 var base_zoom: float = 1.0
 var arena_size: Vector2 = Vector2(960.0, 540.0)
 var _shake: float = 0.0
+var _auto_frame := true
 
 func configure(arena: Dictionary) -> void:
 	arena_size = Vector2(float(arena.get("width", 960.0)), float(arena.get("height", 540.0)))
 	focus = arena_size * 0.5
 	zoom = 1.0
+	_auto_frame = true
 
 func reset_view() -> void:
 	zoom = 1.0
+	_auto_frame = true
 	focus = arena_size * 0.5
 	_shake = 0.0
 
 func set_follow(character_id: String, mode: String = "actor") -> void:
+	_auto_frame = mode == "auto"
 	follow_id = character_id
 	follow_mode = mode
 	if character_id == "":
@@ -46,7 +50,21 @@ func update_follow(snapshot: Dictionary, delta: float, host_id: String = "") -> 
 			if bool(c2.get("alive", true)) and not bool(c2.get("escaped", false)):
 				target = c2
 				break
-	if follow_mode == "free":
+	if follow_mode == "auto" and _auto_frame:
+		var bounds := Rect2()
+		var count := 0
+		for unit in candidates:
+			if not unit.alive or unit.escaped:
+				continue
+			var point := Vector2(unit.position.x,unit.position.y)
+			bounds = Rect2(point,Vector2.ZERO) if count==0 else bounds.expand(point)
+			count += 1
+		if count > 0:
+			var extent := bounds.size+Vector2(310,280)
+			var goal := clampf(minf(arena_size.x/extent.x,arena_size.y/extent.y),1.,1.48 if count<=2 else 1.23)
+			zoom = lerpf(zoom,goal,1.-exp(-delta*(6. if goal<zoom else 2.5)))
+			focus = focus.lerp(bounds.get_center()-Vector2(0,22),1.-exp(-delta*5.))
+	elif follow_mode == "free":
 		pass
 	elif not target.is_empty():
 		var pos = target.get("position", {})
@@ -67,6 +85,7 @@ func pan(world_delta: Vector2) -> void:
 	_clamp_focus()
 
 func zoom_by(factor: float) -> void:
+	_auto_frame = false
 	zoom = clampf(zoom * factor, 0.75, 2.6)
 
 func _clamp_focus() -> void:

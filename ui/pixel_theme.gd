@@ -77,28 +77,34 @@ static func _flat(bg: Color, border: Color, bw: int, ch: float, cv: float) -> St
 	return f
 
 static func panel_box() -> StyleBox:
-	var b: StyleBox = box("panel.png", 9, 8, 6, true)
-	return b if b != null else _flat(Color(0.05, 0.06, 0.13, 0.96), GOLD_DIM, 2, 12, 10)
+	var panel := _flat(Color("0c202bf7"), Color("977f53"), 1, 8, 6)
+	panel.border_width_top = 2
+	panel.shadow_color = Color("02091866")
+	panel.shadow_size = 7
+	panel.shadow_offset = Vector2(0, 3)
+	return panel
 
 static func card_box(padding: float = 12.0, highlight: bool = false) -> StyleBox:
-	var b: StyleBox = box("card_hl.png" if highlight else "card.png", 5, padding, padding - 2.0)
-	return b if b != null else _flat(Color(0.07, 0.10, 0.22, 0.92), Color(0.35, 0.45, 0.70), 2, padding, padding - 2.0)
+	var card := _flat(Color("183e44") if highlight else Color("122f3b"), GOLD_DIM if highlight else Color("2d5059"), 1, padding, maxf(1, padding - 2))
+	card.border_width_left = 3
+	return card
 
 static func toast_box(is_error: bool = false) -> StyleBox:
-	var b: StyleBox = box("toast_error.png" if is_error else "toast.png", 6, 22, 10)
-	return b if b != null else _flat(Color(0.04, 0.05, 0.12, 0.95), CINNABAR if is_error else GOLD, 2, 20, 8)
+	var toast := _flat(Color("381f27") if is_error else Color("103138"), CINNABAR if is_error else JADE, 1, 22, 10)
+	toast.border_width_left = 5
+	return toast
 
 static func button_box(state: String) -> StyleBox:
-	var b: StyleBox = box("btn_%s.png" % state, 5, 14, 7)
-	if b != null:
-		return b
-	var fb := {
-		"normal": [Color(0.10, 0.15, 0.30), Color(0.25, 0.50, 0.48)],
-		"hover": [Color(0.14, 0.22, 0.42), JADE],
-		"pressed": [Color(0.28, 0.22, 0.10), GOLD],
-		"disabled": [Color(0.06, 0.07, 0.12), Color(0.2, 0.22, 0.28)],
+	var palette := {
+		"normal": ["183b46","427079"],
+		"hover": ["20575a","7ce3c8"],
+		"pressed": ["5a4228","eec47b"],
+		"disabled": ["132630","29404a"],
 	}
-	return _flat(fb[state][0], fb[state][1], 2, 14, 7)
+	var btn := _flat(Color(palette[state][0]), Color(palette[state][1]), 1, 10, 6)
+	btn.set_corner_radius_all(3)
+	btn.border_width_bottom = 2
+	return btn
 
 static func build() -> Theme:
 	var t := Theme.new()
@@ -110,7 +116,7 @@ static func build() -> Theme:
 	t.set_stylebox("panel", "PanelContainer", panel_box())
 	t.set_stylebox("panel", "PopupPanel", panel_box())
 	t.set_stylebox("panel", "PopupMenu", panel_box())
-	t.set_stylebox("panel", "TooltipPanel", box("panel_dark.png", 9, 12, 8, true) if texture("panel_dark.png") != null else panel_box())
+	t.set_stylebox("panel", "TooltipPanel", card_box(11, true))
 
 	for btn_type in ["Button", "OptionButton", "MenuButton", "CheckButton"]:
 		t.set_stylebox("normal", btn_type, button_box("normal"))
@@ -118,12 +124,12 @@ static func build() -> Theme:
 		t.set_stylebox("pressed", btn_type, button_box("pressed"))
 		t.set_stylebox("hover_pressed", btn_type, button_box("pressed"))
 		t.set_stylebox("disabled", btn_type, button_box("disabled"))
-		t.set_stylebox("focus", btn_type, StyleBoxEmpty.new())
+		t.set_stylebox("focus", btn_type, _flat(Color.TRANSPARENT, GOLD, 1, 0, 0))
 		t.set_color("font_color", btn_type, Color(0.90, 0.93, 0.89))
 		t.set_color("font_hover_color", btn_type, Color(1.0, 0.97, 0.82))
 		t.set_color("font_pressed_color", btn_type, Color(1.0, 0.90, 0.55))
 		t.set_color("font_hover_pressed_color", btn_type, Color(1.0, 0.92, 0.60))
-		t.set_color("font_disabled_color", btn_type, Color(0.48, 0.50, 0.55))
+		t.set_color("font_disabled_color", btn_type, Color("859ba1"))
 		t.set_font_size("font_size", btn_type, 14)
 		t.set_constant("outline_size", btn_type, 0)
 
@@ -155,10 +161,6 @@ static func build() -> Theme:
 		t.set_stylebox("grabber_highlight", bar_type, grab_hl)
 		t.set_stylebox("grabber_pressed", bar_type, grab_hl)
 
-	# 进度条：灵气槽
-	t.set_stylebox("background", "ProgressBar", _flat(Color(0.03, 0.04, 0.09), Color(0.80, 0.64, 0.33, 0.8), 2, 0, 0))
-	t.set_stylebox("fill", "ProgressBar", _flat(Color(0.30, 0.78, 0.68), Color(0.62, 0.96, 0.86), 1, 0, 0))
-
 	# 输入框
 	var edit_n := _flat(Color(0.03, 0.04, 0.10, 0.96), Color(0.35, 0.45, 0.70), 2, 8, 5)
 	var edit_f := _flat(Color(0.04, 0.06, 0.13, 0.98), GOLD, 2, 8, 5)
@@ -173,4 +175,10 @@ static func build() -> Theme:
 	t.set_color("font_color", "PopupMenu", PAPER)
 	t.set_color("font_hover_color", "PopupMenu", Color(1, 0.96, 0.8))
 	t.set_font_size("font_size", "PopupMenu", 14)
+	for kind in ["HSeparator", "VSeparator"]:
+		t.set_stylebox("separator", kind, _flat(Color("36535b"), Color.TRANSPARENT, 0, 0, 0))
+		t.set_constant("separation", kind, 2)
+	t.set_stylebox("panel", "Panel", card_box(6))
+	t.set_stylebox("background", "ProgressBar", _flat(Color("071c27"), Color("41616a"), 1, 0, 0))
+	t.set_stylebox("fill", "ProgressBar", _flat(Color("36a695"), JADE, 1, 0, 0))
 	return t

@@ -14,8 +14,9 @@ var _dragging: bool = false
 
 func _ready() -> void:
 	_load_config()
+	default_zoom = clampf(default_zoom * 0.84, min_zoom, max_zoom)
 	# 默认对准浮空岛中心（略向下偏，露出岛屿下半部分）
-	_default_position = GridUtils.get_map_center_local() + Vector2(30.0, 70.0)
+	_default_position = GridUtils.get_map_center_local() + Vector2(-129.0, 57.0)
 	position = _default_position
 	zoom = Vector2(default_zoom, default_zoom)
 
@@ -88,7 +89,7 @@ func _clamp_position() -> void:
 
 ## 镜头复位：回到默认中心与默认缩放。
 func reset_camera() -> void:
-	_default_position = GridUtils.get_map_center_local() + Vector2(30.0, 70.0)
+	_default_position = GridUtils.get_map_center_local() + Vector2(-129.0, 57.0)
 	position = _default_position
 	zoom = Vector2(default_zoom, default_zoom)
 

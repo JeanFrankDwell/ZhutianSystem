@@ -255,6 +255,7 @@ func _simulate_host(world: WorldInstance, template: WorldDefinition, host: Chara
 		if action2 != "idle" and action2 != "checkin":
 			perform_host_action(world, host, action2, choice2, rng)
 	if host.alive and not host.in_battle:
+		Encounters.quiet_day(world,host)
 		_maybe_host_encounter(world, host)
 
 	if host.alive and (world.world_time - host.system_bind_day) % 4 == 2:
@@ -1424,6 +1425,9 @@ func _request_plan(world: WorldInstance, actor: CharacterInstance) -> void:
 		ai._enqueue("/decision", {"decision_id":"journey","legal_actions":acts,"人物":ai.character_context(world,actor),"问题":"根据经历和心愿，决定接下来最想做的事。reason 用第一人称说出真实动机，不要透露选项代号。"}, {"kind":"host_plan","character_id":actor.character_id,"system_id":actor.system_id,"world_id":world.world_id,"day":world.world_time,"location":actor.location_id,"options":options})
 
 func _receive_plan(_rid: String, response: Dictionary, meta: Dictionary) -> void:
+	if meta.get("kind") == "scene_plan":
+		_accept_scene(response,meta)
+		return
 	if meta.get("kind") == "host_encounter":
 		_receive_encounter(response, meta)
 		return
@@ -1531,6 +1535,102 @@ static func npc_realm_cap(character: CharacterInstance) -> int:
 	var mult: float = float(character.talent.get("cultivation_multiplier", 1.0))
 	return 1 + int(floor((mult - 1.0) * 10.0 + 0.25))
 
+const Encounters = preload("res://scripts/world/encounter_scenes.gd")
+
+func _story_opponent(w:WorldInstance,h:CharacterInstance,serial:int) -> CharacterInstance:
+	var best: CharacterInstance
+	var score := -INF
+	var last := str(w.world_flags.get("last_foe_"+h.character_id,""))
+	for c in w.characters:
+		if c==h or not c.alive or c.in_battle or c.ascended or c.demon_fallen or c.is_competitor or c.system_id!="" or c.health<30 or c.age<16:
+			continue
+		var hostility := maxi(_hostility_toward(c,h),_hostility_toward(h,c))
+		var value := float(absi(hash([w.seed,serial,c.character_id]))%35)
+		value += 13 if c.location_id==h.location_id else 0
+		value -= absi(c.realm-h.realm)*12
+		if serial%3==1:
+			value += 100+clampi(hostility,0,90) if hostility>0 else 0
+		if c.character_id==last:
+			value -= 50
+		if value>score:
+			best=c
+			score=value
+	return best
+
+func _story_clock(w:WorldInstance,h:CharacterInstance) -> bool:
+	if h.is_competitor or h.ascended or combat_manager==null:
+		return false
+	var id := h.character_id
+	var flags := w.world_flags
+	var due := int(flags.get("drama_due_"+id,h.system_bind_day+3))
+	var seq := int(flags.get("drama_seq_"+id,0))
+	if w.world_time < due-2:
+		return false
+	var foe := _story_opponent(w,h,seq)
+	if foe==null:
+		return false
+	var anger := maxi(_hostility_toward(foe,h),_hostility_toward(h,foe))
+	var group := 0 if seq%3==0 else (6 if anger>0 and seq%3==1 else 12)
+	var pick := group+((int(seq/3)+absi(hash([w.seed,id,group]))+(3 if seq%3==2 else 0))%6)
+	var prior:=int(flags.get("last_chapter_"+id,-1))
+	if pick==prior: pick=group+(pick+1)%6
+	if seq==0:
+		pick=0
+	elif group==6 and not flags.has("feud_seen_"+id):
+		pick=6
+	var ai := get_node("../AIServiceClient")
+	var key := "drama_plan_"+id
+	if w.world_time<due:
+		if w.world_time==due-2 and ai.can_use_ai_in_world(w) and ai.get_config().provider=="openai_direct":
+			var legal := []
+			var choices := []
+			for shift in 3:
+				var idx := group+(pick+shift)%6
+				choices.append(str(idx))
+				legal.append({"action_id":str(idx),"label":Encounters.rows()[idx][0],"缘起":Encounters.rows()[idx][1]})
+			var prompt := {"decision_id":key,"legal_actions":legal,"宿主":ai.character_context(w,h),"来客":ai.character_context(w,foe),"积怨":anger,"问题":"任选一场符合两人经历、恩怨与性情的相遇。dialogue 写两句各三十字内的中文对白，用一个竖线分隔，来客先说，宿主回答。不要加姓名、代号、旁白，不预判胜负或杜撰奖励。"}
+			ai._enqueue("/decision",prompt,{"kind":"scene_plan","world_id":w.world_id,"seed":w.seed,"due":due,"seq":seq,"host":id,"opponent":foe.character_id,"choices":choices})
+		return false
+	if h.health<28 or not w.active_battle.is_empty():
+		return false
+	var plan:Dictionary = flags.get(key,{})
+	if plan.get("opponent")==foe.character_id and plan.get("seq")==seq and ai.can_use_ai_in_world(w):
+		pick = int(plan.index)
+	else:
+		plan={}
+	flags.erase(key)
+	if pick>=6 and pick<12 and anger<=0:
+		pick=12+pick%6
+	var scene := Encounters.compose(w,h,foe,pick,plan)
+	# 来客赴约，不永久改变生活地点。只记录宿主现场可见的见闻。
+	var source := {"type":"spar","label":scene.title,"encounter":"story","scene":scene}
+	var res:Dictionary = combat_manager.start_battle(w,[id],[foe.character_id],{"source":source})
+	if not res.get("ok",false):
+		return false
+	if pick>=6 and pick<12:
+		flags["feud_seen_"+id]=true
+	flags["drama_due_"+id]=w.world_time+6+absi(hash([w.seed,id,seq]))%4
+	flags["drama_seq_"+id]=seq+1
+	flags["last_chapter_"+id]=pick
+	flags["last_foe_"+id]=foe.character_id
+	flags["next_encounter_"+id]=w.world_time+3
+	var sentence := "「%s」%s赴约来到%s，与%s过招。" % [scene.title,foe.name,scene.place,h.name]
+	event_manager.record_event(w,"host_encounter",[id,foe.character_id],h.location_id,{"battle_id":res.battle_id,"encounter":"story"},{"_narrative":sentence})
+	return true
+
+func _accept_scene(response:Dictionary,meta:Dictionary) -> void:
+	var w:WorldInstance = world_manager.get_connected_world(meta.world_id)
+	if w==null or w.seed!=meta.seed or w.world_time>meta.due or not get_node("../AIServiceClient").can_use_ai_in_world(w):
+		return
+	var key:String="drama_plan_"+str(meta.host)
+	var choice:=str(response.get("action_id",""))
+	var talk:=str(response.get("dialogue",""))
+	if response.get("fallback",false) or response.get("decision_id")!=key or not choice in meta.choices:
+		return
+	if WorldInstance.contains_payload(talk) or RegEx.create_from_string(r"[a-zA-Z_{}\[\]]").search(talk)!=null:
+		talk=""
+	w.world_flags[key]={"index":int(choice),"opponent":meta.opponent,"dialogue":talk.left(100),"seq":meta.seq}
+
 func _encounter_opponents(world: WorldInstance, host: CharacterInstance) -> Array[CharacterInstance]:
 	var out: Array[CharacterInstance] = []
 	for c in world.get_alive_characters_in_region(host.location_id):
@@ -1540,6 +1640,8 @@ func _encounter_opponents(world: WorldInstance, host: CharacterInstance) -> Arra
 
 func _maybe_host_encounter(world: WorldInstance, host: CharacterInstance) -> void:
 	if host == null or not host.alive or host.in_battle or host.system_suspended or host.demon_fallen:
+		return
+	if _story_clock(world,host):
 		return
 	var key := "next_encounter_" + host.character_id
 	if world.world_time < int(world.world_flags.get(key, host.system_bind_day + 3)):

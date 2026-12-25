@@ -59,11 +59,23 @@ static func make_record(source_id: String, target_id: String, familiarity: int =
 	}
 	for t in tags:
 		record["relationship_tags"].append(str(t))
-	if record["relationship_tags"].is_empty():
-		record["relationship_tags"].append(TAG_STRANGER)
 	for e in shared:
 		record["shared_event_ids"].append(str(e))
+	if record["relationship_tags"].is_empty() and not _record_has_bond(record):
+		record["relationship_tags"].append(TAG_STRANGER)
 	return record
+
+static func _record_has_bond(record: Dictionary) -> bool:
+	if record.is_empty():
+		return false
+	if int(record.get("familiarity", 0)) > 0:
+		return true
+	for key in ["affection", "trust", "respect", "hostility"]:
+		if absi(int(record.get(key, 0))) > 0:
+			return true
+	if typeof(record.get("shared_event_ids", [])) == TYPE_ARRAY and not (record.get("shared_event_ids", []) as Array).is_empty():
+		return true
+	return int(record.get("last_interaction_day", 0)) > 0
 
 static func ensure_record(world, source_id: String, target_id: String) -> Dictionary:
 	if world == null or source_id == target_id or target_id == "":
@@ -127,7 +139,7 @@ static func remove_tag(world, source_id: String, target_id: String, tag: String)
 		return false
 	var tags: Array = rec["relationship_tags"]
 	tags.erase(tag)
-	if tags.is_empty():
+	if tags.is_empty() and not _record_has_bond(rec):
 		tags.append(TAG_STRANGER)
 	var source = world.get_character(source_id)
 	_sync_mirror(source, target_id)
@@ -154,14 +166,13 @@ static func refresh_tags(world, source_id: String, target_id: String) -> Diction
 		tags.append(TAG_ENEMY)
 	elif int(rec.get("hostility", 0)) >= 20 and int(rec.get("respect", 0)) >= 15:
 		tags.append(TAG_COMPETITOR)
-	if int(rec.get("familiarity", 0)) < int(rel_cfg().get("known_familiarity_threshold", 10)) and not tags.has(TAG_FRIEND) and not tags.has(TAG_MASTER_DISCIPLE) and not tags.has(TAG_LOVER):
-		tags.append(TAG_STRANGER)
 	# 同门：同阵营自动标签
 	var source = world.get_character(source_id)
 	var target = world.get_character(target_id)
 	if source != null and target != null and source.faction_id != "" and source.faction_id == target.faction_id:
 		tags.append(TAG_SAME_SECT)
-	if tags.is_empty():
+	# “陌生人”只用于确实没有任何关系记录的空白记录；已有关系数值、共同事件或任何标签时不再混入。
+	if tags.is_empty() and not _record_has_bond(rec):
 		tags.append(TAG_STRANGER)
 	_sync_mirror(source, target_id)
 	return rec
@@ -342,7 +353,7 @@ static func relative_label(record: Dictionary) -> String:
 	for t in priority:
 		if tags.has(t):
 			return t
-	if int(record.get("affection", 0)) > 0:
+	if _record_has_bond(record):
 		return "相识"
 	return "陌生"
 

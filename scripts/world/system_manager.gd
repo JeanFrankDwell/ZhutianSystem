@@ -459,6 +459,8 @@ func get_deploy_block_reason(system_id: String, world_id: String, host_id: Strin
 		return "宿主已死亡，无法绑定系统"
 	if host.system_id != "":
 		return "该宿主已经绑定其他系统"
+	if world.get_host() != null or world.focus_host() != null or not world.deployed_system_ids.is_empty():
+		return "该世界已经投放系统；需当前宿主飞升后方可重新投放"
 	var cost: int = get_deploy_cost()
 	if game_state.faith < cost:
 		return "信仰不足（需要 %d，当前 %d）" % [cost, game_state.faith]

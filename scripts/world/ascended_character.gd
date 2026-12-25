@@ -91,6 +91,10 @@ static func create_from_host(host: CharacterInstance, world: WorldInstance, rank
 	a.original_alignment = host.original_alignment
 	a.original_realm = host.realm
 	a.original_realm_name = StarConfig.get_realm_name(host.realm)
+	if world != null and manager != null and manager.get("world_manager") != null:
+		var origin_def: WorldDefinition = manager.world_manager.get_world_definition(world)
+		if origin_def != null:
+			a.original_realm_name = origin_def.get_realm_name(host.realm)
 	a.ascension_rank = rank if rank in ["A", "S", "SS", "SSR", "UR"] else "A"
 	var ranks: Dictionary = cfg.get("ranks", {}) if typeof(cfg.get("ranks", {})) == TYPE_DICTIONARY else {}
 	var rank_cfg: Dictionary = ranks.get(a.ascension_rank, {}) if typeof(ranks.get(a.ascension_rank, {})) == TYPE_DICTIONARY else {}

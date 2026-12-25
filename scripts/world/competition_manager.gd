@@ -171,7 +171,7 @@ static func setup_competition_world(world: WorldInstance, definition: WorldDefin
 		host.system_id = csys.system_id
 		host.system_bind_day = -int(rng.randi_range(60, 240))
 		host.combat_school = _pick_competitor_school(host, csys.system_type_id)
-		host.combat_skills = (CharacterInstance.SCHOOL_SKILLS.get(host.combat_school, CharacterInstance.SCHOOL_SKILLS["sword"]) as Array).duplicate()
+		host.combat_skills = SkillDefinition.build_character_skills(host.combat_school, host.realm, int(hash(host.character_id + "|skills|0.9")) & 0x7FFFFFFF, host.combat_skills)
 		host.equipment = {}
 		host.ensure_extended_defaults(0)
 		# 独立系统词条：按系统类型给予真实可用词条；护命给 1 次预存次数
@@ -479,6 +479,12 @@ static func on_world_day(world: WorldInstance, template, rng: RandomNumberGenera
 		cooldowns = {}
 		world.competition_state["cooldowns"] = cooldowns
 	var event_types: Array = EVENT_DEFS.keys()
+	var sched = get_config().get("event_scheduler", {})
+	var sched_cfg: Dictionary = sched if typeof(sched) == TYPE_DICTIONARY else {}
+	var chance_scale: float = clampf(float(sched_cfg.get("chance_scale", 0.12)), 0.0, 1.0)
+	var success_min: int = maxi(1, int(sched_cfg.get("success_interval_min_days", 14)))
+	var success_max: int = maxi(success_min, int(sched_cfg.get("success_interval_max_days", 28)))
+	var failure_delay: int = maxi(1, int(sched_cfg.get("failure_delay_days", 2)))
 	# 复仇事件只在存在复仇记录时触发；suspect 需要知识条件
 	for et in event_types:
 		var et_s: String = str(et)
@@ -490,17 +496,17 @@ static func on_world_day(world: WorldInstance, template, rng: RandomNumberGenera
 				continue
 		var edef := get_event_def(et_s)
 		var chance: float = float(edef.get("base_chance", 0.3))
-		# 每 3 天评估一次，折算概率
-		if rng.randf() > chance * 0.35:
+		# 全局节流：竞争事件属于低频重大遭遇，避免连续弹窗打断经营。
+		if rng.randf() > clampf(chance * chance_scale, 0.0, 1.0):
 			continue
 		var res := trigger_competition_event(world, et_s, ctx, {"rng": rng})
 		if bool(res.get("ok", false)):
 			cooldowns[et_s] = day + int(edef.get("cooldown_days", 20))
 			triggered.append(res)
-			world.competition_state["next_event_day"] = day + 2
+			world.competition_state["next_event_day"] = day + rng.randi_range(success_min, success_max)
 			break
 	if triggered.is_empty():
-		world.competition_state["next_event_day"] = day + 1
+		world.competition_state["next_event_day"] = day + failure_delay
 	return triggered
 
 static func _ensure_state(world: WorldInstance) -> void:

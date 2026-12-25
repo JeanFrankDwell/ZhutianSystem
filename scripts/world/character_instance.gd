@@ -105,6 +105,12 @@ var action_duration: int = 0
 var action_cooldowns: Dictionary = {}
 var social_status: String = "resident"
 var reputation: int = 0
+# 人生职业身份（可与宗门/势力职阶同时存在，并随人生阶段变化）
+var profession_id: String = ""
+var profession_name: String = ""
+var profession_description: String = ""
+var identity_history: Array = []
+var last_identity_change_day: int = -1
 var known_characters: Array = []
 var relationship_ids: Array = []
 var personal_history: Array = []
@@ -224,6 +230,11 @@ func to_dict() -> Dictionary:
 		"action_cooldowns": action_cooldowns.duplicate(true),
 		"social_status": social_status,
 		"reputation": reputation,
+		"profession_id": profession_id,
+		"profession_name": profession_name,
+		"profession_description": profession_description,
+		"identity_history": identity_history.duplicate(true),
+		"last_identity_change_day": last_identity_change_day,
 		"known_characters": known_characters.duplicate(),
 		"relationship_ids": relationship_ids.duplicate(),
 		"personal_history": personal_history.duplicate(true),
@@ -336,6 +347,13 @@ static func from_dict(data: Dictionary) -> CharacterInstance:
 	c.action_cooldowns = _dict_copy(data.get("action_cooldowns", {}))
 	c.social_status = str(data.get("social_status", ""))
 	c.reputation = int(data.get("reputation", 0))
+	c.profession_id = str(data.get("profession_id", ""))
+	c.profession_name = str(data.get("profession_name", ""))
+	c.profession_description = str(data.get("profession_description", ""))
+	var raw_identity_history = data.get("identity_history", [])
+	if typeof(raw_identity_history) == TYPE_ARRAY:
+		c.identity_history = raw_identity_history.duplicate(true)
+	c.last_identity_change_day = int(data.get("last_identity_change_day", -1))
 	var raw_known = data.get("known_characters", [])
 	if typeof(raw_known) == TYPE_ARRAY:
 		c.known_characters = raw_known.duplicate()
@@ -457,6 +475,7 @@ func ensure_extended_defaults(world_time: int) -> void:
 		current_action = action_state
 	if social_status == "":
 		social_status = default_social_status(faction_id, realm)
+	LifeIdentity.ensure_initial(self)
 	if relationship_ids.is_empty() and not relations.is_empty():
 		relationship_ids = relations.keys()
 	# 旧存档仅有人物 relationships（好感度）时，转换为单向关系记录
@@ -472,8 +491,10 @@ func ensure_extended_defaults(world_time: int) -> void:
 	# ---- MVP 0.6 默认战斗流派/技能/装备（确定性，不消耗 rng）----
 	if combat_school == "" or not COMBAT_SCHOOLS.has(combat_school):
 		combat_school = COMBAT_SCHOOLS[absi(hash(character_id + "|" + world_id + "|school")) % COMBAT_SCHOOLS.size()]
-	if combat_skills.is_empty():
-		combat_skills = (SCHOOL_SKILLS.get(combat_school, SCHOOL_SKILLS["sword"]) as Array).duplicate()
+	var skill_seed: int = int(hash(character_id + "|" + world_id + "|skills")) & 0x7FFFFFFF
+	var desired_skill_count: int = SkillDefinition.desired_skill_count_for_realm(realm)
+	if combat_skills.is_empty() or combat_skills.size() < desired_skill_count:
+		combat_skills = SkillDefinition.build_character_skills(combat_school, realm, skill_seed, combat_skills)
 	if equipment.is_empty():
 		var eq_names: Dictionary = SCHOOL_EQUIPMENT.get(combat_school, SCHOOL_EQUIPMENT["sword"])
 		equipment = {
@@ -616,3 +637,14 @@ func is_at_end_of_lifespan(world_time: int) -> bool:
 
 func status_name() -> String:
 	return str({"resident":"居民","guard":"守卫","merchant":"商人","leader":"掌门","elder":"长老","inner_disciple":"内门弟子","outer_disciple":"外门弟子","disciple":"弟子","rogue":"散修","core_disciple":"真传弟子"}.get(social_status,"修士"))
+
+func identity_name() -> String:
+	if profession_name != "":
+		return profession_name
+	return status_name()
+
+func identity_line() -> String:
+	var role: String = status_name()
+	if profession_name == "" or profession_name == role:
+		return role
+	return "%s · %s" % [profession_name, role]

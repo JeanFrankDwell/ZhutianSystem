@@ -37,7 +37,7 @@ static func compose(w:WorldInstance,h:CharacterInstance,o:CharacterInstance,inde
 	elif h.realm < o.realm:
 		thought = "差着境界，硬拼没有胜算。得逼对方先出招。"
 	elif h.breakthrough_count>0 and index%3==1:
-		thought = "踏入%s后，我还没好好试过这股灵力。" % StarConfig.get_realm_name(h.realm)
+		thought = "踏入%s后，我还没好好试过这股灵力。" % w.get_realm_name(h.realm)
 	var text := str(plan.get("dialogue","")).split("|",false)
 	if text.size()==2 and plan.get("opponent","")==o.character_id:
 		first = text[0].strip_edges().left(45)

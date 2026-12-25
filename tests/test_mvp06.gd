@@ -284,13 +284,14 @@ func test_03_new_systems_and_affixes() -> void:
 		host.last_checkin_day = -1
 		var cc: Dictionary = _ctx(world)
 		cc["system_manager"] = sysm
-		# 用真实签到系统测：投放签到系统给另一名候选宿主
+		# 已投放系统的世界禁止重复投放；原签到系统本身仍可正常研发。
 		var s2: SystemInstance = _research_now("checkin_system")
 		if s2 != null and world.candidate_host_ids.size() > 1:
 			s2.affixes = []
 			var h2: CharacterInstance = world.get_character(str(world.candidate_host_ids[1]))
-			sysm.deploy_system(s2.system_id, world.world_id, h2.character_id)
-			_check("原签到系统仍可研发并投放", h2.system_id == s2.system_id)
+			var duplicate_block: String = sysm.get_deploy_block_reason(s2.system_id, world.world_id, h2.character_id)
+			var duplicate_ok: bool = not sysm.deploy_system(s2.system_id, world.world_id, h2.character_id)
+			_check("原签到系统仍可研发，且已投放系统的世界禁止重复投放", duplicate_ok and duplicate_block.find("已经投放系统") >= 0 and h2.system_id == "")
 		else:
 			_check("原签到系统仍可研发并投放", s2 != null)
 

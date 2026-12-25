@@ -16,6 +16,7 @@ const GAME_CONFIG_PATH := "res://data/game_config.json"
 
 var _definitions: Dictionary = {}        # template_id -> WorldDefinition
 var _definition_order: Array[String] = []
+var _runtime_definition_cache: Dictionary = {}  # template_id|path_id -> WorldDefinition
 var _candidate_worlds: Dictionary = {}   # world_id -> WorldInstance
 var _connected_worlds: Dictionary = {}   # world_id -> WorldInstance
 var _archived_worlds: Dictionary = {}    # world_id -> WorldInstance（崩溃归档，保留最终存档与救援接口）
@@ -49,6 +50,7 @@ func _load_config() -> void:
 func _load_definitions() -> void:
 	_definitions.clear()
 	_definition_order.clear()
+	_runtime_definition_cache.clear()
 	var parsed: Dictionary = _read_json(WORLDS_CONFIG_PATH)
 	var templates = parsed.get("templates", [])
 	if typeof(templates) != TYPE_ARRAY:
@@ -211,6 +213,14 @@ func _initialize_world_runtime(world: WorldInstance) -> void:
 		world.star_config_id = StarConfig.id_for(world.stars)
 	if typeof(world.world_flags) != TYPE_DICTIONARY:
 		world.world_flags = {}
+	if world.cultivation_path_id == "" or StarConfig.get_cultivation_system(world.cultivation_path_id).is_empty():
+		world.cultivation_path_id = str(world.world_flags.get("cultivation_path_id", StarConfig.get_default_cultivation_system_id()))
+		if StarConfig.get_cultivation_system(world.cultivation_path_id).is_empty():
+			world.cultivation_path_id = StarConfig.get_default_cultivation_system_id()
+	var path_def: Dictionary = world.get_cultivation_system()
+	world.world_flags["cultivation_path_id"] = world.get_cultivation_path_id()
+	world.world_flags["cultivation_system_name"] = str(path_def.get("name", "灵脉修真"))
+	world.world_flags["cultivation_system_description"] = str(path_def.get("description", ""))
 	if world.is_competition_world():
 		world.world_flags["system_competition"] = true
 	world.rebuild_indices()
@@ -245,7 +255,14 @@ func get_default_definition() -> WorldDefinition:
 func get_world_definition(world: WorldInstance) -> WorldDefinition:
 	if world == null:
 		return null
-	return get_definition(world.template_id)
+	var base: WorldDefinition = get_definition(world.template_id)
+	if base == null:
+		return null
+	var path_id: String = world.get_cultivation_path_id()
+	var key: String = "%s|%s" % [world.template_id, path_id]
+	if not _runtime_definition_cache.has(key):
+		_runtime_definition_cache[key] = base.with_cultivation_path(path_id)
+	return _runtime_definition_cache[key]
 
 # ---------------------------------------------------------------------------
 # 探索

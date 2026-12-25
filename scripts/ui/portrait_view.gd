@@ -11,6 +11,8 @@ var _base_body: TextureRect
 var _hair_front: TextureRect
 var _acc_front: TextureRect
 var _frame: TextureRect
+var _badge_panel: PanelContainer
+var _badge_label: Label
 var _resolved: Dictionary = {}
 
 func _init() -> void:
@@ -31,6 +33,31 @@ func _build_layers() -> void:
 	_hair_front = _make_layer("HairFront")
 	_acc_front = _make_layer("AccFront")
 	_frame = _make_layer("Frame")
+	_badge_panel = PanelContainer.new()
+	_badge_panel.anchor_left = 0.0
+	_badge_panel.anchor_right = 1.0
+	_badge_panel.anchor_top = 1.0
+	_badge_panel.anchor_bottom = 1.0
+	_badge_panel.offset_left = 2.0
+	_badge_panel.offset_right = -2.0
+	_badge_panel.offset_top = -22.0
+	_badge_panel.offset_bottom = -2.0
+	_badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var badge_style := StyleBoxFlat.new()
+	badge_style.bg_color = Color(0.035, 0.055, 0.11, 0.90)
+	badge_style.border_color = Color(0.95, 0.76, 0.35, 0.90)
+	badge_style.set_border_width_all(1)
+	badge_style.set_corner_radius_all(4)
+	_badge_panel.add_theme_stylebox_override("panel", badge_style)
+	_badge_label = Label.new()
+	_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_badge_label.add_theme_font_size_override("font_size", 11)
+	_badge_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.62))
+	_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badge_panel.add_child(_badge_label)
+	_badge_panel.visible = false
+	add_child(_badge_panel)
 
 func _make_layer(layer_name: String) -> TextureRect:
 	var tr := TextureRect.new()
@@ -94,3 +121,17 @@ static func create_for_snapshot(snap_c: Dictionary, world: WorldInstance = null,
 	pv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pv.set_snapshot(snap_c, world)
 	return pv
+
+func show_badge(text: String, color: Color = Color(1.0, 0.90, 0.62)) -> void:
+	if _badge_panel == null or _badge_label == null:
+		return
+	_badge_label.text = text
+	_badge_label.add_theme_color_override("font_color", color)
+	_badge_panel.visible = text != ""
+
+func show_power_badge(power: int) -> void:
+	show_badge("战力 %d" % maxi(0, power))
+
+func hide_badge() -> void:
+	if _badge_panel != null:
+		_badge_panel.visible = false

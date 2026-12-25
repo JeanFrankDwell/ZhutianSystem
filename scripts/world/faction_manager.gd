@@ -1,4 +1,4 @@
-﻿class_name FactionManager
+class_name FactionManager
 extends RefCounted
 ## 势力管理：成员、首领、资源、声望、控制区域、势力目标、势力间关系、成员贡献。
 ## 支持招募、发布/完成势力任务、发放修炼资源、晋升、离宗、势力交易、关系变化与首领死亡继任。
@@ -445,6 +445,17 @@ static func complete_faction_task(world, character, ctx: Dictionary = {}, from_i
 	var reward_items: Dictionary = cfg.get("reward_items", {})
 	for rid in reward_items:
 		character.add_item(str(rid), int(reward_items[rid]))
+	var bonus_item: String = ""
+	var drop_pool = cfg.get("special_drop_pool", [])
+	var drop_chance: float = clampf(float(cfg.get("special_drop_chance", 0.0)), 0.0, 1.0)
+	if typeof(drop_pool) == TYPE_ARRAY and not drop_pool.is_empty() and drop_chance > 0.0:
+		var dseed: int = int(hash("%s|%s|%d|faction_drop" % [world.world_id, character.character_id, int(world.world_time)])) & 0x7FFFFFFF
+		var drng := RandomNumberGenerator.new()
+		drng.seed = dseed if dseed != 0 else 1
+		if drng.randf() < drop_chance:
+			bonus_item = str(drop_pool[drng.randi_range(0, drop_pool.size() - 1)])
+			if bonus_item != "":
+				character.add_item(bonus_item, 1)
 	if not state.has("resources"):
 		state["resources"] = {}
 	var gain: Dictionary = cfg.get("faction_resource_gain", {})
@@ -453,7 +464,7 @@ static func complete_faction_task(world, character, ctx: Dictionary = {}, from_i
 	# 任务带来的需求满足
 	if character.needs.has("esteem"):
 		character.needs["esteem"] = clampi(int(character.needs["esteem"]) - 12, 0, 100)
-	_emit(world, ctx, "faction_task_completed", [character.character_id], character.location_id, {"faction_id": fid, "contribution": contribution, "cultivation_reward": cultivation_reward}, {"character_name": character.name, "faction_name": world.get_faction_name(fid)})
+	_emit(world, ctx, "faction_task_completed", [character.character_id], character.location_id, {"faction_id": fid, "contribution": contribution, "cultivation_reward": cultivation_reward, "bonus_item": bonus_item}, {"character_name": character.name, "faction_name": world.get_faction_name(fid)})
 	try_promote(world, character, ctx)
 	return true
 

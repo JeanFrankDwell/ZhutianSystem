@@ -84,7 +84,14 @@ func get_upgrade_cost(level: int) -> int:
 	var rule_type: String = str(upgrade_cost.get("type", "level_multiplier"))
 	match rule_type:
 		"level_multiplier":
-			return int(level) * int(upgrade_cost.get("factor", 10))
+			var factor: float = float(upgrade_cost.get("factor", 10))
+			var base_cost_value: float = float(maxi(0, level)) * factor
+			var late_growth: float = maxf(0.0, float(upgrade_cost.get("late_growth", 0.0)))
+			if late_growth > 0.0:
+				var late_start: int = maxi(2, int(upgrade_cost.get("late_start_level", 3)))
+				var extra_level: int = maxi(0, int(level) - (late_start - 1))
+				base_cost_value += float(extra_level * extra_level) * factor * late_growth
+			return maxi(0, int(round(base_cost_value)))
 		"flat":
 			return int(upgrade_cost.get("value", 0))
 	return int(level) * 10

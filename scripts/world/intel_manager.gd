@@ -52,7 +52,7 @@ static func _build_basic(world: WorldInstance) -> Dictionary:
 		var ch: CharacterInstance = world.get_character(str(cid2))
 		if ch == null or not ch.alive:
 			continue
-		var realm_name: String = StarConfig.get_realm_name(ch.realm)
+		var realm_name: String = world.get_realm_name(ch.realm)
 		public_cultivation.append({
 			"character_id": ch.character_id, "name": ch.name, "realm": ch.realm,
 			"realm_name": realm_name,
@@ -223,7 +223,7 @@ static func refresh_world_intel(world: WorldInstance, game_state = null, reason:
 		if ch == null:
 			continue
 		observed[cid] = {
-			"character_id": cid, "name": ch.name, "realm": ch.realm, "realm_name": StarConfig.get_realm_name(ch.realm),
+			"character_id": cid, "name": ch.name, "realm": ch.realm, "realm_name": world.get_realm_name(ch.realm),
 			"faction_id": ch.faction_id, "faction_name": world.get_faction_name(ch.faction_id),
 			"school": ch.get_school_name() if ch.has_method("get_school_name") else ch.combat_school,
 			"social_status": ch.social_status, "reputation": ch.reputation,
@@ -242,7 +242,7 @@ static func refresh_world_intel(world: WorldInstance, game_state = null, reason:
 			elif typeof(ks) == TYPE_STRING:
 				known_sys.append(str(ks))
 		hosts[ch2.character_id] = {
-			"character_id": ch2.character_id, "name": ch2.name, "realm": ch2.realm, "realm_name": StarConfig.get_realm_name(ch2.realm),
+			"character_id": ch2.character_id, "name": ch2.name, "realm": ch2.realm, "realm_name": world.get_realm_name(ch2.realm),
 			"faction_id": ch2.faction_id, "faction_name": world.get_faction_name(ch2.faction_id),
 			"is_competitor": true, "competitor_type": "系统宿主",
 			"known_systems": known_sys, "confidence": CONFIDENCE_CONFIRMED, "source": src, "observed_day": obs_day,

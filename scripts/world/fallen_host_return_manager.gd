@@ -126,7 +126,7 @@ func compose_prebattle_story(candidate: Dictionary, inv_cfg: Dictionary = {}) ->
 			if other != null:
 				rel_names.append(other.name)
 	var paragraphs: Array = []
-	paragraphs.append("《%s》｜%s · %s\n%s 曾是 %s 的宿主，如今魔气缠身，以堕魔之姿随天外之魔重返神域门前。" % [title, world.name, StarConfig.get_realm_name(host.realm), host.name, world.name])
+	paragraphs.append("《%s》｜%s · %s\n%s 曾是 %s 的宿主，如今魔气缠身，以堕魔之姿随天外之魔重返神域门前。" % [title, world.name, world.get_realm_name(host.realm), host.name, world.name])
 	if mem_lines.size() > 0:
 		paragraphs.append("战前，主神看见 %s 残存的记忆：" % host.name)
 		for line in mem_lines:

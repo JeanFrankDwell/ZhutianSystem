@@ -5,6 +5,7 @@ extends VBoxContainer
 var sp: Control
 var world_id: String = ""
 var character_id: String = ""
+var detail_page: int = 0
 
 func setup(panel_host: Control) -> void:
 	sp = panel_host
@@ -29,7 +30,7 @@ func refresh(wid: String = "", cid: String = "") -> void:
 		return
 	world_id = world.world_id
 	sp._title_label.text = "人物关系网络 · %s" % world.name
-	sp._subtitle_label.text = "有方向关系：好感/信任/尊重/敌意/熟悉度与标签（家人/师徒/同门/朋友/恋人/竞争者/仇敌/恩人/陌生人）。"
+	sp._subtitle_label.text = "有方向关系：好感/信任/尊重/敌意/熟悉度与标签；关系图默认展示最紧密的 6 人，完整明细分页显示。"
 	var people := world.known_people()
 	var focus: CharacterInstance = world.get_character(character_id)
 	if not focus in people:
@@ -64,10 +65,11 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	add_child(picker_row)
 
 	var graph := RelationshipGraphControl.new()
-	graph.custom_minimum_size = Vector2(720, 330)
+	graph.custom_minimum_size = Vector2(760, 380)
 	graph.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	graph.setup(world, focus.character_id)
 	add_child(graph)
+	add_child(sp._make_label("关系图只画出关系最紧密的 6 位相识者；更多关系可在下方明细中翻页查看。", 11, Color(0.70, 0.78, 0.84)))
 
 	# 标签统计
 	var tag_counts: Dictionary = {}
@@ -108,21 +110,29 @@ func refresh(wid: String = "", cid: String = "") -> void:
 			return str(a) < str(b)
 		return sa > sb
 	)
+	var valid_ids: Array = []
 	for tid_raw in rel_ids:
-		var tid := str(tid_raw)
+		var tid_check: String = str(tid_raw)
+		if world.get_character(tid_check) in people and typeof(focus.relations[tid_check]) == TYPE_DICTIONARY:
+			valid_ids.append(tid_check)
+	var page_size: int = 8
+	var total_pages: int = maxi(1, int(ceil(float(valid_ids.size()) / float(page_size))))
+	detail_page = clampi(detail_page, 0, total_pages - 1)
+	var start_idx: int = detail_page * page_size
+	var end_idx: int = mini(valid_ids.size(), start_idx + page_size)
+	for idx in range(start_idx, end_idx):
+		var tid: String = str(valid_ids[idx])
 		var rec: Dictionary = focus.relations[tid]
-		if typeof(rec) != TYPE_DICTIONARY:
-			continue
 		var other: CharacterInstance = world.get_character(tid)
-		if other not in people:
+		if other == null:
 			continue
 		var tags = rec.get("relationship_tags", [])
 		var label: String = RelationshipManager.relative_label(rec)
-		var line := "%s（%s）：好感 %d ｜ 信任 %d ｜ 尊重 %d ｜ 敌意 %d ｜ 熟悉 %d ｜ 标签 %s ｜ %s" % [
-			other.name if other != null else tid, "存活" if other != null and other.alive else "已故",
+		var tags_text: String = "、".join(tags) if typeof(tags) == TYPE_ARRAY and tags.size() > 0 else "无"
+		var line := "%s（%s）：好感 %d ｜ 信任 %d ｜ 尊重 %d ｜ 敌意 %d ｜ 熟悉 %d ｜ 标签 %s ｜ 当前定位 %s" % [
+			other.name, "存活" if other.alive else "已故",
 			int(rec.get("affection", 0)), int(rec.get("trust", 0)), int(rec.get("respect", 0)),
-			int(rec.get("hostility", 0)), int(rec.get("familiarity", 0)),
-			"、".join(tags) if typeof(tags) == TYPE_ARRAY and tags.size() > 0 else "陌生人", label,
+			int(rec.get("hostility", 0)), int(rec.get("familiarity", 0)), tags_text, label,
 		]
 		var reverse: Dictionary = RelationshipManager.get_record(world, tid, focus.character_id)
 		if not reverse.is_empty():
@@ -133,3 +143,20 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	else:
 		for r in rows:
 			add_child(r)
+		if total_pages > 1:
+			var pager := HBoxContainer.new()
+			pager.add_theme_constant_override("separation", 8)
+			var prev_btn: Button = sp._make_button("上一页", func():
+				detail_page = maxi(0, detail_page - 1)
+				refresh(world.world_id, focus.character_id)
+			, 84, 28)
+			prev_btn.disabled = detail_page <= 0
+			pager.add_child(prev_btn)
+			pager.add_child(sp._make_label("关系明细 %d / %d 页（共 %d 条）" % [detail_page + 1, total_pages, valid_ids.size()], 12, Color(0.78, 0.84, 0.90), true))
+			var next_btn: Button = sp._make_button("下一页", func():
+				detail_page = mini(total_pages - 1, detail_page + 1)
+				refresh(world.world_id, focus.character_id)
+			, 84, 28)
+			next_btn.disabled = detail_page >= total_pages - 1
+			pager.add_child(next_btn)
+			add_child(pager)

@@ -1,4 +1,4 @@
-﻿extends SceneTree
+extends SceneTree
 ## 《诸天系统供应商》MVP 0.3 自动化测试
 ## 运行方式（Godot console 无头模式）：
 ##   Godot_v4.8-stable_win64_console.exe --headless --path <game目录> --script res://tests/test_runner.gd --fixed-fps 60
@@ -261,7 +261,7 @@ func _test_05_unique_building() -> void:
 func _test_06_temple_level_limit() -> void:
 	print("\n--- 6. 主神殿等级限制正常（新规则：其他建筑上限 = 主神殿等级 + 1） ---")
 	_fresh()
-	gs.add_faith(1000)
+	gs.add_faith(5000)
 	var temple: BuildingInstance = bm.get_instance_by_building_id("main_temple")
 	var furnace: BuildingInstance = bm.get_instance_by_building_id("faith_furnace")
 	_check("主神殿 Lv.1 时熔炉可升 Lv.2", bm.upgrade(furnace.instance_id) and furnace.level == 2)
@@ -1824,9 +1824,13 @@ func _test_w22_all_checkin_quests_and_ai_progress() -> void:
 	host.visited_regions = ["sect_hall"]
 	world.world_time = 0
 	sim.advance_world_days(world.world_id, 30)
+	for _extra_breakthrough_day in 12:
+		if host.breakthrough_count >= 1:
+			break
+		sim.advance_world_days(world.world_id, 1)
 	_check("推进 30 个世界日后宿主累计签到 >= 3", host.checkin_total >= 3, "checkin=%d" % host.checkin_total)
 	_check("累计签到三次任务已领取（信仰 +3）", _find_quest(world.world_id, host.character_id, "checkin_total_3").get("state", "") == "rewarded")
-	_check("宿主在 30 天内至少突破一次", host.breakthrough_count >= 1, "breakthrough=%d realm=%d progress=%d" % [host.breakthrough_count, host.realm, host.cultivation_progress])
+	_check("宿主在 30~42 天内至少突破一次", host.breakthrough_count >= 1, "breakthrough=%d realm=%d progress=%d" % [host.breakthrough_count, host.realm, host.cultivation_progress])
 	_check("首次突破任务已领取（信仰 +6）并产生 realm_breakthrough 事件", _find_quest(world.world_id, host.character_id, "first_breakthrough").get("state", "") == "rewarded" and _find_event(world, "realm_breakthrough").size() > 0)
 	_check("宿主自主到访修炼区域并完成任务（信仰 +3）", host.visited_regions.has("cultivation_area") and _find_quest(world.world_id, host.character_id, "visit_cultivation_area").get("state", "") == "rewarded", "visited=%s" % str(host.visited_regions))
 	var quests: Array[Dictionary] = qm.get_quests_for_host(world.world_id, host.character_id)

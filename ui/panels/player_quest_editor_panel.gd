@@ -155,9 +155,17 @@ func refresh(wid: String = "", hid: String = "") -> void:
 	_param_box.add_child(_labeled_row("目标区域：", _region_select, "region"))
 	var item_items: Array = []
 	if template != null:
+		var seen_items: Dictionary = {}
 		for rid in template.resource_definitions:
 			if str(rid) != "ferry_seal":
+				seen_items[str(rid)] = true
 				item_items.append([template.get_resource_name(str(rid)), str(rid)])
+		for raw_item in ItemCatalog.get_definitions():
+			if typeof(raw_item) == TYPE_DICTIONARY:
+				var iid: String = str(raw_item.get("id", ""))
+				if iid != "" and iid != "ferry_seal" and not seen_items.has(iid):
+					seen_items[iid] = true
+					item_items.append([str(raw_item.get("name", iid)), iid])
 	_item_select = _make_option(item_items)
 	_item_select.name = "ParamItem"
 	_param_box.add_child(_labeled_row("目标物品：", _item_select, "item"))

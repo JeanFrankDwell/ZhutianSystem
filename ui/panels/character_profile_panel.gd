@@ -74,15 +74,19 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	var hero_row := HBoxContainer.new()
 	hero_row.add_theme_constant_override("separation", 14)
 	var portrait := PortraitView.create_for_character(character, world, Vector2(132, 154))
+	portrait.show_power_badge(CombatPowerCalculator.get_total(character))
 	hero_row.add_child(portrait)
 	var info_col := VBoxContainer.new()
 	info_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info_col.add_theme_constant_override("separation", 5)
 	info_col.add_child(sp._make_label("%s（%s）｜ %s ｜ %d 岁（%d 天，寿元 %d 年，余 %d 天）" % [character.name, gender_label, stage_label, character.get_age_years(world.world_time), age_days, int(character.lifespan / 360), remain_days], 16, Color(0.98, 0.88, 0.60)))
+	info_col.add_child(sp._make_label(CombatPowerCalculator.get_detail_text(character), 13, Color(0.96, 0.80, 0.45), true))
 	info_col.add_child(sp._make_label("身份：%s ｜ 势力：%s ｜ 流派：%s ｜ 声望：%d ｜ 境界：%s ｜ 修为 %d ｜ 健康 %d/100" % [
-		character.status_name(), world.get_faction_name(character.faction_id), character.get_school_name(), character.reputation, realm_name,
+		character.identity_line(), world.get_faction_name(character.faction_id), character.get_school_name(), character.reputation, realm_name,
 		character.cultivation_progress, character.health,
 	], 13, Color(0.86, 0.90, 0.88)))
+	if character.profession_description != "":
+		info_col.add_child(sp._make_label("人生道路：%s" % character.profession_description, 12, Color(0.76, 0.84, 0.88)))
 	info_col.add_child(sp._make_label("位置：%s ｜ 当前行动：%s（持续 %d 天）｜ 状态：%s ｜ 突破 %d 次 ｜ 到访 %d 区域" % [
 		world.get_region_name(character.location_id) if world.seen_region(character.location_id) else "行踪不明", HostBehavior.get_action_name(str(character.current_action)),
 		character.action_duration, "存活" if character.alive else "已故（%s，第 %d 天）" % [character.death_cause, character.death_day],
@@ -93,7 +97,7 @@ func refresh(wid: String = "", cid: String = "") -> void:
 		world.get_character(character.master_id).name if world.get_character(character.master_id) in people else "未闻",
 		"、".join(people.filter(func(c): return c.character_id in character.apprentices).map(func(c): return c.name)) if not character.apprentices.is_empty() else "无",
 	], 12, Color(0.80, 0.86, 0.84)))
-	info_col.add_child(sp._make_label("所习招式：" + "  /  ".join(sp._skill_name_list(character.combat_skills)),13,PixelTheme.GOLD))
+	info_col.add_child(sp._make_rich_label("所习招式（%d 式 · 按品阶着色）：%s" % [character.combat_skills.size(), SkillDefinition.format_skill_list_bbcode(character.combat_skills, true, "  ")], 13))
 	hero_row.add_child(info_col)
 	add_child(sp._make_card([hero_row], 8))
 
@@ -215,20 +219,21 @@ func refresh(wid: String = "", cid: String = "") -> void:
 
 	# 背包 / 系统
 	add_child(sp._make_section("背包与系统状态"))
-	var inv_parts: Array[String] = []
-	if template != null:
-		for rid in template.resource_definitions:
-			var cnt: int = character.get_item_count(str(rid))
-			if cnt > 0:
-				inv_parts.append("%s×%d" % [template.get_resource_name(str(rid)), cnt])
+	var item_power: int = ItemCatalog.get_inventory_power_bonus(character.inventory)
+	var identity_tail: String = ""
+	if not character.identity_history.is_empty():
+		var last_id: Dictionary = character.identity_history[character.identity_history.size() - 1]
+		identity_tail = "最近身份变化：第 %d 天 · %s" % [maxi(1, int(last_id.get("world_day", 0))), str(last_id.get("name", character.identity_name()))]
 	var sys_text := "未绑定系统"
 	if character.system_id != "":
 		var sys: SystemInstance = sp.system_manager.get_system(character.system_id)
 		if sys != null:
 			sys_text = "%s（%s，%s，人格：%s）信任 %d" % [sp.system_manager.get_system_name(sys.system_type_id), "随身", "已失联" if sys.is_lost_contact() else "已投放", sys.personality, character.system_trust]
 	add_child(sp._make_card([
-		sp._make_label("背包：%s" % ("、".join(inv_parts) if not inv_parts.is_empty() else "空"), 12),
+		sp._make_label("背包（道具/丹药/符箓/功法/法宝 ｜ 战力加成 +%d）：" % item_power, 13, Color(0.96, 0.84, 0.56), true),
+		sp._make_rich_label(ItemCatalog.format_inventory_bbcode(character.inventory, template, 16), 12),
 		sp._make_label("系统：%s ｜ 签到 %d 次（连续 %d 天）｜ 势力贡献 %d ｜ 势力任务 %d" % [sys_text, character.checkin_total, character.checkin_streak, character.faction_contribution, character.faction_task_count], 12, Color(0.80, 0.90, 0.86)),
+		sp._make_label(identity_tail if identity_tail != "" else "人生身份：%s" % character.identity_name(), 12, Color(0.78, 0.86, 0.92)),
 	], 8))
 
 	# 三层记忆

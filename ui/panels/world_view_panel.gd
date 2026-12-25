@@ -231,14 +231,17 @@ func _follow(world: WorldInstance, id: String) -> void:
 func _build_host_card_children(world: WorldInstance, template: WorldDefinition, host: CharacterInstance) -> Array:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	row.add_child(PortraitView.create_for_character(host, world, Vector2(102, 119)))
+	var portrait := PortraitView.create_for_character(host, world, Vector2(102, 119))
+	portrait.show_power_badge(CombatPowerCalculator.get_total(host))
+	row.add_child(portrait)
 	var info_col := VBoxContainer.new()
 	info_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info_col.add_theme_constant_override("separation", 3)
 	var realm_name: String = template.get_realm_name(host.realm) if template != null else "未知"
 	var required: int = template.get_realm_required_progress(host.realm) if template != null else 100
 	var talent_name: String = str(host.talent.get("name", "凡骨"))
-	info_col.add_child(sp._make_label("%s ｜ %d 岁 ｜ %s ｜ 性格：%s" % [host.name, host.age, world.get_faction_name(host.faction_id), host.personality], 15, Color(0.98, 0.88, 0.60), true))
+	info_col.add_child(sp._make_label("%s ｜ %d 岁 ｜ %s ｜ 性格：%s" % [host.name, host.age, host.identity_name(), host.personality], 15, Color(0.98, 0.88, 0.60), true))
+	info_col.add_child(sp._make_label(CombatPowerCalculator.get_detail_text(host), 13, Color(0.96, 0.80, 0.45), true))
 	info_col.add_child(sp._make_label("天赋：%s ｜ 境界：%s（修为 %d / %d）｜ 健康 %d / 100" % [talent_name, realm_name, host.cultivation_progress, required, host.health], 13, Color(0.84, 0.90, 0.88)))
 	info_col.add_child(sp._make_label("所在地：%s ｜ 当前行动：%s ｜ 状态：%s" % [
 		world.get_region_name(host.location_id), HostBehavior.get_action_name(str(host.action_state)),
@@ -257,14 +260,11 @@ func _build_host_card_children(world: WorldInstance, template: WorldDefinition, 
 	info_col.add_child(sp._make_label("签到：累计 %d 次 ｜ 连续 %d 天 ｜ 突破 %d 次 ｜ 到访区域 %d 处" % [
 		host.checkin_total, host.checkin_streak, host.breakthrough_count, host.visited_regions.size(),
 	], 12, Color(0.80, 0.84, 0.88)))
-	var inv_parts: Array[String] = []
-	if template != null:
-		for resource_id in template.resource_definitions:
-			var count: int = host.get_item_count(str(resource_id))
-			if count > 0:
-				inv_parts.append("%s×%d" % [template.get_resource_name(str(resource_id)), count])
-	info_col.add_child(sp._make_label("背包：%s" % ("、".join(inv_parts) if not inv_parts.is_empty() else "空"), 12, Color(0.82, 0.86, 0.84)))
-	info_col.add_child(sp._make_label("社交身份：%s ｜ 声望 %d ｜ 系统通讯/任务可在上方入口打开" % [host.status_name(), host.reputation], 11, Color(0.72, 0.82, 0.86)))
+	var item_power: int = ItemCatalog.get_inventory_power_bonus(host.inventory)
+	info_col.add_child(sp._make_rich_label("所习招式（%d 式 · 按品阶着色）：%s" % [host.combat_skills.size(), SkillDefinition.format_skill_list_bbcode(host.combat_skills, true, "  ")], 12))
+	info_col.add_child(sp._make_label("背包明细（道具/丹药/符箓/功法/法宝 ｜ 战力加成 +%d）：" % item_power, 12, Color(0.92, 0.84, 0.64), true))
+	info_col.add_child(sp._make_rich_label(ItemCatalog.format_inventory_bbcode(host.inventory, template, 12), 12))
+	info_col.add_child(sp._make_label("身份：%s ｜ 势力职阶：%s ｜ 声望 %d ｜ 系统通讯/任务可在上方入口打开" % [host.identity_name(), host.status_name(), host.reputation], 11, Color(0.72, 0.82, 0.86)))
 	row.add_child(info_col)
 	return [row]
 

@@ -664,7 +664,7 @@ func apply_cultivation(world: WorldInstance, character: CharacterInstance, amoun
 	# 宿主到达本界最高境界：即使尚未圆满/未完成心愿，也提示玩家飞升路线
 	if character.realm >= world_realm_limit and character.system_id != "" and not character.is_competitor and not world.world_flags.has("peak_" + character.character_id):
 		world.world_flags["peak_" + character.character_id] = true
-		event_manager.record_event(world, "host_peak_realm", [character.character_id], character.location_id, {"realm": character.realm}, {"_narrative": "%s已踏入%s，站在了%s之巅。圆满之后，便可由飞升台接引。" % [character.name, StarConfig.get_realm_name(character.realm), world.name]}, def)
+		event_manager.record_event(world, "host_peak_realm", [character.character_id], character.location_id, {"realm": character.realm}, {"_narrative": "%s已踏入%s，站在了%s之巅。圆满之后，便可由飞升台接引。" % [character.name, def.get_realm_name(character.realm), world.name]}, def)
 	# MVP 0.7：到达当前世界星级境界上限后仅记录飞升资格/评级，不执行真正飞升
 	if character.realm >= world_realm_limit:
 		var req_progress: int = def.get_realm_required_progress(world_realm_limit)
@@ -682,7 +682,7 @@ func apply_cultivation(world: WorldInstance, character: CharacterInstance, amoun
 				ast["ranks"] = {}
 			ast["ranks"][character.character_id] = StarConfig.get_ascension_rank(world.stars)
 			ast["updated_day"] = int(world.world_time)
-			character.add_memory(int(world.world_time), "ascension_eligible", "修为已至%s圆满，获得飞升资格（%s），只待天门开启。" % [StarConfig.get_realm_limit_name(world.stars), StarConfig.get_ascension_rank(world.stars)], 30)
+			character.add_memory(int(world.world_time), "ascension_eligible", "修为已至%s圆满，获得飞升资格（%s），只待天门开启。" % [def.get_realm_name(world_realm_limit), StarConfig.get_ascension_rank(world.stars)], 30)
 	return breakthroughs
 
 # ---------------------------------------------------------------------------
@@ -964,8 +964,8 @@ func _execute_use_item(world: WorldInstance, host: CharacterInstance, template: 
 			item_id = "healing_pill"
 	if item_id == "" or host.get_item_count(item_id) <= 0:
 		return false
-	var rdef = template.resource_definitions.get(item_id, {})
-	if typeof(rdef) != TYPE_DICTIONARY:
+	var rdef: Dictionary = template.get_resource_definition(item_id)
+	if rdef.is_empty():
 		return false
 	var gain: int = int(rdef.get("use_cultivation_gain", 0))
 	var heal: int = int(rdef.get("use_health_gain", 0))
@@ -1247,6 +1247,11 @@ func _execute_explore(world, character, template, rng: RandomNumberGenerator) ->
 		var gain: int = maxi(1, int(round(3.0 * float(character.talent.get("cultivation_multiplier", 1.0)) * (1.0 + region_bonus))))
 		apply_cultivation(world, character, gain, "explore", true, template)
 		found["cultivation"] = gain
+	# 额外发现道具/丹药/符箓/法宝：独立确定性随机，不改变世界主随机序列。
+	var bonus_item: String = _roll_explore_item(world, character, region_bonus)
+	if bonus_item != "":
+		character.add_item(bonus_item, 1)
+		found[bonus_item] = int(found.get(bonus_item, 0)) + 1
 	# 首次踏足后山秘境：发掘家族线索（长线目标可推进的真实条件）
 	if world.is_region_type(character.location_id, "secret_realm") and not GoalManager.has_history_flag(character, "family_clue"):
 		GoalManager.set_history_flag(character, "family_clue", int(world.world_time), "在后山秘境发现家族往事线索")
@@ -1260,6 +1265,18 @@ func _execute_explore(world, character, template, rng: RandomNumberGenerator) ->
 	}, template)
 	character.action_state = "explore"
 	return true
+
+func _roll_explore_item(world: WorldInstance, character: CharacterInstance, region_bonus: float) -> String:
+	var seed_i: int = int(hash("%s|%s|%d|%s|explore_item" % [world.world_id, character.character_id, int(world.world_time), character.location_id])) & 0x7FFFFFFF
+	if seed_i == 0:
+		seed_i = 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_i
+	var chance: float = clampf(0.18 + region_bonus * 0.12 + float(character.talent.get("luck", 0.0)), 0.0, 0.46)
+	if rng.randf() > chance:
+		return ""
+	var pool: String = "explore_rare" if rng.randf() < clampf(0.10 + region_bonus * 0.05, 0.0, 0.28) else "explore_common"
+	return ItemCatalog.roll_drop(pool, rng.randi() & 0x7FFFFFFF)
 
 func _execute_pursue_goal(world, character, template, rng: RandomNumberGenerator, options: Dictionary, ctx: Dictionary) -> bool:
 	var goal_id := str(options.get("goal_id", ""))

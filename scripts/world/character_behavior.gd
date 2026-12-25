@@ -385,8 +385,8 @@ static func find_usable_item(character, template: WorldDefinition, cfg: Dictiona
 	for item_id in character.inventory:
 		if character.get_item_count(str(item_id)) <= 0:
 			continue
-		var rdef = template.resource_definitions.get(item_id, {})
-		if typeof(rdef) == TYPE_DICTIONARY and int(rdef.get("use_cultivation_gain", 0)) > 0:
+		var rdef: Dictionary = template.get_resource_definition(str(item_id))
+		if not rdef.is_empty() and int(rdef.get("use_cultivation_gain", 0)) > 0:
 			return str(item_id)
 	return ""
 

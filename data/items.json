@@ -1,0 +1,298 @@
+{
+  "version": "1.0.0",
+  "categories": {
+    "货币": "不直接提供战力",
+    "材料": "低额战力加成",
+    "丹药": "可使用并计入背包战力",
+    "符箓": "可使用或作为底牌",
+    "功法": "持有即提升战力",
+    "法宝": "高额战力加成"
+  },
+  "items": [
+    {
+      "id": "spirit_stone",
+      "name": "灵石",
+      "category": "货币",
+      "rarity": "凡品",
+      "power_bonus": 0,
+      "stack_power_limit": 0,
+      "description": "修真界通用货币，不直接增加战力。"
+    },
+    {
+      "id": "spirit_herb",
+      "name": "灵草",
+      "category": "材料",
+      "rarity": "凡品",
+      "power_bonus": 0,
+      "stack_power_limit": 3,
+      "description": "常见灵药，可用于炼丹或交易。"
+    },
+    {
+      "id": "cultivation_pill",
+      "name": "聚气丹",
+      "category": "丹药",
+      "rarity": "下品",
+      "power_bonus": 6,
+      "stack_power_limit": 2,
+      "use_cultivation_gain": 25,
+      "description": "使用后增加 25 点修为，携带备用时亦能提升底气。"
+    },
+    {
+      "id": "healing_pill",
+      "name": "疗伤丹",
+      "category": "丹药",
+      "rarity": "下品",
+      "power_bonus": 5,
+      "stack_power_limit": 2,
+      "use_health_gain": 40,
+      "description": "使用后恢复 40 点健康。"
+    },
+    {
+      "id": "spirit_gathering_pill",
+      "name": "聚灵丹",
+      "category": "丹药",
+      "rarity": "中品",
+      "power_bonus": 16,
+      "stack_power_limit": 2,
+      "use_cultivation_gain": 45,
+      "description": "凝聚精纯灵气的丹药，服用后增加 45 点修为。"
+    },
+    {
+      "id": "marrow_cleansing_pill",
+      "name": "洗髓丹",
+      "category": "丹药",
+      "rarity": "上品",
+      "power_bonus": 28,
+      "stack_power_limit": 2,
+      "use_health_gain": 35,
+      "use_cultivation_gain": 35,
+      "description": "洗净体内浊气，恢复健康并增加修为。"
+    },
+    {
+      "id": "soul_nurturing_pill",
+      "name": "养魂丹",
+      "category": "丹药",
+      "rarity": "上品",
+      "power_bonus": 24,
+      "stack_power_limit": 2,
+      "use_cultivation_gain": 70,
+      "description": "温养神魂，服用后增加 70 点修为。"
+    },
+    {
+      "id": "essence_condensing_pill",
+      "name": "凝元丹",
+      "category": "丹药",
+      "rarity": "珍品",
+      "power_bonus": 38,
+      "stack_power_limit": 1,
+      "use_health_gain": 20,
+      "use_cultivation_gain": 90,
+      "description": "凝练真元的珍贵丹药，服用后增加 90 点修为。"
+    },
+    {
+      "id": "spirit_sense_talisman",
+      "name": "寻灵符",
+      "category": "符箓",
+      "rarity": "下品",
+      "power_bonus": 12,
+      "stack_power_limit": 2,
+      "use_cultivation_gain": 15,
+      "description": "可感应附近灵机，携带时提升战力，使用后增加少量修为。"
+    },
+    {
+      "id": "thunder_fire_talisman",
+      "name": "雷火符",
+      "category": "符箓",
+      "rarity": "中品",
+      "power_bonus": 28,
+      "stack_power_limit": 2,
+      "description": "封存雷火之力的攻击符箓，可作为底牌提升战力。"
+    },
+    {
+      "id": "barrier_breaking_talisman",
+      "name": "破障符",
+      "category": "符箓",
+      "rarity": "上品",
+      "power_bonus": 32,
+      "stack_power_limit": 2,
+      "use_cultivation_gain": 65,
+      "description": "助修士冲破瓶颈，使用后增加 65 点修为。"
+    },
+    {
+      "id": "body_tempering_scroll",
+      "name": "淬体功法残卷",
+      "category": "功法",
+      "rarity": "中品",
+      "power_bonus": 45,
+      "stack_power_limit": 1,
+      "description": "记载淬体秘法的残卷，参悟后可用于实战，也能显著提升战力。"
+    },
+    {
+      "id": "sword_manual_fragment",
+      "name": "御剑真诀残篇",
+      "category": "功法",
+      "rarity": "上品",
+      "power_bonus": 48,
+      "stack_power_limit": 1,
+      "description": "御剑术的古老残篇，剑意长存，持有即提升战力。"
+    },
+    {
+      "id": "green_edge_flying_sword",
+      "name": "青锋飞剑",
+      "category": "法宝",
+      "rarity": "上品",
+      "power_bonus": 95,
+      "stack_power_limit": 1,
+      "description": "祭炼多年的飞剑，剑光清冽，攻伐凌厉。"
+    },
+    {
+      "id": "mystic_tortoise_shield",
+      "name": "玄龟盾",
+      "category": "法宝",
+      "rarity": "上品",
+      "power_bonus": 88,
+      "stack_power_limit": 1,
+      "description": "龟甲祭炼而成的护身法宝，守御稳固。"
+    },
+    {
+      "id": "calming_sea_pearl",
+      "name": "定海珠",
+      "category": "法宝",
+      "rarity": "珍品",
+      "power_bonus": 120,
+      "stack_power_limit": 1,
+      "description": "蕴含沧海鲜活的灵珠，可稳神魂、镇灵台。"
+    },
+    {
+      "id": "purple_gold_bell",
+      "name": "紫金铃",
+      "category": "法宝",
+      "rarity": "珍品",
+      "power_bonus": 108,
+      "stack_power_limit": 1,
+      "description": "一摇镇魂，二摇裂空，是罕见的音攻法宝。"
+    },
+    {
+      "id": "flaming_fan",
+      "name": "离火扇",
+      "category": "法宝",
+      "rarity": "珍品",
+      "power_bonus": 102,
+      "stack_power_limit": 1,
+      "description": "扇出离火真焰，灼烧敌阵。"
+    },
+    {
+      "id": "celestial_star_compass",
+      "name": "周天星盘",
+      "category": "法宝",
+      "rarity": "极品",
+      "power_bonus": 135,
+      "stack_power_limit": 1,
+      "description": "推演周天星轨的至宝，攻守兼备。"
+    },
+    {
+      "id": "heaven_mirror_fragment",
+      "name": "天镜残片",
+      "category": "法宝",
+      "rarity": "极品",
+      "power_bonus": 150,
+      "stack_power_limit": 1,
+      "description": "古镜碎片中仍封存一缕天光，威能深不可测。"
+    },
+    {
+      "id": "spirit_gather_banner",
+      "name": "聚灵幡",
+      "category": "法宝",
+      "rarity": "中品",
+      "power_bonus": 65,
+      "stack_power_limit": 1,
+      "description": "聚拢天地灵机，久持可滋养修为。"
+    },
+    {
+      "id": "spirit_weaving_bag",
+      "name": "乾坤袋",
+      "category": "法宝",
+      "rarity": "中品",
+      "power_bonus": 42,
+      "stack_power_limit": 1,
+      "description": "内藏小空间的灵袋，便于收藏丹药与法宝。"
+    },
+    {
+      "id": "ferry_seal",
+      "name": "渡印",
+      "category": "符箓",
+      "rarity": "上品",
+      "power_bonus": 25,
+      "stack_power_limit": 2,
+      "use_cultivation_gain": 30,
+      "description": "《最后一渡》中渡口机缘凝结的印记。"
+    },
+    {
+      "id": "purification_crystal",
+      "name": "净化灵晶",
+      "category": "材料",
+      "rarity": "上品",
+      "power_bonus": 0,
+      "stack_power_limit": 2,
+      "description": "封印与净化天魔污染所需的核心灵材。"
+    },
+    {
+      "id": "demon_seal_talisman",
+      "name": "镇魔符",
+      "category": "符箓",
+      "rarity": "上品",
+      "power_bonus": 22,
+      "stack_power_limit": 2,
+      "description": "暂时压制污染或加固封印的符箓。"
+    }
+  ],
+  "starter_pools": {
+    "common": [
+      "spirit_gathering_pill",
+      "spirit_sense_talisman",
+      "healing_pill",
+      "body_tempering_scroll",
+      "sword_manual_fragment",
+      "thunder_fire_talisman",
+      "spirit_weaving_bag",
+      "spirit_gather_banner"
+    ],
+    "rare": [
+      "green_edge_flying_sword",
+      "mystic_tortoise_shield",
+      "calming_sea_pearl",
+      "purple_gold_bell",
+      "flaming_fan",
+      "celestial_star_compass",
+      "heaven_mirror_fragment"
+    ]
+  },
+  "drop_pools": {
+    "explore_common": [
+      "spirit_gathering_pill",
+      "spirit_sense_talisman",
+      "marrow_cleansing_pill",
+      "soul_nurturing_pill",
+      "barrier_breaking_talisman",
+      "body_tempering_scroll",
+      "sword_manual_fragment"
+    ],
+    "explore_rare": [
+      "green_edge_flying_sword",
+      "mystic_tortoise_shield",
+      "calming_sea_pearl",
+      "purple_gold_bell",
+      "flaming_fan",
+      "celestial_star_compass",
+      "heaven_mirror_fragment"
+    ],
+    "faction": [
+      "spirit_gathering_pill",
+      "spirit_sense_talisman",
+      "marrow_cleansing_pill",
+      "spirit_weaving_bag",
+      "spirit_gather_banner",
+      "body_tempering_scroll"
+    ]
+  }
+}

@@ -323,7 +323,7 @@ func evaluate_host(world_id: String, host_id: String) -> Dictionary:
 	return res
 
 func _notify_eligible(world: WorldInstance, host: CharacterInstance, res: Dictionary) -> void:
-	var text: String = "飞升通知：%s 在 %s 已达 %s 圆满，满足飞升资格（%s）。可在飞升台发出接引邀请。" % [host.name, world.name, StarConfig.get_realm_name(host.realm), str(res.get("rank", "A"))]
+	var text: String = "飞升通知：%s 在 %s 已达 %s 圆满，满足飞升资格（%s）。可在飞升台发出接引邀请。" % [host.name, world.name, world.get_realm_name(host.realm), str(res.get("rank", "A"))]
 	host.add_memory(world.world_time, "ascension_eligible", text, 30)
 	host.personal_history.append({"type": "ascension_eligible", "day": world.world_time, "text": text})
 	if event_manager != null:
@@ -763,7 +763,7 @@ func _fill(text: String, values: Dictionary) -> String:
 	return out
 
 func _compose_invitation_story(world: WorldInstance, host: CharacterInstance, decision: String, mech: Dictionary, rank: String) -> Dictionary:
-	var realm_name: String = StarConfig.get_realm_name(host.realm)
+	var realm_name: String = world.get_realm_name(host.realm) if world != null else StarConfig.get_realm_name(host.realm)
 	var attachment_names: Array = mech.get("attachment_names", []) if typeof(mech.get("attachment_names", [])) == TYPE_ARRAY else ["门中故人"]
 	var att_text: String = "、".join(attachment_names) if not attachment_names.is_empty() else "门中故人"
 	var goal_names: Array = _goals_completed(host)

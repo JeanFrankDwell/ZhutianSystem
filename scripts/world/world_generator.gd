@@ -12,6 +12,10 @@ static func generate(definition: WorldDefinition, seed_value: int, world_id: Str
 	world.template_id = definition.template_id
 	world.seed = seed_value
 	world.stars = clampi(stars, 1, 6)
+	world.cultivation_path_id = StarConfig.pick_cultivation_system(definition.template_id, world_id, seed_value, world.stars)
+	var runtime_def: WorldDefinition = definition.with_cultivation_path(world.cultivation_path_id)
+	if runtime_def == null:
+		runtime_def = definition
 	world.star_config_id = StarConfig.id_for(world.stars)
 	world.ascension_state = {"qualified_ids": [], "ranks": {}, "updated_day": -1}
 	world.name = _generate_world_name(definition, rng)
@@ -28,6 +32,9 @@ static func generate(definition: WorldDefinition, seed_value: int, world_id: Str
 		"world_state": WorldInstance.WORLD_STATE_NORMAL,
 		"is_six_star_special": world.stars >= 6,
 		"star_config_id": world.star_config_id,
+		"cultivation_path_id": world.cultivation_path_id,
+		"cultivation_system_name": str(runtime_def.cultivation_system.get("name", "灵脉修真")),
+		"cultivation_system_description": str(runtime_def.cultivation_system.get("description", "")),
 		"star": world.stars,
 		"faith_multiplier": StarConfig.get_faith_multiplier(world.stars),
 		"resource_multiplier": StarConfig.get_resource_multiplier(world.stars),
@@ -47,10 +54,10 @@ static func generate(definition: WorldDefinition, seed_value: int, world_id: Str
 	world.world_time = 0
 	world.connection_state = WorldInstance.CONNECTION_CANDIDATE
 	world.interaction_mode = WorldInstance.INTERACTION_OBSERVING
-	world.regions = _generate_regions(definition)
-	world.factions = _generate_factions(definition)
-	world.characters = _generate_characters(definition, world, rng)
-	world.candidate_host_ids = _select_candidate_hosts(definition, world, rng)
+	world.regions = _generate_regions(runtime_def)
+	world.factions = _generate_factions(runtime_def)
+	world.characters = _generate_characters(runtime_def, world, rng)
+	world.candidate_host_ids = _select_candidate_hosts(runtime_def, world, rng)
 	world.deployed_system_ids = []
 	world.event_history = []
 	world.corruption_state = CorruptionManager.default_state()
@@ -58,7 +65,7 @@ static func generate(definition: WorldDefinition, seed_value: int, world_id: Str
 	world.intel_state = {}
 	# 飞升资格记录（0.7 不执行真正飞升）
 	var limit: int = StarConfig.get_realm_limit(world.stars)
-	var req_progress: int = definition.get_realm_required_progress(limit) if limit < definition.realm_definitions.size() else StarConfig.get_realm_required_progress(limit)
+	var req_progress: int = runtime_def.get_realm_required_progress(limit) if limit < runtime_def.realm_definitions.size() else StarConfig.get_realm_required_progress(limit, world.cultivation_path_id)
 	for c in world.characters:
 		if c is CharacterInstance and c.realm >= limit:
 			if StarConfig.evaluate_ascension(c, world.stars, req_progress):
@@ -70,7 +77,7 @@ static func generate(definition: WorldDefinition, seed_value: int, world_id: Str
 	if force_competition == null:
 		force_competition = bool(options.get("force_competition", false))
 	if bool(force_competition):
-		CompetitionManager.setup_competition_world(world, definition, rng, options)
+		CompetitionManager.setup_competition_world(world, runtime_def, rng, options)
 		world.world_flags["system_competition"] = true
 	# MVP 0.7：天魔污染世界（独立 20% 概率；与竞争可叠加）
 	var force_corruption = options.get("corruption", null)
@@ -78,7 +85,7 @@ static func generate(definition: WorldDefinition, seed_value: int, world_id: Str
 		force_corruption = bool(options.get("force_corruption", false))
 	if bool(force_corruption):
 		world.world_flags["corruption_roll"] = bool(options.get("corruption_roll", true))
-		CorruptionManager.setup_corrupted_world(world, definition, rng, options)
+		CorruptionManager.setup_corrupted_world(world, runtime_def, rng, options)
 	else:
 		world.world_flags["demon_corruption"] = false
 		world.world_flags["tianmo_corruption"] = false
@@ -248,6 +255,7 @@ static func _generate_characters(definition: WorldDefinition, world: WorldInstan
 	world.characters = result
 	for c in result:
 		c.ensure_extended_defaults(0)
+	ItemCatalog.grant_starter_items(world, result)
 	for faction in world.factions:
 		if typeof(faction) != TYPE_DICTIONARY:
 			continue

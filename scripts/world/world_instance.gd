@@ -23,6 +23,8 @@ const STATE_TAG_DISASTER := "world_disaster"
 
 var world_id: String = ""
 var template_id: String = ""
+# 本世界实际采用的修行体系（不同世界可有不同境界阶梯）
+var cultivation_path_id: String = "spirit_qi"
 var seed: int = 0
 var name: String = ""
 var stars: int = 1
@@ -210,6 +212,7 @@ func to_dict() -> Dictionary:
 	return {
 		"world_id": world_id,
 		"template_id": template_id,
+		"cultivation_path_id": get_cultivation_path_id(),
 		"seed": seed,
 		"name": name,
 		"stars": stars,
@@ -253,6 +256,7 @@ static func from_dict(data: Dictionary) -> WorldInstance:
 	var w := WorldInstance.new()
 	w.world_id = str(data.get("world_id", ""))
 	w.template_id = str(data.get("template_id", ""))
+	w.cultivation_path_id = str(data.get("cultivation_path_id", ""))
 	w.seed = int(data.get("seed", 0))
 	w.name = str(data.get("name", ""))
 	w.stars = int(data.get("stars", 1))
@@ -268,6 +272,10 @@ static func from_dict(data: Dictionary) -> WorldInstance:
 	var raw_flags = data.get("world_flags", {})
 	if typeof(raw_flags) == TYPE_DICTIONARY:
 		w.world_flags = raw_flags.duplicate(true)
+	if w.cultivation_path_id == "":
+		w.cultivation_path_id = str(w.world_flags.get("cultivation_path_id", ""))
+	if w.cultivation_path_id == "" or StarConfig.get_cultivation_system(w.cultivation_path_id).is_empty():
+		w.cultivation_path_id = StarConfig.get_default_cultivation_system_id()
 	w.world_time = int(data.get("world_time", 0))
 	w.connection_state = str(data.get("connection_state", CONNECTION_CANDIDATE))
 	w.interaction_mode = str(data.get("interaction_mode", INTERACTION_OBSERVING))
@@ -638,8 +646,25 @@ func is_disaster_world() -> bool:
 func get_star_config() -> Dictionary:
 	return StarConfig.get_config(stars)
 
+func get_cultivation_path_id() -> String:
+	if cultivation_path_id != "" and not StarConfig.get_cultivation_system(cultivation_path_id).is_empty():
+		return cultivation_path_id
+	return StarConfig.get_default_cultivation_system_id()
+
+func get_cultivation_system() -> Dictionary:
+	return StarConfig.get_cultivation_system(get_cultivation_path_id())
+
+func get_realm_name(realm_index: int) -> String:
+	return StarConfig.get_realm_name(realm_index, get_cultivation_path_id())
+
+func get_realm_required_progress(realm_index: int) -> int:
+	return StarConfig.get_realm_required_progress(realm_index, get_cultivation_path_id())
+
 func get_realm_limit() -> int:
 	return StarConfig.get_realm_limit(stars)
+
+func get_realm_limit_name() -> String:
+	return get_realm_name(get_realm_limit())
 
 func get_faith_multiplier() -> float:
 	return StarConfig.get_faith_multiplier(stars)

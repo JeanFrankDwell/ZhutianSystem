@@ -329,7 +329,7 @@ func character_context(world: WorldInstance, actor: CharacterInstance) -> Dictio
 	var memories := []
 	for m in MemoryManager.get_context_for_ai(actor, world, 5):
 		memories.append(str(m.text).left(100))
-	return {"姓名":actor.name, "性格":actor.personality, "性情":actor.personality_traits, "处境":actor.emotional_state, "健康":actor.health, "境界":StarConfig.get_realm_name(actor.realm), "心愿":actor.personal_goals, "经历":memories, "信任":actor.system_trust, "所在地":world.get_region_name(actor.location_id)}
+	return {"姓名":actor.name, "性格":actor.personality, "性情":actor.personality_traits, "处境":actor.emotional_state, "健康":actor.health, "境界":world.get_realm_name(actor.realm), "心愿":actor.personal_goals, "经历":memories, "信任":actor.system_trust, "所在地":world.get_region_name(actor.location_id)}
 
 func request_decision(world: WorldInstance, decision: Dictionary, _ctx: Dictionary = {}) -> Dictionary:
 	if world == null or decision.is_empty():

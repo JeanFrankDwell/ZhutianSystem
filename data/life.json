@@ -1,27 +1,69 @@
 {
   "days_per_year": 360,
   "life_stages": [
-    {"id": "child", "name": "少年", "max_age": 15},
-    {"id": "youth", "name": "青年", "max_age": 29},
-    {"id": "adult", "name": "壮年", "max_age": 49},
-    {"id": "middle", "name": "中年", "max_age": 64},
-    {"id": "elder", "name": "暮年", "max_age": 999}
+    {
+      "id": "child",
+      "name": "少年",
+      "max_age": 15
+    },
+    {
+      "id": "youth",
+      "name": "青年",
+      "max_age": 29
+    },
+    {
+      "id": "adult",
+      "name": "壮年",
+      "max_age": 49
+    },
+    {
+      "id": "middle",
+      "name": "中年",
+      "max_age": 64
+    },
+    {
+      "id": "elder",
+      "name": "暮年",
+      "max_age": 999
+    }
   ],
-  "base_lifespan_years": [120, 180, 260, 420],
+  "base_lifespan_years": [
+    120,
+    180,
+    260,
+    420
+  ],
   "lifespan_extended_on_breakthrough": true,
   "death": {
     "old_age_cause": "寿元耗尽",
     "natural_death_event": "natural_death",
     "relationship_grief": {
-      "close_tags": ["朋友", "恋人", "师徒", "家人", "恩人"],
+      "close_tags": [
+        "朋友",
+        "恋人",
+        "师徒",
+        "家人",
+        "恩人"
+      ],
       "affection_keep": true,
       "hostility_decay_ratio": 0.5,
       "close_respect_bonus": 5
     }
   },
   "needs": {
-    "default": {"cultivation": 65, "safety": 70, "belonging": 55, "esteem": 45, "rest": 80},
-    "daily_decay": {"cultivation": 3, "belonging": 1, "esteem": 1, "rest": 4},
+    "default": {
+      "cultivation": 65,
+      "safety": 70,
+      "belonging": 55,
+      "esteem": 45,
+      "rest": 80
+    },
+    "daily_decay": {
+      "cultivation": 3,
+      "belonging": 1,
+      "esteem": 1,
+      "rest": 4
+    },
     "effect": {
       "cultivate_satisfy": 18,
       "social_satisfy_belonging": 20,
@@ -33,5 +75,191 @@
   "aging": {
     "low_health_threshold": 45,
     "elder_health_decay_per_year": 0
-  }
+  },
+  "identity_change_interval_days": 1080,
+  "identity_change_chance": 0.45,
+  "professions": [
+    {
+      "id": "farmer",
+      "name": "乡野农户",
+      "description": "春耕秋收，在寻常烟火里过自己的日子。",
+      "weight": 10,
+      "faction_forbidden": true,
+      "min_trait": {
+        "discipline": -10
+      }
+    },
+    {
+      "id": "hunter",
+      "name": "山野猎户",
+      "description": "熟悉山林兽径，以胆识换取生计。",
+      "weight": 9,
+      "min_trait": {
+        "bravery": 0
+      }
+    },
+    {
+      "id": "herbalist",
+      "name": "采药人",
+      "description": "踏遍山野识百草，常在险峰寻找灵药。",
+      "weight": 9,
+      "min_trait": {
+        "discipline": 0
+      }
+    },
+    {
+      "id": "alchemist",
+      "name": "丹师",
+      "description": "守炉炼丹，以药性调和天地灵机。",
+      "weight": 7,
+      "min_realm": 1,
+      "min_trait": {
+        "discipline": 8
+      }
+    },
+    {
+      "id": "artificer",
+      "name": "器师",
+      "description": "与金石炉火为伴，擅长炼制兵刃法宝。",
+      "weight": 7,
+      "min_realm": 1,
+      "min_trait": {
+        "discipline": 4
+      }
+    },
+    {
+      "id": "talisman_maker",
+      "name": "符师",
+      "description": "朱砂落纸，灵墨成符，以符箓沟通天地。",
+      "weight": 7,
+      "min_realm": 1,
+      "min_trait": {
+        "discipline": 4
+      }
+    },
+    {
+      "id": "wandering_cultivator",
+      "name": "散修",
+      "description": "无门无派，天地为庐，机缘靠自己争取。",
+      "weight": 8,
+      "faction_forbidden": true
+    },
+    {
+      "id": "wandering_swordsman",
+      "name": "游剑客",
+      "description": "一剑一囊走四方，快意恩仇。",
+      "weight": 7,
+      "min_realm": 1,
+      "min_trait": {
+        "bravery": 0
+      }
+    },
+    {
+      "id": "martial_teacher",
+      "name": "武馆教头",
+      "description": "以拳脚立身，将武道传给后辈。",
+      "weight": 6,
+      "min_age": 22,
+      "min_realm": 1,
+      "min_trait": {
+        "bravery": 5
+      }
+    },
+    {
+      "id": "merchant",
+      "name": "行商",
+      "description": "往来诸城，低买高卖，消息灵通。",
+      "weight": 8,
+      "min_trait": {
+        "ambition": -5
+      }
+    },
+    {
+      "id": "traveling_doctor",
+      "name": "游方郎中",
+      "description": "悬壶济世，以医术救人性命。",
+      "weight": 6,
+      "min_trait": {
+        "warmth": 5
+      }
+    },
+    {
+      "id": "blacksmith",
+      "name": "铸器匠",
+      "description": "铁锤起落之间，锻造趁手兵刃。",
+      "weight": 7,
+      "min_trait": {
+        "discipline": -5
+      }
+    },
+    {
+      "id": "sect_steward",
+      "name": "宗门执事",
+      "description": "打理宗门庶务，维系山门运转。",
+      "weight": 6,
+      "faction_required": true,
+      "min_age": 22
+    },
+    {
+      "id": "array_master",
+      "name": "阵师",
+      "description": "以阵旗阵盘引动地势灵机，布阵困敌。",
+      "weight": 5,
+      "min_realm": 2,
+      "min_trait": {
+        "discipline": 12
+      }
+    },
+    {
+      "id": "poison_cultivator",
+      "name": "毒修",
+      "description": "以毒入道，游走于生死边缘。",
+      "weight": 5,
+      "min_realm": 1,
+      "max_trait": {
+        "integrity": 8
+      }
+    },
+    {
+      "id": "diviner",
+      "name": "卜算师",
+      "description": "观星推演，替人卜问吉凶。",
+      "weight": 5,
+      "min_age": 25,
+      "min_realm": 1
+    },
+    {
+      "id": "sect_guardian",
+      "name": "护山长老",
+      "description": "坐镇山门，守护宗门传承与弟子安危。",
+      "weight": 5,
+      "faction_required": true,
+      "min_age": 35,
+      "min_realm": 3
+    },
+    {
+      "id": "retired_elder",
+      "name": "归隐耆宿",
+      "description": "历经世事，收徒访友，静看风云变幻。",
+      "weight": 5,
+      "min_age": 55
+    },
+    {
+      "id": "lore_keeper",
+      "name": "藏经阁执事",
+      "description": "整理典籍、传授道法，是宗门记忆的守护者。",
+      "weight": 5,
+      "faction_required": true,
+      "min_trait": {
+        "discipline": 10
+      }
+    },
+    {
+      "id": "system_envoy",
+      "name": "系统行者",
+      "description": "与诸天系统结缘，在系统指引下探索自己的道路。",
+      "weight": 4,
+      "system_required": true
+    }
+  ]
 }

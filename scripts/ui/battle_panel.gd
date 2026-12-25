@@ -818,7 +818,7 @@ func _consider_invitation(info: Dictionary) -> void:
 		if foe != null:
 			opponents.append(foe.name + "（" + str(foe.realm - hero.realm) + " 阶境界差）")
 			dangerous = dangerous or foe.is_competitor or foe.realm > hero.realm or foe.demon_fallen
-	var meta := {"kind":"battle_invite", "battle":info.battle_id, "world_id":w.world_id, "seed":w.seed, "host":hero.character_id, "day":w.world_time, "important":dangerous or not w.world_flags.has("last_invitation_day")}
+	var meta := {"kind":"battle_invite", "battle":info.battle_id, "world_id":w.world_id, "seed":w.seed, "host":hero.character_id, "day":w.world_time, "important":dangerous}
 	var ai := _main.get_node("AIServiceClient")
 	if ai.can_use_ai_in_world(w) and ai.get_config().provider == "openai_direct":
 		var ask := {"decision_id":info.battle_id,"legal_actions":[{"action_id":"watch","label":"值得观看"},{"action_id":"skip","label":"略过"}],"问题":"判断宿主这场战斗是否值得邀请玩家观看。生死关头、宿敌重逢、越境挑战或关键转折选 watch，普通切磋选 skip。","人物":ai.character_context(w,hero),"对手":opponents,"重要交锋":dangerous,"战斗时长":info.result.get("duration",0)}
@@ -842,9 +842,12 @@ func _offer_replay(meta: Dictionary) -> void:
 	var w := _find_world(meta.world_id)
 	if visible or is_instance_valid(_invitation) or w == null or w.seed != meta.seed or w.world_time < meta.day or w.world_time > meta.day+8:
 		return
+	var session := _main.get_node_or_null("WorldSessionController") if _main != null else null
+	if session != null and str(session.current_world_id) != w.world_id:
+		return
 	if w.focus_host() == null or w.focus_host().character_id != meta.host or _combat_manager.get_replay(w,meta.battle).get("record_type","full") != "full":
 		return
-	if w.world_time - int(w.world_flags.get("last_invitation_day",-30)) < 8:
+	if w.world_time - int(w.world_flags.get("last_invitation_day",-60)) < 30:
 		return
 	w.world_flags.last_invitation_day = w.world_time
 	_pause_world_for_view()
@@ -1154,7 +1157,7 @@ func _item_display_name(iid: String) -> String:
 				return str(c["name"])
 	if _world_manager != null and _world != null:
 		var template: WorldDefinition = _world_manager.get_world_definition(_world)
-		if template != null and template.resource_definitions.has(iid):
+		if template != null and not template.get_resource_definition(iid).is_empty():
 			return template.get_resource_name(iid)
 	return "战利品"
 
@@ -1384,7 +1387,7 @@ func _update_inspect() -> void:
 	if _inspect_header_label != null:
 		_inspect_header_label.text = "%s · %s\n%s · %s · %s\nHP %d/%d · MP %d/%d" % [
 			str(target.get("name", "")), _school_label(str(target.get("school", ""))),
-			"我方" if int(target.get("team_id", 0)) == 0 else "敌方", StarConfig.get_realm_name(int(target.get("realm", 0))), state_txt,
+			"我方" if int(target.get("team_id", 0)) == 0 else "敌方", (_world.get_realm_name(int(target.get("realm", 0))) if _world != null else StarConfig.get_realm_name(int(target.get("realm", 0)))), state_txt,
 			int(target.get("current_hp", 0)), int(target.get("max_hp", 1)),
 			int(target.get("current_mp", 0)), int(target.get("max_mp", 1)),
 		]
@@ -1432,7 +1435,9 @@ func _update_inspect() -> void:
 			cd_txt = "蓄势中"
 		elif cd <= 0 and int(target.current_mp) < int(sk.get("mp_cost",0)):
 			cd_txt = "灵力不足"
-		lines.append("  · [b]%s[/b]（耗灵 %d，%s）%s" % [str(sk.get("name", sid)), int(sk.get("mp_cost", 0)), cd_txt, str(sk.get("description", ""))])
+		var grade: String = SkillDefinition.get_skill_grade(sid)
+		var grade_color: String = SkillDefinition.get_grade_color(grade)
+		lines.append("  · [color=%s]【%s】[b]%s[/b][/color]（耗灵 %d，%s）%s" % [grade_color, grade, str(sk.get("name", sid)), int(sk.get("mp_cost", 0)), cd_txt, str(sk.get("description", ""))])
 	var sys_txt: String = str(target.get("system_type_id", ""))
 	if sys_txt != "":
 		var aff: Array = target.get("system_affixes", [])

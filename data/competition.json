@@ -5,7 +5,11 @@
   "competitor_host_count_min": 1,
   "competitor_host_count_max": 2,
   "tianmo_corruption_enabled": false,
-  "competitor_system_types": ["treasure_system", "quest_system", "combat_aux_system"],
+  "competitor_system_types": [
+    "treasure_system",
+    "quest_system",
+    "combat_aux_system"
+  ],
   "growth_years_min": 1,
   "growth_years_max": 4,
   "suppliers": [
@@ -94,5 +98,11 @@
       "hp_after_trigger": 1,
       "auto_retreat": true
     }
+  },
+  "event_scheduler": {
+    "chance_scale": 0.12,
+    "success_interval_min_days": 14,
+    "success_interval_max_days": 28,
+    "failure_delay_days": 2
   }
 }

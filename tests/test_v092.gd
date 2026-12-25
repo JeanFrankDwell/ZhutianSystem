@@ -19,8 +19,9 @@ func scan(key):
 	var regex := RegEx.create_from_string("[a-zA-Z]{3,}|[_{}]")
 	for node in panels.find_children("*","Control",true,false):
 		if node is Label or node is Button or node is RichTextLabel:
-			if node.is_visible_in_tree() and regex.search(node.text):
-				check(false,key+" "+node.text.left(160))
+			var scan_text: String = node.get_parsed_text() if node is RichTextLabel else str(node.text)
+			if node.is_visible_in_tree() and regex.search(scan_text):
+				check(false,key+" "+scan_text.left(160))
 func run():
 	root.size=Vector2i(1280,720)
 	main=load("res://scenes/main.tscn").instantiate()
@@ -52,16 +53,17 @@ func run():
 	for def in wm.get_all_definitions():
 		for stars in range(1,6):
 			var copy := WorldGenerator.generate(def,23109,"fixture",stars)
+			var runtime_def: WorldDefinition = wm.get_world_definition(copy)
 			var actor: CharacterInstance = copy.characters[0]
 			actor.realm=0
 			actor.system_id="fixture"
 			var cap := copy.get_realm_limit()
-			var line: String = panels._cultivation_line(def,stars)
-			sim.apply_cultivation(copy,actor,100000,"test",false,def,false)
-			var ok := actor.realm==cap and line.ends_with(StarConfig.get_realm_name(cap)) and actor.ascension_eligible
+			var line: String = panels._cultivation_line(runtime_def,stars)
+			sim.apply_cultivation(copy,actor,100000,"test",false,runtime_def,false)
+			var ok := actor.realm==cap and line.ends_with(runtime_def.get_realm_name(cap)) and actor.ascension_eligible
 			for n in range(8):
-				ok = ok and ((StarConfig.get_realm_name(n) in line)==(n<=cap))
-			actor.cultivation_progress=def.get_realm_required_progress(cap)-1
+				ok = ok and ((runtime_def.get_realm_name(n) in line)==(n<=cap))
+			actor.cultivation_progress=runtime_def.get_realm_required_progress(cap)-1
 			var am = main.get_node("AscensionManager")
 			ok = ok and not am._check_eligibility(copy,actor).checks.full_progress
 			actor.cultivation_progress+=1

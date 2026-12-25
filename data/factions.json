@@ -1,38 +1,88 @@
 {
   "status_levels": {
-    "resident": 0, "free": 0, "guard": 0, "merchant": 0,
-    "outer_disciple": 0, "inner_disciple": 1, "elder": 2, "leader": 3
+    "resident": 0,
+    "free": 0,
+    "guard": 0,
+    "merchant": 0,
+    "outer_disciple": 0,
+    "inner_disciple": 1,
+    "elder": 2,
+    "leader": 3
   },
   "promotion": [
-    {"faction_type": "sect", "from": "outer_disciple", "to": "inner_disciple", "min_contribution": 3, "min_realm": 1},
-    {"faction_type": "sect", "from": "inner_disciple", "to": "elder", "min_contribution": 8, "min_realm": 2}
+    {
+      "faction_type": "sect",
+      "from": "outer_disciple",
+      "to": "inner_disciple",
+      "min_contribution": 3,
+      "min_realm": 1
+    },
+    {
+      "faction_type": "sect",
+      "from": "inner_disciple",
+      "to": "elder",
+      "min_contribution": 8,
+      "min_realm": 2
+    }
   ],
   "initial": {
     "base_reputation": 10,
-    "base_resources_per_member": {"spirit_stone": 1},
-    "base_resources": {"spirit_stone": 4, "cultivation_pill": 1}
+    "base_resources_per_member": {
+      "spirit_stone": 1
+    },
+    "base_resources": {
+      "spirit_stone": 4,
+      "cultivation_pill": 1
+    }
   },
   "income": {
     "interval_days": 7,
-    "per_controlled_region": {"spirit_stone": 1}
+    "per_controlled_region": {
+      "spirit_stone": 1
+    }
   },
   "tasks": {
     "reward_cultivation": 6,
-    "reward_items": {"spirit_stone": 1},
+    "reward_items": {
+      "spirit_stone": 1
+    },
     "contribution_per_task": 1,
-    "faction_resource_gain": {"spirit_stone": 1},
-    "reward_faith": 0
+    "faction_resource_gain": {
+      "spirit_stone": 1
+    },
+    "reward_faith": 0,
+    "special_drop_chance": 0.35,
+    "special_drop_pool": [
+      "spirit_gathering_pill",
+      "spirit_sense_talisman",
+      "marrow_cleansing_pill",
+      "spirit_weaving_bag",
+      "spirit_gather_banner",
+      "body_tempering_scroll",
+      "barrier_breaking_talisman"
+    ]
   },
   "recruit": {
     "min_leader_affection": 10,
     "allow_home_region": true,
-    "status_by_faction_type": {"sect": "outer_disciple", "government": "guard", "guild": "merchant"},
-    "relation_bonus": {"affection": 5, "trust": 3}
+    "status_by_faction_type": {
+      "sect": "outer_disciple",
+      "government": "guard",
+      "guild": "merchant"
+    },
+    "relation_bonus": {
+      "affection": 5,
+      "trust": 3
+    }
   },
   "provide_resource": {
     "default_item": "cultivation_pill",
     "contribution_gain": 1,
-    "relation_bonus": {"affection": 6, "trust": 4, "respect": 3},
+    "relation_bonus": {
+      "affection": 6,
+      "trust": 4,
+      "respect": 3
+    },
     "tag_receiver_owes": "恩人"
   },
   "leave": {
@@ -52,13 +102,31 @@
     "social_level_weight": 2.0
   },
   "faction_goals": {
-    "qingyun_sect": ["壮大宗门，培养后辈", "守护山门传承"],
-    "town_guard": ["维持清平镇秩序", "护佑镇民平安"],
-    "spirit_guild": ["拓展灵溪商会生意", "积累灵石资源"]
+    "qingyun_sect": [
+      "壮大宗门，培养后辈",
+      "守护山门传承"
+    ],
+    "town_guard": [
+      "维持清平镇秩序",
+      "护佑镇民平安"
+    ],
+    "spirit_guild": [
+      "拓展灵溪商会生意",
+      "积累灵石资源"
+    ]
   },
   "default_relations": {
-    "qingyun_sect": {"town_guard": 8, "spirit_guild": 2},
-    "town_guard": {"qingyun_sect": 8, "spirit_guild": 5},
-    "spirit_guild": {"qingyun_sect": 2, "town_guard": 5}
+    "qingyun_sect": {
+      "town_guard": 8,
+      "spirit_guild": 2
+    },
+    "town_guard": {
+      "qingyun_sect": 8,
+      "spirit_guild": 5
+    },
+    "spirit_guild": {
+      "qingyun_sect": 2,
+      "town_guard": 5
+    }
   }
 }

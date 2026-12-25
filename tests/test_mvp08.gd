@@ -144,7 +144,8 @@ func _make_eligible(host: CharacterInstance, world: WorldInstance) -> void:
 	host.in_battle = false
 	host.health = 100
 	host.realm = world.get_realm_limit()
-	host.cultivation_progress = StarConfig.get_realm_required_progress(host.realm)
+	var world_def: WorldDefinition = wm.get_world_definition(world)
+	host.cultivation_progress = world_def.get_realm_required_progress(host.realm)
 	host.breakthrough_count = maxi(1, host.breakthrough_count)
 	host.system_trust = 75
 	if host.personality_traits.is_empty():
@@ -399,7 +400,7 @@ func test_04_confirm_ascension_and_idempotency() -> void:
 	_check("飞升接引成功：创建飞升者（独立 ID/来源世界/原人物）并返回结算 ID", bool(inv_res.get("ok", false)) and bool(conf.get("ok", false)) and a != null and a.ascended_id != "" and a.origin_world_id == w.world_id and a.origin_character_id == host_cid and a.name == host_name and str(conf.get("settlement_id", "")) == "ascend:%s:%s" % [w.world_id, host_cid], str(conf.get("reason", "")))
 	if a == null:
 		return
-	_check("飞升者保留完整身份与人生：记忆/重要记忆/关系/目标/原系统/原境界/立绘快照", a.memories.size() >= host_mem and a.memories.size() <= host.memories.size() and a.important_memories.size() == host_imp and int(a.relationship_snapshot.get("rel_x", 0)) == 35 and a.personal_goals.size() >= 1 and a.original_system_id == sys_id and a.system_type_id == "checkin_system" and a.original_realm_name == StarConfig.get_realm_name(w.get_realm_limit()) and not a.portrait_spec.is_empty(), "mem=%d/%d imp=%d/%d goals=%d sys=%s/%s realm=%s" % [a.memories.size(), host.memories.size(), a.important_memories.size(), host_imp, a.personal_goals.size(), a.original_system_id, a.system_type_id, a.original_realm_name])
+	_check("飞升者保留完整身份与人生：记忆/重要记忆/关系/目标/原系统/原境界/立绘快照", a.memories.size() >= host_mem and a.memories.size() <= host.memories.size() and a.important_memories.size() == host_imp and int(a.relationship_snapshot.get("rel_x", 0)) == 35 and a.personal_goals.size() >= 1 and a.original_system_id == sys_id and a.system_type_id == "checkin_system" and a.original_realm_name == w.get_realm_name(w.get_realm_limit()) and not a.portrait_spec.is_empty(), "mem=%d/%d imp=%d/%d goals=%d sys=%s/%s realm=%s" % [a.memories.size(), host.memories.size(), a.important_memories.size(), host_imp, a.personal_goals.size(), a.original_system_id, a.system_type_id, a.original_realm_name])
 	_check("飞升者战斗属性按评级系数与标准化境界生成，继承战斗词条与护命次数（不刷新已耗尽次数）", int(a.combat_stats.get("max_hp", 0)) > 0 and is_equal_approx(a.rank_coefficient, float(asc.config.get("ranks", {}).get(a.ascension_rank, {}).get("coefficient", 0.0))) and a.inherited_affixes.has("life_guard") and a.inherited_affixes.has("danger_sense") and a.life_guard_charges == 1 and not a.life_guard_config.is_empty(), "affixes=%s charges=%d" % [str(a.inherited_affixes), a.life_guard_charges])
 	_check("原世界宿主冻结：ascended=true、行动 ascended、不再作为 get_host() 返回但人物/记忆/关系保留", host.ascended and host.ascended_id == a.ascended_id and host.action_state == "ascended" and w.get_host() == null and w.get_character(host_cid) == host and host.relationships.get("rel_x", 0) == 35 and host.important_memories.size() >= host_imp)
 	_check("系统解绑：绑定字段清空、回待投放、世界部署列表移除，并保留 bind_history 解绑记录", sys.bound_host_id == "" and sys.bound_world_id == "" and sys.deployment_state == SystemInstance.DEPLOYMENT_IDLE and not w.deployed_system_ids.has(sys_id) and host.system_id == "" and host.system_suspended and not sys.bind_history.is_empty() and str(sys.bind_history[sys.bind_history.size() - 1].get("action", "")) == "ascension_unbind")

@@ -103,6 +103,9 @@ static func on_world_day(world, ctx: Dictionary = {}) -> Array:
 				var em = ctx.get("event_manager", null)
 				if em != null:
 					em.record_event(world, "life_stage_changed", [c.character_id], c.location_id, {"life_stage": c.life_stage, "age": c.age}, {"character_name": c.name, "life_stage": get_life_stage_label(c), "age": c.age})
+			LifeIdentity.maybe_transition(world, c, ctx)
+			if c.faction_id != "" and not c.system_suspended:
+				FactionManager.try_promote(world, c, ctx)
 		if c.is_at_end_of_lifespan(world_time):
 			var cause: String = str(get_config().get("death", {}).get("old_age_cause", "寿元耗尽"))
 			if kill_character(world, c, cause, ctx):

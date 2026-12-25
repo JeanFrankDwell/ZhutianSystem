@@ -1,0 +1,433 @@
+{
+  "default_id": "spirit_qi",
+  "systems": [
+    {
+      "id": "spirit_qi",
+      "name": "灵脉修真",
+      "energy_name": "灵气",
+      "resource_name": "修为",
+      "description": "引天地灵脉入体，循周天吐纳，步步凝成大道。",
+      "realm_definitions": [
+        {
+          "id": "qi_refining",
+          "name": "炼气",
+          "required_progress": 300,
+          "description": "引气入体，初窥仙途。"
+        },
+        {
+          "id": "foundation",
+          "name": "筑基",
+          "required_progress": 1500,
+          "description": "灵气筑基，寿元渐长。"
+        },
+        {
+          "id": "golden_core",
+          "name": "金丹",
+          "required_progress": 3800,
+          "description": "气凝成丹，一方高手。"
+        },
+        {
+          "id": "nascent_soul",
+          "name": "元婴",
+          "required_progress": 6000,
+          "description": "丹破婴生，神游天地。"
+        },
+        {
+          "id": "spirit_transformation",
+          "name": "化神",
+          "required_progress": 9200,
+          "description": "元婴化神，神识遨游。"
+        },
+        {
+          "id": "body_integration",
+          "name": "合体",
+          "required_progress": 13200,
+          "description": "神与体合，法则初成。"
+        },
+        {
+          "id": "mahayana",
+          "name": "大乘",
+          "required_progress": 18000,
+          "description": "大道将成，俯瞰诸天。"
+        },
+        {
+          "id": "tribulation",
+          "name": "渡劫",
+          "required_progress": 24000,
+          "description": "历劫圆满，只待飞升。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lantern",
+      "name": "魂灯灵修",
+      "energy_name": "魂火",
+      "resource_name": "魂力",
+      "description": "以心灯照魂海，养魂凝魄，借魂火照见归虚之门。",
+      "realm_definitions": [
+        {
+          "id": "soul_awaken",
+          "name": "灵动",
+          "required_progress": 320,
+          "description": "心念初动，灵性自生。"
+        },
+        {
+          "id": "soul_open",
+          "name": "开灵",
+          "required_progress": 1600,
+          "description": "灵窍洞开，魂火长明。"
+        },
+        {
+          "id": "soul_core",
+          "name": "魂丹",
+          "required_progress": 4000,
+          "description": "魂力结丹，一念成焰。"
+        },
+        {
+          "id": "soul_condense",
+          "name": "凝魄",
+          "required_progress": 6400,
+          "description": "散魂凝魄，神意不散。"
+        },
+        {
+          "id": "soul_refine",
+          "name": "炼魂",
+          "required_progress": 9800,
+          "description": "千锤百炼，魂火纯青。"
+        },
+        {
+          "id": "void_return",
+          "name": "归虚",
+          "required_progress": 14000,
+          "description": "万念归虚，见性明心。"
+        },
+        {
+          "id": "great_vehicle",
+          "name": "大乘",
+          "required_progress": 19000,
+          "description": "魂照大千，万法归一。"
+        },
+        {
+          "id": "soul_tribulation",
+          "name": "渡劫",
+          "required_progress": 25000,
+          "description": "魂历天劫，超脱此界。"
+        }
+      ]
+    },
+    {
+      "id": "blood_warrior",
+      "name": "气血武道",
+      "energy_name": "血气",
+      "resource_name": "气血",
+      "description": "不假外求，以血肉为炉、筋骨为兵，拳开天门。",
+      "realm_definitions": [
+        {
+          "id": "body_temper",
+          "name": "淬体",
+          "required_progress": 260,
+          "description": "锤炼皮肉，力气渐生。"
+        },
+        {
+          "id": "bone_forge",
+          "name": "锻骨",
+          "required_progress": 1300,
+          "description": "筋骨如铁，血气奔涌。"
+        },
+        {
+          "id": "tendon_change",
+          "name": "易筋",
+          "required_progress": 3300,
+          "description": "易筋换脉，劲贯周身。"
+        },
+        {
+          "id": "marrow_wash",
+          "name": "洗髓",
+          "required_progress": 5600,
+          "description": "洗髓伐毛，先天渐复。"
+        },
+        {
+          "id": "blood_exchange",
+          "name": "换血",
+          "required_progress": 8600,
+          "description": "气血换新，生机如炉。"
+        },
+        {
+          "id": "gang_force",
+          "name": "罡劲",
+          "required_progress": 12500,
+          "description": "劲成罡气，拳意撼山。"
+        },
+        {
+          "id": "dharma_body",
+          "name": "法相",
+          "required_progress": 17500,
+          "description": "气血化形，法相临世。"
+        },
+        {
+          "id": "martial_sage",
+          "name": "武圣",
+          "required_progress": 23500,
+          "description": "武道登极，以武入圣。"
+        }
+      ]
+    },
+    {
+      "id": "star_pattern",
+      "name": "星纹法修",
+      "energy_name": "星辉",
+      "resource_name": "星力",
+      "description": "引诸天星辉入体，于灵台铭刻星纹，借星辰之力推演大道。",
+      "realm_definitions": [
+        {
+          "id": "star_draw",
+          "name": "引星",
+          "required_progress": 340,
+          "description": "感应星辉，纳入灵台。"
+        },
+        {
+          "id": "star_gather",
+          "name": "聚辉",
+          "required_progress": 1650,
+          "description": "星辉凝华，灵纹初显。"
+        },
+        {
+          "id": "star_core",
+          "name": "星核",
+          "required_progress": 4200,
+          "description": "众星归一，结成星核。"
+        },
+        {
+          "id": "star_palace",
+          "name": "星宫",
+          "required_progress": 6700,
+          "description": "灵台化宫，列星为宿。"
+        },
+        {
+          "id": "star_domain",
+          "name": "星域",
+          "required_progress": 10200,
+          "description": "星域展开，法度自成。"
+        },
+        {
+          "id": "star_orbit",
+          "name": "星轨",
+          "required_progress": 14500,
+          "description": "周天星轨，尽在掌中。"
+        },
+        {
+          "id": "star_lord",
+          "name": "星主",
+          "required_progress": 19800,
+          "description": "执掌一方星域。"
+        },
+        {
+          "id": "star_god",
+          "name": "星神",
+          "required_progress": 26000,
+          "description": "身与星海同辉。"
+        }
+      ]
+    },
+    {
+      "id": "talisman_dao",
+      "name": "符箓道",
+      "energy_name": "符力",
+      "resource_name": "符元",
+      "description": "以朱砂灵墨勾画天地法则，一符成阵，一念敕令。",
+      "realm_definitions": [
+        {
+          "id": "sense_talisman",
+          "name": "感符",
+          "required_progress": 300,
+          "description": "心感符意，笔走龙蛇。"
+        },
+        {
+          "id": "draw_talisman",
+          "name": "绘符",
+          "required_progress": 1550,
+          "description": "灵墨成纹，符力初生。"
+        },
+        {
+          "id": "spirit_talisman",
+          "name": "灵符",
+          "required_progress": 3900,
+          "description": "符引灵机，妙用随心。"
+        },
+        {
+          "id": "treasure_talisman",
+          "name": "宝符",
+          "required_progress": 6200,
+          "description": "符成宝光，威能倍增。"
+        },
+        {
+          "id": "talisman_array",
+          "name": "符阵",
+          "required_progress": 9500,
+          "description": "多符合阵，困敌于方寸。"
+        },
+        {
+          "id": "talisman_domain",
+          "name": "符域",
+          "required_progress": 13600,
+          "description": "符域铺开，法则随行。"
+        },
+        {
+          "id": "heaven_talisman",
+          "name": "天符",
+          "required_progress": 18400,
+          "description": "一符通天道。"
+        },
+        {
+          "id": "talisman_ancestor",
+          "name": "符祖",
+          "required_progress": 24400,
+          "description": "万符之源，心念即敕。"
+        }
+      ]
+    },
+    {
+      "id": "gu_poison",
+      "name": "蛊毒巫道",
+      "energy_name": "蛊煞",
+      "resource_name": "巫毒",
+      "description": "识百毒、养本命蛊，以巫煞淬身，于生死之间炼成万蛊不侵。",
+      "realm_definitions": [
+        {
+          "id": "poison_sense",
+          "name": "识毒",
+          "required_progress": 280,
+          "description": "辨百草毒性，知万物相克。"
+        },
+        {
+          "id": "raise_gu",
+          "name": "养蛊",
+          "required_progress": 1400,
+          "description": "以精血养蛊，性命相连。"
+        },
+        {
+          "id": "poison_sha",
+          "name": "毒煞",
+          "required_progress": 3600,
+          "description": "毒凝成煞，触之即溃。"
+        },
+        {
+          "id": "gu_spirit",
+          "name": "蛊灵",
+          "required_progress": 5900,
+          "description": "蛊生灵性，如臂使指。"
+        },
+        {
+          "id": "witch_sha",
+          "name": "巫煞",
+          "required_progress": 8900,
+          "description": "巫煞入骨，百邪辟易。"
+        },
+        {
+          "id": "myriad_gu",
+          "name": "万蛊",
+          "required_progress": 12800,
+          "description": "万蛊听令，铺天盖地。"
+        },
+        {
+          "id": "gu_king",
+          "name": "蛊王",
+          "required_progress": 17800,
+          "description": "一念起，群蛊拜。"
+        },
+        {
+          "id": "witch_god",
+          "name": "巫神",
+          "required_progress": 23800,
+          "description": "踏毒海而证巫神。"
+        }
+      ]
+    },
+    {
+      "id": "artifact_forge",
+      "name": "器道",
+      "energy_name": "器火",
+      "resource_name": "器魂",
+      "description": "以神魂为锤、天地为炉，蕴器魂、铸道器，终成天工。",
+      "realm_definitions": [
+        {
+          "id": "open_furnace",
+          "name": "启炉",
+          "required_progress": 350,
+          "description": "点燃器火，初识金石。"
+        },
+        {
+          "id": "nurture_artifact",
+          "name": "蕴器",
+          "required_progress": 1700,
+          "description": "温养灵胚，器意初生。"
+        },
+        {
+          "id": "spirit_artifact",
+          "name": "灵器",
+          "required_progress": 4300,
+          "description": "器生灵性，可通心意。"
+        },
+        {
+          "id": "treasure_artifact",
+          "name": "宝器",
+          "required_progress": 6800,
+          "description": "宝光内蕴，威能自显。"
+        },
+        {
+          "id": "dao_artifact",
+          "name": "道器",
+          "required_progress": 10400,
+          "description": "器载大道，法则加身。"
+        },
+        {
+          "id": "artifact_domain",
+          "name": "器域",
+          "required_progress": 14800,
+          "description": "器域展开，万兵听令。"
+        },
+        {
+          "id": "heaven_craft",
+          "name": "天工",
+          "required_progress": 20000,
+          "description": "夺天地造化而铸神兵。"
+        },
+        {
+          "id": "artifact_ancestor",
+          "name": "器祖",
+          "required_progress": 26500,
+          "description": "一器开天，万法归炉。"
+        }
+      ]
+    }
+  ],
+  "template_weights": {
+    "qingyun_world": {
+      "spirit_qi": 30,
+      "soul_lantern": 30,
+      "talisman_dao": 25,
+      "star_pattern": 15
+    },
+    "cangxuan_world": {
+      "spirit_qi": 15,
+      "star_pattern": 35,
+      "soul_lantern": 25,
+      "talisman_dao": 25
+    },
+    "chiyuan_world": {
+      "spirit_qi": 15,
+      "blood_warrior": 35,
+      "gu_poison": 35,
+      "artifact_forge": 15
+    },
+    "default": {
+      "spirit_qi": 25,
+      "soul_lantern": 15,
+      "blood_warrior": 15,
+      "star_pattern": 15,
+      "talisman_dao": 10,
+      "gu_poison": 10,
+      "artifact_forge": 10
+    }
+  }
+}

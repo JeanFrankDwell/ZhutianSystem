@@ -235,7 +235,7 @@ func _validate_quest_spec(world: WorldInstance, template: WorldDefinition, quest
 				return "目标区域不存在。"
 		"item_at_least":
 			var iid: String = str(params.get("item_id", ""))
-			if template == null or not template.resource_definitions.has(iid):
+			if template == null or template.get_resource_definition(iid).is_empty():
 				return "目标物品不存在。"
 		"helped_character", "affection_at_least":
 			var tid: String = str(params.get("target_id", ""))
@@ -355,7 +355,7 @@ func gift_item(world_id: String, host_id: String, item_id: String) -> Dictionary
 	var host: CharacterInstance = v["host"]
 	var system: SystemInstance = v["system"]
 	var template: WorldDefinition = v["template"]
-	if template == null or not template.resource_definitions.has(item_id):
+	if template == null or template.get_resource_definition(item_id).is_empty():
 		return {"ok": false, "reason": "世界资源定义缺少该道具。"}
 	var cost: int = maxi(0, int(def.get("faith_cost", 0)))
 	if int(game_state.faith) < cost:

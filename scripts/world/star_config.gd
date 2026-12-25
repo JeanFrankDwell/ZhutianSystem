@@ -3,10 +3,13 @@ extends RefCounted
 ## 一至五星世界配置（data/world_stars.json）；六星仅保留扩展接口，抽取概率恒为 0。
 
 const CONFIG_PATH := "res://data/world_stars.json"
+const CULTIVATION_PATH := "res://data/cultivation_systems.json"
 static var _cfg: Dictionary = {}
+static var _cultivation_cfg: Dictionary = {}
 
 static func reload() -> void:
 	_cfg = {}
+	_cultivation_cfg = {}
 
 static func get_all() -> Dictionary:
 	if _cfg.is_empty():
@@ -30,18 +33,97 @@ static func id_for(stars: int) -> String:
 static func star_name(stars: int) -> String:
 	return str(get_config(stars).get("name", "%d星世界" % stars))
 
-static func get_realm_definitions() -> Array:
+static func _get_default_realm_definitions() -> Array:
 	var raw = get_all().get("realm_definitions", [])
 	return raw if typeof(raw) == TYPE_ARRAY else []
 
-static func get_realm_name(realm_index: int) -> String:
-	var defs: Array = get_realm_definitions()
+static func get_cultivation_config() -> Dictionary:
+	if _cultivation_cfg.is_empty():
+		if FileAccess.file_exists(CULTIVATION_PATH):
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string(CULTIVATION_PATH))
+			if typeof(parsed) == TYPE_DICTIONARY:
+				_cultivation_cfg = parsed
+		if _cultivation_cfg.is_empty():
+			_cultivation_cfg = {"default_id": "spirit_qi", "systems": [], "template_weights": {}}
+	return _cultivation_cfg
+
+static func get_all_cultivation_systems() -> Array:
+	var raw = get_cultivation_config().get("systems", [])
+	return raw if typeof(raw) == TYPE_ARRAY else []
+
+static func get_default_cultivation_system_id() -> String:
+	return str(get_cultivation_config().get("default_id", "spirit_qi"))
+
+static func get_cultivation_system(system_id: String = "") -> Dictionary:
+	var wanted: String = system_id if system_id != "" else get_default_cultivation_system_id()
+	for raw in get_all_cultivation_systems():
+		if typeof(raw) == TYPE_DICTIONARY and str(raw.get("id", "")) == wanted:
+			var sys: Dictionary = raw.duplicate(true)
+			sys["id"] = wanted
+			return sys
+	if wanted == "spirit_qi" or system_id == "":
+		return {
+			"id": "spirit_qi", "name": "灵脉修真", "energy_name": "灵气", "resource_name": "修为",
+			"description": "以灵脉吐纳为根基的经典修真体系。",
+			"realm_definitions": _get_default_realm_definitions().duplicate(true),
+		}
+	return {}
+
+static func get_cultivation_system_ids() -> Array:
+	var ids: Array = []
+	for raw in get_all_cultivation_systems():
+		if typeof(raw) == TYPE_DICTIONARY and str(raw.get("id", "")) != "":
+			ids.append(str(raw.get("id", "")))
+	if ids.is_empty():
+		ids.append("spirit_qi")
+	return ids
+
+static func pick_cultivation_system(template_id: String, world_id: String, seed_value: int, stars: int) -> String:
+	var ids: Array = get_cultivation_system_ids()
+	if ids.is_empty():
+		return "spirit_qi"
+	var weights_cfg = get_cultivation_config().get("template_weights", {})
+	var template_weights: Dictionary = {}
+	var defaults: Dictionary = {}
+	if typeof(weights_cfg) == TYPE_DICTIONARY:
+		var raw_t = weights_cfg.get(template_id, {})
+		template_weights = raw_t if typeof(raw_t) == TYPE_DICTIONARY else {}
+		var raw_d = weights_cfg.get("default", {})
+		defaults = raw_d if typeof(raw_d) == TYPE_DICTIONARY else {}
+	var rng := RandomNumberGenerator.new()
+	var seed_i: int = int(hash("%s|%s|%d|%d|cultivation" % [template_id, world_id, seed_value, stars])) & 0x7FFFFFFF
+	rng.seed = seed_i if seed_i != 0 else 1
+	var total: float = 0.0
+	for sid in ids:
+		var w: float = float(template_weights.get(str(sid), defaults.get(str(sid), 1.0)))
+		total += maxf(0.0, w)
+	if total <= 0.0:
+		return str(ids[rng.randi_range(0, ids.size() - 1)])
+	var roll: float = rng.randf() * total
+	var acc: float = 0.0
+	for sid2 in ids:
+		var w2: float = maxf(0.0, float(template_weights.get(str(sid2), defaults.get(str(sid2), 1.0))))
+		acc += w2
+		if roll <= acc:
+			return str(sid2)
+	return str(ids[ids.size() - 1])
+
+static func get_realm_definitions(path_id: String = "") -> Array:
+	if path_id != "":
+		var sys: Dictionary = get_cultivation_system(path_id)
+		var raw = sys.get("realm_definitions", [])
+		if typeof(raw) == TYPE_ARRAY and not raw.is_empty():
+			return raw
+	return _get_default_realm_definitions()
+
+static func get_realm_name(realm_index: int, path_id: String = "") -> String:
+	var defs: Array = get_realm_definitions(path_id)
 	if realm_index >= 0 and realm_index < defs.size() and typeof(defs[realm_index]) == TYPE_DICTIONARY:
 		return str(defs[realm_index].get("name", "未知境界"))
 	return "未知境界"
 
-static func get_realm_required_progress(realm_index: int) -> int:
-	var defs: Array = get_realm_definitions()
+static func get_realm_required_progress(realm_index: int, path_id: String = "") -> int:
+	var defs: Array = get_realm_definitions(path_id)
 	if realm_index >= 0 and realm_index < defs.size() and typeof(defs[realm_index]) == TYPE_DICTIONARY:
 		return maxi(1, int(defs[realm_index].get("required_progress", 100)))
 	return 100
@@ -69,8 +151,11 @@ static func get_max_star() -> int:
 static func get_realm_limit(stars: int) -> int:
 	return clampi(int(get_config(stars).get("realm_limit", 3)), 0, 7)
 
-static func get_realm_limit_name(stars: int) -> String:
-	return str(get_config(stars).get("realm_limit_name", "元婴"))
+static func get_realm_limit_name(stars: int, path_id: String = "") -> String:
+	var limit: int = get_realm_limit(stars)
+	if path_id != "":
+		return get_realm_name(limit, path_id)
+	return str(get_config(stars).get("realm_limit_name", get_realm_name(limit, "spirit_qi")))
 
 static func get_faith_multiplier(stars: int) -> float:
 	return maxf(0.0, float(get_config(stars).get("faith_multiplier", 1.0)))

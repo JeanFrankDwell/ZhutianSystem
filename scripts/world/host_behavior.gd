@@ -232,9 +232,13 @@ static func _goal_bonus(host: CharacterInstance, action_key: String, goal_bonuse
 static func find_usable_item(host: CharacterInstance, template: WorldDefinition) -> String:
 	if host == null or template == null:
 		return ""
-	for resource_id in template.resource_definitions:
-		var rdef = template.resource_definitions[resource_id]
-		if typeof(rdef) != TYPE_DICTIONARY:
+	var ordered: Array = template.resource_definitions.keys()
+	for inv_id in host.inventory:
+		if not ordered.has(str(inv_id)):
+			ordered.append(str(inv_id))
+	for resource_id in ordered:
+		var rdef: Dictionary = template.get_resource_definition(str(resource_id))
+		if rdef.is_empty():
 			continue
 		var gain: float = float(rdef.get("use_cultivation_gain", 0))
 		if gain > 0.0 and host.get_item_count(str(resource_id)) > 0:

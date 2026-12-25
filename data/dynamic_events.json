@@ -20,18 +20,42 @@
       "event_type": "encounter_same_sect",
       "name": "偶遇同门",
       "major": false,
-      "trigger_conditions": {"min_world_day": 1, "same_faction": true, "same_region": true, "min_alive": 2},
-      "participant_conditions": {"min_health": 20, "alive": true, "different": true},
-      "location_conditions": {"exclude_region_types": []},
+      "trigger_conditions": {
+        "min_world_day": 1,
+        "same_faction": true,
+        "same_region": true,
+        "min_alive": 2
+      },
+      "participant_conditions": {
+        "min_health": 20,
+        "alive": true,
+        "different": true
+      },
+      "location_conditions": {
+        "exclude_region_types": []
+      },
       "probability": 0.3,
       "cooldown_days": 10,
       "pair_cooldown_days": 30,
       "priority": 20,
-      "action_candidates": ["chat", "consult"],
+      "action_candidates": [
+        "chat",
+        "consult"
+      ],
       "consequences": {
-        "source_relation": {"familiarity": 4, "affection": 3, "trust": 2, "respect": 1},
-        "target_relation": {"familiarity": 2, "affection": 1},
-        "add_tags": ["同门"],
+        "source_relation": {
+          "familiarity": 4,
+          "affection": 3,
+          "trust": 2,
+          "respect": 1
+        },
+        "target_relation": {
+          "familiarity": 2,
+          "affection": 1
+        },
+        "add_tags": [
+          "同门"
+        ],
         "mood_delta": 2
       },
       "narrative_template": "{character_name} 在{region_name}偶遇同门{other_name}，两人攀谈起来。"
@@ -40,13 +64,31 @@
       "event_type": "cultivation_fortune",
       "name": "获得修炼机缘",
       "major": false,
-      "trigger_conditions": {"min_world_day": 2, "region_types": ["cultivation_area", "secret_realm"], "min_alive": 1},
-      "participant_conditions": {"min_health": 25, "alive": true},
-      "location_conditions": {"region_types": ["cultivation_area", "secret_realm"]},
+      "trigger_conditions": {
+        "min_world_day": 2,
+        "region_types": [
+          "cultivation_area",
+          "secret_realm"
+        ],
+        "min_alive": 1
+      },
+      "participant_conditions": {
+        "min_health": 25,
+        "alive": true
+      },
+      "location_conditions": {
+        "region_types": [
+          "cultivation_area",
+          "secret_realm"
+        ]
+      },
       "probability": 0.35,
       "cooldown_days": 12,
       "priority": 30,
-      "action_candidates": ["absorb", "decline"],
+      "action_candidates": [
+        "absorb",
+        "decline"
+      ],
       "consequences": {
         "cultivation_gain_min": 18,
         "cultivation_gain_max": 36,
@@ -58,17 +100,41 @@
       "event_type": "noticed_by_elder",
       "name": "被长老赏识",
       "major": false,
-      "trigger_conditions": {"min_world_day": 3, "same_faction": true, "same_region": true, "requires_elder": true},
-      "participant_conditions": {"min_health": 20, "social_status_in": ["outer_disciple", "inner_disciple"], "max_realm": 1},
-      "location_conditions": {"region_types": ["sect_hall"]},
+      "trigger_conditions": {
+        "min_world_day": 3,
+        "same_faction": true,
+        "same_region": true,
+        "requires_elder": true
+      },
+      "participant_conditions": {
+        "min_health": 20,
+        "social_status_in": [
+          "outer_disciple",
+          "inner_disciple"
+        ],
+        "max_realm": 1
+      },
+      "location_conditions": {
+        "region_types": [
+          "sect_hall"
+        ]
+      },
       "probability": 0.25,
       "cooldown_days": 18,
       "pair_cooldown_days": 45,
       "priority": 25,
-      "action_candidates": ["humble_accept", "decline"],
+      "action_candidates": [
+        "humble_accept",
+        "decline"
+      ],
       "consequences": {
         "source_reputation": 6,
-        "source_relation": {"respect": 4, "trust": 3, "affection": 2, "familiarity": 3},
+        "source_relation": {
+          "respect": 4,
+          "trust": 3,
+          "affection": 2,
+          "familiarity": 3
+        },
         "source_cultivation": 6
       },
       "narrative_template": "{character_name} 在{region_name}得到长老{other_name}赏识，获赠指点（声望 +6）。"
@@ -77,17 +143,34 @@
       "event_type": "apprenticeship_opportunity",
       "name": "拜师机会",
       "major": false,
-      "trigger_conditions": {"min_world_day": 2, "same_region": true, "has_potential_master": true},
-      "participant_conditions": {"min_health": 20, "alive": true, "no_master": true},
-      "location_conditions": {"exclude_region_types": []},
+      "trigger_conditions": {
+        "min_world_day": 2,
+        "same_region": true,
+        "has_potential_master": true
+      },
+      "participant_conditions": {
+        "min_health": 20,
+        "alive": true,
+        "no_master": true
+      },
+      "location_conditions": {
+        "exclude_region_types": []
+      },
       "probability": 0.25,
       "cooldown_days": 20,
       "pair_cooldown_days": 40,
       "priority": 40,
-      "action_candidates": ["request_master", "decline"],
+      "action_candidates": [
+        "request_master",
+        "decline"
+      ],
       "consequences": {
-        "on_request": {"tag": "师徒"},
-        "on_decline": {"mood": -1}
+        "on_request": {
+          "tag": "师徒"
+        },
+        "on_decline": {
+          "mood": -1
+        }
       },
       "narrative_template": "{character_name} 在{region_name}向{other_name}请教，得到一次拜师机会。"
     },
@@ -95,17 +178,51 @@
       "event_type": "peer_request",
       "name": "同门求助",
       "major": false,
-      "trigger_conditions": {"min_world_day": 2, "same_faction": true, "same_region": true, "helper_has_item": true},
-      "participant_conditions": {"min_health": 20, "alive": true, "target_max_health": 75, "target_or_need": true},
-      "location_conditions": {"exclude_region_types": []},
+      "trigger_conditions": {
+        "min_world_day": 2,
+        "same_faction": true,
+        "same_region": true,
+        "helper_has_item": true
+      },
+      "participant_conditions": {
+        "min_health": 20,
+        "alive": true,
+        "target_max_health": 75,
+        "target_or_need": true
+      },
+      "location_conditions": {
+        "exclude_region_types": []
+      },
       "probability": 0.3,
       "cooldown_days": 15,
       "pair_cooldown_days": 30,
       "priority": 28,
-      "action_candidates": ["help", "refuse"],
+      "action_candidates": [
+        "help",
+        "refuse"
+      ],
       "consequences": {
-        "on_help": {"item_transfer": "healing_pill", "target_health": 20, "receiver_tag": "恩人", "source_relation": {"affection": 4, "trust": 4}, "target_relation": {"trust": 12, "respect": 10, "affection": 8}},
-        "on_refuse": {"target_relation": {"affection": -5, "trust": -4, "hostility": 4}}
+        "on_help": {
+          "item_transfer": "healing_pill",
+          "target_health": 20,
+          "receiver_tag": "恩人",
+          "source_relation": {
+            "affection": 4,
+            "trust": 4
+          },
+          "target_relation": {
+            "trust": 12,
+            "respect": 10,
+            "affection": 8
+          }
+        },
+        "on_refuse": {
+          "target_relation": {
+            "affection": -5,
+            "trust": -4,
+            "hostility": 4
+          }
+        }
       },
       "narrative_template": "{other_name} 在{region_name}向{character_name}求助，{action_label}。"
     },
@@ -113,18 +230,53 @@
       "event_type": "resource_dispute",
       "name": "资源分配争执",
       "major": false,
-      "trigger_conditions": {"min_world_day": 3, "same_faction": true, "same_region": true, "faction_resource_scarce": true},
-      "participant_conditions": {"min_health": 25, "alive": true},
-      "location_conditions": {"exclude_region_types": []},
+      "trigger_conditions": {
+        "min_world_day": 3,
+        "same_faction": true,
+        "same_region": true,
+        "faction_resource_scarce": true
+      },
+      "participant_conditions": {
+        "min_health": 25,
+        "alive": true
+      },
+      "location_conditions": {
+        "exclude_region_types": []
+      },
       "probability": 0.25,
       "cooldown_days": 20,
       "pair_cooldown_days": 35,
       "priority": 22,
-      "action_candidates": ["argue", "yield"],
+      "action_candidates": [
+        "argue",
+        "yield"
+      ],
       "consequences": {
-        "on_argue": {"source_relation": {"hostility": 8, "affection": -5, "trust": -3}, "target_relation": {"hostility": 6, "affection": -4}, "add_tag": "竞争者"},
-        "on_yield": {"source_relation": {"respect": 3, "affection": 1}, "target_relation": {"affection": 4, "trust": 2}},
-        "faction_resource": {"spirit_stone": -1}
+        "on_argue": {
+          "source_relation": {
+            "hostility": 8,
+            "affection": -5,
+            "trust": -3
+          },
+          "target_relation": {
+            "hostility": 6,
+            "affection": -4
+          },
+          "add_tag": "竞争者"
+        },
+        "on_yield": {
+          "source_relation": {
+            "respect": 3,
+            "affection": 1
+          },
+          "target_relation": {
+            "affection": 4,
+            "trust": 2
+          }
+        },
+        "faction_resource": {
+          "spirit_stone": -1
+        }
       },
       "narrative_template": "{character_name} 与{other_name}在{region_name}因资源分配发生{action_label}。"
     },
@@ -132,18 +284,62 @@
       "event_type": "friendship_deterioration",
       "name": "好友关系恶化",
       "major": false,
-      "trigger_conditions": {"min_world_day": 4, "same_region": true, "friend_relation": true},
-      "participant_conditions": {"min_health": 25, "alive": true},
-      "location_conditions": {"exclude_region_types": []},
+      "trigger_conditions": {
+        "min_world_day": 4,
+        "same_region": true,
+        "friend_relation": true
+      },
+      "participant_conditions": {
+        "min_health": 25,
+        "alive": true
+      },
+      "location_conditions": {
+        "exclude_region_types": []
+      },
       "probability": 0.2,
       "cooldown_days": 25,
       "pair_cooldown_days": 50,
       "priority": 26,
-      "action_candidates": ["communicate", "accuse", "part"],
+      "action_candidates": [
+        "communicate",
+        "accuse",
+        "part"
+      ],
       "consequences": {
-        "on_communicate": {"source_relation": {"trust": 2, "affection": 2}, "target_relation": {"trust": 1, "affection": 1}},
-        "on_accuse": {"source_relation": {"hostility": 15, "affection": -18, "trust": -10}, "target_relation": {"hostility": 12, "affection": -15, "trust": -8}, "remove_tag": "朋友"},
-        "on_part": {"source_relation": {"familiarity": -8, "affection": -10}, "target_relation": {"familiarity": -8, "affection": -10}, "remove_tag": "朋友"}
+        "on_communicate": {
+          "source_relation": {
+            "trust": 2,
+            "affection": 2
+          },
+          "target_relation": {
+            "trust": 1,
+            "affection": 1
+          }
+        },
+        "on_accuse": {
+          "source_relation": {
+            "hostility": 15,
+            "affection": -18,
+            "trust": -10
+          },
+          "target_relation": {
+            "hostility": 12,
+            "affection": -15,
+            "trust": -8
+          },
+          "remove_tag": "朋友"
+        },
+        "on_part": {
+          "source_relation": {
+            "familiarity": -8,
+            "affection": -10
+          },
+          "target_relation": {
+            "familiarity": -8,
+            "affection": -10
+          },
+          "remove_tag": "朋友"
+        }
       },
       "narrative_template": "{character_name} 与好友{other_name}在{region_name}关系出现波折：{action_label}。"
     },
@@ -151,14 +347,29 @@
       "event_type": "master_injured",
       "name": "师父受伤",
       "major": true,
-      "trigger_conditions": {"min_world_day": 1, "requires_master": true, "master_alive": true},
-      "participant_conditions": {"alive": true, "min_health": 20, "has_master": true},
-      "location_conditions": {"exclude_region_types": []},
+      "trigger_conditions": {
+        "min_world_day": 1,
+        "requires_master": true,
+        "master_alive": true
+      },
+      "participant_conditions": {
+        "alive": true,
+        "min_health": 20,
+        "has_master": true
+      },
+      "location_conditions": {
+        "exclude_region_types": []
+      },
       "probability": 0.12,
       "cooldown_days": 90,
       "pair_cooldown_days": 180,
       "priority": 95,
-      "action_candidates": ["save_master_with_resource", "seek_help_from_others", "prioritize_breakthrough", "leave_for_resources"],
+      "action_candidates": [
+        "save_master_with_resource",
+        "seek_help_from_others",
+        "prioritize_breakthrough",
+        "leave_for_resources"
+      ],
       "consequences": {
         "master_injury_damage": 35,
         "minimum_master_health": 18,
@@ -170,16 +381,77 @@
       "event_type": "secret_realm_opportunity",
       "name": "秘境探索机会",
       "major": false,
-      "trigger_conditions": {"min_world_day": 3, "region_types": ["cultivation_area", "secret_realm"], "min_alive": 1},
-      "participant_conditions": {"min_health": 30, "alive": true},
-      "location_conditions": {"region_types": ["cultivation_area", "secret_realm"]},
+      "trigger_conditions": {
+        "min_world_day": 3,
+        "region_types": [
+          "cultivation_area",
+          "secret_realm"
+        ],
+        "min_alive": 1
+      },
+      "participant_conditions": {
+        "min_health": 30,
+        "alive": true
+      },
+      "location_conditions": {
+        "region_types": [
+          "cultivation_area",
+          "secret_realm"
+        ]
+      },
       "probability": 0.3,
       "cooldown_days": 18,
       "priority": 35,
-      "action_candidates": ["enter", "retreat"],
+      "action_candidates": [
+        "enter",
+        "retreat"
+      ],
       "consequences": {
-        "on_enter": {"reward_table": [{"item_id": "spirit_herb", "weight": 3}, {"item_id": "cultivation_pill", "weight": 2}, {"item_id": "spirit_stone", "weight": 2}], "health_cost": 8, "cultivation_gain": 10},
-        "on_retreat": {"mood": 0}
+        "on_enter": {
+          "reward_table": [
+            {
+              "item_id": "spirit_herb",
+              "weight": 3
+            },
+            {
+              "item_id": "cultivation_pill",
+              "weight": 2
+            },
+            {
+              "item_id": "spirit_stone",
+              "weight": 2
+            },
+            {
+              "item_id": "spirit_gathering_pill",
+              "weight": 2
+            },
+            {
+              "item_id": "spirit_sense_talisman",
+              "weight": 2
+            },
+            {
+              "item_id": "marrow_cleansing_pill",
+              "weight": 1
+            },
+            {
+              "item_id": "thunder_fire_talisman",
+              "weight": 1
+            },
+            {
+              "item_id": "body_tempering_scroll",
+              "weight": 1
+            },
+            {
+              "item_id": "spirit_weaving_bag",
+              "weight": 1
+            }
+          ],
+          "health_cost": 8,
+          "cultivation_gain": 10
+        },
+        "on_retreat": {
+          "mood": 0
+        }
       },
       "narrative_template": "{character_name} 在{region_name}发现秘境入口，选择{action_label}。"
     },
@@ -187,16 +459,35 @@
       "event_type": "breakthrough_failure",
       "name": "突破失败",
       "major": false,
-      "trigger_conditions": {"min_world_day": 3, "progress_ratio_at_least": 0.8, "not_last_realm": true},
-      "participant_conditions": {"alive": true, "max_health": 70, "max_realm": 3},
-      "location_conditions": {"exclude_region_types": []},
+      "trigger_conditions": {
+        "min_world_day": 3,
+        "progress_ratio_at_least": 0.8,
+        "not_last_realm": true
+      },
+      "participant_conditions": {
+        "alive": true,
+        "max_health": 70,
+        "max_realm": 3
+      },
+      "location_conditions": {
+        "exclude_region_types": []
+      },
       "probability": 0.25,
       "cooldown_days": 35,
       "priority": 70,
-      "action_candidates": ["force_breakthrough", "stabilize"],
+      "action_candidates": [
+        "force_breakthrough",
+        "stabilize"
+      ],
       "consequences": {
-        "on_force": {"progress_loss_ratio": 0.2, "health_loss": 15},
-        "on_stabilize": {"progress_loss_ratio": 0.08, "health_loss": 5}
+        "on_force": {
+          "progress_loss_ratio": 0.2,
+          "health_loss": 15
+        },
+        "on_stabilize": {
+          "progress_loss_ratio": 0.08,
+          "health_loss": 5
+        }
       },
       "narrative_template": "{character_name} 在{region_name}冲击境界受阻（{action_label}），修为受损。"
     },
@@ -204,16 +495,44 @@
       "event_type": "sect_assessment",
       "name": "宗门考核",
       "major": false,
-      "trigger_conditions": {"min_world_day": 8, "faction_type": "sect", "region_types": ["sect_hall"], "min_alive": 1},
-      "participant_conditions": {"alive": true, "faction_id": "qingyun_sect", "min_contribution": 1, "social_status_in": ["outer_disciple", "inner_disciple"]},
-      "location_conditions": {"region_types": ["sect_hall"]},
+      "trigger_conditions": {
+        "min_world_day": 8,
+        "faction_type": "sect",
+        "region_types": [
+          "sect_hall"
+        ],
+        "min_alive": 1
+      },
+      "participant_conditions": {
+        "alive": true,
+        "faction_id": "qingyun_sect",
+        "min_contribution": 1,
+        "social_status_in": [
+          "outer_disciple",
+          "inner_disciple"
+        ]
+      },
+      "location_conditions": {
+        "region_types": [
+          "sect_hall"
+        ]
+      },
       "probability": 0.4,
       "cooldown_days": 45,
       "priority": 30,
-      "action_candidates": ["participate", "skip"],
+      "action_candidates": [
+        "participate",
+        "skip"
+      ],
       "consequences": {
-        "on_participate": {"reputation": 6, "faction_contribution": 2, "cultivation": 8},
-        "on_skip": {"reputation": -2}
+        "on_participate": {
+          "reputation": 6,
+          "faction_contribution": 2,
+          "cultivation": 8
+        },
+        "on_skip": {
+          "reputation": -2
+        }
       },
       "narrative_template": "{character_name} 在{region_name}参加宗门考核：{action_label}。"
     },
@@ -222,13 +541,19 @@
       "name": "个人目标完成",
       "major": false,
       "handled_elsewhere": true,
-      "trigger_conditions": {"goal_state": "completed"},
-      "participant_conditions": {"alive": true},
+      "trigger_conditions": {
+        "goal_state": "completed"
+      },
+      "participant_conditions": {
+        "alive": true
+      },
       "location_conditions": {},
       "probability": 1.0,
       "cooldown_days": 0,
       "priority": 10,
-      "action_candidates": ["record"],
+      "action_candidates": [
+        "record"
+      ],
       "consequences": {},
       "narrative_template": "{character_name} 完成了个人目标「{goal_text}」。"
     },
@@ -237,30 +562,56 @@
       "name": "人物自然死亡",
       "major": true,
       "handled_elsewhere": true,
-      "trigger_conditions": {"age_days_at_least_lifespan": true},
-      "participant_conditions": {"alive": true},
+      "trigger_conditions": {
+        "age_days_at_least_lifespan": true
+      },
+      "participant_conditions": {
+        "alive": true
+      },
       "location_conditions": {},
       "probability": 1.0,
       "cooldown_days": 0,
       "priority": 100,
-      "action_candidates": ["pass_away"],
-      "consequences": {"stop_all_actions": true},
+      "action_candidates": [
+        "pass_away"
+      ],
+      "consequences": {
+        "stop_all_actions": true
+      },
       "narrative_template": "{character_name} 于{region_name}寿元耗尽，享年 {age} 岁，走完一生。"
     },
     {
       "event_type": "system_doubt",
       "name": "对系统产生怀疑",
       "major": false,
-      "trigger_conditions": {"min_world_day": 7, "host_only": true, "max_trust": 5, "min_days_since_bind": 7},
-      "participant_conditions": {"alive": true, "has_system": true},
-      "location_conditions": {"exclude_region_types": []},
+      "trigger_conditions": {
+        "min_world_day": 7,
+        "host_only": true,
+        "max_trust": 5,
+        "min_days_since_bind": 7
+      },
+      "participant_conditions": {
+        "alive": true,
+        "has_system": true
+      },
+      "location_conditions": {
+        "exclude_region_types": []
+      },
       "probability": 0.35,
       "cooldown_days": 45,
       "priority": 45,
-      "action_candidates": ["question_system", "reaffirm"],
+      "action_candidates": [
+        "question_system",
+        "reaffirm"
+      ],
       "consequences": {
-        "on_question": {"trust": -2, "mood": -3},
-        "on_reaffirm": {"trust": 1}
+        "on_question": {
+          "trust": -2,
+          "mood": -3
+        },
+        "on_reaffirm": {
+          "trust": 1
+        }
       },
       "narrative_template": "{character_name} 在{region_name}对系统产生怀疑（{action_label}）。"
     }

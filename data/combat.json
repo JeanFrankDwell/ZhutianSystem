@@ -126,6 +126,24 @@
         "liuguang_3",
         "taying_step",
         "wanjian_chaos"
+      ],
+      "skill_pool": [
+        "qingfeng_qi",
+        "liuguang_3",
+        "taying_step",
+        "wanjian_chaos",
+        "xuanfeng_zhui",
+        "liuyun_guard",
+        "duanyue_zhan",
+        "jianying_fenshen",
+        "fenglei_jianyu",
+        "hanjiang_ningyi",
+        "zhuixing_zhanyue",
+        "qinglian_jianlian",
+        "wuxiang_jianying",
+        "tiangang_jianqi",
+        "zhuxian_yijian",
+        "wanjian_guzong"
       ]
     },
     "body": {
@@ -140,6 +158,24 @@
         "handi_strike",
         "benlei_dash",
         "jinshen_zhenyue"
+      ],
+      "skill_pool": [
+        "suiyan_fist",
+        "handi_strike",
+        "benlei_dash",
+        "jinshen_zhenyue",
+        "tiegu_quan",
+        "huoyan_zhang",
+        "xuanwu_ti",
+        "taishan_ya",
+        "jingang_bu",
+        "lieyang_quan",
+        "tongbi_tieqiao",
+        "bawang_jue",
+        "zhenshan_he",
+        "qianjun_zhui",
+        "bumie_jinshen",
+        "wanshou_wugui"
       ]
     },
     "mage": {
@@ -154,6 +190,24 @@
         "bingfeng_array",
         "huayan_art",
         "jiuxiao_lei_yu"
+      ],
+      "skill_pool": [
+        "linghuo_bolt",
+        "bingfeng_array",
+        "huayan_art",
+        "jiuxiao_lei_yu",
+        "bingleng_jian",
+        "yanhuo_yu",
+        "xingchen_fengbao",
+        "lingguang_dun",
+        "xuanbing_ci",
+        "leiyin_dun",
+        "fengling_shu",
+        "taixu_leihe",
+        "yanlong_po",
+        "xinghe_qingdao",
+        "tianjie_fentian",
+        "wangu_xingchen"
       ]
     },
     "poison": {
@@ -168,6 +222,24 @@
         "shigu_mist",
         "sheying_dun",
         "wandu_shixin"
+      ],
+      "skill_pool": [
+        "duzhen",
+        "shigu_mist",
+        "sheying_dun",
+        "wandu_shixin",
+        "fugu_zhen",
+        "duzhang",
+        "xuegu_zhang",
+        "wangu_lingyu",
+        "qianji_du",
+        "wudu_huan",
+        "yeying_duan",
+        "huaxue_du",
+        "baidu_feng",
+        "shixin_yin",
+        "wandu_guizong",
+        "minghe_du"
       ]
     }
   },
@@ -194,7 +266,8 @@
         "color": "#7fe7ff",
         "shape": "crescent",
         "effect": "sword_qi"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "liuguang_3",
@@ -220,7 +293,8 @@
         "color": "#ffe08a",
         "shape": "blade",
         "effect": "triple_flow"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "taying_step",
@@ -245,7 +319,8 @@
         "color": "#b7f7ff",
         "shape": "afterimage",
         "effect": "shadow_step"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "wanjian_chaos",
@@ -274,7 +349,8 @@
         "color": "#8fd8ff",
         "shape": "sword_rain",
         "effect": "ten_thousand_swords"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "suiyan_fist",
@@ -296,7 +372,8 @@
         "color": "#e6b07a",
         "shape": "fist",
         "effect": "rock_fist"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "handi_strike",
@@ -323,7 +400,8 @@
         "color": "#c98f4d",
         "shape": "shockwave",
         "effect": "earth_shake"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "benlei_dash",
@@ -351,7 +429,8 @@
         "color": "#ffd166",
         "shape": "bolt",
         "effect": "thunder_charge"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "jinshen_zhenyue",
@@ -380,7 +459,8 @@
         "color": "#ffcf5c",
         "shape": "aura",
         "effect": "golden_body"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "linghuo_bolt",
@@ -404,7 +484,8 @@
         "color": "#ff9b4a",
         "shape": "orb",
         "effect": "spirit_fire"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "bingfeng_array",
@@ -435,7 +516,8 @@
         "color": "#9fe8ff",
         "shape": "frost_array",
         "effect": "ice_prison"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "huayan_art",
@@ -462,7 +544,8 @@
         "color": "#cfd8ff",
         "shape": "smoke",
         "effect": "smoke_step"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "jiuxiao_lei_yu",
@@ -494,7 +577,8 @@
         "color": "#c79bff",
         "shape": "thunder_prison",
         "effect": "nine_heaven_thunder"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "duzhen",
@@ -521,7 +605,8 @@
         "color": "#7cf06a",
         "shape": "needle",
         "effect": "poison_needle"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "shigu_mist",
@@ -552,7 +637,8 @@
         "color": "#5bd66d",
         "shape": "mist",
         "effect": "corrosive_mist"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "sheying_dun",
@@ -580,7 +666,8 @@
         "color": "#6fbf8a",
         "shape": "serpent",
         "effect": "snake_shadow"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "wandu_shixin",
@@ -612,7 +699,8 @@
         "color": "#d05ad0",
         "shape": "poison_bloom",
         "effect": "myriad_poison"
-      }
+      },
+      "grade": "凡阶"
     },
     {
       "skill_id": "demon_qi_strike",
@@ -642,7 +730,8 @@
         "shape": "miasma_orb",
         "effect": "demon_qi",
         "danger_warning": false
-      }
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "demon_berserk",
@@ -668,7 +757,8 @@
         "color": "#ff3f6e",
         "shape": "rage_aura",
         "effect": "demon_berserk"
-      }
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "demon_domain",
@@ -703,7 +793,8 @@
         "effect": "demon_domain",
         "danger_warning": true,
         "warning_color": "#ff4fd8"
-      }
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "demon_possession",
@@ -738,7 +829,8 @@
         "color": "#ff3dd8",
         "shape": "possession_phase",
         "effect": "demon_possession"
-      }
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "void_slash",
@@ -751,8 +843,17 @@
       "mp_cost": 5,
       "cast_range": 88.0,
       "cast_windup": 0.1,
-      "ai_conditions": {"prefer_range": 72.0, "max_distance": 92.0, "priority": 0.9},
-      "visual_ref": {"color": "#a64dff", "shape": "claw", "effect": "void_slash"}
+      "ai_conditions": {
+        "prefer_range": 72.0,
+        "max_distance": 92.0,
+        "priority": 0.9
+      },
+      "visual_ref": {
+        "color": "#a64dff",
+        "shape": "claw",
+        "effect": "void_slash"
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "spirit_drain",
@@ -768,8 +869,17 @@
       "projectile_speed": 460.0,
       "projectile_radius": 10.0,
       "mp_drain": 8,
-      "ai_conditions": {"prefer_range": 230.0, "max_distance": 340.0, "priority": 0.85},
-      "visual_ref": {"color": "#6f9bff", "shape": "orb", "effect": "spirit_drain"}
+      "ai_conditions": {
+        "prefer_range": 230.0,
+        "max_distance": 340.0,
+        "priority": 0.85
+      },
+      "visual_ref": {
+        "color": "#6f9bff",
+        "shape": "orb",
+        "effect": "spirit_drain"
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "rift_charge",
@@ -784,8 +894,18 @@
       "cast_windup": 0.08,
       "dash_distance": 175.0,
       "dash_damage_multiplier": 1.15,
-      "ai_conditions": {"prefer_range": 90.0, "max_distance": 230.0, "priority": 0.85, "use_when": "gap_close"},
-      "visual_ref": {"color": "#ff5c8a", "shape": "rift", "effect": "rift_charge"}
+      "ai_conditions": {
+        "prefer_range": 90.0,
+        "max_distance": 230.0,
+        "priority": 0.85,
+        "use_when": "gap_close"
+      },
+      "visual_ref": {
+        "color": "#ff5c8a",
+        "shape": "rift",
+        "effect": "rift_charge"
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "iron_bash",
@@ -801,8 +921,17 @@
       "status_effect": "stun",
       "status_duration": 0.45,
       "status_stacks": 1,
-      "ai_conditions": {"prefer_range": 80.0, "max_distance": 100.0, "priority": 0.9},
-      "visual_ref": {"color": "#c9a04d", "shape": "shield_bash", "effect": "iron_bash"}
+      "ai_conditions": {
+        "prefer_range": 80.0,
+        "max_distance": 100.0,
+        "priority": 0.9
+      },
+      "visual_ref": {
+        "color": "#c9a04d",
+        "shape": "shield_bash",
+        "effect": "iron_bash"
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "demon_bulwark",
@@ -818,8 +947,17 @@
       "shield": 32.0,
       "buff_duration": 6.0,
       "target": "all_allies",
-      "ai_conditions": {"max_distance": 999.0, "priority": 0.75, "use_when": "ally_low_or_start"},
-      "visual_ref": {"color": "#b08cff", "shape": "ward", "effect": "demon_bulwark"}
+      "ai_conditions": {
+        "max_distance": 999.0,
+        "priority": 0.75,
+        "use_when": "ally_low_or_start"
+      },
+      "visual_ref": {
+        "color": "#b08cff",
+        "shape": "ward",
+        "effect": "demon_bulwark"
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "overlord_cleave",
@@ -833,8 +971,18 @@
       "cast_range": 130.0,
       "cast_windup": 0.3,
       "aoe_radius": 135.0,
-      "ai_conditions": {"prefer_range": 95.0, "max_distance": 160.0, "priority": 0.95, "aoe_min_enemies": 1},
-      "visual_ref": {"color": "#b44dff", "shape": "cleave", "effect": "overlord_cleave"}
+      "ai_conditions": {
+        "prefer_range": 95.0,
+        "max_distance": 160.0,
+        "priority": 0.95,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#b44dff",
+        "shape": "cleave",
+        "effect": "overlord_cleave"
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "overlord_roar",
@@ -855,8 +1003,19 @@
       "status_effect": "stun",
       "status_duration": 0.6,
       "status_stacks": 1,
-      "ai_conditions": {"prefer_range": 170.0, "max_distance": 320.0, "priority": 0.95, "aoe_min_enemies": 1, "use_when": "ultimate"},
-      "visual_ref": {"color": "#ff3dd8", "shape": "roar_ring", "effect": "overlord_roar"}
+      "ai_conditions": {
+        "prefer_range": 170.0,
+        "max_distance": 320.0,
+        "priority": 0.95,
+        "aoe_min_enemies": 1,
+        "use_when": "ultimate"
+      },
+      "visual_ref": {
+        "color": "#ff3dd8",
+        "shape": "roar_ring",
+        "effect": "overlord_roar"
+      },
+      "grade": "魔阶"
     },
     {
       "skill_id": "overlord_phase",
@@ -876,9 +1035,1407 @@
       "once_per_battle": true,
       "phase_change": true,
       "hp_threshold": 0.55,
-      "bonus_skills": ["overlord_roar", "demon_qi_strike"],
-      "ai_conditions": {"priority": 1.0, "use_when": "low_hp_once"},
-      "visual_ref": {"color": "#ff3dd8", "shape": "phase_aura", "effect": "overlord_phase"}
+      "bonus_skills": [
+        "overlord_roar",
+        "demon_qi_strike"
+      ],
+      "ai_conditions": {
+        "priority": 1.0,
+        "use_when": "low_hp_once"
+      },
+      "visual_ref": {
+        "color": "#ff3dd8",
+        "shape": "phase_aura",
+        "effect": "overlord_phase"
+      },
+      "grade": "魔阶"
+    },
+    {
+      "skill_id": "xuanfeng_zhui",
+      "name": "玄风追月",
+      "school": "sword",
+      "type": "projectile",
+      "description": "御剑化风追袭目标，命中后令其身形迟缓。",
+      "damage_multiplier": 1.32,
+      "cooldown": 3.2,
+      "mp_cost": 14,
+      "cast_range": 320.0,
+      "cast_windup": 0.16,
+      "projectile_speed": 610.0,
+      "projectile_radius": 8.0,
+      "status_effect": "slow",
+      "status_duration": 1.4,
+      "status_stacks": 1,
+      "ai_conditions": {
+        "prefer_range": 170.0,
+        "max_distance": 330.0,
+        "priority": 0.86
+      },
+      "visual_ref": {
+        "color": "#a9f1ff",
+        "shape": "sword_wind",
+        "effect": "moon_chase"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "liuyun_guard",
+      "name": "流云剑幕",
+      "school": "sword",
+      "type": "buff",
+      "description": "剑气流转变作护身剑幕，获得护盾并短暂提升防御。",
+      "damage_multiplier": 0.0,
+      "cooldown": 10.0,
+      "mp_cost": 20,
+      "cast_range": 0.0,
+      "cast_windup": 0.18,
+      "buff_shield": 32.0,
+      "buff_duration": 5.0,
+      "buff_defense_multiplier": 1.25,
+      "status_effect": "shield",
+      "status_duration": 5.0,
+      "status_stacks": 1,
+      "ai_conditions": {
+        "prefer_range": 120.0,
+        "max_distance": 999.0,
+        "priority": 0.78,
+        "use_when": "low_hp_or_start"
+      },
+      "visual_ref": {
+        "color": "#c6f4ff",
+        "shape": "sword_curtain",
+        "effect": "cloud_guard"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "duanyue_zhan",
+      "name": "断月斩",
+      "school": "sword",
+      "type": "melee",
+      "description": "凝剑意于一线，近身斩出凌厉月弧。",
+      "damage_multiplier": 1.72,
+      "cooldown": 4.4,
+      "mp_cost": 16,
+      "cast_range": 112.0,
+      "cast_windup": 0.18,
+      "ai_conditions": {
+        "prefer_range": 88.0,
+        "max_distance": 128.0,
+        "priority": 0.92
+      },
+      "visual_ref": {
+        "color": "#ffe6a6",
+        "shape": "moon_slash",
+        "effect": "moon_break"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "jianying_fenshen",
+      "name": "剑影分光",
+      "school": "sword",
+      "type": "multi_projectile",
+      "description": "一剑化五，剑影分光封锁前方。",
+      "damage_multiplier": 0.52,
+      "cooldown": 7.0,
+      "mp_cost": 24,
+      "cast_range": 300.0,
+      "cast_windup": 0.26,
+      "projectile_speed": 640.0,
+      "projectile_radius": 6.5,
+      "projectile_count": 5,
+      "spread_angle": 0.12,
+      "ai_conditions": {
+        "prefer_range": 180.0,
+        "max_distance": 310.0,
+        "priority": 0.95
+      },
+      "visual_ref": {
+        "color": "#d8f1ff",
+        "shape": "five_swords",
+        "effect": "split_light"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "tiegu_quan",
+      "name": "铁骨连环拳",
+      "school": "body",
+      "type": "melee",
+      "description": "拳势连环，招招贴近骨缝。",
+      "damage_multiplier": 0.96,
+      "cooldown": 1.8,
+      "mp_cost": 5,
+      "cast_range": 86.0,
+      "cast_windup": 0.08,
+      "ai_conditions": {
+        "prefer_range": 70.0,
+        "max_distance": 92.0,
+        "priority": 0.86
+      },
+      "visual_ref": {
+        "color": "#e8b987",
+        "shape": "combo_fist",
+        "effect": "iron_bone"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "huoyan_zhang",
+      "name": "火焰掌",
+      "school": "body",
+      "type": "aoe_self",
+      "description": "血气催动掌心火劲，震伤周围敌人。",
+      "damage_multiplier": 0.92,
+      "cooldown": 4.8,
+      "mp_cost": 15,
+      "cast_range": 96.0,
+      "cast_windup": 0.22,
+      "aoe_radius": 106.0,
+      "status_effect": "slow",
+      "status_duration": 1.2,
+      "status_stacks": 1,
+      "ai_conditions": {
+        "prefer_range": 80.0,
+        "max_distance": 120.0,
+        "priority": 0.9,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#ff8b4d",
+        "shape": "flame_palm",
+        "effect": "blazing_palm"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "xuanwu_ti",
+      "name": "玄武体",
+      "school": "body",
+      "type": "buff",
+      "description": "气血沉凝如玄武，大幅强化护体能力。",
+      "damage_multiplier": 0.0,
+      "cooldown": 14.0,
+      "mp_cost": 26,
+      "cast_range": 0.0,
+      "cast_windup": 0.25,
+      "buff_shield": 58.0,
+      "buff_duration": 7.0,
+      "buff_defense_multiplier": 1.55,
+      "status_effect": "shield",
+      "status_duration": 7.0,
+      "status_stacks": 1,
+      "ai_conditions": {
+        "prefer_range": 80.0,
+        "max_distance": 999.0,
+        "priority": 0.84,
+        "use_when": "low_hp_or_start"
+      },
+      "visual_ref": {
+        "color": "#7fd4c2",
+        "shape": "tortoise_aura",
+        "effect": "xuanwu_body"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "taishan_ya",
+      "name": "泰山压顶",
+      "school": "body",
+      "type": "melee",
+      "description": "蓄势如山，重击目标并令其眩晕。",
+      "damage_multiplier": 2.12,
+      "cooldown": 6.4,
+      "mp_cost": 20,
+      "cast_range": 96.0,
+      "cast_windup": 0.38,
+      "status_effect": "stun",
+      "status_duration": 0.8,
+      "status_stacks": 1,
+      "ai_conditions": {
+        "prefer_range": 78.0,
+        "max_distance": 108.0,
+        "priority": 0.97
+      },
+      "visual_ref": {
+        "color": "#ffc063",
+        "shape": "mountain_fist",
+        "effect": "taishan_crush"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "bingleng_jian",
+      "name": "冰棱箭",
+      "school": "mage",
+      "type": "projectile",
+      "description": "凝寒气成冰箭，命中后减速目标。",
+      "damage_multiplier": 1.38,
+      "cooldown": 2.2,
+      "mp_cost": 11,
+      "cast_range": 360.0,
+      "cast_windup": 0.16,
+      "projectile_speed": 620.0,
+      "projectile_radius": 8.0,
+      "status_effect": "slow",
+      "status_duration": 1.8,
+      "status_stacks": 1,
+      "ai_conditions": {
+        "prefer_range": 250.0,
+        "max_distance": 370.0,
+        "priority": 0.84
+      },
+      "visual_ref": {
+        "color": "#b9eaff",
+        "shape": "ice_arrow",
+        "effect": "frost_bolt"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "yanhuo_yu",
+      "name": "炎火雨",
+      "school": "mage",
+      "type": "zone",
+      "description": "召来一片炎火流星，持续灼烧目标区域。",
+      "damage_multiplier": 0.7,
+      "cooldown": 8.0,
+      "mp_cost": 25,
+      "cast_range": 300.0,
+      "cast_windup": 0.42,
+      "aoe_radius": 134.0,
+      "zone_duration": 1.5,
+      "zone_tick_interval": 0.42,
+      "zone_ticks": 4,
+      "zone_warning": 0.4,
+      "ai_conditions": {
+        "prefer_range": 250.0,
+        "max_distance": 310.0,
+        "priority": 0.93,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#ff985f",
+        "shape": "fire_rain",
+        "effect": "meteor_fire"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "xingchen_fengbao",
+      "name": "星辰风暴",
+      "school": "mage",
+      "type": "zone",
+      "description": "引星辉化作风暴，持续席卷并迟滞敌人。",
+      "damage_multiplier": 0.82,
+      "cooldown": 10.5,
+      "mp_cost": 31,
+      "cast_range": 310.0,
+      "cast_windup": 0.5,
+      "aoe_radius": 152.0,
+      "zone_duration": 1.6,
+      "zone_tick_interval": 0.4,
+      "zone_ticks": 4,
+      "zone_warning": 0.45,
+      "status_effect": "slow",
+      "status_duration": 2.2,
+      "status_stacks": 1,
+      "ai_conditions": {
+        "prefer_range": 260.0,
+        "max_distance": 320.0,
+        "priority": 0.98,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#b7c8ff",
+        "shape": "star_storm",
+        "effect": "galaxy_tempest"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "lingguang_dun",
+      "name": "灵光盾",
+      "school": "mage",
+      "type": "buff",
+      "description": "灵光交织成盾，抵挡来袭并稳固防御。",
+      "damage_multiplier": 0.0,
+      "cooldown": 9.0,
+      "mp_cost": 18,
+      "cast_range": 0.0,
+      "cast_windup": 0.15,
+      "buff_shield": 36.0,
+      "buff_duration": 5.0,
+      "buff_defense_multiplier": 1.22,
+      "status_effect": "shield",
+      "status_duration": 5.0,
+      "status_stacks": 1,
+      "ai_conditions": {
+        "prefer_range": 230.0,
+        "max_distance": 999.0,
+        "priority": 0.76,
+        "use_when": "low_hp_or_start"
+      },
+      "visual_ref": {
+        "color": "#ffe49a",
+        "shape": "light_shield",
+        "effect": "spirit_halo"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "fugu_zhen",
+      "name": "腐骨针",
+      "school": "poison",
+      "type": "projectile",
+      "description": "细针淬有腐骨奇毒，命中后持续侵蚀。",
+      "damage_multiplier": 1.16,
+      "cooldown": 2.0,
+      "mp_cost": 9,
+      "cast_range": 320.0,
+      "cast_windup": 0.1,
+      "projectile_speed": 650.0,
+      "projectile_radius": 5.5,
+      "status_effect": "poison",
+      "status_duration": 5.0,
+      "status_stacks": 2,
+      "ai_conditions": {
+        "prefer_range": 220.0,
+        "max_distance": 330.0,
+        "priority": 0.86
+      },
+      "visual_ref": {
+        "color": "#71e78c",
+        "shape": "bone_needle",
+        "effect": "bone_corrosion"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "duzhang",
+      "name": "毒瘴",
+      "school": "poison",
+      "type": "zone",
+      "description": "毒瘴弥漫，持续侵蚀并叠加中毒。",
+      "damage_multiplier": 0.55,
+      "cooldown": 6.8,
+      "mp_cost": 20,
+      "cast_range": 260.0,
+      "cast_windup": 0.28,
+      "aoe_radius": 128.0,
+      "zone_duration": 1.8,
+      "zone_tick_interval": 0.4,
+      "zone_ticks": 4,
+      "zone_warning": 0.28,
+      "status_effect": "poison",
+      "status_duration": 4.5,
+      "status_stacks": 2,
+      "ai_conditions": {
+        "prefer_range": 210.0,
+        "max_distance": 270.0,
+        "priority": 0.94,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#6bd37b",
+        "shape": "toxic_miasma",
+        "effect": "poison_bog"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "xuegu_zhang",
+      "name": "血蛊掌",
+      "school": "poison",
+      "type": "melee",
+      "description": "以血蛊之力近身拍击，令毒素深入经脉。",
+      "damage_multiplier": 1.48,
+      "cooldown": 4.3,
+      "mp_cost": 14,
+      "cast_range": 92.0,
+      "cast_windup": 0.16,
+      "status_effect": "poison",
+      "status_duration": 4.5,
+      "status_stacks": 2,
+      "ai_conditions": {
+        "prefer_range": 74.0,
+        "max_distance": 100.0,
+        "priority": 0.9
+      },
+      "visual_ref": {
+        "color": "#c75ca8",
+        "shape": "blood_palm",
+        "effect": "blood_gu_palm"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "wangu_lingyu",
+      "name": "万蛊领域",
+      "school": "poison",
+      "type": "zone",
+      "description": "万蛊听令，在目标区域形成持续侵蚀的蛊域。",
+      "damage_multiplier": 0.68,
+      "cooldown": 13.0,
+      "mp_cost": 36,
+      "cast_range": 280.0,
+      "cast_windup": 0.52,
+      "aoe_radius": 148.0,
+      "zone_duration": 2.0,
+      "zone_tick_interval": 0.36,
+      "zone_ticks": 5,
+      "zone_warning": 0.42,
+      "status_effect": "poison",
+      "status_duration": 6.0,
+      "status_stacks": 3,
+      "ai_conditions": {
+        "prefer_range": 220.0,
+        "max_distance": 290.0,
+        "priority": 1.0,
+        "aoe_min_enemies": 1,
+        "use_when": "ultimate"
+      },
+      "visual_ref": {
+        "color": "#d56adf",
+        "shape": "gu_field",
+        "effect": "myriad_gu_domain"
+      },
+      "grade": "黄阶"
+    },
+    {
+      "skill_id": "fenglei_jianyu",
+      "name": "风雷剑雨",
+      "school": "sword",
+      "grade": "玄阶",
+      "type": "multi_projectile",
+      "description": "剑气挟风雷齐发，扇形贯穿前方。",
+      "damage_multiplier": 0.62,
+      "cooldown": 5.0,
+      "mp_cost": 20,
+      "cast_range": 330.0,
+      "cast_windup": 0.24,
+      "ai_conditions": {
+        "prefer_range": 170.0,
+        "max_distance": 340.0,
+        "priority": 0.9
+      },
+      "visual_ref": {
+        "color": "#8ff1e8",
+        "shape": "storm_swords",
+        "effect": "wind_thunder_rain"
+      },
+      "projectile_speed": 660.0,
+      "projectile_radius": 6.5,
+      "projectile_count": 4,
+      "spread_angle": 0.14
+    },
+    {
+      "skill_id": "hanjiang_ningyi",
+      "name": "寒江凝意",
+      "school": "sword",
+      "grade": "玄阶",
+      "type": "buff",
+      "description": "剑意如寒江凝滞，护身并提升防御。",
+      "damage_multiplier": 0.0,
+      "cooldown": 11.0,
+      "mp_cost": 22,
+      "cast_range": 0.0,
+      "cast_windup": 0.18,
+      "ai_conditions": {
+        "prefer_range": 130.0,
+        "max_distance": 999.0,
+        "priority": 0.8,
+        "use_when": "low_hp_or_start"
+      },
+      "visual_ref": {
+        "color": "#a7e7ff",
+        "shape": "frost_sword_aura",
+        "effect": "cold_river_guard"
+      },
+      "buff_shield": 40.0,
+      "buff_duration": 5.0,
+      "buff_defense_multiplier": 1.35,
+      "status_effect": "shield",
+      "status_duration": 5.0,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "zhuixing_zhanyue",
+      "name": "追星斩月",
+      "school": "sword",
+      "grade": "玄阶",
+      "type": "projectile",
+      "description": "剑光追星逐月，速度极快并迟滞目标。",
+      "damage_multiplier": 1.82,
+      "cooldown": 5.2,
+      "mp_cost": 22,
+      "cast_range": 350.0,
+      "cast_windup": 0.16,
+      "ai_conditions": {
+        "prefer_range": 190.0,
+        "max_distance": 360.0,
+        "priority": 0.92
+      },
+      "visual_ref": {
+        "color": "#b5f7ff",
+        "shape": "star_slash",
+        "effect": "moon_sever"
+      },
+      "projectile_speed": 720.0,
+      "projectile_radius": 8.0,
+      "status_effect": "slow",
+      "status_duration": 1.2,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "qinglian_jianlian",
+      "name": "青莲剑莲",
+      "school": "sword",
+      "grade": "地阶",
+      "type": "zone",
+      "description": "万道剑莲在目标区域层层绽放。",
+      "damage_multiplier": 0.85,
+      "cooldown": 11.0,
+      "mp_cost": 32,
+      "cast_range": 300.0,
+      "cast_windup": 0.45,
+      "ai_conditions": {
+        "prefer_range": 220.0,
+        "max_distance": 310.0,
+        "priority": 0.96,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#8fe9d6",
+        "shape": "sword_lotus",
+        "effect": "green_lotus_bloom"
+      },
+      "aoe_radius": 150.0,
+      "zone_duration": 1.5,
+      "zone_tick_interval": 0.38,
+      "zone_ticks": 4,
+      "zone_warning": 0.42,
+      "status_effect": "slow",
+      "status_duration": 1.6,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "wuxiang_jianying",
+      "name": "无相剑影",
+      "school": "sword",
+      "grade": "地阶",
+      "type": "multi_target",
+      "description": "剑影无相，同时锁定多名敌人。",
+      "damage_multiplier": 1.25,
+      "cooldown": 8.0,
+      "mp_cost": 26,
+      "cast_range": 340.0,
+      "cast_windup": 0.22,
+      "ai_conditions": {
+        "prefer_range": 190.0,
+        "max_distance": 350.0,
+        "priority": 0.95
+      },
+      "visual_ref": {
+        "color": "#ffe3a1",
+        "shape": "phantom_swords",
+        "effect": "formless_shadows"
+      },
+      "target_count": 3
+    },
+    {
+      "skill_id": "tiangang_jianqi",
+      "name": "天罡剑气",
+      "school": "sword",
+      "grade": "地阶",
+      "type": "projectile",
+      "description": "凝天罡剑意为一束，洞穿前方强敌。",
+      "damage_multiplier": 2.25,
+      "cooldown": 6.8,
+      "mp_cost": 28,
+      "cast_range": 370.0,
+      "cast_windup": 0.2,
+      "ai_conditions": {
+        "prefer_range": 200.0,
+        "max_distance": 380.0,
+        "priority": 0.97
+      },
+      "visual_ref": {
+        "color": "#ffd26e",
+        "shape": "heaven_sword",
+        "effect": "tiangang_qi"
+      },
+      "projectile_speed": 760.0,
+      "projectile_radius": 9.0,
+      "pierce": 1
+    },
+    {
+      "skill_id": "zhuxian_yijian",
+      "name": "诛仙一剑",
+      "school": "sword",
+      "grade": "天阶",
+      "type": "projectile",
+      "description": "倾尽剑心斩出诛仙一剑，贯穿沿途目标。",
+      "damage_multiplier": 3.0,
+      "cooldown": 13.0,
+      "mp_cost": 42,
+      "cast_range": 420.0,
+      "cast_windup": 0.35,
+      "ai_conditions": {
+        "prefer_range": 220.0,
+        "max_distance": 430.0,
+        "priority": 1.0
+      },
+      "visual_ref": {
+        "color": "#ff8f6b",
+        "shape": "immortal_slayer",
+        "effect": "slay_immortal"
+      },
+      "projectile_speed": 850.0,
+      "projectile_radius": 11.0,
+      "pierce": 2
+    },
+    {
+      "skill_id": "wanjian_guzong",
+      "name": "万剑归宗",
+      "school": "sword",
+      "grade": "天阶",
+      "type": "zone",
+      "description": "万剑朝宗，剑域覆盖大片战场持续绞杀。",
+      "damage_multiplier": 1.2,
+      "cooldown": 16.0,
+      "mp_cost": 52,
+      "cast_range": 320.0,
+      "cast_windup": 0.58,
+      "ai_conditions": {
+        "prefer_range": 230.0,
+        "max_distance": 330.0,
+        "priority": 1.0,
+        "aoe_min_enemies": 1,
+        "use_when": "ultimate"
+      },
+      "visual_ref": {
+        "color": "#ffb45c",
+        "shape": "myriad_swords",
+        "effect": "all_swords_return"
+      },
+      "aoe_radius": 180.0,
+      "zone_duration": 1.8,
+      "zone_tick_interval": 0.34,
+      "zone_ticks": 5,
+      "zone_warning": 0.5
+    },
+    {
+      "skill_id": "jingang_bu",
+      "name": "金刚步",
+      "school": "body",
+      "grade": "玄阶",
+      "type": "dash",
+      "description": "沉腰踏步撞开敌阵，并短暂提高闪避。",
+      "damage_multiplier": 0.75,
+      "cooldown": 5.5,
+      "mp_cost": 14,
+      "cast_range": 190.0,
+      "cast_windup": 0.06,
+      "ai_conditions": {
+        "prefer_range": 100.0,
+        "max_distance": 200.0,
+        "priority": 0.72,
+        "use_when": "gap_close"
+      },
+      "visual_ref": {
+        "color": "#ffd080",
+        "shape": "diamond_step",
+        "effect": "vajra_stride"
+      },
+      "dash_distance": 180.0,
+      "dash_damage_multiplier": 0.9,
+      "buff_dodge": 0.18,
+      "buff_duration": 2.0
+    },
+    {
+      "skill_id": "lieyang_quan",
+      "name": "烈阳拳",
+      "school": "body",
+      "grade": "玄阶",
+      "type": "melee",
+      "description": "拳劲如烈阳爆发，近身重击。",
+      "damage_multiplier": 1.65,
+      "cooldown": 3.8,
+      "mp_cost": 12,
+      "cast_range": 92.0,
+      "cast_windup": 0.15,
+      "ai_conditions": {
+        "prefer_range": 74.0,
+        "max_distance": 102.0,
+        "priority": 0.92
+      },
+      "visual_ref": {
+        "color": "#ff9b55",
+        "shape": "sun_fist",
+        "effect": "blazing_sun_fist"
+      }
+    },
+    {
+      "skill_id": "tongbi_tieqiao",
+      "name": "通臂铁桥",
+      "school": "body",
+      "grade": "玄阶",
+      "type": "aoe_self",
+      "description": "双臂如铁桥横扫，震退周围敌人。",
+      "damage_multiplier": 0.95,
+      "cooldown": 5.0,
+      "mp_cost": 15,
+      "cast_range": 100.0,
+      "cast_windup": 0.2,
+      "ai_conditions": {
+        "prefer_range": 80.0,
+        "max_distance": 125.0,
+        "priority": 0.9,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#d5a36a",
+        "shape": "iron_bridge",
+        "effect": "iron_arm_sweep"
+      },
+      "aoe_radius": 118.0
+    },
+    {
+      "skill_id": "bawang_jue",
+      "name": "霸王诀",
+      "school": "body",
+      "grade": "地阶",
+      "type": "buff",
+      "description": "霸王之势加身，攻防与护盾同时提升。",
+      "damage_multiplier": 0.0,
+      "cooldown": 14.0,
+      "mp_cost": 28,
+      "cast_range": 0.0,
+      "cast_windup": 0.18,
+      "ai_conditions": {
+        "prefer_range": 80.0,
+        "max_distance": 999.0,
+        "priority": 0.86,
+        "use_when": "low_hp_or_start"
+      },
+      "visual_ref": {
+        "color": "#ffbd55",
+        "shape": "overlord_aura",
+        "effect": "hegemon_art"
+      },
+      "buff_shield": 65.0,
+      "buff_duration": 7.0,
+      "buff_defense_multiplier": 1.55,
+      "buff_attack_multiplier": 1.15,
+      "status_effect": "shield",
+      "status_duration": 7.0,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "zhenshan_he",
+      "name": "震山喝",
+      "school": "body",
+      "grade": "地阶",
+      "type": "aoe_self",
+      "description": "一声暴喝震裂山石，令周围敌人眩晕。",
+      "damage_multiplier": 1.2,
+      "cooldown": 8.0,
+      "mp_cost": 22,
+      "cast_range": 110.0,
+      "cast_windup": 0.32,
+      "ai_conditions": {
+        "prefer_range": 85.0,
+        "max_distance": 140.0,
+        "priority": 0.96,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#e8a55d",
+        "shape": "mountain_roar",
+        "effect": "shake_mountain"
+      },
+      "aoe_radius": 135.0,
+      "status_effect": "stun",
+      "status_duration": 0.9,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "qianjun_zhui",
+      "name": "千钧坠",
+      "school": "body",
+      "grade": "地阶",
+      "type": "melee",
+      "description": "跃身镇压，千钧之力瞬间落下。",
+      "damage_multiplier": 2.3,
+      "cooldown": 6.8,
+      "mp_cost": 22,
+      "cast_range": 98.0,
+      "cast_windup": 0.36,
+      "ai_conditions": {
+        "prefer_range": 80.0,
+        "max_distance": 110.0,
+        "priority": 0.97
+      },
+      "visual_ref": {
+        "color": "#ffbf70",
+        "shape": "falling_mountain",
+        "effect": "thousand_weight"
+      },
+      "status_effect": "stun",
+      "status_duration": 0.7,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "bumie_jinshen",
+      "name": "不灭金身",
+      "school": "body",
+      "grade": "天阶",
+      "type": "buff",
+      "description": "金身不灭，获得厚重护盾并大幅提升攻防。",
+      "damage_multiplier": 0.0,
+      "cooldown": 18.0,
+      "mp_cost": 45,
+      "cast_range": 0.0,
+      "cast_windup": 0.18,
+      "ai_conditions": {
+        "prefer_range": 80.0,
+        "max_distance": 999.0,
+        "priority": 0.92,
+        "use_when": "low_hp_or_start"
+      },
+      "visual_ref": {
+        "color": "#ffe07a",
+        "shape": "immortal_gold",
+        "effect": "indestructible_body"
+      },
+      "buff_shield": 105.0,
+      "buff_duration": 9.0,
+      "buff_defense_multiplier": 1.8,
+      "buff_attack_multiplier": 1.2,
+      "status_effect": "shield",
+      "status_duration": 9.0,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "wanshou_wugui",
+      "name": "万兽无归",
+      "school": "body",
+      "grade": "天阶",
+      "type": "aoe_self",
+      "description": "气血化作万兽狂潮，横扫周围一切敌人。",
+      "damage_multiplier": 1.65,
+      "cooldown": 14.0,
+      "mp_cost": 36,
+      "cast_range": 120.0,
+      "cast_windup": 0.42,
+      "ai_conditions": {
+        "prefer_range": 90.0,
+        "max_distance": 170.0,
+        "priority": 1.0,
+        "aoe_min_enemies": 1,
+        "use_when": "ultimate"
+      },
+      "visual_ref": {
+        "color": "#ff8a5f",
+        "shape": "beast_flood",
+        "effect": "myriad_beasts"
+      },
+      "aoe_radius": 165.0,
+      "status_effect": "stun",
+      "status_duration": 0.6,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "xuanbing_ci",
+      "name": "玄冰刺",
+      "school": "mage",
+      "grade": "玄阶",
+      "type": "projectile",
+      "description": "凝玄冰为尖刺，命中后冻结经脉。",
+      "damage_multiplier": 1.65,
+      "cooldown": 3.0,
+      "mp_cost": 14,
+      "cast_range": 365.0,
+      "cast_windup": 0.18,
+      "ai_conditions": {
+        "prefer_range": 250.0,
+        "max_distance": 375.0,
+        "priority": 0.9
+      },
+      "visual_ref": {
+        "color": "#b9efff",
+        "shape": "ice_lance",
+        "effect": "frost_spike"
+      },
+      "projectile_speed": 680.0,
+      "projectile_radius": 7.5,
+      "status_effect": "slow",
+      "status_duration": 1.8,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "leiyin_dun",
+      "name": "雷音盾",
+      "school": "mage",
+      "grade": "玄阶",
+      "type": "buff",
+      "description": "雷音凝成护盾，震散来袭灵机。",
+      "damage_multiplier": 0.0,
+      "cooldown": 10.0,
+      "mp_cost": 20,
+      "cast_range": 0.0,
+      "cast_windup": 0.18,
+      "ai_conditions": {
+        "prefer_range": 230.0,
+        "max_distance": 999.0,
+        "priority": 0.78,
+        "use_when": "low_hp_or_start"
+      },
+      "visual_ref": {
+        "color": "#ffe08f",
+        "shape": "thunder_shield",
+        "effect": "thunder_sound_shield"
+      },
+      "buff_shield": 44.0,
+      "buff_duration": 5.0,
+      "buff_defense_multiplier": 1.3,
+      "status_effect": "shield",
+      "status_duration": 5.0,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "fengling_shu",
+      "name": "风灵术",
+      "school": "mage",
+      "grade": "玄阶",
+      "type": "dash",
+      "description": "化作清风挪移，留下残影并提高闪避。",
+      "damage_multiplier": 0.0,
+      "cooldown": 6.0,
+      "mp_cost": 14,
+      "cast_range": 180.0,
+      "cast_windup": 0.04,
+      "ai_conditions": {
+        "prefer_range": 250.0,
+        "max_distance": 999.0,
+        "priority": 0.65,
+        "use_when": "escape"
+      },
+      "visual_ref": {
+        "color": "#c9e5ff",
+        "shape": "wind_step",
+        "effect": "wind_spirit"
+      },
+      "dash_distance": 160.0,
+      "dash_damage_multiplier": 0.0,
+      "buff_dodge": 0.3,
+      "buff_duration": 2.2
+    },
+    {
+      "skill_id": "taixu_leihe",
+      "name": "太虚雷河",
+      "school": "mage",
+      "grade": "地阶",
+      "type": "zone",
+      "description": "太虚雷河奔涌，持续麻痹区域内敌人。",
+      "damage_multiplier": 1.05,
+      "cooldown": 11.0,
+      "mp_cost": 33,
+      "cast_range": 310.0,
+      "cast_windup": 0.5,
+      "ai_conditions": {
+        "prefer_range": 250.0,
+        "max_distance": 320.0,
+        "priority": 0.97,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#c49bff",
+        "shape": "thunder_river",
+        "effect": "void_thunder_river"
+      },
+      "aoe_radius": 165.0,
+      "zone_duration": 1.6,
+      "zone_tick_interval": 0.42,
+      "zone_ticks": 4,
+      "zone_warning": 0.45,
+      "status_effect": "stun",
+      "status_duration": 0.85,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "yanlong_po",
+      "name": "炎龙破",
+      "school": "mage",
+      "grade": "地阶",
+      "type": "projectile",
+      "description": "灵火凝成炎龙，轰击前方目标。",
+      "damage_multiplier": 2.35,
+      "cooldown": 6.5,
+      "mp_cost": 28,
+      "cast_range": 370.0,
+      "cast_windup": 0.28,
+      "ai_conditions": {
+        "prefer_range": 250.0,
+        "max_distance": 380.0,
+        "priority": 0.96
+      },
+      "visual_ref": {
+        "color": "#ff955b",
+        "shape": "flame_dragon",
+        "effect": "flame_dragon_break"
+      },
+      "projectile_speed": 760.0,
+      "projectile_radius": 11.0
+    },
+    {
+      "skill_id": "xinghe_qingdao",
+      "name": "星河倾倒",
+      "school": "mage",
+      "grade": "地阶",
+      "type": "zone",
+      "description": "引星河倒灌战场，迟滞并持续冲击敌阵。",
+      "damage_multiplier": 0.95,
+      "cooldown": 12.0,
+      "mp_cost": 34,
+      "cast_range": 315.0,
+      "cast_windup": 0.52,
+      "ai_conditions": {
+        "prefer_range": 260.0,
+        "max_distance": 325.0,
+        "priority": 0.98,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#a8c8ff",
+        "shape": "falling_galaxy",
+        "effect": "galaxy_pour"
+      },
+      "aoe_radius": 160.0,
+      "zone_duration": 1.8,
+      "zone_tick_interval": 0.38,
+      "zone_ticks": 5,
+      "zone_warning": 0.48,
+      "status_effect": "slow",
+      "status_duration": 2.0,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "tianjie_fentian",
+      "name": "天劫焚天",
+      "school": "mage",
+      "grade": "天阶",
+      "type": "zone",
+      "description": "召来天劫之火，焚烧并眩晕大片区域。",
+      "damage_multiplier": 1.3,
+      "cooldown": 17.0,
+      "mp_cost": 52,
+      "cast_range": 330.0,
+      "cast_windup": 0.62,
+      "ai_conditions": {
+        "prefer_range": 260.0,
+        "max_distance": 340.0,
+        "priority": 1.0,
+        "aoe_min_enemies": 1,
+        "use_when": "ultimate"
+      },
+      "visual_ref": {
+        "color": "#ff7f58",
+        "shape": "heaven_flame",
+        "effect": "tribulation_burn"
+      },
+      "aoe_radius": 180.0,
+      "zone_duration": 1.9,
+      "zone_tick_interval": 0.36,
+      "zone_ticks": 5,
+      "zone_warning": 0.52,
+      "status_effect": "stun",
+      "status_duration": 1.0,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "wangu_xingchen",
+      "name": "万古星辰",
+      "school": "mage",
+      "grade": "天阶",
+      "type": "zone",
+      "description": "星辰坠落如雨，笼罩并迟滞整片战场。",
+      "damage_multiplier": 1.1,
+      "cooldown": 18.0,
+      "mp_cost": 55,
+      "cast_range": 330.0,
+      "cast_windup": 0.6,
+      "ai_conditions": {
+        "prefer_range": 260.0,
+        "max_distance": 340.0,
+        "priority": 1.0,
+        "aoe_min_enemies": 1,
+        "use_when": "ultimate"
+      },
+      "visual_ref": {
+        "color": "#ff6ad5",
+        "shape": "ancient_stars",
+        "effect": "eternal_stars"
+      },
+      "aoe_radius": 190.0,
+      "zone_duration": 2.1,
+      "zone_tick_interval": 0.34,
+      "zone_ticks": 6,
+      "zone_warning": 0.55,
+      "status_effect": "slow",
+      "status_duration": 2.2,
+      "status_stacks": 1
+    },
+    {
+      "skill_id": "qianji_du",
+      "name": "千机毒",
+      "school": "poison",
+      "grade": "玄阶",
+      "type": "multi_projectile",
+      "description": "千机毒针齐发，命中后迅速叠毒。",
+      "damage_multiplier": 0.58,
+      "cooldown": 4.5,
+      "mp_cost": 18,
+      "cast_range": 320.0,
+      "cast_windup": 0.14,
+      "ai_conditions": {
+        "prefer_range": 220.0,
+        "max_distance": 330.0,
+        "priority": 0.9
+      },
+      "visual_ref": {
+        "color": "#78e58b",
+        "shape": "poison_needles",
+        "effect": "thousand_poison"
+      },
+      "projectile_speed": 650.0,
+      "projectile_radius": 5.0,
+      "projectile_count": 4,
+      "spread_angle": 0.12,
+      "status_effect": "poison",
+      "status_duration": 5.0,
+      "status_stacks": 2
+    },
+    {
+      "skill_id": "wudu_huan",
+      "name": "五毒环",
+      "school": "poison",
+      "grade": "玄阶",
+      "type": "aoe_self",
+      "description": "五毒之气绕身成环，侵蚀周围敌人。",
+      "damage_multiplier": 0.85,
+      "cooldown": 5.5,
+      "mp_cost": 16,
+      "cast_range": 105.0,
+      "cast_windup": 0.22,
+      "ai_conditions": {
+        "prefer_range": 80.0,
+        "max_distance": 132.0,
+        "priority": 0.9,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#8dde77",
+        "shape": "poison_ring",
+        "effect": "five_poison_ring"
+      },
+      "aoe_radius": 125.0,
+      "status_effect": "poison",
+      "status_duration": 4.5,
+      "status_stacks": 2
+    },
+    {
+      "skill_id": "yeying_duan",
+      "name": "夜影断",
+      "school": "poison",
+      "grade": "玄阶",
+      "type": "dash",
+      "description": "如夜影般掠过敌侧，沿路留下剧毒。",
+      "damage_multiplier": 0.7,
+      "cooldown": 5.5,
+      "mp_cost": 14,
+      "cast_range": 185.0,
+      "cast_windup": 0.05,
+      "ai_conditions": {
+        "prefer_range": 180.0,
+        "max_distance": 205.0,
+        "priority": 0.68,
+        "use_when": "reposition"
+      },
+      "visual_ref": {
+        "color": "#86c7a0",
+        "shape": "night_shadow",
+        "effect": "night_shadow_cut"
+      },
+      "dash_distance": 175.0,
+      "dash_damage_multiplier": 0.7,
+      "status_effect": "poison",
+      "status_duration": 4.0,
+      "status_stacks": 2
+    },
+    {
+      "skill_id": "huaxue_du",
+      "name": "化血毒",
+      "school": "poison",
+      "grade": "地阶",
+      "type": "projectile",
+      "description": "化血奇毒凝成一束，穿心蚀骨。",
+      "damage_multiplier": 2.1,
+      "cooldown": 6.0,
+      "mp_cost": 24,
+      "cast_range": 340.0,
+      "cast_windup": 0.2,
+      "ai_conditions": {
+        "prefer_range": 230.0,
+        "max_distance": 350.0,
+        "priority": 0.96
+      },
+      "visual_ref": {
+        "color": "#6fdf88",
+        "shape": "blood_poison",
+        "effect": "blood_melting_poison"
+      },
+      "projectile_speed": 710.0,
+      "projectile_radius": 7.0,
+      "status_effect": "poison",
+      "status_duration": 6.0,
+      "status_stacks": 3
+    },
+    {
+      "skill_id": "baidu_feng",
+      "name": "百毒封",
+      "school": "poison",
+      "grade": "地阶",
+      "type": "zone",
+      "description": "百种奇毒封绝一方，持续叠毒。",
+      "damage_multiplier": 0.75,
+      "cooldown": 11.0,
+      "mp_cost": 32,
+      "cast_range": 290.0,
+      "cast_windup": 0.46,
+      "ai_conditions": {
+        "prefer_range": 230.0,
+        "max_distance": 300.0,
+        "priority": 0.97,
+        "aoe_min_enemies": 1
+      },
+      "visual_ref": {
+        "color": "#76d679",
+        "shape": "hundred_poisons",
+        "effect": "hundred_poison_seal"
+      },
+      "aoe_radius": 160.0,
+      "zone_duration": 1.8,
+      "zone_tick_interval": 0.36,
+      "zone_ticks": 4,
+      "zone_warning": 0.42,
+      "status_effect": "poison",
+      "status_duration": 5.5,
+      "status_stacks": 3
+    },
+    {
+      "skill_id": "shixin_yin",
+      "name": "蚀心印",
+      "school": "poison",
+      "grade": "地阶",
+      "type": "multi_target",
+      "description": "蚀心毒印同时锁定多名敌人。",
+      "damage_multiplier": 1.35,
+      "cooldown": 8.0,
+      "mp_cost": 26,
+      "cast_range": 320.0,
+      "cast_windup": 0.24,
+      "ai_conditions": {
+        "prefer_range": 230.0,
+        "max_distance": 330.0,
+        "priority": 0.93
+      },
+      "visual_ref": {
+        "color": "#d27ad3",
+        "shape": "heart_poison_mark",
+        "effect": "heart_eroding_mark"
+      },
+      "target_count": 2,
+      "status_effect": "poison",
+      "status_duration": 5.0,
+      "status_stacks": 2
+    },
+    {
+      "skill_id": "wandu_guizong",
+      "name": "万毒归宗",
+      "school": "poison",
+      "grade": "天阶",
+      "type": "zone",
+      "description": "万毒汇聚成域，腐蚀并重创大片敌人。",
+      "damage_multiplier": 1.0,
+      "cooldown": 17.0,
+      "mp_cost": 54,
+      "cast_range": 310.0,
+      "cast_windup": 0.56,
+      "ai_conditions": {
+        "prefer_range": 230.0,
+        "max_distance": 320.0,
+        "priority": 1.0,
+        "aoe_min_enemies": 1,
+        "use_when": "ultimate"
+      },
+      "visual_ref": {
+        "color": "#e06ce0",
+        "shape": "poison_domain",
+        "effect": "myriad_poison_return"
+      },
+      "aoe_radius": 185.0,
+      "zone_duration": 2.1,
+      "zone_tick_interval": 0.32,
+      "zone_ticks": 5,
+      "zone_warning": 0.5,
+      "status_effect": "poison",
+      "status_duration": 6.5,
+      "status_stacks": 4
+    },
+    {
+      "skill_id": "minghe_du",
+      "name": "冥河渡",
+      "school": "poison",
+      "grade": "天阶",
+      "type": "zone",
+      "description": "引冥河毒水漫过战场，令万物凋零。",
+      "damage_multiplier": 1.15,
+      "cooldown": 18.0,
+      "mp_cost": 56,
+      "cast_range": 320.0,
+      "cast_windup": 0.58,
+      "ai_conditions": {
+        "prefer_range": 240.0,
+        "max_distance": 330.0,
+        "priority": 1.0,
+        "aoe_min_enemies": 1,
+        "use_when": "ultimate"
+      },
+      "visual_ref": {
+        "color": "#c95ad9",
+        "shape": "underworld_river",
+        "effect": "underworld_poison_river"
+      },
+      "aoe_radius": 180.0,
+      "zone_duration": 2.2,
+      "zone_tick_interval": 0.34,
+      "zone_ticks": 6,
+      "zone_warning": 0.52,
+      "status_effect": "poison",
+      "status_duration": 6.0,
+      "status_stacks": 4
     }
-  ]
+  ],
+  "skill_grades": {
+    "凡阶": "#c7ced8",
+    "黄阶": "#8fd8ff",
+    "玄阶": "#7be38f",
+    "地阶": "#ffd76a",
+    "天阶": "#ff9b5c",
+    "仙阶": "#ff6ad5",
+    "魔阶": "#d06cff"
+  }
 }

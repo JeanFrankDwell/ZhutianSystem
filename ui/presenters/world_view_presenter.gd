@@ -228,7 +228,8 @@ func peak_kill_list_summary(world: WorldInstance, host: CharacterInstance) -> Di
 		order_id = str(raw)
 	if order_id != "" and not ids.has(order_id):
 		order_id = ""
-	return {"visible": not ids.is_empty(), "count": ids.size(), "order_target_id": order_id}
+	# 宿主达到最高境界后入口常驻显示：即使当前没有目标，也可点开查看空名单说明。
+	return {"visible": true, "count": ids.size(), "order_target_id": order_id}
 
 func duel_summary(world: WorldInstance, host: CharacterInstance) -> Dictionary:
 	if host == null:

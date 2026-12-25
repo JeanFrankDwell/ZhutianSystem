@@ -100,3 +100,25 @@ func test_peak_host_can_view_rival_info_and_publish_kill_order() -> void:
 		if typeof(entry) == TYPE_DICTIONARY and str(entry.get("kind", "")) == "peak_hunt_order" and str(entry.get("target_id", "")) == target.character_id:
 			comm_found = true
 	assert_true(comm_found, "发布击杀令后系统通讯留有记录")
+
+func test_peak_host_without_rivals_sees_empty_kill_list() -> void:
+	var limit: int = world.get_realm_limit()
+	host.realm = limit
+	host.health = 100
+	for c in world.characters:
+		if c is CharacterInstance and c != host and c.alive:
+			c.realm = mini(int(c.realm), limit - 1)
+			c.ascended = false
+	var panels: Control = main.get_node("UI/MainUI/WorldPanels")
+	panels.open_world_view(WORLD_ID)
+	await tree.process_frame
+	var world_page: Control = panels.get_current_page()
+	var button: Button = world_page.get_node("%KillListButton")
+	assert_true(button.visible, "宿主达到最高境界后，即使没有对手也显示击杀名单入口")
+	assert_true(button.text.contains("飞升击杀名单") and button.text.contains("0"), "空名单入口显示 0 人")
+	button.pressed.emit()
+	await tree.process_frame
+	var page: Control = panels.get_current_page()
+	assert_eq(page.scene_file_path, "res://ui/panels/peak_kill_list_panel.tscn")
+	assert_true((page.get_node("%EmptyCard") as Control).visible, "空名单打开后显示固定空态说明")
+	assert_true(_collect_text(page).contains("没有需要清除的最高境界修行者"), "空态说明当前无需击杀巅峰对手")

@@ -47,6 +47,44 @@ def _persona_style(personality: str) -> str:
     return "温和耐心地"
 
 
+def _clean_seed_list(raw_seeds) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    if not isinstance(raw_seeds, list):
+        return out
+    kinds = ("opportunity", "peril", "windfall", "insight", "reunion")
+    items = ("spirit_herb", "healing_pill", "cultivation_pill")
+    for raw in raw_seeds[:3]:
+        if not isinstance(raw, dict):
+            continue
+        text = str(raw.get("text", "")).strip()
+        if not text:
+            continue
+        title = str(raw.get("title", "")).strip()[:24] or "际遇"
+        kind = str(raw.get("kind", "opportunity"))
+        if kind not in kinds:
+            kind = "opportunity"
+        eff = raw.get("effect", {}) if isinstance(raw.get("effect", {}), dict) else {}
+        clean_eff: Dict[str, Any] = {}
+        try:
+            if "cultivation" in eff:
+                clean_eff["cultivation"] = max(0, min(25, int(eff["cultivation"])))
+            if "health" in eff:
+                clean_eff["health"] = max(-20, min(20, int(eff["health"])))
+            if "trust" in eff:
+                clean_eff["trust"] = max(-8, min(8, int(eff["trust"])))
+        except (TypeError, ValueError):
+            pass
+        item = str(eff.get("item", ""))
+        if item in items:
+            clean_eff["item"] = item
+            try:
+                clean_eff["item_count"] = max(1, min(2, int(eff.get("item_count", 1))))
+            except (TypeError, ValueError):
+                clean_eff["item_count"] = 1
+        out.append({"kind": kind, "title": title, "text": text[:120], "effect": clean_eff})
+    return out
+
+
 class BaseProvider:
     name = "base"
 
@@ -60,6 +98,12 @@ class BaseProvider:
         raise NotImplementedError
 
     def summarize(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        raise NotImplementedError
+
+    def flavor(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        raise NotImplementedError
+
+    def scribe(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         raise NotImplementedError
 
 
@@ -86,7 +130,7 @@ class RuleBasedProvider(BaseProvider):
             reply = "%s%s（我仍有些疑虑，但会自行判断。）" % (style, "你的话我记下了。")
         else:
             reply = "%s%s" % (style, ("我听到了：" + msg[:40]) if msg else "我在听。")
-        return {"reply": reply, "provider": self.name}
+        return {"reply": reply, "order": "none", "provider": self.name}
 
     def narrative(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         et = str(payload.get("event_type", "事件"))
@@ -102,9 +146,25 @@ class RuleBasedProvider(BaseProvider):
             for m in memories[:4]:
                 if isinstance(m, dict) and str(m.get("text", "")):
                     texts.append(str(m["text"])[:36])
+        if str(payload.get("mode", "")) == "autobiography":
+            return {"summary": "这些年我一路走到今天，见过的人与事都记在心里，前路仍在脚下。", "provider": self.name}
         name = str(payload.get("character_name", "此人"))
         summary = "%s 的人生轨迹：%s。" % (name, "；".join(texts) if texts else "仍在修行途中")
         return {"summary": summary[:500], "provider": self.name}
+
+    def flavor(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        subject = payload.get("subject", {}) if isinstance(payload.get("subject"), dict) else {}
+        mode = str(payload.get("mode", "region"))
+        if mode == "relationship":
+            text = "%s望着%s，心里盘算着彼此的情分与隔阂。" % (str(subject.get("视角人物", "此人")), str(subject.get("对象", "对方")))
+        elif mode == "battle":
+            text = "看招！|来得好，正合我意。"
+        else:
+            text = "%s近来人来人往，酒肆里流传着山野灵气的闲话。" % str(subject.get("name", "此地"))
+        return {"text": text[:120], "provider": self.name}
+
+    def scribe(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        return {"summary": "风平浪静的日子里，修士们各自修行，偶有小事发生。", "seeds": [], "provider": self.name}
 
 
 class MockProvider(BaseProvider):
@@ -131,7 +191,7 @@ class MockProvider(BaseProvider):
     def dialogue(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         msg = str(payload.get("message", ""))
         style = _persona_style(payload.get("personality", ""))
-        return {"reply": "【MOCK·%s】%s回应：%s" % (payload.get("personality", ""), style, msg[:60] or "……"), "provider": self.name}
+        return {"reply": "【MOCK·%s】%s回应：%s" % (payload.get("personality", ""), style, msg[:60] or "……"), "order": "none", "provider": self.name}
 
     def narrative(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         et = str(payload.get("event_type", "事件"))
@@ -142,6 +202,18 @@ class MockProvider(BaseProvider):
         mems = payload.get("memories", [])
         cnt = len(mems) if isinstance(mems, list) else 0
         return {"summary": "【MOCK摘要】%s 的经历被凝练为 %d 条记忆要点。" % (name, cnt), "provider": self.name}
+
+    def flavor(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        subject = payload.get("subject", {}) if isinstance(payload.get("subject"), dict) else {}
+        if str(payload.get("mode", "")) == "battle":
+            return {"text": "【MOCK对白】看你也敢应战？|废话少说，手底下见真章。", "provider": self.name}
+        name = str(subject.get("name", subject.get("对象", "此地")))
+        return {"text": "【MOCK风闻】%s：雾起时有人听见山道尽头传来钟声。" % name, "provider": self.name}
+
+    def scribe(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        return {"summary": "【MOCK书记官】近日诸事如常，暗流未息。", "seeds": [
+            {"kind": "windfall", "title": "崖畔拾遗", "text": "【MOCK】山雨初歇，崖畔露出一角旧木匣，里面静静躺着几枚丹丸。", "effect": {"cultivation": 0, "health": 0, "trust": 0, "item": "healing_pill", "item_count": 1}},
+        ], "provider": self.name}
 
 
 def _http_json(url: str, payload: Dict[str, Any], headers: Dict[str, str], timeout: float) -> Dict[str, Any]:
@@ -209,16 +281,19 @@ class OllamaProvider(BaseProvider):
         return {"decision_id": str(payload.get("decision_id", "")), "action_id": aid, "reason": str(obj.get("reason", ""))[:300], "dialogue": str(obj.get("dialogue", ""))[:300], "provider": self.name}
 
     def dialogue(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        system = "你是修仙世界中绑定系统的宿主，用简短中文回应玩家/系统，不要输出 JSON 以外的额外解释。只输出 JSON {\"reply\":\"...\"}。"
-        user = json.dumps({"message": payload.get("message"), "personality": payload.get("personality"), "trust": payload.get("trust"), "relevant_memories": payload.get("relevant_memories")}, ensure_ascii=False)
+        system = '你是修仙世界中绑定系统的宿主，用简短中文回应玩家/系统，只输出 JSON {"reply":"...","order":"none"}。order 只在玩家明确要求你行动时填 cultivate/rest/system_task/pause_pursuit，否则 none。'
+        user = json.dumps({"message": payload.get("message"), "history": payload.get("history"), "personality": payload.get("personality"), "trust": payload.get("trust"), "relevant_memories": payload.get("relevant_memories")}, ensure_ascii=False)
         obj = _extract_json_block(self._chat(system, user))
         reply = str(obj.get("reply", "")).strip()
         if not reply:
             raise ProviderError("empty dialogue reply")
-        return {"reply": reply[:400], "provider": self.name}
+        order = str(obj.get("order", "none")).strip().lower()
+        if order not in ("none", "cultivate", "rest", "system_task", "pause_pursuit"):
+            order = "none"
+        return {"reply": reply[:400], "order": order, "provider": self.name}
 
     def narrative(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        system = "你是仙侠世界叙事者，只做氛围描写，不得改变事实或数值；使用人物姓名与地名，不要输出 char_/evt_ 等内部编号。只输出 JSON {\"text\":\"...\"}。"
+        system = '只输出 JSON {"text":"..."}。用小说笔法写一章 180 至 260 字的《境界纪事》，写突破当天的场景、心境与变化，不预判之后、不写具体数值。' if str(payload.get("mode", "")) == "realm_log" else "你是仙侠世界叙事者，只做氛围描写，不得改变事实或数值；使用人物姓名与地名，不要输出 char_/evt_ 等内部编号。只输出 JSON {\"text\":\"...\"}。"
         user = json.dumps({"event_type": payload.get("event_type"), "fallback_text": payload.get("fallback_text"), "facts": payload.get("facts")}, ensure_ascii=False)
         obj = _extract_json_block(self._chat(system, user))
         text = str(obj.get("text", "")).strip()
@@ -227,13 +302,34 @@ class OllamaProvider(BaseProvider):
         return {"text": text[:500], "provider": self.name}
 
     def summarize(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        system = "你是记忆整理器，将人物经历压缩为不超过 300 字的中文人生摘要，不得虚构事实。只输出 JSON {\"summary\":\"...\"}。"
+        if str(payload.get("mode", "")) == "autobiography":
+            system = '用第一人称“我”写一段 120 至 220 字的年记自述，语气克制，不虚构事实。只返回 JSON {"summary":"..."}。'
+        else:
+            system = '你是记忆整理器，将人物经历压缩为不超过 300 字的中文人生摘要，不得虚构事实。只输出 JSON {"summary":"..."}。'
         user = json.dumps({"character_name": payload.get("character_name"), "memories": payload.get("memories")}, ensure_ascii=False)
         obj = _extract_json_block(self._chat(system, user))
         summary = str(obj.get("summary", "")).strip()
         if not summary:
             raise ProviderError("empty summary")
         return {"summary": summary[:600], "provider": self.name}
+
+    def flavor(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        system = '只返回 JSON {"text":"..."}。mode=region 时写一句 30 至 60 字的当地风闻；mode=relationship 时从视角人物立场写一句人物评语；mode=battle 时写两句对战交锋对白，第一句对手说、第二句宿主说，用 | 分隔，不带姓名与旁白。'
+        user = json.dumps({"mode": payload.get("mode"), "subject": payload.get("subject")}, ensure_ascii=False)
+        obj = _extract_json_block(self._chat(system, user))
+        text = str(obj.get("text", "")).strip()
+        if not text:
+            raise ProviderError("empty flavor")
+        return {"text": text[:160], "provider": self.name}
+
+    def scribe(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        system = '你是修仙世界书记官，只返回 JSON {"summary":"...","seeds":[{"kind":"opportunity|peril|windfall|insight|reunion","title":"4至8字","text":"20至50字小事","effect":{"cultivation":0,"health":0,"trust":0,"item":"","item_count":1}}]}。只写可能发生的小事，数值有界。'
+        user = json.dumps({"hosts": payload.get("hosts"), "recent_events": payload.get("recent_events"), "regions": payload.get("regions")}, ensure_ascii=False)
+        obj = _extract_json_block(self._chat(system, user))
+        summary = str(obj.get("summary", "")).strip()
+        if not summary:
+            raise ProviderError("empty scribe summary")
+        return {"summary": summary[:200], "seeds": _clean_seed_list(obj.get("seeds", [])), "provider": self.name}
 
 
 class OpenAICompatibleProvider(BaseProvider):
@@ -272,16 +368,19 @@ class OpenAICompatibleProvider(BaseProvider):
         return {"decision_id": str(payload.get("decision_id", "")), "action_id": aid, "reason": str(obj.get("reason", ""))[:300], "dialogue": str(obj.get("dialogue", ""))[:300], "provider": self.name}
 
     def dialogue(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        system = "你是修仙世界中绑定系统的宿主，用简短中文回应，只输出 JSON {\"reply\":\"...\"}。"
-        user = json.dumps({"message": payload.get("message"), "personality": payload.get("personality"), "trust": payload.get("trust"), "relevant_memories": payload.get("relevant_memories")}, ensure_ascii=False)
+        system = '你是修仙世界中绑定系统的宿主，用简短中文回应，只输出 JSON {"reply":"...","order":"none"}。order 只在玩家明确要求你行动时填 cultivate/rest/system_task/pause_pursuit，否则 none。'
+        user = json.dumps({"message": payload.get("message"), "history": payload.get("history"), "personality": payload.get("personality"), "trust": payload.get("trust"), "relevant_memories": payload.get("relevant_memories")}, ensure_ascii=False)
         obj = _extract_json_block(self._chat(system, user))
         reply = str(obj.get("reply", "")).strip()
         if not reply:
             raise ProviderError("empty dialogue reply")
-        return {"reply": reply[:400], "provider": self.name}
+        order = str(obj.get("order", "none")).strip().lower()
+        if order not in ("none", "cultivate", "rest", "system_task", "pause_pursuit"):
+            order = "none"
+        return {"reply": reply[:400], "order": order, "provider": self.name}
 
     def narrative(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        system = "你是仙侠世界叙事者，只做氛围描写，不得改变事实或数值；使用人物姓名与地名，不要输出 char_/evt_ 等内部编号。只输出 JSON {\"text\":\"...\"}。"
+        system = '只输出 JSON {"text":"..."}。用小说笔法写一章 180 至 260 字的《境界纪事》，写突破当天的场景、心境与变化，不预判之后、不写具体数值。' if str(payload.get("mode", "")) == "realm_log" else "你是仙侠世界叙事者，只做氛围描写，不得改变事实或数值；使用人物姓名与地名，不要输出 char_/evt_ 等内部编号。只输出 JSON {\"text\":\"...\"}。"
         user = json.dumps({"event_type": payload.get("event_type"), "fallback_text": payload.get("fallback_text"), "facts": payload.get("facts")}, ensure_ascii=False)
         obj = _extract_json_block(self._chat(system, user))
         text = str(obj.get("text", "")).strip()
@@ -290,13 +389,34 @@ class OpenAICompatibleProvider(BaseProvider):
         return {"text": text[:500], "provider": self.name}
 
     def summarize(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        system = "你是记忆整理器，将人物经历压缩为不超过 300 字的中文人生摘要，不得虚构事实。只输出 JSON {\"summary\":\"...\"}。"
+        if str(payload.get("mode", "")) == "autobiography":
+            system = '用第一人称“我”写一段 120 至 220 字的年记自述，语气克制，不虚构事实。只返回 JSON {"summary":"..."}。'
+        else:
+            system = '你是记忆整理器，将人物经历压缩为不超过 300 字的中文人生摘要，不得虚构事实。只输出 JSON {"summary":"..."}。'
         user = json.dumps({"character_name": payload.get("character_name"), "memories": payload.get("memories")}, ensure_ascii=False)
         obj = _extract_json_block(self._chat(system, user))
         summary = str(obj.get("summary", "")).strip()
         if not summary:
             raise ProviderError("empty summary")
         return {"summary": summary[:600], "provider": self.name}
+
+    def flavor(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        system = '只返回 JSON {"text":"..."}。mode=region 时写一句 30 至 60 字的当地风闻；mode=relationship 时从视角人物立场写一句人物评语；mode=battle 时写两句对战交锋对白，第一句对手说、第二句宿主说，用 | 分隔，不带姓名与旁白。'
+        user = json.dumps({"mode": payload.get("mode"), "subject": payload.get("subject")}, ensure_ascii=False)
+        obj = _extract_json_block(self._chat(system, user))
+        text = str(obj.get("text", "")).strip()
+        if not text:
+            raise ProviderError("empty flavor")
+        return {"text": text[:160], "provider": self.name}
+
+    def scribe(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        system = '你是修仙世界书记官，只返回 JSON {"summary":"...","seeds":[{"kind":"opportunity|peril|windfall|insight|reunion","title":"4至8字","text":"20至50字小事","effect":{"cultivation":0,"health":0,"trust":0,"item":"","item_count":1}}]}。只写可能发生的小事，数值有界。'
+        user = json.dumps({"hosts": payload.get("hosts"), "recent_events": payload.get("recent_events"), "regions": payload.get("regions")}, ensure_ascii=False)
+        obj = _extract_json_block(self._chat(system, user))
+        summary = str(obj.get("summary", "")).strip()
+        if not summary:
+            raise ProviderError("empty scribe summary")
+        return {"summary": summary[:200], "seeds": _clean_seed_list(obj.get("seeds", [])), "provider": self.name}
 
 
 def with_request_key(provider: BaseProvider, api_key: str) -> BaseProvider:

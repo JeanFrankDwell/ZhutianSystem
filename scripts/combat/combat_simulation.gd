@@ -54,7 +54,7 @@ func setup(world: WorldInstance, participants: Array, options: Dictionary = {}) 
 	rng.seed = maxi(1, battle_seed)
 	world_day = int(options.get("world_day", world.world_time if world != null else 0))
 	objective = str(options.get("objective", "defeat_all_enemies"))
-	spar = str((options.get("source", {}) as Dictionary).get("type", "")) in ["spar", "npc_feud"] if typeof(options.get("source", {})) == TYPE_DICTIONARY else false
+	spar = str((options.get("source", {}) as Dictionary).get("type", "")) in ["spar", "npc_feud", "practice"] if typeof(options.get("source", {})) == TYPE_DICTIONARY else false
 	source = (options.get("source", {}) as Dictionary).duplicate(true) if typeof(options.get("source", {})) == TYPE_DICTIONARY else {}
 	time = 0.0
 	step_index = 0
@@ -128,6 +128,9 @@ func setup(world: WorldInstance, participants: Array, options: Dictionary = {}) 
 					var rec: Dictionary = RelationshipManager.get_record(world, cid, enemy_preview)
 					cs.combat_preferences["historical_hatred"] = int(rec.get("hostility", 0))
 		combatants.append(cs)
+	# 切磋/私斗/演武不允许逃跑；死战可尝试脱离，但需通过综合逃生判定
+	for cs_es in combatants:
+		cs_es.allow_escape = not spar
 	# 多波次：第一波在开局加入；其余波次等待战场清空后按延迟出现
 	if not waves.is_empty():
 		_spawn_wave_internal(0, true)
@@ -166,6 +169,7 @@ func _spawn_wave_internal(wave_idx: int, at_start: bool = false) -> void:
 			cs.character_id = "wave_%d_%d" % [wave_idx, slot]
 		if cs.is_barrier:
 			barrier_id = cs.character_id
+		cs.allow_escape = not spar
 		combatants.append(cs)
 		slot += 1
 	wave_state["spawned_count"] = wave_idx + 1
@@ -1036,6 +1040,38 @@ func _check_end_condition() -> void:
 			outcome2 = "timeout"
 		_finish(outcome2, winner_team2)
 
+## 死战中的综合逃生判定：生命、境界差、身法速度、警戒性情、护命与敌方状态共同决定。
+func try_escape(c: CombatantState) -> Dictionary:
+	if c == null or not c.alive or c.escaped:
+		return {"escaped": false, "chance": 0.0}
+	if spar or not c.allow_escape:
+		return {"escaped": false, "chance": 0.0, "reason": "spar_no_escape"}
+	var enemy: CombatantState = null
+	for other in combatants:
+		if other.team_id == c.team_id or not other.is_active():
+			continue
+		if enemy == null or other.current_hp > enemy.current_hp:
+			enemy = other
+	var chance: float = 0.34
+	chance += clampf((c.hp_ratio() - 0.25) * 1.1, -0.26, 0.3)
+	if enemy != null:
+		chance -= clampf(float(enemy.realm - c.realm) * 0.09, -0.27, 0.27)
+		var speed_ratio: float = c.move_speed / maxf(1.0, enemy.move_speed)
+		chance += clampf((speed_ratio - 1.0) * 0.55, -0.22, 0.28)
+		if StatusEffectManager.is_stunned(enemy):
+			chance += 0.18
+		if enemy.hp_ratio() < 0.4:
+			chance += 0.1
+		if enemy.ai_state == "Retreat" or enemy.escaped:
+			chance += 0.18
+	chance += (clampf(float(c.combat_preferences.get("caution", 0.4)), 0.0, 1.0) - 0.4) * 0.4
+	if c.life_guard_active:
+		chance += 0.12
+	chance += float(c.combat_preferences.get("retreat_bias", 0.0))
+	chance = clampf(chance, 0.08, 0.92)
+	var roll: float = rng.randf()
+	return {"escaped": roll <= chance, "chance": chance, "roll": roll}
+
 func _all_escaped(teams: Dictionary, winner_team: int) -> bool:
 	var t: Dictionary = teams.get(winner_team, {})
 	var loser_teams: Array = []
@@ -1203,13 +1239,15 @@ static func from_state(data: Dictionary) -> CombatSimulation:
 	var raw_src = data.get("source", {})
 	if typeof(raw_src) == TYPE_DICTIONARY:
 		sim.source = raw_src.duplicate(true)
-		sim.spar = sim.source.get("type","") in ["spar","npc_feud"]
+		sim.spar = sim.source.get("type","") in ["spar","npc_feud","practice"]
 	sim.combatants = []
 	var raw_c = data.get("combatants", [])
 	if typeof(raw_c) == TYPE_ARRAY:
 		for cdata in raw_c:
 			if typeof(cdata) == TYPE_DICTIONARY:
 				sim.combatants.append(CombatantState.from_dict(cdata))
+	for c_es in sim.combatants:
+		c_es.allow_escape = not sim.spar
 	var proj_data = data.get("projectiles", {})
 	sim.projectiles = ProjectileSimulation.from_dict(proj_data if typeof(proj_data) == TYPE_DICTIONARY else {})
 	var raw_z = data.get("zones", [])

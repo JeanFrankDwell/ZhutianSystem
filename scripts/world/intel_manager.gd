@@ -82,7 +82,28 @@ static func _cultivation_summary(world: WorldInstance) -> Dictionary:
 			total += 1
 			var r: int = c.realm
 			counts[str(r)] = int(counts.get(str(r), 0)) + 1
-	return {"total_alive": total, "by_realm": counts}
+	# 全界修士人口：世界不是只有二十名“在册人物”，普通修士以确定性统计口径呈现（低境多、高境少）。
+	var stars: int = clampi(int(world.stars), 1, 5)
+	var seed_hash: int = absi(hash(str(world.seed) + "|" + str(world.world_id) + "|population"))
+	# 星级越高，全界修士越多：按星级几何放大（1→2.4→5.5→13→32 倍），星级差距一眼可见
+	var star_factors: Array = [1.0, 2.4, 5.5, 13.0, 32.0]
+	var star_factor: float = float(star_factors[clampi(stars, 1, 5) - 1])
+	var base_total: int = int(round(float(900 + seed_hash % 600) * star_factor))
+	var growth: int = 1 + int(maxi(0, world.world_time)) / 720
+	var world_total_target: int = base_total * growth
+	var limit: int = clampi(world.get_realm_limit(), 1, 8)
+	var weights: Array = [0.56, 0.25, 0.11, 0.05, 0.02, 0.007, 0.0025, 0.0005]
+	var weight_sum: float = 0.0
+	for i in range(limit + 1):
+		weight_sum += float(weights[mini(i, weights.size() - 1)])
+	var world_counts: Dictionary = {}
+	var world_total: int = 0
+	for i in range(limit + 1):
+		var share: float = float(weights[mini(i, weights.size() - 1)]) / maxf(0.0001, weight_sum)
+		var n: int = maxi(1, int(round(float(world_total_target) * share)))
+		world_counts[str(i)] = n
+		world_total += n
+	return {"total_alive": total, "by_realm": counts, "world_cultivators": world_total, "world_by_realm": world_counts}
 
 static func _resolve_def(world: WorldInstance) -> WorldDefinition:
 	if world == null:

@@ -32,8 +32,10 @@ func _initialize() -> void:
 	}, {"kind": "decision", "world_id": "w_int", "decision_id": "dec_int_1"})
 	_client._enqueue("/narrative", {"request_id": "", "world_id": "w_int", "event_type": "realm_breakthrough", "fallback_text": "突破至练气。"}, {"kind": "narrative"})
 	_client._enqueue("/memory/summarize", {"request_id": "", "world_id": "w_int", "character_id": "c1", "character_name": "测试宿主", "memories": [{"text": "与系统绑定"}]}, {"kind": "memory_summarize", "character_id": "c1"})
+	_client._enqueue("/flavor", {"request_id": "", "world_id": "w_int", "mode": "region", "subject": {"region_id": "r1", "name": "后山"}}, {"kind": "flavor_region", "world_id": "w_int", "region_id": "r1"})
+	_client._enqueue("/scribe", {"request_id": "", "world_id": "w_int", "world_name": "青云界", "hosts": [{"姓名": "测试宿主"}], "recent_events": [], "regions": ["后山"]}, {"kind": "scribe", "world_id": "w_int"})
 	var guard: int = 0
-	while _received.size() + _failed.size() < 4 and guard < 600:
+	while _received.size() + _failed.size() < 6 and guard < 600:
 		await process_frame
 		OS.delay_msec(10)
 		guard += 1
@@ -42,11 +44,19 @@ func _initialize() -> void:
 		print("[AI-INT] OK ", r["meta"].get("kind", ""), " ", JSON.stringify(r["resp"]))
 	for f in _failed:
 		print("[AI-INT] FAIL ", JSON.stringify(f))
-	ok_all = ok_all and _received.size() == 4 and _failed.size() == 0
+	ok_all = ok_all and _received.size() == 6 and _failed.size() == 0
 	var decision_ok: bool = false
+	var flavor_ok: bool = false
+	var scribe_ok: bool = false
 	for r in _received:
-		if str(r["meta"].get("kind", "")) == "decision":
+		var kind := str(r["meta"].get("kind", ""))
+		if kind == "decision":
 			var aid := str(r["resp"].get("action_id", ""))
 			decision_ok = aid == "save_person" or aid == "leave"
-	print("[AI-INT] RESULT=", "PASS" if (ok_all and decision_ok) else "FAIL")
-	quit(0 if (ok_all and decision_ok) else 1)
+		elif kind == "flavor_region":
+			flavor_ok = str(r["resp"].get("text", "")) != ""
+		elif kind == "scribe":
+			scribe_ok = str(r["resp"].get("summary", "")) != "" and typeof(r["resp"].get("seeds", null)) == TYPE_ARRAY
+	var passed: bool = ok_all and decision_ok and flavor_ok and scribe_ok
+	print("[AI-INT] RESULT=", "PASS" if passed else "FAIL")
+	quit(0 if passed else 1)

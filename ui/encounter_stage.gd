@@ -43,6 +43,12 @@ func setup(w: WorldInstance, scene: Dictionary, watch: bool) -> void:
 	_world = w
 	story = scene.duplicate(true)
 	_watch = watch
+	var vista_name := str(story.get("image", ""))
+	if vista_name == "":
+		vista_name = "encounter.png"
+	var vista_tex: Texture2D = PixelTheme.texture(vista_name)
+	if vista_tex != null:
+		_vista.texture = vista_tex
 	_page = 0
 	for slot in [_left_slot, _right_slot]:
 		for child in slot.get_children():

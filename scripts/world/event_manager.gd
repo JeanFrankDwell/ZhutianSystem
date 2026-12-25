@@ -66,7 +66,7 @@ func record_event(world: WorldInstance, event_type: String, participants: Array,
 			var actor := world.get_character(str(id))
 			if actor == null or actor.system_id == "" or actor.is_competitor:
 				continue
-			var important := event_type in ["realm_breakthrough","apprenticeship","battle_finished","battle_result","character_death","special_checkin","host_encounter","host_peak_realm"]
+			var important := event_type in ["realm_breakthrough","apprenticeship","battle_finished","battle_result","character_death","special_checkin","host_encounter","host_peak_realm","battle_aftermath"]
 			var last := int(world.world_flags.get("last_scene_" + actor.character_id, -10))
 			if event_type not in ["system_bound","battle_result"] and (ai.get_config().provider == "openai_direct" or ai.should_use_ai_for_event(world,event_type,MemoryManager._importance_for(event_type))) and (important or ((event_type in ["character_meeting","host_move","quest_completed","host_intent","npc_encounter"] or MemoryManager._importance_for(event_type) >= 50) and world.world_time - last >= 2)):
 				if ai.request_narrative(world, event).get("queued", false):

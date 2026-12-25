@@ -15,13 +15,16 @@ signal status_changed()
 
 const Direct := preload("res://scripts/world/openai_direct.gd")
 const KeyStore := preload("res://scripts/world/ai_key_store.gd")
-const LOCAL_FIELDS := ["enabled", "provider", "base_url", "model", "timeout_sec", "max_concurrent_requests", "max_retries", "budget_limit"]
+const LOCAL_FIELDS := ["enabled", "provider", "base_url", "model", "timeout_sec", "max_concurrent_requests", "max_retries", "budget_limit", "show_ai_source"]
 const CONFIG_PATH := "res://data/ai_service.json"
 const USER_SETTINGS_PATH := "user://ai_settings.json"
 const ENDPOINT_DECISION := "/decision"
 const ENDPOINT_DIALOGUE := "/dialogue"
 const ENDPOINT_NARRATIVE := "/narrative"
 const ENDPOINT_SUMMARIZE := "/memory/summarize"
+const ENDPOINT_FLAVOR := "/flavor"
+const ENDPOINT_SCRIBE := "/scribe"
+const DIALOGUE_ORDERS := ["none", "cultivate", "rest", "system_task", "pause_pursuit"]
 
 var _cfg: Dictionary = {}
 # 密钥和密文均不进入可公开的配置与运行状态。
@@ -57,6 +60,7 @@ func _load_config() -> void:
 		"narrative_min_importance": 35,
 		"allow_in_observation": true,
 		"decision_kinds": ["master_injured", "last_ferry", "encounter", "conflict"],
+		"show_ai_source": false,
 	}
 	if FileAccess.file_exists(CONFIG_PATH):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(CONFIG_PATH))
@@ -163,7 +167,7 @@ func fetch_models(url: String, typed: String) -> Dictionary:
 
 func apply_settings(overrides: Dictionary) -> void:
 	var old_url := str(_cfg.get("base_url", "")).rstrip("/")
-	for k in ["enabled", "provider", "base_url", "model", "timeout_sec", "max_concurrent_requests", "max_retries", "budget_limit", "allow_in_observation", "narrative_min_importance"]:
+	for k in ["enabled", "provider", "base_url", "model", "timeout_sec", "max_concurrent_requests", "max_retries", "budget_limit", "allow_in_observation", "narrative_min_importance", "show_ai_source"]:
 		if overrides.has(k):
 			_cfg[k] = overrides[k]
 	if overrides.has("provider"):
@@ -239,6 +243,7 @@ func get_status() -> Dictionary:
 		"max_queue_size": int(_cfg.get("max_queue_size", 32)),
 		"max_retries": int(_cfg.get("max_retries", 1)),
 		"budget_limit": int(_cfg.get("budget_limit", 60)),
+		"show_ai_source": bool(_cfg.get("show_ai_source", false)),
 		"has_api_key": has_api_key(),
 		"budget_used": int(_stats.get("budget_used", 0)),
 		"queue_size": _queue.size(),
@@ -363,6 +368,36 @@ func request_decision(world: WorldInstance, decision: Dictionary, _ctx: Dictiona
 	var meta: Dictionary = {"kind": "decision", "world_id": world.world_id, "decision_id": str(decision.get("decision_id", "")), "character_id": character.character_id}
 	return _enqueue(ENDPOINT_DECISION, payload, meta)
 
+## 该宿主最近的对话历史（按时间正序，最多 limit 条）。排除本轮刚写入的“玩家发言 + 规则兜底回复”。
+func _dialogue_history(world: WorldInstance, host: CharacterInstance, limit: int = 8) -> Array:
+	var out: Array = []
+	var skip_tail := 0
+	for index in range(world.system_communications.size() - 1, -1, -1):
+		if out.size() >= limit:
+			break
+		var entry = world.system_communications[index]
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		if str(entry.get("host_id", "")) != host.character_id:
+			continue
+		var kind := str(entry.get("kind", ""))
+		if skip_tail < 2 and kind in ["player_talk", "system_talk"]:
+			skip_tail += 1
+			continue
+		if not kind in ["player_talk", "system_talk", "system_talk_ai"]:
+			continue
+		var who: String = "宿主" if str(entry.get("speaker", "")) == "host" else "玩家"
+		out.push_front({"who": who, "text": str(entry.get("text", "")).left(120)})
+	return out
+
+func _has_capacity() -> bool:
+	if _queue.size() + _inflight.size() >= int(_cfg.get("max_queue_size", 32)):
+		return false
+	var budget_limit: int = int(_cfg.get("budget_limit", 60))
+	if budget_limit > 0 and int(_stats.get("budget_used", 0)) >= budget_limit:
+		return false
+	return true
+
 func request_dialogue(world: WorldInstance, host: CharacterInstance, message: String, fallback_reply: String = "") -> Dictionary:
 	if world == null or host == null or not host.alive or not is_ai_active() or not _world_allows_ai(world):
 		return {"queued": false, "reason": "ai_not_allowed"}
@@ -379,10 +414,13 @@ func request_dialogue(world: WorldInstance, host: CharacterInstance, message: St
 		"message": message, "宿主": character_context(world, host),
 		"personality": personality,
 		"trust": int(host.system_trust),
+		"goals": _character_goals(host),
+		"relationships": _serialize_relationships(world, host),
+		"history": _dialogue_history(world, host, 8),
 		"relevant_memories": MemoryManager.get_context_for_ai(host, world, 6),
 		"fallback_reply": fallback_reply,
 	}
-	var meta: Dictionary = {"kind": "dialogue", "world_id": world.world_id, "character_id": host.character_id, "fallback_reply": fallback_reply}
+	var meta: Dictionary = {"kind": "dialogue", "world_id": world.world_id, "character_id": host.character_id, "fallback_reply": fallback_reply, "message": message}
 	return _enqueue(ENDPOINT_DIALOGUE, payload, meta)
 
 func request_narrative(world: WorldInstance, event: Dictionary, fallback_text: String = "") -> Dictionary:
@@ -439,6 +477,142 @@ func request_memory_summary(world: WorldInstance, character: CharacterInstance) 
 	}
 	var meta: Dictionary = {"kind": "memory_summarize", "world_id": world.world_id, "character_id": character.character_id}
 	return _enqueue(ENDPOINT_SUMMARIZE, payload, meta)
+
+## 年记自述：同一 /memory/summarize 端点的第一人称模式，低频调用。
+func request_autobiography(world: WorldInstance, character: CharacterInstance) -> Dictionary:
+	if world == null or character == null or not character.alive or not is_ai_active() or not _world_allows_ai(world):
+		return {"queued": false, "reason": "ai_not_allowed"}
+	if not _has_capacity():
+		return {"queued": false, "reason": "no_capacity"}
+	var memories := []
+	for m in MemoryManager.get_context_for_ai(character, world, 10):
+		memories.append({"world_time": int(m.get("world_time", 0)), "text": str(m.get("text", "")).left(140)})
+	var payload: Dictionary = {
+		"request_id": "",
+		"world_id": world.world_id,
+		"character_id": character.character_id,
+		"character_name": character.name,
+		"mode": "autobiography",
+		"age": character.get_age_years(world.world_time),
+		"宿主": character_context(world, character),
+		"memories": memories,
+	}
+	var meta: Dictionary = {"kind": "autobiography", "world_id": world.world_id, "character_id": character.character_id, "day": int(world.world_time)}
+	return _enqueue(ENDPOINT_SUMMARIZE, payload, meta)
+
+## AI 意图：让模型写“想去做什么、为了什么”，规则层负责执行与结算。
+func request_intent(world: WorldInstance, host: CharacterInstance, options: Array, targets: Array) -> Dictionary:
+	if world == null or host == null or not host.alive or not is_ai_active() or not _world_allows_ai(world):
+		return {"queued": false, "reason": "ai_not_allowed"}
+	if not _has_capacity():
+		return {"queued": false, "reason": "no_capacity"}
+	var option_ids: Array = []
+	for entry in options:
+		if typeof(entry) == TYPE_DICTIONARY and str(entry.get("action_id", "")) != "":
+			option_ids.append(str(entry.get("action_id", "")))
+	if option_ids.is_empty():
+		return {"queued": false, "reason": "no_options"}
+	var payload: Dictionary = {
+		"request_id": "",
+		"world_id": world.world_id,
+		"character_id": host.character_id,
+		"decision_id": "intent_%d" % int(world.world_time),
+		"人物": character_context(world, host),
+		"事件": "根据他此刻的处境与心愿，决定近期最想去做的一件事，并说明想怎么做。",
+		"personality": host.personality_traits.duplicate(true),
+		"goals": _character_goals(host),
+		"relationships": _serialize_relationships(world, host),
+		"relevant_memories": MemoryManager.get_context_for_ai(host, world, 5),
+		"legal_actions": options.duplicate(true),
+		"targets": targets.duplicate(true),
+	}
+	var meta: Dictionary = {"kind": "intent", "world_id": world.world_id, "character_id": host.character_id, "day": int(world.world_time), "location": host.location_id, "options": option_ids, "targets": targets.duplicate(true)}
+	return _enqueue(ENDPOINT_DECISION, payload, meta)
+
+## 短文案：地区风闻 / 人物关系评语（mode 区分）。
+func request_flavor(world: WorldInstance, mode: String, subject: Dictionary) -> Dictionary:
+	if world == null or not is_ai_active() or not _world_allows_ai(world):
+		return {"queued": false, "reason": "ai_not_allowed"}
+	if not _has_capacity():
+		return {"queued": false, "reason": "no_capacity"}
+	var payload: Dictionary = {
+		"request_id": "",
+		"world_id": world.world_id,
+		"day": int(world.world_time),
+		"world_name": world.name,
+		"mode": mode,
+		"subject": subject.duplicate(true),
+	}
+	var meta: Dictionary = {"kind": "flavor_" + mode, "world_id": world.world_id, "day": int(world.world_time)}
+	for key in ["region_id", "character_id", "other_id"]:
+		if subject.has(key):
+			meta[key] = str(subject[key])
+	return _enqueue(ENDPOINT_FLAVOR, payload, meta)
+
+## 对战开场对白：AI 写两句交锋台词（"对手台词|宿主台词"），只作叙事展示，不改战果。
+func request_battle_banter(world: WorldInstance, host: CharacterInstance, other: CharacterInstance, kind_label: String, event_id: String, battle_id: String = "") -> Dictionary:
+	if world == null or host == null or other == null or not is_ai_active() or not _world_allows_ai(world):
+		return {"queued": false, "reason": "ai_not_allowed"}
+	if not _has_capacity():
+		return {"queued": false, "reason": "no_capacity"}
+	var rel = host.relations.get(other.character_id, {})
+	var subject: Dictionary = {
+		"region": world.get_region_name(host.location_id),
+		"battle_kind": kind_label,
+		"host": {"name": host.name, "personality": host.personality, "realm": world.get_realm_name(host.realm), "traits": host.personality_traits.duplicate(true)},
+		"opponent": {"name": other.name, "personality": other.personality, "realm": world.get_realm_name(other.realm), "traits": other.personality_traits.duplicate(true)},
+		"relation": {
+			"affection": int(rel.get("affection", 0)) if typeof(rel) == TYPE_DICTIONARY else 0,
+			"hostility": int(rel.get("hostility", 0)) if typeof(rel) == TYPE_DICTIONARY else 0,
+			"tags": (rel.get("relationship_tags", []) as Array).duplicate() if typeof(rel) == TYPE_DICTIONARY and typeof(rel.get("relationship_tags", [])) == TYPE_ARRAY else [],
+		},
+	}
+	var payload: Dictionary = {"request_id": "", "world_id": world.world_id, "day": int(world.world_time), "world_name": world.name, "mode": "battle", "subject": subject}
+	var meta: Dictionary = {"kind": "flavor_battle", "world_id": world.world_id, "event_id": event_id, "battle_id": battle_id, "host_id": host.character_id, "other_id": other.character_id, "kind_label": kind_label, "day": int(world.world_time)}
+	return _enqueue(ENDPOINT_FLAVOR, payload, meta)
+
+## 境界纪事：宿主每突破一个大境界，用小说笔法写一章专属日志（/narrative + mode=realm_log）。
+func request_realm_log(world: WorldInstance, character: CharacterInstance, realm: int, realm_name: String) -> Dictionary:
+	if world == null or character == null or not character.alive or not is_ai_active() or not _world_allows_ai(world):
+		return {"queued": false, "reason": "ai_not_allowed"}
+	if not _has_capacity():
+		return {"queued": false, "reason": "no_capacity"}
+	var ctx := character_context(world, character)
+	ctx["性别"] = "女" if character.gender == "female" else "男"
+	ctx["年龄"] = character.get_age_years(world.world_time)
+	ctx["天赋"] = character.talent.get("name", "凡骨")
+	ctx["旧境界"] = world.get_realm_name(maxi(0, realm - 1))
+	var payload: Dictionary = {
+		"request_id": "",
+		"world_id": world.world_id,
+		"character_id": character.character_id,
+		"event_type": "realm_breakthrough",
+		"mode": "realm_log",
+		"realm": realm,
+		"realm_name": realm_name,
+		"fallback_text": "%s突破至%s。" % [character.name, realm_name],
+		"facts": {
+			"participants": [character.name],
+			"location": world.get_region_name(character.location_id),
+			"world_time": int(world.world_time),
+			"宿主": ctx,
+		},
+	}
+	var meta: Dictionary = {"kind": "realm_log", "world_id": world.world_id, "character_id": character.character_id, "realm": realm, "realm_name": realm_name, "day": int(world.world_time)}
+	return _enqueue(ENDPOINT_NARRATIVE, payload, meta)
+
+## 世界书记官：低频预生成近况与事件种子，减轻实时微决策压力。
+func request_scribe(world: WorldInstance, context: Dictionary) -> Dictionary:
+	if world == null or not is_ai_active() or not _world_allows_ai(world):
+		return {"queued": false, "reason": "ai_not_allowed"}
+	if not _has_capacity():
+		return {"queued": false, "reason": "no_capacity"}
+	var payload: Dictionary = context.duplicate(true)
+	payload["world_id"] = world.world_id
+	payload["day"] = int(world.world_time)
+	payload["world_name"] = world.name
+	var meta: Dictionary = {"kind": "scribe", "world_id": world.world_id, "day": int(world.world_time)}
+	return _enqueue(ENDPOINT_SCRIBE, payload, meta)
 
 # ---------------------------------------------------------------------------
 # 队列、并发池与响应处理
@@ -590,7 +764,7 @@ func _validate_response(endpoint: String, parsed) -> Dictionary:
 		return {"ok": false, "reason": "bad_response"}
 	var d: Dictionary = parsed
 	# 禁止将嵌套对象、代码块或模型返回的整包字段写进人物对白和记忆。
-	for key in ["reply", "text", "summary", "reason", "dialogue"]:
+	for key in ["reply", "text", "summary", "reason", "dialogue", "goal"]:
 		if not d.has(key):
 			continue
 		if not d[key] is String:
@@ -607,6 +781,8 @@ func _validate_response(endpoint: String, parsed) -> Dictionary:
 			return {"ok": true, "data": {
 				"decision_id": str(d.get("decision_id", "")),
 				"action_id": str(d.get("action_id", "")),
+				"target_id": str(d.get("target_id", "")).substr(0, 64),
+				"goal": str(d.get("goal", "")).strip_edges().substr(0, 60),
 				"reason": str(d.get("reason", "")),
 				"dialogue": str(d.get("dialogue", "")),
 				"provider": str(d.get("provider", "")),
@@ -616,7 +792,10 @@ func _validate_response(endpoint: String, parsed) -> Dictionary:
 			var reply := str(d.get("reply", "")).strip_edges()
 			if reply == "":
 				return {"ok": false, "reason": "bad_response"}
-			return {"ok": true, "data": {"reply": reply.substr(0, 500), "provider": str(d.get("provider", "")), "fallback": bool(d.get("fallback", false))}}
+			var order := str(d.get("order", "none")).strip_edges().to_lower()
+			if not DIALOGUE_ORDERS.has(order):
+				order = "none"
+			return {"ok": true, "data": {"reply": reply.substr(0, 500), "order": order, "provider": str(d.get("provider", "")), "fallback": bool(d.get("fallback", false))}}
 		ENDPOINT_NARRATIVE:
 			var text := str(d.get("text", "")).strip_edges()
 			if text == "":
@@ -627,7 +806,59 @@ func _validate_response(endpoint: String, parsed) -> Dictionary:
 			if summary == "":
 				return {"ok": false, "reason": "bad_response"}
 			return {"ok": true, "data": {"summary": summary.substr(0, 800), "provider": str(d.get("provider", "")), "fallback": bool(d.get("fallback", false))}}
+		ENDPOINT_FLAVOR:
+			var text := str(d.get("text", "")).strip_edges()
+			if text == "":
+				return {"ok": false, "reason": "bad_response"}
+			return {"ok": true, "data": {"text": text.substr(0, 160), "provider": str(d.get("provider", "")), "fallback": bool(d.get("fallback", false))}}
+		ENDPOINT_SCRIBE:
+			var scribe_summary := str(d.get("summary", "")).strip_edges()
+			if scribe_summary == "":
+				return {"ok": false, "reason": "bad_response"}
+			var seeds_out: Array = []
+			var raw_seeds = d.get("seeds", [])
+			if typeof(raw_seeds) == TYPE_ARRAY:
+				for raw_seed in raw_seeds:
+					if seeds_out.size() >= 3:
+						break
+					var seed := _validate_seed(raw_seed)
+					if not seed.is_empty():
+						seeds_out.append(seed)
+			return {"ok": true, "data": {"summary": scribe_summary.substr(0, 200), "seeds": seeds_out, "provider": str(d.get("provider", "")), "fallback": bool(d.get("fallback", false))}}
 	return {"ok": false, "reason": "unknown_endpoint"}
+
+## 书记官事件种子只允许白名单效果与有界数值，防止模型改出超模奖励。
+func _validate_seed(raw) -> Dictionary:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return {}
+	var d: Dictionary = raw
+	var text := str(d.get("text", "")).strip_edges().replace("\r", " ").replace("\n", " ")
+	if text == "" or text.begins_with("{") or text.begins_with("[{") or text.begins_with("```") or WorldInstance.contains_payload(text) or "action_id" in text or "decision_id" in text or "target_id" in text:
+		return {}
+	if text.length() > 120:
+		text = text.substr(0, 120)
+	var title := str(d.get("title", "")).strip_edges().replace("\r", " ").replace("\n", " ")
+	if title.length() > 24:
+		title = title.substr(0, 24)
+	if title == "":
+		title = "际遇"
+	var kind := str(d.get("kind", "opportunity"))
+	if not kind in ["opportunity", "peril", "windfall", "insight", "reunion"]:
+		kind = "opportunity"
+	var effect_out: Dictionary = {}
+	var raw_effect = d.get("effect", {})
+	if typeof(raw_effect) == TYPE_DICTIONARY:
+		if raw_effect.has("cultivation"):
+			effect_out["cultivation"] = clampi(int(raw_effect.get("cultivation", 0)), 0, 25)
+		if raw_effect.has("health"):
+			effect_out["health"] = clampi(int(raw_effect.get("health", 0)), -20, 20)
+		if raw_effect.has("trust"):
+			effect_out["trust"] = clampi(int(raw_effect.get("trust", 0)), -8, 8)
+		var item := str(raw_effect.get("item", ""))
+		if item in ["spirit_herb", "healing_pill", "cultivation_pill"]:
+			effect_out["item"] = item
+			effect_out["item_count"] = clampi(int(raw_effect.get("item_count", 1)), 1, 2)
+	return {"kind": kind, "title": title, "text": text, "effect": effect_out}
 
 ## 测试/UI：健康检查（不占用决策队列与预算）。
 func check_health(service_url: String = "") -> Dictionary:

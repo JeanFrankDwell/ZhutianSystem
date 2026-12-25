@@ -13,6 +13,8 @@ signal quest_published(world_id: String, quest: Dictionary)
 signal item_gifted(world_id: String, host_id: String, item_id: String)
 
 const LOW_TRUST_THRESHOLD := 20
+const AIPresence := preload("res://scripts/world/ai_presence.gd")
+const ORDER_LABELS := {"cultivate": "专心修炼", "rest": "调养休整", "system_task": "优先完成系统任务", "pause_pursuit": "暂缓远行与冒险"}
 
 @onready var world_manager: Node = get_node("../WorldManager")
 @onready var system_manager: Node = get_node("../SystemManager")
@@ -38,8 +40,19 @@ func _on_ai_request_completed(_request_id: String, response: Dictionary, meta: D
 		"dialogue":
 			var reply := str(response.get("reply", "")).strip_edges()
 			if reply != "":
-				# 仅追加展示型通讯文本，不修改信任/关系/资源等核心状态
-				_append_comm(world, "host", reply, "system_talk_ai", {"host_id": str(meta.get("character_id", "")), "ai_generated": true})
+				var hid := str(meta.get("character_id", ""))
+				# 追加展示型通讯文本，不修改信任/关系/资源等核心状态
+				_append_comm(world, "host", reply, "system_talk_ai", {"host_id": hid, "ai_generated": true})
+				# 对话沉淀为宿主近期记忆，让之后的计划/对话能记起这次交谈
+				var talker: CharacterInstance = world.get_character(hid)
+				if talker != null:
+					var said := AIPresence.clean_text(str(meta.get("message", "")), 80)
+					var answer := AIPresence.clean_text(reply, 90)
+					var mem_text := ("与系统交谈：“%s” 我答：“%s”" % [said, answer]) if said != "" else ("与系统交谈：我答：“%s”" % answer)
+					talker.add_memory(int(world.world_time), "system_dialogue", mem_text, MemoryManager.recent_limit(), "")
+					var order := str(response.get("order", "none"))
+					if order != "none":
+						AIPresence.set_pending_order(world, hid, order, reply, str(meta.get("message", "")))
 		"narrative":
 			var eid := str(meta.get("event_id", ""))
 			var text := str(response.get("text", "")).strip_edges()
@@ -168,8 +181,6 @@ func talk_to_host(world_id: String, host_id: String, player_message: String = ""
 	var ai := get_node_or_null("../AIServiceClient")
 	if ai != null and ai.has_method("request_dialogue"):
 		ai_res = ai.request_dialogue(world, host, player_message, reply)
-		if bool(ai_res.get("queued", false)):
-			_append_comm(world, "system", "（AI 回应生成中，先显示规则回复）", "system_talk_pending", {"host_id": host.character_id, "request_id": str(ai_res.get("request_id", ""))})
 	return {"ok": true, "reply": reply, "style": style_key, "trust": trust, "questioned": questioned, "ai_requested": bool(ai_res.get("queued", false)), "ai_request_id": str(ai_res.get("request_id", ""))}
 
 ## 给予建议：写入宿主待处理建议，宿主行为/重大抉择按自身规则参考。
@@ -208,6 +219,38 @@ func give_advice(world_id: String, host_id: String, advice_type: String) -> Dict
 		"pending_days": 3,
 	}, {"host_name": host.name, "advice_label": label, "hint": hint}, template)
 	return {"ok": true, "advice_type": advice_type, "advice": adv, "reply": prefix + hint, "style": style_key}
+
+## 玩家自由发言被 AI 解析出的“意旨”：需玩家确认后才真的改变宿主行为。
+func confirm_order(world_id: String, host_id: String, accept: bool) -> Dictionary:
+	var v: Dictionary = _validate_host(world_id, host_id)
+	if not bool(v.get("ok", false)):
+		return {"ok": false, "reason": str(v.get("reason", "不可干预"))}
+	var world: WorldInstance = v["world"]
+	var host: CharacterInstance = v["host"]
+	var template: WorldDefinition = v["template"]
+	var pending := AIPresence.get_pending_order(world, host.character_id)
+	if pending.is_empty():
+		return {"ok": false, "reason": "没有待确认的意旨"}
+	var order := str(pending.get("order", "none"))
+	var label := str(ORDER_LABELS.get(order, order))
+	AIPresence.clear_pending_order(world, host.character_id)
+	if not accept:
+		_append_comm(world, "system", "宿主收回请求，仍按原计划行事。", "order_declined", {"host_id": host.character_id, "order": order})
+		return {"ok": true, "accepted": false, "order": order, "label": label}
+	if order in ["cultivate", "rest", "system_task"]:
+		var advice_res: Dictionary = give_advice(world_id, host_id, order)
+		if not bool(advice_res.get("ok", false)):
+			return {"ok": false, "reason": str(advice_res.get("reason", "建议失败"))}
+		_append_comm(world, "system", "宿主应下了你的话：%s。" % label, "order_accepted", {"host_id": host.character_id, "order": order})
+		return {"ok": true, "accepted": true, "order": order, "label": label, "advice": advice_res}
+	if order == "pause_pursuit":
+		var until_day: int = int(world.world_time) + AIPresence.PAUSE_DEFAULT_DAYS
+		AIPresence.set_pause_pursuit(world, host.character_id, until_day)
+		world.world_flags.erase("intent_" + host.character_id)
+		_append_comm(world, "system", "宿主放缓了脚步，暂缓远行与冒险（至第 %d 天）。" % until_day, "order_accepted", {"host_id": host.character_id, "order": order})
+		event_manager.record_event(world, "order_accepted", [host.character_id], host.location_id, {"order": order, "until_day": until_day}, {"_narrative": "%s听从了系统的劝告，决定暂缓远行与冒险。" % host.name}, template)
+		return {"ok": true, "accepted": true, "order": order, "label": label, "until_day": until_day}
+	return {"ok": false, "reason": "未知意旨"}
 
 # ---------------------------------------------------------------------------
 # 玩家任务：发布、取消、预留奖励

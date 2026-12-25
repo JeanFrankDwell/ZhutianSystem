@@ -17,5 +17,6 @@
     "encounter",
     "conflict"
   ],
-  "note": "No credentials in project files or game saves. User AI settings may contain a Windows DPAPI-protected key."
+  "note": "No credentials in project files or game saves. User AI settings may contain a Windows DPAPI-protected key.",
+  "show_ai_source": false
 }

@@ -1,6 +1,8 @@
 extends RefCounted
 ## 世界观察页的只读显示模型。页面负责节点装配，观察、跟随仍由会话控制器和管理器处理。
 
+const AIPresence := preload("res://scripts/world/ai_presence.gd")
+
 var world_manager: Node
 var system_manager: Node
 var quest_manager: Node
@@ -94,6 +96,10 @@ func overview(world_id: String, selected_region_id: String, page_request: int, r
 		"events": recent,
 		"chronicle": chronicle,
 		"host_lines": host_lines(world, template, host),
+		"thought": AIPresence.get_thought(world, host.character_id) if host != null else {"visible": false},
+		"last_decision": AIPresence.latest_decision(host),
+		"scribe_summary": AIPresence.get_scribe_summary(world),
+		"realm_logs": AIPresence.get_realm_logs(world, host.character_id) if host != null else [],
 		"ascension": ascension_summary(world, host),
 		"quests": active_rows,
 		"claimed": claimed_rows,
@@ -144,13 +150,17 @@ func region_info_text(world: WorldInstance, region_id: String) -> String:
 		if world.seen_region(str(destination)):
 			roads.append(world.get_region_name(destination))
 	var role: String = str(RegionMapControl.REGION_TYPE_LABELS.get(region.type, "山野"))
-	return "【%s · %s】%s\n此地相识：%s    ｜    已知道路：%s\n修炼加成 +%d%%    ·    %s" % [
+	var info := "【%s · %s】%s\n此地相识：%s    ｜    已知道路：%s\n修炼加成 +%d%%    ·    %s" % [
 		str(region.get("name", "")), role, str(region.get("description", "")),
 		"、".join(names) if not names.is_empty() else "暂无",
 		"、".join(roads) if not roads.is_empty() else "尚未探明",
 		roundi(float(region.get("cultivation_bonus", 0.0)) * 100.0),
 		"可签到" if bool(region.get("supports_checkin", false)) else "不可签到",
 	]
+	var rumor := AIPresence.get_region_rumor(world, region_id)
+	if bool(rumor.get("visible", false)):
+		info += "\n风闻：%s" % str(rumor.get("text", ""))
+	return info
 
 func host_lines(world: WorldInstance, template: WorldDefinition, host: CharacterInstance) -> Array[String]:
 	if host == null:

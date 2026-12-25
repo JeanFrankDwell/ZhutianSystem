@@ -236,6 +236,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "0"
 
+[node name="ShowSourceCheck" type="CheckBox" parent="AdvancedSettings"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "显示 AI 来源（调试用；默认关闭，AI 文本直接算作角色自己的话）"
+
 [node name="AdvancedHint" type="Label" parent="AdvancedSettings"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.71, 0.81, 0.9, 1)

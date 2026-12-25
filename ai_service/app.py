@@ -58,3 +58,15 @@ def narrative(payload: dict = Body(...), x_ai_provider_key: str = Header(default
 def memory_summarize(payload: dict = Body(...), x_ai_provider_key: str = Header(default="")):
     code, data = service.handle_memory_summarize(payload, with_request_key(_provider, x_ai_provider_key))
     return _json(code, data)
+
+
+@app.post("/flavor")
+def flavor(payload: dict = Body(...), x_ai_provider_key: str = Header(default="")):
+    code, data = service.handle_flavor(payload, with_request_key(_provider, x_ai_provider_key))
+    return _json(code, data)
+
+
+@app.post("/scribe")
+def scribe(payload: dict = Body(...), x_ai_provider_key: str = Header(default="")):
+    code, data = service.handle_scribe(payload, with_request_key(_provider, x_ai_provider_key))
+    return _json(code, data)

@@ -2,6 +2,8 @@ class_name RelationshipGraphPanel
 extends WorldPageView
 ## 人物关系网络面板：人物关系图 + 有方向关系明细 + 标签/恩怨统计。
 
+const AIPresence := preload("res://scripts/world/ai_presence.gd")
+
 var sp: Control
 var world_id: String = ""
 var character_id: String = ""
@@ -92,6 +94,26 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	graph.setup(world, focus.character_id)
 	_graph_slot.add_child(graph)
 	_details.add_child(ui_label("关系图只画出关系最紧密的 6 位相识者；更多关系可在下方明细中翻页查看。", 11, Color(0.70, 0.78, 0.84)))
+	# AI 关系评语：展示与关系最紧密的一位相识者眼中的对方
+	var closest: CharacterInstance = null
+	var closest_score := -INF
+	for tid in focus.relations.keys():
+		var other: CharacterInstance = world.get_character(str(tid))
+		if other == null or not other.alive:
+			continue
+		var note: Dictionary = AIPresence.get_relationship_note(world, focus.character_id, other.character_id)
+		if not bool(note.get("visible", false)):
+			continue
+		var rec0 = focus.relations[tid]
+		var s0: float = (float(rec0.get("familiarity", 0)) + absi(int(rec0.get("affection", 0))) + int(rec0.get("hostility", 0))) if typeof(rec0) == TYPE_DICTIONARY else 0.0
+		if s0 > closest_score:
+			closest_score = s0
+			closest = other
+	if closest != null:
+		var note2: Dictionary = AIPresence.get_relationship_note(world, focus.character_id, closest.character_id)
+		_details.add_child(ui_card([
+			ui_label("%s眼中的%s（第 %d 天）：“%s”" % [focus.name, closest.name, maxi(1, int(note2.get("day", 0))), str(note2.get("text", ""))], 12, Color(0.88, 0.92, 0.86), true),
+		], 8))
 
 	# 标签统计
 	var tag_counts: Dictionary = {}

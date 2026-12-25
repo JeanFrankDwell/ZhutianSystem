@@ -53,17 +53,23 @@ python ai_service/server_stdlib.py --provider openai_compatible
 
 - `GET /health` → `{status, provider, model, time}`
 - `POST /decision`  
-  请求：`request_id, world_id, character_id, decision_id, state_revision, personality, goals, relevant_memories, relationships, legal_actions`  
-  响应：`{decision_id, action_id, reason, dialogue}`，`action_id` 必须属于 `legal_actions`
+  请求：`request_id, world_id, character_id, decision_id, state_revision, personality, goals, relevant_memories, relationships, legal_actions`（AI 意图请求另带 `targets`）  
+  响应：`{decision_id, action_id, reason, dialogue}`，`action_id` 必须属于 `legal_actions`；有 `targets` 时可回 `target_id, goal`，由客户端规则层校验与执行
 - `POST /dialogue`  
-  请求：`request_id, world_id, character_id, message, personality, trust, relevant_memories`  
-  响应：`{reply}`
+  请求：`request_id, world_id, character_id, message, personality, trust, relevant_memories, history, goals, relationships`  
+  响应：`{reply, order}`，`order` 仅限 `none/cultivate/rest/system_task/pause_pursuit`，需玩家确认后才改变宿主行为
 - `POST /narrative`  
-  请求：`request_id, world_id, event_type, fallback_text, facts`  
+  请求：`request_id, world_id, event_type, fallback_text, facts`（`mode=realm_log` 时写小说体《境界纪事》：《境界纪事》突破大境界日志）  
   响应：`{text}`
 - `POST /memory/summarize`  
-  请求：`request_id, world_id, character_id, character_name, memories`  
+  请求：`request_id, world_id, character_id, character_name, memories`（`mode=autobiography` 时改用第一人称年记提示词）  
   响应：`{summary}`
+- `POST /flavor`  
+  请求：`request_id, world_id, mode, subject`（`mode=region` 地区风闻 / `mode=relationship` 关系评语 / `mode=battle` 对战交锋对白，两句用 `|` 分隔）  
+  响应：`{text}`
+- `POST /scribe`  
+  请求：`request_id, world_id, hosts, recent_events, regions`  
+  响应：`{summary, seeds}`；`seeds` 最多 3 个，效果仅允许有界 `cultivation/health/trust/item/item_count`（客户端再做白名单校验）
 
 ## 安全边界
 - 客户端异步（HTTPRequest 非阻塞）调用，带并发上限、超时、重试上限、调用预算与队列上限。

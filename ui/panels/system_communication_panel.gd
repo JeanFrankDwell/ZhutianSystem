@@ -3,6 +3,7 @@ extends VBoxContainer
 ## 系统通讯面板：固定宿主与操作表单，后台刷新只更新状态和记录，不清空输入草稿。
 
 const CommunicationPresenter := preload("res://ui/presenters/communication_presenter.gd")
+const AIPresence := preload("res://scripts/world/ai_presence.gd")
 
 var sp: Control
 var world_id: String = ""
@@ -201,12 +202,29 @@ func _render_updates(world: WorldInstance, host: CharacterInstance) -> void:
 	for child in _updates.get_children():
 		_updates.remove_child(child)
 		child.queue_free()
+	var block: String = _presenter.block_reason(world_id)
+	var pending_order: Dictionary = AIPresence.get_pending_order(world, host.character_id)
+	if not pending_order.is_empty():
+		var order_id := str(pending_order.get("order", ""))
+		var order_label: String = _presenter.order_label(order_id)
+		_updates.add_child(_section("宿主的请求"))
+		_updates.add_child(_label("[第 %d 天] 宿主想听你的：「%s」—— 准许后他会真的照做。" % [int(pending_order.get("day", 0)), order_label], 12, Color(0.94, 0.88, 0.72)))
+		var order_row := HBoxContainer.new()
+		order_row.add_theme_constant_override("separation", 8)
+		var allow := _action_button("准许", 84, 28)
+		allow.disabled = block != ""
+		allow.pressed.connect(_confirm_order.bind(true))
+		order_row.add_child(allow)
+		var deny := _action_button("不必", 84, 28)
+		deny.disabled = block != ""
+		deny.pressed.connect(_confirm_order.bind(false))
+		order_row.add_child(deny)
+		_updates.add_child(order_row)
 	_updates.add_child(_section("宿主请求"))
 	var requests: Array[Dictionary] = _presenter.open_requests(world, host.character_id)
 	if requests.is_empty():
 		_updates.add_child(_label("暂无待处理宿主请求。", 12, Color(0.76, 0.80, 0.84)))
 	else:
-		var block: String = _presenter.block_reason(world_id)
 		for request in requests:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
@@ -243,6 +261,14 @@ func _render_updates(world: WorldInstance, host: CharacterInstance) -> void:
 			"[第 %d 天][%s·%s] %s" % [maxi(1, int(record.get("day", 0))), who, kind, content],
 			12, color
 		))
+
+func _confirm_order(accept: bool) -> void:
+	var result: Dictionary = _presenter.intervention.confirm_order(world_id, host_id, accept)
+	if bool(result.get("ok", false)):
+		last_result_text = "意旨：" + (("已准许「%s」" % str(result.get("label", ""))) if accept else ("已婉拒「%s」" % str(result.get("label", ""))))
+	else:
+		last_result_text = "意旨：%s" % str(result.get("reason", "失败"))
+	refresh_live_data()
 
 func _respond_request(request_id: String, accept: bool) -> void:
 	var result: Dictionary = _presenter.intervention.respond_host_request(

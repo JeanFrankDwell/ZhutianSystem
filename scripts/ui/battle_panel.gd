@@ -8,7 +8,21 @@ const PANEL_BORDER := Color("8b7955")
 const GOLD := Color(0.96, 0.82, 0.46, 1.0)
 const TEXT_MAIN := Color(0.90, 0.93, 0.97, 1.0)
 const TEXT_DIM := Color(0.64, 0.72, 0.82, 1.0)
-const BattlePlayback = preload("res://ui/presenters/battle_presenter.gd")
+const BattlePlayback := preload("res://ui/presenters/battle_presenter.gd")
+## 各际遇类型的配图（assets/ui/ 下，z-image-turbo 生成的像素风仙侠场景）
+const ENCOUNTER_IMAGES := {
+	"dao_discussion": "encounters/dao_discussion.png",
+	"herb_gathering": "encounters/herb_gathering.png",
+	"market_deal": "encounters/market_deal.png",
+	"reunion": "encounters/reunion.png",
+	"ruin_explore": "encounters/ruin_explore.png",
+	"heal_villager": "encounters/heal_villager.png",
+	"treasure": "encounters/treasure.png",
+	"help": "encounters/help.png",
+	"sect_task": "encounters/sect_task.png",
+	"duel": "encounters/duel.png",
+	"rival": "encounters/rival.png",
+}
 
 var _main: Node = null
 var _combat_manager: Node = null
@@ -103,6 +117,9 @@ func _ready() -> void:
 		if ai != null:
 			ai.ai_request_completed.connect(_invitation_answer)
 			ai.ai_request_failed.connect(_invitation_failed)
+		var em := _main.get_node_or_null("EventManager")
+		if em != null and em.has_signal("event_recorded"):
+			em.event_recorded.connect(_on_event_recorded)
 
 func _find_main() -> Node:
 	var n: Node = get_parent()
@@ -436,8 +453,10 @@ func _tip_for(w:WorldInstance,info:Dictionary) -> void:
 	var scene:Dictionary=info.source.scene
 	if hero==null or scene.cast[0]!=hero.character_id or w.world_time>int(scene.day)+2:
 		return
-	if w.world_flags.get("last_invitation_day",-1)>w.world_time:
+	if _battle_popup_cooling(w):
 		return
+	w.world_flags["last_battle_popup_day"] = w.world_time
+	w.world_flags["last_invitation_day"] = w.world_time
 	_hide_tip()
 	_story_tip=Button.new()
 	_story_tip.name="EncounterTip"
@@ -614,20 +633,27 @@ func get_result_panel_visible() -> bool:
 # ---------------------------------------------------------------------------
 
 var _invitation: ConfirmationDialog
+var _encounter_dialog: ConfirmationDialog
 
 func _consider_invitation(info: Dictionary) -> void:
 	if visible or is_instance_valid(_invitation) or info.get("source",{}).get("type","") in ["demo","training","test"]:
 		return
 	var w := _find_world(info.world_id)
+	if w != null and _is_current_session_world(w.world_id):
+		var after_entry := _aftermath_entry_for_host(w, info)
+		if not after_entry.is_empty():
+			_offer_aftermath(w, after_entry)
+			return
 	if w!=null and info.get("source",{}).has("scene"):
 		if _is_current_session_world(w.world_id):
-			_tip_for(w,info)
+			if not _battle_popup_cooling(w):
+				_tip_for(w,info)
 		else:
 			_hide_tip()
 		return
 	if info.get("source",{}).get("type","")=="spar":
 		return
-	if w == null or w.world_time - int(w.world_flags.get("last_invitation_day",-30)) < 8:
+	if w == null or _battle_popup_cooling(w):
 		return
 	var hero := w.focus_host()
 	if hero == null:
@@ -676,9 +702,10 @@ func _offer_replay(meta: Dictionary) -> void:
 		return
 	if w.focus_host() == null or w.focus_host().character_id != meta.host or _combat_manager.get_replay(w,meta.battle).get("record_type","full") != "full":
 		return
-	if w.world_time - int(w.world_flags.get("last_invitation_day",-60)) < 30:
+	if _battle_popup_cooling(w):
 		return
-	w.world_flags.last_invitation_day = w.world_time
+	w.world_flags["last_battle_popup_day"] = w.world_time
+	w.world_flags["last_invitation_day"] = w.world_time
 	_pause_world_for_view()
 	_invitation = ConfirmationDialog.new()
 	_invitation.title = "宿主交锋"
@@ -1469,3 +1496,162 @@ func _get_player_host_id(w: WorldInstance) -> String:
 		if c is CharacterInstance and c.alive and c.system_id != "" and not c.is_competitor:
 			return c.character_id
 	return ""
+
+
+# ---------------------------------------------------------------------------
+# 战斗弹窗 90 天冷却 / 死战处置 galgame 对话 / 宿主际遇弹窗
+# ---------------------------------------------------------------------------
+
+func _battle_popup_cooling(w: WorldInstance) -> bool:
+	if w == null:
+		return true
+	if w.world_time - int(w.world_flags.get("last_battle_popup_day", -999)) < 90:
+		return true
+	# 兼容旧字段（旧存档/旧脚本可能只写过 last_invitation_day）
+	return w.world_time - int(w.world_flags.get("last_invitation_day", -999)) < 90
+
+func _aftermath_entry_for_host(w: WorldInstance, info: Dictionary) -> Dictionary:
+	if w == null or typeof(info.get("record", null)) != TYPE_DICTIONARY:
+		return {}
+	var afters = (info.get("record", {}) as Dictionary).get("aftermath", [])
+	if typeof(afters) != TYPE_ARRAY:
+		return {}
+	var hero: CharacterInstance = w.focus_host()
+	if hero == null:
+		return {}
+	for raw in afters:
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var win := str(raw.get("winner_id", ""))
+		var lose := str(raw.get("loser_id", ""))
+		var scene = raw.get("scene", null)
+		if (win == hero.character_id or lose == hero.character_id) and typeof(scene) == TYPE_DICTIONARY and not (scene as Dictionary).is_empty():
+			return raw
+	return {}
+
+func _offer_aftermath(w: WorldInstance, entry: Dictionary) -> void:
+	if w == null or visible or is_instance_valid(_invitation):
+		return
+	var scene = entry.get("scene", {})
+	if typeof(scene) != TYPE_DICTIONARY or (scene as Dictionary).is_empty():
+		return
+	_pause_world_for_view()
+	_invitation = ConfirmationDialog.new()
+	_invitation.title = "死战处置"
+	_invitation.dialog_text = "%s · 第 %d 天\n%s 击败了 %s。\n处置：%s\n\n要查看处置对话吗？" % [
+		w.name, int(w.world_time), str(entry.get("winner_name", "胜者")), str(entry.get("loser_name", "败者")),
+		str(entry.get("disposition_label", "处置")),
+	]
+	_invitation.ok_button_text = "查看对话"
+	_invitation.cancel_button_text = "略过"
+	_attach_dialog_image(_invitation, _encounter_image_path("rival"))
+	var meta := {"kind": "aftermath", "world_id": w.world_id, "scene": (scene as Dictionary).duplicate(true)}
+	_invitation.confirmed.connect(_finish_aftermath.bind(meta, true))
+	_invitation.canceled.connect(_finish_aftermath.bind(meta, false))
+	_main.add_child(_invitation)
+	_invitation.popup_centered(Vector2i(620, 560))
+
+func _finish_aftermath(meta: Dictionary, view: bool) -> void:
+	if not is_instance_valid(_invitation):
+		return
+	_invitation.queue_free()
+	_invitation = null
+	if not view:
+		_restore_world_pause()
+		return
+	var w := _find_world(str(meta.get("world_id", "")))
+	var scene: Dictionary = meta.get("scene", {}) if typeof(meta.get("scene", {})) == TYPE_DICTIONARY else {}
+	if w == null or scene.is_empty():
+		_restore_world_pause()
+		return
+	open_story(w, scene)
+
+func _encounter_image_path(action_id: String) -> String:
+	return str(ENCOUNTER_IMAGES.get(action_id, "encounter.png"))
+
+func _attach_dialog_image(dlg: AcceptDialog, image_path: String) -> void:
+	if dlg == null or image_path == "":
+		return
+	var tex: Texture2D = PixelTheme.texture(image_path)
+	if tex == null:
+		return
+	var pic := TextureRect.new()
+	pic.texture = tex
+	pic.custom_minimum_size = Vector2(540, 304)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dlg.add_child(pic)
+
+func _encounter_label(action_id: String) -> String:
+	for entry in [["dao_discussion", "参研论道"], ["herb_gathering", "上山采药"], ["market_deal", "坊市交易"], ["reunion", "旧友重逢"], ["ruin_explore", "秘境探幽"], ["heal_villager", "施药救人"], ["treasure", "寻宝探秘"], ["help", "相助乡邻"], ["sect_task", "宗门差事"], ["duel", "同门切磋"], ["rival", "宿敌死战"]]:
+		if str(entry[0]) == action_id:
+			return str(entry[1])
+	return "际遇"
+
+func _can_popup_encounter(w: WorldInstance, event: Dictionary, hero: CharacterInstance) -> bool:
+	if w == null or hero == null or event.is_empty():
+		return false
+	if str(event.get("event_type", "")) != "host_encounter":
+		return false
+	if str(event.get("world_id", "")) != w.world_id:
+		return false
+	var sc = event.get("state_changes", {})
+	if typeof(sc) != TYPE_DICTIONARY or (sc as Dictionary).has("battle_id"):
+		return false
+	if str(sc.get("encounter", "")) in ["duel", "rival"]:
+		return false
+	var parts = event.get("participants", [])
+	if typeof(parts) != TYPE_ARRAY or not (parts as Array).has(hero.character_id):
+		return false
+	if w.world_time - int(w.world_flags.get("last_encounter_popup_day", -999)) < 8:
+		return false
+	return true
+
+func _on_event_recorded(event: Dictionary) -> void:
+	if DisplayServer.get_name() == "headless" or visible or is_instance_valid(_invitation) or is_instance_valid(_encounter_dialog):
+		return
+	var wid := str(event.get("world_id", ""))
+	if wid == "" or not _is_current_session_world(wid):
+		return
+	var w := _find_world(wid)
+	if w == null:
+		return
+	var hero: CharacterInstance = w.focus_host()
+	if not _can_popup_encounter(w, event, hero):
+		return
+	w.world_flags["last_encounter_popup_day"] = w.world_time
+	var sc: Dictionary = event.get("state_changes", {}) if typeof(event.get("state_changes", {})) == TYPE_DICTIONARY else {}
+	var enc_id := str(sc.get("encounter", ""))
+	var label := _encounter_label(enc_id)
+	var image_path := _encounter_image_path(enc_id)
+	if enc_id == "":
+		if sc.has("ai_seed"):
+			label = str(sc.get("seed_title", "际遇"))
+			var seed_kind := str(sc.get("seed_kind", "opportunity"))
+			image_path = _encounter_image_path(str({"opportunity": "treasure", "peril": "rival", "windfall": "treasure", "insight": "dao_discussion", "reunion": "reunion"}.get(seed_kind, "")))
+		elif sc.has("goal"):
+			label = str(sc.get("goal", "际遇")).left(14)
+	_encounter_dialog = ConfirmationDialog.new()
+	_encounter_dialog.title = "宿主际遇 · " + label
+	_encounter_dialog.dialog_text = "%s · 第 %d 天\n%s 在%s有了新的际遇：%s\n\n%s" % [
+		w.name, int(event.get("world_time", w.world_time)), hero.name,
+		w.get_region_name(str(event.get("location_id", ""))), label, w.story_text(event),
+	]
+	_encounter_dialog.ok_button_text = "查看际遇"
+	_encounter_dialog.cancel_button_text = "知道了"
+	_attach_dialog_image(_encounter_dialog, image_path)
+	_encounter_dialog.confirmed.connect(_finish_encounter_dialog.bind(wid, true))
+	_encounter_dialog.canceled.connect(_finish_encounter_dialog.bind(wid, false))
+	_main.add_child(_encounter_dialog)
+	_encounter_dialog.popup_centered(Vector2i(620, 580))
+
+func _finish_encounter_dialog(world_id: String, view: bool) -> void:
+	if is_instance_valid(_encounter_dialog):
+		_encounter_dialog.queue_free()
+	_encounter_dialog = null
+	if not view or _main == null:
+		return
+	var panels = _main.get_node_or_null("UI/MainUI/WorldPanels")
+	if panels != null and panels.has_method("open_world_view"):
+		panels.open_world_view(world_id)

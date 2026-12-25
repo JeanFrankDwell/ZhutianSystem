@@ -26,6 +26,7 @@ var radius: float = 18.0
 var facing: Vector2 = Vector2.RIGHT
 var alive: bool = true
 var escaped: bool = false
+var allow_escape: bool = true
 var active_status_effects: Array = []
 var equipped_skills: Array = []
 var momentum := 0
@@ -399,7 +400,7 @@ func to_dict() -> Dictionary:
 		"attack": attack, "defense": defense, "move_speed": move_speed, "attack_range": attack_range,
 		"critical_rate": critical_rate, "critical_multiplier": critical_multiplier, "dodge": dodge, "accuracy": accuracy,
 		"position": {"x": position.x, "y": position.y}, "velocity": {"x": velocity.x, "y": velocity.y},
-		"radius": radius, "facing": {"x": facing.x, "y": facing.y}, "alive": alive, "escaped": escaped,
+		"radius": radius, "facing": {"x": facing.x, "y": facing.y}, "alive": alive, "escaped": escaped, "allow_escape": allow_escape,
 		"active_status_effects": active_status_effects.duplicate(true), "equipped_skills": equipped_skills.duplicate(),
 		"momentum": momentum, "mp_acc": get_meta("mp_acc",0.0), "skill_cooldowns": skill_cooldowns.duplicate(true), "combat_preferences": combat_preferences.duplicate(true),
 		"ai_state": ai_state, "target_id": target_id, "decision_timer": decision_timer, "reaction_timer": reaction_timer,
@@ -452,6 +453,7 @@ static func from_dict(data: Dictionary) -> CombatantState:
 	c.facing = _vec2(data.get("facing", {"x": 1, "y": 0}))
 	c.alive = bool(data.get("alive", true))
 	c.escaped = bool(data.get("escaped", false))
+	c.allow_escape = bool(data.get("allow_escape", true))
 	var raw_status = data.get("active_status_effects", [])
 	if typeof(raw_status) == TYPE_ARRAY:
 		c.active_status_effects = raw_status.duplicate(true)

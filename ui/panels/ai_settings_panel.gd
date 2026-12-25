@@ -25,6 +25,7 @@ var ai: Node
 @onready var _forget: Button = %ForgetButton
 @onready var _model_row: HBoxContainer = %ModelRow
 @onready var _advanced_toggle: Button = %AdvancedToggle
+@onready var _show_source_check: CheckBox = %ShowSourceCheck
 var _model_ids: Array[String] = []
 var _revision := 0
 var _verified := false
@@ -91,6 +92,7 @@ func refresh() -> void:
 		_provider_select.add_item(title)
 	_provider_select.select(idx)
 	_enable_check.button_pressed = st.enabled
+	_show_source_check.button_pressed = bool(st.get("show_ai_source", false))
 	_base_url_edit.placeholder_text = DEFAULT_URL
 	_base_url_edit.text = DEFAULT_URL if st.provider == "rule" else str(st.base_url)
 	_model_select.get_popup().max_size = Vector2i(620, 320)
@@ -224,6 +226,7 @@ func _save_profile() -> void:
 		"timeout_sec": clampf(float(_timeout_edit.text), 1.0, 300.0),
 		"max_concurrent_requests": clampi(int(_concurrency_edit.text), 1, 4),
 		"budget_limit": maxi(0, int(_budget_edit.text)),
+		"show_ai_source": _show_source_check.button_pressed,
 	}
 	var err: String = ai.save_profile(cfg, _api_key_edit.text, not _can_reuse() and _api_key_edit.text.is_empty() and not ai.key_load_failed)
 	if err != "":

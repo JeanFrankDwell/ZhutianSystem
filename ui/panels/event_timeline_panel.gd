@@ -6,7 +6,7 @@ var sp: Control
 var world_id: String = ""
 var filter_mode: String = "all"
 
-const FILTERS := [["all", "全部事件"], ["normal", "普通事件"], ["major", "重大事件"], ["ai", "AI 续写"]]
+const FILTERS := [["all", "全部事件"], ["normal", "普通事件"], ["major", "重大事件"], ["ai", "心念与际遇"]]
 
 func setup(panel_host: Control) -> void:
 	super.setup(panel_host)
@@ -62,18 +62,18 @@ func refresh(wid: String = "", mode: String = "") -> void:
 			continue
 		var tags := { "system_bound":"初遇系统","quest_completed":"任务达成","host_move":"行路","host_checkin":"签到","host_cultivation":"修炼","host_rest":"休整","realm_breakthrough":"破境","battle_result":"交锋","host_intent":"心念","character_meeting":"相逢","apprenticeship":"师缘","last_ferry":"最后一渡","master_injured":"师门变故" }
 		var title := "第 %d 天   ·   %s" % [maxi(1, int(ev.world_time)), tags.get(kind, "见闻")]
-		if ev.has("ai_narrative") or kind == "host_intent":
-			title += "    ·    AI 续写"
+		if _show_ai_source() and ev.has("ai_narrative"):
+			title += "    ·    模型生成"
 		var lines := [ui_label(title, 13, PixelTheme.GOLD if major else PixelTheme.JADE), ui_label(world.story_text(ev), 14)]
-		if ev.has("ai_narrative") and kind != "system_bound":
-			lines.append(ui_label(world.display_text(str(ev.narrative_text)), 12, Color(0.65, 0.78, 0.86)))
+		if _show_ai_source() and ev.has("ai_narrative") and kind != "system_bound":
+			lines.append(ui_label("原记载：" + world.display_text(str(ev.narrative_text)), 12, Color(0.65, 0.78, 0.86)))
 		list.add_child(ui_card(lines, 9))
 		count += 1
 		if count == 80:
 			break
 	%EmptyLabel.visible = count == 0
 	if count == 0:
-		%EmptyLabel.text = "启用 AI 直连后，宿主的心声与续写片段将收在这里。" if filter_mode == "ai" else "尚无此类经历。"
+		%EmptyLabel.text = "宿主的心念与际遇会收在这里。" if filter_mode == "ai" else "尚无此类经历。"
 
 func _filter_button(filter_id: String) -> Button:
 	return {"all": %FilterAllButton, "normal": %FilterNormalButton, "major": %FilterMajorButton, "ai": %FilterAIButton}.get(filter_id) as Button
@@ -95,3 +95,7 @@ func _return_to_world() -> void:
 		sp.open_world_view(world_id)
 	else:
 		sp.open_gate()
+
+func _show_ai_source() -> bool:
+	var ai := sp.get_node_or_null("../../../AIServiceClient")
+	return ai != null and bool(ai.get_config().get("show_ai_source", false))

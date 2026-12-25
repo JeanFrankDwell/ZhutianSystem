@@ -9,6 +9,7 @@ signal decision_created(decision: Dictionary)
 signal decision_resolved(decision: Dictionary)
 
 const CONFIG_PATH := "res://data/decisions.json"
+const AIPresence := preload("res://scripts/world/ai_presence.gd")
 const RESOURCE_PREFERENCE := ["healing_pill", "spirit_herb", "cultivation_pill", "spirit_stone"]
 
 @onready var world_manager: Node = get_node("../WorldManager")
@@ -457,6 +458,10 @@ func resolve_decision(world: WorldInstance, decision_id: String, action_id: Stri
 	decision["resolved_day"] = int(world.world_time)
 	decision["result"] = result.get("result", {}).duplicate(true)
 	decision["outcome"] = str(result.get("outcome", ""))
+	if source == "ai" and reason.strip_edges() != "":
+		var thought := AIPresence.clean_text(reason, 80)
+		if thought != "":
+			AIPresence.set_thought(world, character.character_id, thought, int(world.world_time))
 	character.decision_history.append({
 		"decision_id": decision_id, "world_day": int(world.world_time), "kind": str(decision.get("kind", "")),
 		"chosen_action": action_id, "action_label": str(result.get("action_label", action_id)),

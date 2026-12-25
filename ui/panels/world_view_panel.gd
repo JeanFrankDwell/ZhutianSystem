@@ -225,6 +225,9 @@ func _rebuild_friends(data: Dictionary) -> void:
 
 func _refresh_feed(world: WorldInstance, host: CharacterInstance, data: Dictionary) -> void:
 	_clear(%EventList)
+	var scribe: Dictionary = data.get("scribe_summary", {})
+	if bool(scribe.get("visible", false)):
+		%EventList.add_child(ui_label("世界书记官（第 %d 天）：%s" % [maxi(1, int(scribe.get("day", 0))), str(scribe.get("text", ""))], 12, Color(0.78, 0.82, 0.66)))
 	var events: Array = data.get("events", [])
 	sp.sync_journey(world, host, {} if events.is_empty() else events[0])
 	%LatestDayLabel.visible = not events.is_empty()
@@ -283,6 +286,23 @@ func _rebuild_host(world: WorldInstance, host: CharacterInstance, lines: Array) 
 	for index in range(lines.size()):
 		var color: Color = Color(0.98, 0.88, 0.60) if index == 0 else (Color(0.80, 0.86, 0.88) if index >= lines.size() - 2 else Color(0.84, 0.90, 0.88))
 		info.add_child(ui_label(str(lines[index]), 15 if index == 0 else (11 if index == lines.size() - 1 else 12), color))
+	var thought: Dictionary = _last_view.get("thought", {})
+	if bool(thought.get("visible", false)):
+		info.add_child(ui_label("此刻所想：%s" % str(thought.get("text", "")), 13, Color(0.99, 0.93, 0.72)))
+	var last_decision: Dictionary = _last_view.get("last_decision", {})
+	if not last_decision.is_empty():
+		var dtext := "最近抉择（第 %d 天）：%s" % [maxi(1, int(last_decision.get("day", 0))), str(last_decision.get("label", ""))]
+		var dreason := str(last_decision.get("reason", ""))
+		if dreason != "":
+			dtext += "——“%s”" % dreason
+		info.add_child(ui_label(dtext, 12, Color(0.86, 0.90, 0.80)))
+	var realm_logs: Array = _last_view.get("realm_logs", [])
+	if not realm_logs.is_empty():
+		var latest_log: Dictionary = realm_logs[realm_logs.size() - 1]
+		var log_text := str(latest_log.get("text", ""))
+		if log_text.length() > 64:
+			log_text = log_text.substr(0, 64) + "…"
+		info.add_child(ui_label("境界纪事 · %s（第 %d 天）：%s" % [str(latest_log.get("realm_name", "")), maxi(1, int(latest_log.get("day", 0))), log_text], 12, Color(0.86, 0.90, 0.80)))
 	var template: WorldDefinition = sp.world_manager.get_world_definition(world)
 	var item_power: int = ItemCatalog.get_inventory_power_bonus(host.inventory)
 	info.add_child(sp._make_rich_label("所习招式（%d 式 · 按品阶着色）：%s" % [
@@ -309,7 +329,7 @@ func _refresh_chronicle(world: WorldInstance, chronicle: Dictionary) -> void:
 	%ChronicleSection.visible = visible_now
 	if not visible_now:
 		return
-	var label: String = "   AI 续写" if chronicle.has("ai_narrative") or chronicle.get("event_type", "") == "host_intent" else ""
+	var label: String = "   ·   模型生成" if _show_ai_source() and chronicle.has("ai_narrative") else ""
 	%ChronicleTitle.text = "命书 · 第 %d 天%s" % [maxi(1, int(chronicle.get("world_time", 0))), label]
 	%ChronicleBody.text = world.story_text(chronicle)
 
@@ -410,6 +430,10 @@ func _build_region_info_text(world: WorldInstance, _template: WorldDefinition, i
 			sp.world_manager, sp.system_manager, sp.quest_manager, sp.session, sp.ascension_manager
 		)
 	return _presenter.region_info_text(world, id)
+
+func _show_ai_source() -> bool:
+	var ai := sp.get_node_or_null("../../../AIServiceClient")
+	return ai != null and bool(ai.get_config().get("show_ai_source", false))
 
 func _clear(container: Node) -> void:
 	for child in container.get_children():

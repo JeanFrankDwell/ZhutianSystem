@@ -61,6 +61,8 @@ func start_battle(world: WorldInstance, team0_ids: Array, team1_ids: Array, opti
 			participants.append({"character_id": cid, "team_id": int(entry["team"])})
 	if team0_ids.is_empty() or team1_ids.is_empty() or participants.size() < 2:
 		return {"ok": false, "reason": "至少需要双方各一名参战者"}
+	# 记录最近一次开战的世界日：世界模拟会在 90 天内不再安排新的对战际遇
+	world.world_flags["last_battle_day"] = int(world.world_time)
 	world.next_battle_seq = int(world.next_battle_seq) + 1
 	var battle_id: String = str(options.get("battle_id", "bt_%s_%04d" % [world.world_id, int(world.next_battle_seq)]))
 	var seed_value: int = int(options.get("seed", 0))
@@ -219,7 +221,12 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 	var deaths: Array = []
 	var escaped_ids: Array = []
 	var character_states: Dictionary = {}
-	var spar: bool = str(record.get("source", {}).get("type", "")) in ["spar", "npc_feud"]
+	var source_dict: Dictionary = record.get("source", {}) if typeof(record.get("source", {})) == TYPE_DICTIONARY else {}
+	var source_type: String = str(source_dict.get("type", ""))
+	var spar: bool = source_type in ["spar", "npc_feud", "practice"]
+	var death_battle: bool = source_type == "death_encounter"
+	var defeated_ids: Array = []
+	var aftermath_log: Array = []
 	var loot: Dictionary = {"items": {}, "unique_items": []}
 	# 1) 生命/死亡/逃离写回真实人物；死者退出世界模拟
 	for cs in sim.combatants:
@@ -249,6 +256,13 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 			# 点到为止：倒地即落败，不写死亡
 			ch.health = 8
 			ch.personal_history.append({"world_day": int(world.world_time), "type": "battle_lost", "battle_id": battle_id, "text": "切磋落败，休息几日便好"})
+		elif not cs.alive and death_battle:
+			# 死战：倒地不立即判死，先记待处置，由胜者战后决定杀或放
+			ch.health = 1
+			defeated_ids.append(ch.character_id)
+			ch.personal_history.append({"world_day": int(world.world_time), "type": "battle_defeated", "battle_id": battle_id, "text": "在死战中力竭倒地，生死系于胜者一念"})
+			character_states[cs.character_id]["alive"] = true
+			character_states[cs.character_id]["hp_after"] = 1
 		elif not cs.alive:
 			deaths.append(ch.character_id)
 			ch.health = 0
@@ -271,6 +285,33 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 				ch.personal_history.append({"world_day": int(world.world_time), "type": "battle_lost", "battle_id": battle_id, "opponent_id": winner_id, "text": "在战斗中败给 %s，侥幸存活" % (winner.name if winner != null else "对手")})
 		ch.in_battle = false
 		ch.in_battle_id = ""
+	# 1b) 死战战后处置：胜者综合性格、恩怨与战况决定杀或放，并留下处置事件
+	if death_battle and not defeated_ids.is_empty():
+		for raw_did in defeated_ids:
+			var lch: CharacterInstance = world.get_character(str(raw_did))
+			if lch == null or not lch.alive:
+				continue
+			var wch: CharacterInstance = winner
+			if wch == null or wch == lch or not wch.alive:
+				for cs_w in sim.combatants:
+					if cs_w.alive and not cs_w.escaped and cs_w.character_id != lch.character_id:
+						wch = world.get_character(cs_w.character_id)
+						if wch != null:
+							break
+			if wch == null or wch == lch:
+				lch.health = 10
+				continue
+			var after: Dictionary = _resolve_death_aftermath(world, wch, lch, record, result, battle_id, sctx, template)
+			if bool(after.get("executed", false)):
+				deaths.append(lch.character_id)
+				character_states[lch.character_id]["alive"] = false
+				character_states[lch.character_id]["hp_after"] = 0
+			else:
+				character_states[lch.character_id]["alive"] = true
+				character_states[lch.character_id]["hp_after"] = int(lch.health)
+			aftermath_log.append(after)
+	if not aftermath_log.is_empty():
+		record["aftermath"] = aftermath_log.duplicate(true)
 	# 2) 战利品：唯一物品只转移不复制；败者死亡时归胜者
 	if winner != null and loser != null and not loser.alive and winner.alive:
 		var claims = world.competition_state.get("unique_claims", {})
@@ -321,7 +362,7 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 		"battle_id": battle_id, "settlement_id": settlement_id, "winner_id": winner_id, "loser_id": loser_id,
 		"winner_team_id": int(result.get("winner_team_id", -1)), "outcome": outcome,
 		"duration": float(result.get("duration", 0.0)), "steps": int(result.get("steps", 0)),
-		"deaths": deaths, "escaped": escaped_ids, "loot": loot, "character_states": character_states,
+		"deaths": deaths, "escaped": escaped_ids, "loot": loot, "character_states": character_states, "aftermath": aftermath_log,
 		"system_quest_results": quest_results, "simulation_version": str(result.get("simulation_version", "")),
 		"source": record.get("source", {}),
 		"winner_faction_id": winner.faction_id if winner != null else "",
@@ -366,6 +407,82 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 	var summary: Dictionary = {"ok": true, "battle_id": battle_id, "settlement_id": settlement_id, "result": result, "record": record, "deaths": deaths, "escaped": escaped_ids, "loot": loot}
 	battle_finished.emit(summary)
 	return summary
+
+## 死战战后处置：胜者综合性格、恩怨与战况决定杀或放；AI 叙事只展示，不改处置结果。
+func _resolve_death_aftermath(world: WorldInstance, winner: CharacterInstance, loser: CharacterInstance, record: Dictionary, _result: Dictionary, battle_id: String, sctx: Dictionary, template) -> Dictionary:
+	var traits: Dictionary = winner.personality_traits if typeof(winner.personality_traits) == TYPE_DICTIONARY else {}
+	var score := 0.0
+	score += float(traits.get("warmth", 0)) * 0.07
+	score += float(traits.get("integrity", 0)) * 0.06
+	score -= float(traits.get("ambition", 0)) * 0.06
+	score -= float(traits.get("bravery", 0)) * 0.03
+	var rec = winner.relations.get(loser.character_id, {})
+	if typeof(rec) == TYPE_DICTIONARY:
+		score -= float(rec.get("hostility", 0)) * 0.045
+		score += float(rec.get("affection", 0)) * 0.035
+		score += float(rec.get("trust", 0)) * 0.025
+	var source: Dictionary = record.get("source", {}) if typeof(record.get("source", {})) == TYPE_DICTIONARY else {}
+	if str(source.get("encounter", "")) == "rival":
+		score -= 0.28
+	elif str(source.get("encounter", "")) == "story":
+		var scene = source.get("scene", {})
+		if typeof(scene) == TYPE_DICTIONARY and int(scene.get("index", 0)) >= 6:
+			score -= 0.12
+	if int(winner.health) < 30:
+		score -= 0.08
+	score += (float(absi(hash(str(battle_id) + "|" + loser.character_id)) % 100) / 100.0 - 0.5) * 0.5
+	# 分数越高越偏向饶恕（仁厚/情谊），越低越偏向斩杀（狠辣/旧怨）
+	var execute: bool = score < 0.0
+	var reason := ""
+	if execute:
+		reason = "旧怨难消，斩草除根" if typeof(rec) == TYPE_DICTIONARY and int(rec.get("hostility", 0)) >= 10 else "胜负已分，不留后患"
+		LifeSimulation.kill_character(world, loser, "死战落败，被%s斩杀" % winner.name, sctx)
+		loser.personal_history.append({"world_day": int(world.world_time), "type": "battle_death", "battle_id": battle_id, "text": "死战力竭，被%s斩杀" % winner.name})
+	else:
+		reason = "念在同门旧谊，留他一命" if typeof(rec) == TYPE_DICTIONARY and int(rec.get("affection", 0)) >= 10 else "胜负已分，不愿多造杀孽"
+		loser.health = maxi(8, int(loser.health))
+		loser.personal_history.append({"world_day": int(world.world_time), "type": "battle_spared", "battle_id": battle_id, "text": "死战落败，被%s饶过一命" % winner.name})
+		loser.add_memory(int(world.world_time), "battle_spared", "死战落败，被%s饶过一命。" % winner.name, MemoryManager.recent_limit())
+		RelationshipManager.apply_directed_delta(world, loser.character_id, winner.character_id, {"affection": 6, "trust": 5, "hostility": -12, "familiarity": 5}, "")
+		RelationshipManager.apply_directed_delta(world, winner.character_id, loser.character_id, {"familiarity": 4, "hostility": -4}, "")
+	var label := "斩杀" if execute else "饶恕"
+	var region_name := world.get_region_name(loser.location_id)
+	var scene_lines: Array = []
+	if execute:
+		scene_lines = [
+			[-1, "烟尘落定，%s力竭倒地。%s提剑走近，剑尖停在他喉前半寸。" % [loser.name, winner.name]],
+			[0, "胜负已分。你我的恩怨，今日做个了断。"],
+			[1, "……成王败寇，动手吧。"],
+			[-1, "%s（%s）没有留手——手起刀落，%s就此殒命。" % [winner.name, reason, loser.name]],
+		]
+	else:
+		scene_lines = [
+			[-1, "烟尘落定，%s力竭倒地，闭上了眼。" % loser.name],
+			[0, "够了。你走吧——别让我再看见你。"],
+			[1, "……今日不杀之恩，我记下了。"],
+			[-1, "%s（%s）收手，留了%s一命。" % [winner.name, reason, loser.name]],
+		]
+	var scene: Dictionary = {
+		"title": "死战 · 处置", "cast": [winner.character_id, loser.character_id],
+		"names": [winner.name, loser.name], "day": int(world.world_time), "place": region_name,
+		"lines": scene_lines, "ends": ["", ""], "index": 0, "image": "encounters/rival.png",
+	}
+	var changes: Dictionary = {
+		"battle_id": battle_id, "winner_id": winner.character_id, "loser_id": loser.character_id,
+		"winner_name": winner.name, "loser_name": loser.name,
+		"disposition": "execute" if execute else "spare", "disposition_label": label, "reason": reason,
+		"executed": execute, "loser_alive": not execute, "scene": scene,
+	}
+	var narrative := ""
+	if execute:
+		narrative = "%s在死战中击败了%s。%s没有留手——手起刀落，%s就此殒命。（%s）" % [winner.name, loser.name, winner.name, loser.name, reason]
+	else:
+		narrative = "%s在死战中击败了%s。%s最终收手，留了%s一命。（%s）" % [winner.name, loser.name, winner.name, loser.name, reason]
+	if event_manager != null:
+		var ev: Dictionary = event_manager.record_event(world, "battle_aftermath", [winner.character_id, loser.character_id], loser.location_id, changes, {"_narrative": narrative}, template)
+		if str(ev.get("event_id", "")) != "":
+			changes["event_id"] = str(ev.get("event_id", ""))
+	return changes
 
 # ---------------------------------------------------------------------------
 # 进行中的战斗：步进 / 快进 / 读档恢复（同一步长模拟，结果一致）

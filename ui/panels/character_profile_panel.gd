@@ -3,6 +3,8 @@ extends WorldPageView
 ## 人物档案面板（独立面板脚本）：展示人物完整 0.5 属性、关系、目标、记忆与人生摘要。
 ## 只读核心数据，不直接修改核心状态。
 
+const AIPresence := preload("res://scripts/world/ai_presence.gd")
+
 var sp: Control
 var world_id: String = ""
 var character_id: String = ""
@@ -261,6 +263,39 @@ func refresh(wid: String = "", cid: String = "") -> void:
 		ui_label("近期记忆 %d 条 ｜ 重要长期记忆 %d 条 ｜ 决策记录 %d 条" % [character.memories.size(), character.important_memories.size(), character.decision_history.size()], 12, Color(0.78, 0.86, 0.90)),
 		ui_label("\n".join(mem_lines) if not mem_lines.is_empty() else "暂无可检索记忆。", 12, Color(0.82, 0.86, 0.86)),
 	], 8))
+	# 年记自述与关系评语（AI 产出，随世界存档保存）
+	var autobiography: Dictionary = AIPresence.get_autobiography(world, character.character_id)
+	if bool(autobiography.get("visible", false)):
+		_body.add_child(ui_card([
+			ui_label("自述 · 第 %d 天" % maxi(1, int(autobiography.get("day", 0))), 12, Color(0.96, 0.84, 0.56)),
+			ui_label(world.display_text(str(autobiography.get("text", ""))), 12, Color(0.88, 0.92, 0.90), true),
+		], 8))
+	var note_lines: Array[String] = []
+	for tid in character.relations.keys():
+		var note: Dictionary = AIPresence.get_relationship_note(world, character.character_id, str(tid))
+		if not bool(note.get("visible", false)):
+			continue
+		var other: CharacterInstance = world.get_character(str(tid))
+		if other == null:
+			continue
+		note_lines.append("%s：“%s”" % [other.name, str(note.get("text", ""))])
+		if note_lines.size() >= 3:
+			break
+	if not note_lines.is_empty():
+		_body.add_child(ui_card([
+			ui_label("关系评语 · 心底话", 12, Color(0.96, 0.84, 0.56)),
+			ui_label("\n".join(note_lines), 12, Color(0.86, 0.90, 0.88), true),
+		], 8))
+	# 境界纪事：每突破一个大境界由 AI 写一章小说体日志
+	var realm_logs: Array = AIPresence.get_realm_logs(world, character.character_id)
+	if not realm_logs.is_empty():
+		_body.add_child(ui_section("境界纪事"))
+		for idx in range(realm_logs.size() - 1, -1, -1):
+			var log_entry: Dictionary = realm_logs[idx]
+			_body.add_child(ui_card([
+				ui_label("突破 · %s（第 %d 天）" % [str(log_entry.get("realm_name", "新境界")), maxi(1, int(log_entry.get("day", 0)))], 12, Color(0.96, 0.84, 0.56)),
+				ui_label(world.display_text(str(log_entry.get("text", ""))), 12, Color(0.88, 0.92, 0.90), true),
+			], 8))
 
 func _resolve_world() -> WorldInstance:
 	if world_id != "":

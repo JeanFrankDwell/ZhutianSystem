@@ -98,6 +98,9 @@ func gift_items() -> Array[Dictionary]:
 			result.append(definition.duplicate(true))
 	return result
 
+func order_label(order: String) -> String:
+	return str({"cultivate": "专心修炼", "rest": "调养休整", "system_task": "优先完成系统任务", "pause_pursuit": "暂缓远行与冒险"}.get(order, order))
+
 func subtitle(block: String) -> String:
 	var mode: String = "干预型（可通讯/建议/发布任务/赐予道具）" if block == "" else "观察型（只读，不可干预）"
 	return "当前模式：%s。系统人格影响措辞；低信任宿主会质疑但不会解除绑定；预留奖励拒绝/取消/失败退回。信仰：%d" % [

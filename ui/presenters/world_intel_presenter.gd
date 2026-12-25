@@ -303,13 +303,26 @@ func _cultivation_line(template: WorldDefinition, stars: int) -> String:
 func _public_cultivation_text(basic: Dictionary, world: WorldInstance = null) -> String:
 	var summary: Dictionary = _dict(basic.get("public_cultivation_summary"))
 	var by_realm: Dictionary = _dict(summary.get("by_realm"))
+	var world_by_realm: Dictionary = _dict(summary.get("world_by_realm"))
+	var world_total: int = int(summary.get("world_cultivators", 0))
+	if world_total > 0 and not world_by_realm.is_empty():
+		var world_parts: Array = _realm_parts(world_by_realm, world)
+		var named_parts: Array = _realm_parts(by_realm, world)
+		return "全界修士约 %d 人（%s）；名册在册 %d 人%s" % [
+			world_total, "、".join(world_parts), int(summary.get("total_alive", 0)),
+			("（%s）" % "、".join(named_parts)) if not named_parts.is_empty() else "",
+		]
+	var parts: Array = _realm_parts(by_realm, world)
+	return "存活 %d 人%s" % [int(summary.get("total_alive", 0)), "（%s）" % "、".join(parts) if not parts.is_empty() else ""]
+
+func _realm_parts(by_realm: Dictionary, world: WorldInstance) -> Array:
 	var keys: Array = by_realm.keys()
 	keys.sort_custom(func(a, b): return int(str(a)) < int(str(b)))
 	var parts: Array[String] = []
 	for key in keys:
 		var realm_label: String = world.get_realm_name(int(str(key))) if world != null else StarConfig.get_realm_name(int(str(key)))
 		parts.append("%s %d 人" % [realm_label, int(by_realm[key])])
-	return "存活 %d 人%s" % [int(summary.get("total_alive", 0)), "（%s）" % "、".join(parts) if not parts.is_empty() else ""]
+	return parts
 
 func _confidence_label(confidence: String) -> String:
 	return {"confirmed": "已确认", "suspected": "疑似"}.get(confidence, "未知")

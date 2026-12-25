@@ -117,7 +117,7 @@ static func _apply_hp_loss(defender: CombatantState, hp_damage: int, event: Dict
 			event["lethal"] = false
 			event["final_damage"] = maxi(0, before - defender.current_hp)
 			event["hp_after"] = defender.current_hp
-			if bool(defender.life_guard_config.get("auto_retreat", true)):
+			if bool(defender.life_guard_config.get("auto_retreat", true)) and defender.allow_escape:
 				defender.escaped = true
 				defender.ai_state = "Escaped"
 				event["auto_retreat"] = true

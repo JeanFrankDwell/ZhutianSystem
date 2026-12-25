@@ -73,6 +73,9 @@ def handle_decision(payload: Any, provider: BaseProvider) -> Tuple[int, Dict[str
         result["action_id"] = str(result.get("action_id", ""))
         result["reason"] = str(result.get("reason", ""))[:400]
         result["dialogue"] = str(result.get("dialogue", ""))[:400]
+        if payload.get("targets"):
+            result["target_id"] = str(result.get("target_id", ""))[:64]
+            result["goal"] = str(result.get("goal", ""))[:60]
     return code, result
 
 
@@ -83,6 +86,8 @@ def handle_dialogue(payload: Any, provider: BaseProvider) -> Tuple[int, Dict[str
     code, result = _with_fallback(provider, "dialogue", payload)
     if code == 200:
         result["reply"] = str(result.get("reply", "") or ("（%s）我在听。" % _persona_style(payload.get("personality", ""))))[:500]
+        order = str(result.get("order", "none") or "none").strip().lower()
+        result["order"] = order if order in ("none", "cultivate", "rest", "system_task", "pause_pursuit") else "none"
         result["request_id"] = str(payload.get("request_id", ""))
     return code, result
 
@@ -105,5 +110,29 @@ def handle_memory_summarize(payload: Any, provider: BaseProvider) -> Tuple[int, 
     code, result = _with_fallback(provider, "summarize", payload)
     if code == 200:
         result["summary"] = str(result.get("summary", ""))[:800]
+        result["request_id"] = str(payload.get("request_id", ""))
+    return code, result
+
+
+def handle_flavor(payload: Any, provider: BaseProvider) -> Tuple[int, Dict[str, Any]]:
+    err = _require(payload, ["request_id", "world_id", "mode", "subject"])
+    if err:
+        return _error(err, 422)
+    code, result = _with_fallback(provider, "flavor", payload)
+    if code == 200:
+        result["text"] = str(result.get("text", ""))[:160]
+        result["request_id"] = str(payload.get("request_id", ""))
+    return code, result
+
+
+def handle_scribe(payload: Any, provider: BaseProvider) -> Tuple[int, Dict[str, Any]]:
+    err = _require(payload, ["request_id", "world_id"])
+    if err:
+        return _error(err, 422)
+    code, result = _with_fallback(provider, "scribe", payload)
+    if code == 200:
+        from providers import _clean_seed_list
+        result["summary"] = str(result.get("summary", ""))[:200]
+        result["seeds"] = _clean_seed_list(result.get("seeds", []))
         result["request_id"] = str(payload.get("request_id", ""))
     return code, result

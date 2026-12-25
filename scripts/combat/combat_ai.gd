@@ -81,12 +81,12 @@ static func update(sim, c: CombatantState, dt: float) -> void:
 	if c.life_guard_active:
 		retreat_ratio *= 0.6
 	# 4) 撤退状态（生命过低且非孤注一掷性格）
-	if hp_ratio <= retreat_ratio and c.ai_state != "Retreat":
+	if c.allow_escape and hp_ratio <= retreat_ratio and c.ai_state != "Retreat":
 		c.ai_state = "Retreat"
 		c.state_timer = 0.8
 		sim.actions.append({"time": sim.time, "step": sim.step_index, "type": "retreat_start", "actor_id": c.character_id, "hp_ratio": hp_ratio})
-	if c.ai_state == "Retreat":
-		# 逃向场地边缘/远离敌人；持续一段时间或到达边界后脱离战斗
+	if c.allow_escape and c.ai_state == "Retreat":
+		# 逃向场地边缘/远离敌人；到达边界后通过综合判定才真正脱离战斗
 		var w: float = float(sim.arena.get("width", 960.0))
 		var h: float = float(sim.arena.get("height", 540.0))
 		var margin: float = float(sim.arena.get("margin", 36.0))
@@ -105,11 +105,21 @@ static func update(sim, c: CombatantState, dt: float) -> void:
 			c.state_timer = maxf(0.0, c.state_timer - dt)
 		var at_edge: bool = c.position.x <= margin + c.radius + 4.0 or c.position.x >= w - margin - c.radius - 4.0 or c.position.y <= margin + c.radius + 4.0 or c.position.y >= h - margin - c.radius - 4.0
 		if at_edge and c.state_timer <= 0.0:
-			c.escaped = true
-			c.ai_state = "Escaped"
-			c.move_direction = Vector2.ZERO
-			sim.actions.append({"time": sim.time, "step": sim.step_index, "type": "retreat_escaped", "actor_id": c.character_id})
-			sim._record_log("escaped", {"character_id": c.character_id})
+			var esc: Dictionary = sim.try_escape(c)
+			if bool(esc.get("escaped", false)):
+				c.escaped = true
+				c.ai_state = "Escaped"
+				c.move_direction = Vector2.ZERO
+				sim.actions.append({"time": sim.time, "step": sim.step_index, "type": "retreat_escaped", "actor_id": c.character_id})
+				sim._record_log("escaped", {"character_id": c.character_id})
+			else:
+				# 逃生判定失败：被对手缠住/拦下，退回场内再寻机会
+				c.state_timer = 1.1
+				c.ai_state = "KeepDistance"
+				sim.actions.append({"time": sim.time, "step": sim.step_index, "type": "retreat_failed", "actor_id": c.character_id, "chance": float(esc.get("chance", 0.0))})
+				var cx: float = float(sim.arena.get("width", 960.0)) * 0.5
+				var cy: float = float(sim.arena.get("height", 540.0)) * 0.5
+				c.position = c.position.move_toward(Vector2(cx, cy), 26.0)
 		return
 	# 5) 选择技能（Utility AI）
 	var chosen := _choose_skill(sim, c, target, distance, hp_ratio, preferred_range, aggression, caution)

@@ -56,6 +56,8 @@ class Handler(BaseHTTPRequestHandler):
             "/dialogue": service.handle_dialogue,
             "/narrative": service.handle_narrative,
             "/memory/summarize": service.handle_memory_summarize,
+            "/flavor": service.handle_flavor,
+            "/scribe": service.handle_scribe,
         }
         handler = routes.get(path)
         if handler is None:

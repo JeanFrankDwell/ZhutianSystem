@@ -32,6 +32,7 @@ func _btn(title:String,x:int,cb:Callable) -> Button:
 	btn.text=title
 	_box(btn,x,603,117,41)
 	btn.pressed.connect(cb)
+	UIMotion.bind_button(btn)
 	return btn
 
 func setup(w:WorldInstance,scene:Dictionary,watch:bool) -> void:
@@ -79,6 +80,10 @@ func setup(w:WorldInstance,scene:Dictionary,watch:bool) -> void:
 		_rewrite.size.x=240
 		_rewrite.tooltip_text="调用本机 Gemma，根据性格与过往重写本幕对话。完成后释放模型，不改变战果。"
 	_paint()
+	if DisplayServer.get_name() != "headless":
+		UIMotion.fade_in(self, 0.0, 0.14)
+		for i in range(_portraits.size()):
+			UIMotion.pop_in(_portraits[i], 0.02 + float(i) * 0.03, 0.94, 0.16)
 
 func _request(w:WorldInstance) -> void:
 	if get_parent().writer.write_scene(self,w,story):
@@ -118,6 +123,9 @@ func _paint() -> void:
 	for i in 2:
 		_portraits[i].modulate=Color.WHITE if seat<0 or seat==i else Color("818694")
 	_next.text=("进入战斗" if _watch else "读完") if _page==story.lines.size()-1 else "下一句"
+	if is_inside_tree() and DisplayServer.get_name() != "headless":
+		UIMotion.fade_in(_speaker, 0.0, 0.08)
+		UIMotion.fade_in(_line, 0.0, 0.06)
 
 func _process(dt:float) -> void:
 	if _line!=null and _line.visible_ratio<1:

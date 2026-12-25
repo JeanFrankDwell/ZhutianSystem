@@ -13,6 +13,7 @@ var _rank_label: Label = null
 var _body_label: Label = null
 var _close_button: Button = null
 var _time: float = 0.0
+var _dim: ColorRect = null
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -21,12 +22,12 @@ func _ready() -> void:
 	_build()
 
 func _build() -> void:
-	var dim := ColorRect.new()
-	dim.name = "Dim"
-	dim.color = Color(0.02, 0.03, 0.08, 0.78)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(dim)
+	_dim = ColorRect.new()
+	_dim.name = "Dim"
+	_dim.color = Color(0.02, 0.03, 0.08, 0.78)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_dim)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -73,6 +74,7 @@ func _build() -> void:
 	_close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_close_button.pressed.connect(close)
 	col.add_child(_close_button)
+	UIMotion.bind_button(_close_button)
 
 func _process(delta: float) -> void:
 	if _playing:
@@ -133,10 +135,15 @@ func play(asc: AscendedCharacter) -> void:
 			lines.append("临行前，%s 将「%s」赠予主神。" % [asc.name, str(gift.get("name", ""))])
 	_body_label.text = "\n".join(lines)
 	queue_redraw()
+	if DisplayServer.get_name() != "headless":
+		UIMotion.fade_in(_dim, 0.0, 0.14)
+		UIMotion.pop_in(_panel, 0.01, 0.94, 0.18)
 
 func close() -> void:
 	if not visible:
 		return
+	UIMotion.hide_now(_panel)
+	UIMotion.hide_now(_dim)
 	visible = false
 	_playing = false
 	finished.emit()

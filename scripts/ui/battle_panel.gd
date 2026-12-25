@@ -15,6 +15,7 @@ var _combat_manager: Node = null
 var _world_manager: Node = null
 var _tick_manager: Node = null
 var _invasion_manager: Node = null
+var _session: Node = null
 
 var _view: BattleView = null
 var _camera: BattleCamera = null
@@ -79,6 +80,10 @@ func _ready() -> void:
 		_world_manager = _main.get_node_or_null("WorldManager")
 		_tick_manager = _main.get_node_or_null("TickManager")
 		_invasion_manager = _main.get_node_or_null("InvasionManager")
+		_session = _main.get_node_or_null("WorldSessionController")
+		if _session != null and _session.has_signal("session_changed"):
+			if not _session.is_connected("session_changed", Callable(self, "_on_session_changed")):
+				_session.connect("session_changed", Callable(self, "_on_session_changed"))
 		if _invasion_manager != null:
 			if _invasion_manager.has_signal("defense_started"):
 				_invasion_manager.defense_started.connect(_on_defense_started)
@@ -408,11 +413,25 @@ func _clear_stage() -> void:
 
 func _hide_tip() -> void:
 	if is_instance_valid(_story_tip):
-		_story_tip.hide()
-		_story_tip.queue_free()
-	_story_tip=null
+		var tip := _story_tip
+		_story_tip = null
+		tip.hide()
+		if tip.get_parent() != null:
+			tip.get_parent().remove_child(tip)
+		tip.queue_free()
+
+func _is_current_session_world(world_id: String) -> bool:
+	return world_id != "" and _session != null and str(_session.get("current_world_id")) == world_id
+
+func _on_session_changed(_world_id: String, _in_world: bool) -> void:
+	_hide_tip()
+	if is_instance_valid(_stage):
+		close_panel()
 
 func _tip_for(w:WorldInstance,info:Dictionary) -> void:
+	if w == null or not _is_current_session_world(w.world_id):
+		_hide_tip()
+		return
 	var hero := w.focus_host()
 	var scene:Dictionary=info.source.scene
 	if hero==null or scene.cast[0]!=hero.character_id or w.world_time>int(scene.day)+2:
@@ -435,7 +454,7 @@ func _tip_for(w:WorldInstance,info:Dictionary) -> void:
 	var bid:=str(info.battle_id)
 	_story_tip.pressed.connect(func():
 		_hide_tip()
-		if not visible and _find_world(w.world_id)==w:
+		if _is_current_session_world(w.world_id) and not visible and _find_world(w.world_id)==w:
 			open_replay(w.world_id,bid))
 	UIMotion.bind_button(_story_tip)
 	UIMotion.pop_in(_story_tip, 0.0, 0.94, 0.16)
@@ -601,7 +620,10 @@ func _consider_invitation(info: Dictionary) -> void:
 		return
 	var w := _find_world(info.world_id)
 	if w!=null and info.get("source",{}).has("scene"):
-		_tip_for(w,info)
+		if _is_current_session_world(w.world_id):
+			_tip_for(w,info)
+		else:
+			_hide_tip()
 		return
 	if info.get("source",{}).get("type","")=="spar":
 		return

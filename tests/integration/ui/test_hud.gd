@@ -195,6 +195,24 @@ func test_quick_access_scene_is_fixed_and_forwards_current_key() -> void:
 	await tree.process_frame
 	assert_eq(events, ["artifacts"], "按钮只提交当前键一次")
 
+func test_quick_access_redocks_to_top_right_after_parent_layout_change() -> void:
+	var shortcuts: QuickAccessView = ui.get_node("QuickAccess")
+	game_state.complete_onboarding()
+	await tree.process_frame
+	shortcuts.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	shortcuts.offset_left = 12.0
+	shortcuts.offset_right = 153.0
+	shortcuts.offset_top = 98.0
+	shortcuts.offset_bottom = 98.0
+	ui.resized.emit()
+	await tree.process_frame
+	assert_eq(shortcuts.anchor_left, 1.0, "宿主世界快捷列应重新停靠右侧")
+	assert_eq(shortcuts.anchor_right, 1.0, "快捷列右锚点应固定在父级右侧")
+	var expected_right: float = ui.get_global_rect().end.x - 16.0
+	var actual_right: float = shortcuts.get_global_rect().end.x
+	assert_true(absf(actual_right - expected_right) <= 0.5,
+		"快捷列右缘应保持 16px 边距：期望 %.1f，实际 %.1f" % [expected_right, actual_right])
+
 func test_tutorial_overlay_shell_is_scene_authored_and_pages_still_navigate() -> void:
 	game_state.complete_onboarding()
 	var tutorial: Control = ui.get_node("TutorialOverlay")

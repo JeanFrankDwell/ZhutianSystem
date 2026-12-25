@@ -151,6 +151,7 @@ vertical_alignment = 1
 text = ""
 
 [node name="QuickAccess" parent="UI/MainUI" instance=ExtResource("30_quick")]
+layout_mode = 1
 
 [node name="WorldPanels" parent="UI/MainUI" instance=ExtResource("15_panels")]
 visible = false

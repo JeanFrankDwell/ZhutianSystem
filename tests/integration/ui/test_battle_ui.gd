@@ -67,6 +67,43 @@ func test_encounter_stage_uses_fixed_scene_and_advances_story_controls() -> void
 	assert_eq(finished_events, [true], "观看剧情跳过只结束一次并保留观看意图")
 	stage.queue_free()
 
+func test_story_tip_stays_inside_current_world_session() -> void:
+	var panel: BattlePanel = main.get_node("BattleLayer/BattlePanel")
+	var opponent: CharacterInstance = null
+	for raw in world.characters:
+		if raw is CharacterInstance and raw != host and raw.alive:
+			opponent = raw
+			break
+	assert_true(opponent != null, "夹具应提供剧情对手")
+	if opponent == null:
+		return
+	var scene: Dictionary = {
+		"day": int(world.world_time), "place": "山门外", "title": "松风问剑",
+		"cast": [host.character_id, opponent.character_id],
+		"names": [host.name, opponent.name],
+		"lines": [[0, "今日特来请教。"], [1, "请。"], [0, "承让。"]],
+	}
+	var info: Dictionary = {
+		"world_id": WORLD_ID, "battle_id": "story_session_guard", "participants": [],
+		"source": {"type": "spar", "encounter": "story", "scene": scene}, "result": {},
+	}
+	session.return_to_main_world()
+	await tree.process_frame
+	panel._consider_invitation(info)
+	await tree.process_frame
+	assert_true(main.get_node_or_null("BattleLayer/EncounterTip") == null,
+		"主世界不得弹出投射世界的剧情入口")
+	assert_true(session.enter_world(WORLD_ID), "应可重新进入剧情所属世界")
+	await tree.process_frame
+	panel._consider_invitation(info)
+	await tree.process_frame
+	assert_true(main.get_node_or_null("BattleLayer/EncounterTip") != null,
+		"进入剧情所属世界后才显示剧情入口")
+	session.return_to_main_world()
+	await tree.process_frame
+	assert_true(main.get_node_or_null("BattleLayer/EncounterTip") == null,
+		"离开剧情世界后应立即收起剧情入口")
+
 func test_ascension_ritual_and_result_shell_are_scene_authored() -> void:
 	var ritual: Control = main.get_node("UI/AscensionRitual")
 	assert_eq(ritual.scene_file_path, "res://scripts/ui/ascension_ritual.tscn", "接引仪式应保存为可直接预览的场景")

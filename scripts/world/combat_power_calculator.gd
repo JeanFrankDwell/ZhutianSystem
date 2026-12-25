@@ -40,13 +40,15 @@ static func get_breakdown(character) -> Dictionary:
 	var health_ratio: float = clampf(float(character.health) / 100.0, 0.35, 1.0)
 	var base_power: float = (max_hp * 0.45 + attack * 7.0 + defense * 4.5 + move_speed * 0.15) * (0.8 + 0.2 * health_ratio)
 	var item_power: float = float(ItemCatalog.get_inventory_power_bonus(character.inventory if typeof(character.inventory) == TYPE_DICTIONARY else {}))
-	var total: float = base_power + equipment_power + skill_power + item_power
+	var absorbed: int = maxi(0, int(character.absorbed_power)) if character is CharacterInstance else 0
+	var total: float = base_power + equipment_power + skill_power + item_power + float(absorbed)
 	return {
 		"total": maxi(1, int(round(total))),
 		"base": maxi(1, int(round(base_power))),
 		"equipment": int(round(equipment_power)),
 		"skills": int(round(skill_power)),
 		"items": int(round(item_power)),
+		"absorbed": absorbed,
 	}
 
 static func get_total(character) -> int:
@@ -57,4 +59,6 @@ static func get_short_text(character) -> String:
 
 static func get_detail_text(character) -> String:
 	var d: Dictionary = get_breakdown(character)
-	return "战力 %d（基础 %d ｜ 装备 %d ｜ 技能 %d ｜ 道具法宝 +%d）" % [int(d.get("total", 0)), int(d.get("base", 0)), int(d.get("equipment", 0)), int(d.get("skills", 0)), int(d.get("items", 0))]
+	var absorbed: int = int(d.get("absorbed", 0))
+	var extra: String = (" ｜ 系统吞噬 +%d" % absorbed) if absorbed > 0 else ""
+	return "战力 %d（基础 %d ｜ 装备 %d ｜ 技能 %d ｜ 道具法宝 +%d%s）" % [int(d.get("total", 0)), int(d.get("base", 0)), int(d.get("equipment", 0)), int(d.get("skills", 0)), int(d.get("items", 0)), extra]

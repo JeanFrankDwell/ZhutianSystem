@@ -108,6 +108,15 @@ func refresh(wid: String = "", cid: String = "") -> void:
 		character.action_duration, "存活" if character.alive else "已故（%s，第 %d 天）" % [character.death_cause, character.death_day],
 		character.breakthrough_count, character.visited_regions.size(),
 	], 12, Color(0.78, 0.90, 0.94)))
+	var romance = world.world_flags.get("romance_" + character.character_id, {})
+	if typeof(romance) == TYPE_DICTIONARY and str(romance.get("partner_id", "")) != "":
+		var partner: CharacterInstance = world.get_character(str(romance.get("partner_id", "")))
+		if partner != null:
+			var stage_names := {1: "心动", 2: "恋人", 3: "情深", 4: "道侣"}
+			info_col.add_child(ui_label("情缘：%s%s ｜ 阶段：%s" % [partner.name, "" if partner.alive else "（已故）", str(stage_names.get(int(romance.get("stage", 1)), "心动"))], 12, Color(0.98, 0.78, 0.82)))
+	if int(character.absorbed_power) > 0:
+		var absorbed_count: int = int(world.world_flags.get("peak_absorbed_count_" + character.character_id, 0))
+		info_col.add_child(ui_label("系统吞噬：已吞噬 %d 名巅峰修士 ｜ 永久战力 +%d" % [absorbed_count, int(character.absorbed_power)], 12, Color(0.86, 0.78, 0.96)))
 	info_col.add_child(ui_label("天赋：%s ｜ 性格：%s ｜ 师父：%s ｜ 弟子：%s" % [
 		str(character.talent.get("name", "凡骨")), character.personality,
 		world.get_character(character.master_id).name if world.get_character(character.master_id) in people else "未闻",

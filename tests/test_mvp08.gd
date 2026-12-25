@@ -144,6 +144,10 @@ func _make_eligible(host: CharacterInstance, world: WorldInstance) -> void:
 	host.in_battle = false
 	host.health = 100
 	host.realm = world.get_realm_limit()
+	# 新飞升规则：宿主须是此界唯一最高境界修行者——旧夹具把其他最高境界者降回次一境
+	for c in world.characters:
+		if c is CharacterInstance and c.character_id != host.character_id and c.alive and int(c.realm) >= world.get_realm_limit():
+			c.realm = world.get_realm_limit() - 1
 	var world_def: WorldDefinition = wm.get_world_definition(world)
 	host.cultivation_progress = world_def.get_realm_required_progress(host.realm)
 	host.breakthrough_count = maxi(1, host.breakthrough_count)

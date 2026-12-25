@@ -273,6 +273,8 @@ func _simulate_host(world: WorldInstance, template: WorldDefinition, host: Chara
 	if host.alive and not host.in_battle:
 		Encounters.quiet_day(world,host)
 		_maybe_host_encounter(world, host)
+		_maybe_peak_hunt(world, host, int(world.world_time))
+		_maybe_romance(world, host, int(world.world_time))
 
 	if host.alive and (world.world_time - host.system_bind_day) % 4 == 2:
 		_request_plan(world,host)
@@ -1491,6 +1493,9 @@ func _receive_plan(_rid: String, response: Dictionary, meta: Dictionary) -> void
 	if kind == "realm_log":
 		_receive_realm_log(response, meta)
 		return
+	if kind == "peak_hunt":
+		_receive_peak_hunt(response, meta)
+		return
 	if kind != "host_plan" or response.get("decision_id") != "journey" or response.get("fallback", false):
 		return
 	var world: WorldInstance = world_manager.get_connected_world(meta.world_id)
@@ -1771,7 +1776,8 @@ func _execute_encounter(world: WorldInstance, host: CharacterInstance, action_id
 			var label: String = "切磋" if spar else "死战"
 			var source_type: String = "spar" if spar else "death_encounter"
 			var ev: Dictionary = event_manager.record_event(world, "host_encounter", [host.character_id, other.character_id], host.location_id, {"encounter": action_id, "other_id": other.character_id, "battle_kind": "spar" if spar else "death"}, {"_narrative": "%s与%s在%s约战，%s。" % [host.name, other.name, region_name, "点到为止" if spar else "生死自负"]}, template)
-			var res: Dictionary = combat_manager.start_battle(world, [host.character_id], [other.character_id], {"source": {"type": source_type, "label": label, "encounter": action_id}})
+			var battle_scene := _build_encounter_battle_scene(world, host, other, label, spar)
+			var res: Dictionary = combat_manager.start_battle(world, [host.character_id], [other.character_id], {"source": {"type": source_type, "label": label, "encounter": action_id, "scene": battle_scene}})
 			if not bool(res.get("ok", false)):
 				host.add_memory(int(world.world_time), "encounter_failed", "想与%s%s，却未能成行。" % [other.name, label], 10)
 			elif ai != null and ai.has_method("request_battle_banter"):
@@ -1834,6 +1840,28 @@ func _execute_encounter(world: WorldInstance, host: CharacterInstance, action_id
 		_:
 			_encounter_help_or_sect(world, host, action_id, region_name, template)
 	quest_manager.update_quests(world, host)
+
+## 同门切磋 / 宿敌死战的开场 galgame 场景（固定兜底台词；AI 对白到达后会替换中间两句）。
+func _build_encounter_battle_scene(world: WorldInstance, host: CharacterInstance, other: CharacterInstance, label: String, spar: bool) -> Dictionary:
+	var region_name := world.get_region_name(host.location_id)
+	var lines: Array = []
+	if spar:
+		lines = [
+			[-1, "%s，%s与%s在%s相对而立，围观的人渐渐围拢过来。" % [label, host.name, other.name, region_name]],
+			[1, "点到为止，请多指教。"],
+			[0, "请赐教。"],
+		]
+	else:
+		lines = [
+			[-1, "%s，%s与%s在%s狭路相逢，杀气渐起。" % [label, host.name, other.name, region_name]],
+			[1, "今日既分高下，也决生死。"],
+			[0, "正合我意。"],
+		]
+	return {
+		"title": label, "cast": [host.character_id, other.character_id], "names": [host.name, other.name],
+		"day": int(world.world_time), "place": region_name, "lines": lines, "ends": ["", ""], "index": 0,
+		"image": "encounters/duel.png" if spar else "encounters/rival.png",
+	}
 
 func _encounter_local_peer(world: WorldInstance, host: CharacterInstance) -> CharacterInstance:
 	var best: CharacterInstance = null
@@ -2420,7 +2448,17 @@ func _receive_battle_banter(response: Dictionary, meta: Dictionary) -> void:
 			var src = rec.get("source", {})
 			if typeof(src) == TYPE_DICTIONARY and typeof(src.get("scene", {})) == TYPE_DICTIONARY and not (src.get("scene", {}) as Dictionary).is_empty():
 				var scene: Dictionary = src.get("scene", {})
-				scene["lines"] = [[-1, "%s，%s将启。" % [str(scene.get("place", "")), kind_label]], [1, opp_line], [0, host_line]]
+				var old_lines = scene.get("lines", [])
+				var merged: Array = []
+				if typeof(old_lines) == TYPE_ARRAY and not (old_lines as Array).is_empty():
+					merged.append((old_lines as Array)[0])
+				else:
+					merged.append([-1, "%s，%s将启。" % [str(scene.get("place", "")), kind_label]])
+				merged.append([1, opp_line])
+				merged.append([0, host_line])
+				if typeof(old_lines) == TYPE_ARRAY and (old_lines as Array).size() > 3:
+					merged.append((old_lines as Array)[old_lines.size() - 1])
+				scene["lines"] = merged
 				rec["source"]["scene"] = scene
 			break
 	if event_manager != null and event_manager.has_signal("story_updated"):
@@ -2443,3 +2481,345 @@ func _receive_realm_log(response: Dictionary, meta: Dictionary) -> void:
 		"day": int(meta.get("day", world.world_time)),
 		"text": text,
 	})
+
+
+# ---------------------------------------------------------------------------
+# 巅峰猎杀：宿主达到最高境界后猎杀其他最高境界修行者（暗杀/下毒/用计/正面对决）
+# 成功：斩杀目标、系统吞噬其修为（永久战力）、夺取法宝丹药；败露：招致其交好者仇恨
+# ---------------------------------------------------------------------------
+
+func _maybe_peak_hunt(world: WorldInstance, host: CharacterInstance, day: int) -> void:
+	if host == null or not host.alive or host.ascended or host.is_competitor or host.in_battle or host.system_suspended or host.demon_fallen:
+		return
+	if host.system_id == "" or int(host.health) < 30:
+		return
+	var limit: int = world.get_realm_limit()
+	if int(host.realm) < limit:
+		return
+	var next_day: int = int(world.world_flags.get("peak_hunt_next_" + host.character_id, 0))
+	if day < next_day:
+		return
+	var targets: Array = []
+	for c in world.characters:
+		if c is CharacterInstance and c.character_id != host.character_id and c.alive and not c.ascended and not c.in_battle and int(c.realm) >= limit:
+			targets.append(c)
+	if targets.is_empty():
+		return
+	targets.sort_custom(func(a, b):
+		var pa: int = CombatPowerCalculator.get_total(a)
+		var pb: int = CombatPowerCalculator.get_total(b)
+		if pa == pb:
+			return str(a.character_id) < str(b.character_id)
+		return pa < pb
+	)
+	world.world_flags["peak_hunt_next_" + host.character_id] = day + 30
+	var target: CharacterInstance = targets[0]
+	var ai := get_node_or_null("../AIServiceClient")
+	if ai != null and ai.has_method("can_use_ai_in_world") and bool(ai.can_use_ai_in_world(world)):
+		var options: Array = [
+			{"action_id": "assassinate", "label": "暗杀", "说明": "潜入行刺，成败看实力与谨慎，暴露风险中等"},
+			{"action_id": "poison", "label": "下毒", "说明": "在饮食丹药中做手脚，目标越虚弱越易得手，暴露风险较低"},
+			{"action_id": "scheme", "label": "用计谋", "说明": "设局借刀杀人，成败看心智与实力，暴露风险中等"},
+			{"action_id": "duel", "label": "正面对决", "说明": "光明正大以死战定生死，成败看战力，必然人尽皆知"},
+		]
+		var target_list: Array = []
+		for t in targets:
+			target_list.append({"target_id": t.character_id, "name": t.name, "realm": world.get_realm_name(t.realm), "health": int(t.health), "power": CombatPowerCalculator.get_total(t)})
+		var ask: Dictionary = {
+			"decision_id": "peak_hunt_" + str(day),
+			"legal_actions": options,
+			"state_revision": 0,
+			"personality": {"system": "", "traits": host.personality_traits.duplicate(true)},
+			"goals": {},
+			"relevant_memories": MemoryManager.get_context_for_ai(host, world, 4),
+			"relationships": [],
+			"人物": ai.character_context(world, host),
+			"目标": target_list,
+			"问题": "宿主已至本界最高境界。为独享飞升，需要除掉另一位最高境界修行者。请从合法手法中选择一种，并可填 target_id 指定目标；reason 用第一人称简述打算，不要透露选项代号。",
+		}
+		var meta: Dictionary = {"kind": "peak_hunt", "world_id": world.world_id, "character_id": host.character_id, "day": day, "options": ["assassinate", "poison", "scheme", "duel"], "target_default": target.character_id}
+		if ai.has_method("_enqueue") and bool(ai._enqueue("/decision", ask, meta).get("queued", false)):
+			return
+	var methods: Array = ["assassinate", "poison", "scheme", "duel"]
+	var method: String = str(methods[absi(hash(host.character_id + "|" + str(day) + "|" + target.character_id)) % methods.size()])
+	_resolve_peak_hunt(world, host, target, method, "规则推演")
+
+func _receive_peak_hunt(response: Dictionary, meta: Dictionary) -> void:
+	var world: WorldInstance = world_manager.get_connected_world(str(meta.get("world_id", "")))
+	if world == null:
+		return
+	var host: CharacterInstance = world.get_character(str(meta.get("character_id", "")))
+	if host == null or not host.alive or host.ascended:
+		return
+	if int(world.world_time) > int(meta.get("day", world.world_time)) + 3:
+		return
+	var method := str(response.get("action_id", ""))
+	var options = meta.get("options", [])
+	if typeof(options) != TYPE_ARRAY or not method in options:
+		method = "assassinate"
+	var tid := str(response.get("target_id", ""))
+	var target: CharacterInstance = world.get_character(tid) if tid != "" else null
+	if target == null or not target.alive or target.character_id == host.character_id or int(target.realm) < world.get_realm_limit():
+		target = world.get_character(str(meta.get("target_default", "")))
+	if target == null or not target.alive:
+		return
+	var reason := AIPresence.clean_text(str(response.get("reason", "")), 60)
+	_resolve_peak_hunt(world, host, target, method, reason)
+
+func _resolve_peak_hunt(world: WorldInstance, host: CharacterInstance, target: CharacterInstance, method: String, reason: String = "", roll_override: float = -1.0, disc_override: float = -1.0) -> void:
+	if world == null or host == null or target == null or not host.alive or not target.alive:
+		return
+	var template: WorldDefinition = world_manager.get_world_definition(world)
+	var day := int(world.world_time)
+	var host_power: int = CombatPowerCalculator.get_total(host)
+	var target_power: int = CombatPowerCalculator.get_total(target)
+	var ratio: float = float(host_power) / maxf(1.0, float(host_power + target_power))
+	var traits: Dictionary = host.personality_traits if typeof(host.personality_traits) == TYPE_DICTIONARY else {}
+	var method_label := "暗杀"
+	var success := 0.0
+	var discovery := 0.3
+	var cause := "遭人暗杀身亡"
+	match method:
+		"poison":
+			method_label = "下毒"
+			cause = "中毒身亡"
+			success = 0.38 + ratio * 0.35 + (1.0 - clampf(float(target.health) / 100.0, 0.0, 1.0)) * 0.2
+			discovery = 0.25
+		"scheme":
+			method_label = "用计"
+			cause = "中计身亡"
+			success = 0.28 + ratio * 0.40 + clampf(float(traits.get("ambition", 0)) / 200.0, -0.1, 0.1)
+			discovery = 0.35
+		"duel":
+			method_label = "正面对决"
+			cause = "死战落败，被%s斩杀"
+			success = 0.05 + ratio * 0.75
+			discovery = 1.0
+		_:
+			method = "assassinate"
+			method_label = "暗杀"
+			cause = "遭人暗杀身亡"
+			success = 0.30 + ratio * 0.45 + clampf(float(traits.get("discipline", 0)) / 200.0, -0.08, 0.08)
+			discovery = 0.30
+	success = clampf(success, 0.12, 0.92)
+	var roll: float = roll_override
+	if roll < 0.0:
+		roll = float(absi(hash(str(world.seed) + "|hunt|" + str(day) + "|" + host.character_id + "|" + target.character_id + "|" + method)) % 100) / 100.0
+	var ok: bool = roll <= success
+	var disc_roll: float = disc_override
+	if disc_roll < 0.0:
+		disc_roll = float(absi(hash(str(world.seed) + "|hunt_disc|" + str(day) + "|" + host.character_id + "|" + target.character_id + "|" + method)) % 100) / 100.0
+	var discovered: bool = (method == "duel") or disc_roll <= discovery
+	var absorbed := 0
+	var loot: Dictionary = {}
+	var witness_ids: Array = []
+	var witness_names: Array = []
+	var changes: Dictionary = {"method": method, "method_label": method_label, "target_id": target.character_id, "target_name": target.name, "success": ok, "discovered": discovered}
+	var narrative := ""
+	if ok:
+		var real_cause: String = cause % host.name if cause.find("%s") >= 0 else cause
+		LifeSimulation.kill_character(world, target, real_cause, _sim_ctx())
+		absorbed = maxi(10, int(round(float(target_power) * 0.15)))
+		host.absorbed_power = int(host.absorbed_power) + absorbed
+		world.world_flags["peak_absorbed_count_" + host.character_id] = int(world.world_flags.get("peak_absorbed_count_" + host.character_id, 0)) + 1
+		for iid_raw in target.inventory.keys():
+			var iid := str(iid_raw)
+			var cnt: int = int(target.get_item_count(iid))
+			if cnt <= 0:
+				continue
+			host.add_item(iid, cnt)
+			target.add_item(iid, -cnt)
+			loot[iid] = cnt
+		changes["absorbed"] = absorbed
+		changes["loot"] = loot
+		if discovered:
+			for c in world.characters:
+				if not (c is CharacterInstance) or c == host or c == target or not c.alive:
+					continue
+				if _is_friendly_to(c, target):
+					RelationshipManager.apply_directed_delta(world, c.character_id, host.character_id, {"hostility": 24, "affection": -12, "trust": -10}, "")
+					witness_ids.append(c.character_id)
+					witness_names.append(c.name)
+					c.add_memory(day, "peak_hunt_revenge", "得知%s死于%s之手，心中埋下了仇恨。" % [target.name, host.name], MemoryManager.recent_limit())
+		changes["witnesses"] = witness_ids
+		if discovered:
+			narrative = "%s以%s除掉了同为最高境界的%s。系统吞噬其修为，战力永久 +%d，并获得其遗物%s。此事败露，%s因此对%s心生仇恨。" % [host.name, method_label, target.name, absorbed, _loot_text(loot), "、".join(witness_names) if not witness_names.is_empty() else "虽无人", host.name]
+		else:
+			narrative = "%s神不知鬼不觉地以%s除掉了同为最高境界的%s。系统吞噬其修为，战力永久 +%d，并获得其遗物%s。无人知晓此事。" % [host.name, method_label, target.name, absorbed, _loot_text(loot)]
+	else:
+		host.health = maxi(1, int(host.health) - 18)
+		changes["failed_damage"] = 18
+		if discovered:
+			for c in world.characters:
+				if not (c is CharacterInstance) or c == host or c == target or not c.alive:
+					continue
+				if _is_friendly_to(c, target):
+					RelationshipManager.apply_directed_delta(world, c.character_id, host.character_id, {"hostility": 16, "affection": -8}, "")
+					witness_ids.append(c.character_id)
+					witness_names.append(c.name)
+			changes["witnesses"] = witness_ids
+			narrative = "%s对%s的%s之计失手，反被识破，受伤不轻。%s因此对%s心生芥蒂。" % [host.name, target.name, method_label, "、".join(witness_names) if not witness_names.is_empty() else "对方", host.name]
+		else:
+			narrative = "%s对%s的%s之计未能得手，只得暂且罢手，另寻机会。" % [host.name, target.name, method_label]
+	if reason != "":
+		changes["reason"] = reason
+	event_manager.record_event(world, "peak_hunt", [host.character_id, target.character_id] + witness_ids, host.location_id, changes, {"_narrative": narrative}, template)
+
+func _loot_text(loot: Dictionary) -> String:
+	if loot.is_empty():
+		return "（无）"
+	var parts: Array = []
+	for iid in loot.keys():
+		parts.append("%s×%d" % [str(ItemCatalog.get_definition(str(iid)).get("name", str(iid))), int(loot[iid])])
+	return "、".join(parts)
+
+func _is_friendly_to(other: CharacterInstance, target: CharacterInstance) -> bool:
+	if other == null or target == null:
+		return false
+	for rec in [other.relations.get(target.character_id, null), target.relations.get(other.character_id, null)]:
+		if typeof(rec) != TYPE_DICTIONARY:
+			continue
+		if int(rec.get("affection", 0)) >= 10 or int(rec.get("trust", 0)) >= 10:
+			return true
+		var tags = rec.get("relationship_tags", [])
+		if typeof(tags) == TYPE_ARRAY:
+			for t in ["朋友", "同门", "师徒", "恋人", "家人", "恩人"]:
+				if tags.has(t):
+					return true
+	return false
+
+# ---------------------------------------------------------------------------
+# 恋爱剧情：心动 → 表白结为恋人 → 同游定情 → 结为道侣
+# 由关系数值与相处时间推进；事件带 galgame 对话场景，AI 负责每章叙事
+# ---------------------------------------------------------------------------
+
+func _maybe_romance(world: WorldInstance, host: CharacterInstance, day: int) -> void:
+	if host == null or not host.alive or host.ascended or host.is_competitor or host.in_battle or host.system_suspended or host.demon_fallen:
+		return
+	var key := "romance_" + host.character_id
+	var raw = world.world_flags.get(key, {})
+	var st: Dictionary = raw if typeof(raw) == TYPE_DICTIONARY else {}
+	var partner: CharacterInstance = world.get_character(str(st.get("partner_id", ""))) if not st.is_empty() else null
+	if not st.is_empty() and (partner == null or not partner.alive):
+		world.world_flags.erase(key)
+		return
+	if st.is_empty():
+		var best: CharacterInstance = null
+		var best_score := -INF
+		for c in world.characters:
+			if not (c is CharacterInstance) or c == host or not c.alive or c.ascended or c.is_competitor:
+				continue
+			var rec = host.relations.get(c.character_id, {})
+			if typeof(rec) != TYPE_DICTIONARY:
+				continue
+			var aff := int(rec.get("affection", 0))
+			var tru := int(rec.get("trust", 0))
+			var fam := int(rec.get("familiarity", 0))
+			var hos := int(rec.get("hostility", 0))
+			if fam < 18 or aff < 22 or hos > 12 or aff + tru < 40:
+				continue
+			var score := float(aff) + float(tru) * 0.6 + float(fam) * 0.5
+			if c.gender != host.gender:
+				score += 15.0
+			if score > best_score:
+				best_score = score
+				best = c
+		if best == null:
+			return
+		world.world_flags[key] = {"stage": 1, "partner_id": best.character_id, "day": day}
+		RelationshipManager.apply_directed_delta(world, host.character_id, best.character_id, {"affection": 8, "trust": 4, "familiarity": 6}, "")
+		RelationshipManager.apply_directed_delta(world, best.character_id, host.character_id, {"affection": 8, "trust": 4, "familiarity": 6}, "")
+		_record_romance_event(world, host, best, 1, day)
+		return
+	var stage := int(st.get("stage", 1))
+	if stage >= 4:
+		return
+	var since := day - int(st.get("day", day))
+	var rec_h = host.relations.get(partner.character_id, {})
+	var rec_p = partner.relations.get(host.character_id, {})
+	var aff_h := int(rec_h.get("affection", 0)) if typeof(rec_h) == TYPE_DICTIONARY else 0
+	var tru_h := int(rec_h.get("trust", 0)) if typeof(rec_h) == TYPE_DICTIONARY else 0
+	var aff_p := int(rec_p.get("affection", 0)) if typeof(rec_p) == TYPE_DICTIONARY else 0
+	match stage:
+		1:
+			if since < 10 or aff_h < 45 or tru_h < 30 or aff_p < 35:
+				return
+			# 表白成功 → 正式结为恋人（数值跨过 恋人 标签阈值 75/55/50）
+			RelationshipManager.apply_directed_delta(world, host.character_id, partner.character_id, {"affection": 35, "trust": 28, "familiarity": 18}, "")
+			RelationshipManager.apply_directed_delta(world, partner.character_id, host.character_id, {"affection": 35, "trust": 28, "familiarity": 18}, "")
+			RelationshipManager.add_tag(world, host.character_id, partner.character_id, "恋人")
+			RelationshipManager.add_tag(world, partner.character_id, host.character_id, "恋人")
+			st["stage"] = 2
+			st["day"] = day
+			world.world_flags[key] = st
+			_record_romance_event(world, host, partner, 2, day)
+		2:
+			if since < 12:
+				return
+			RelationshipManager.apply_directed_delta(world, host.character_id, partner.character_id, {"affection": 12, "trust": 8, "familiarity": 12}, "")
+			RelationshipManager.apply_directed_delta(world, partner.character_id, host.character_id, {"affection": 12, "trust": 8, "familiarity": 12}, "")
+			st["stage"] = 3
+			st["day"] = day
+			world.world_flags[key] = st
+			_record_romance_event(world, host, partner, 3, day)
+		3:
+			if since < 18 or aff_h < 75 or tru_h < 58 or aff_p < 68:
+				return
+			RelationshipManager.apply_directed_delta(world, host.character_id, partner.character_id, {"affection": 10, "trust": 10, "familiarity": 10}, "")
+			RelationshipManager.apply_directed_delta(world, partner.character_id, host.character_id, {"affection": 10, "trust": 10, "familiarity": 10}, "")
+			st["stage"] = 4
+			st["day"] = day
+			world.world_flags[key] = st
+			_record_romance_event(world, host, partner, 4, day)
+
+func _record_romance_event(world: WorldInstance, host: CharacterInstance, partner: CharacterInstance, stage: int, day: int) -> void:
+	var stage_label := "心动"
+	var variants: Array = []
+	var host_line := ""
+	var partner_line := ""
+	var ending := ""
+	match stage:
+		1:
+			stage_label = "心动"
+			variants = [
+				"%s与%s并肩走过%s，风里有种说不清的心绪。" % [host.name, partner.name, world.get_region_name(host.location_id)],
+				"%s在%s多看了%s一眼，忽然觉得今天的日光格外柔和。" % [host.name, world.get_region_name(host.location_id), partner.name],
+			]
+			host_line = "今日的风，好像比往常柔和些。"
+			partner_line = "……你也有这种感觉吗？"
+			ending = "两人相视一笑，有些东西悄悄变了。"
+		2:
+			stage_label = "表白·结为恋人"
+			variants = [
+				"月色落在%s，%s终于把藏在心底的话说了出来。" % [world.get_region_name(host.location_id), host.name],
+				"%s深吸一口气，在%s向%s说出了那句酝酿许久的话。" % [host.name, world.get_region_name(host.location_id), partner.name],
+			]
+			host_line = "我……想与你共度此后的岁岁年年。"
+			partner_line = "我等这句话，已经等了很久了。"
+			ending = "自此，%s与%s结为恋人。" % [host.name, partner.name]
+		3:
+			stage_label = "同游·定情"
+			variants = [
+				"%s与%s携手同游%s，把修行路上的风景一一看遍。" % [host.name, partner.name, world.get_region_name(host.location_id)],
+			]
+			host_line = "从前只顾赶路，如今才觉得风景值得停下来看。"
+			partner_line = "那我便陪你慢慢走。"
+			ending = "两人约定，往后余生彼此照应。"
+		4:
+			stage_label = "结为道侣"
+			variants = [
+				"%s之巅，%s与%s并肩而立，许下长生之约。" % [world.get_region_name(host.location_id), host.name, partner.name],
+			]
+			host_line = "大道漫漫，愿与你同修同行。"
+			partner_line = "生死相随，永不相负。"
+			ending = "自此，两人结为道侣，成为彼此道途上最坚实的依靠。"
+	var variant: String = str(variants[absi(hash(host.character_id + "|romance|" + str(stage) + "|" + str(day))) % variants.size()])
+	var scene: Dictionary = {
+		"title": "情缘 · " + stage_label, "cast": [host.character_id, partner.character_id],
+		"names": [host.name, partner.name], "day": day, "place": world.get_region_name(host.location_id),
+		"lines": [[-1, variant], [0, host_line], [1, partner_line], [-1, ending]],
+		"ends": ["", ""], "index": 0, "image": "encounters/reunion.png",
+	}
+	event_manager.record_event(world, "romance", [host.character_id, partner.character_id], host.location_id, {
+		"stage": stage, "stage_label": stage_label, "partner_id": partner.character_id, "partner_name": partner.name, "scene": scene,
+	}, {"_narrative": variant + " " + ending}, null)

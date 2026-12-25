@@ -266,13 +266,23 @@ func _check_eligibility(world: WorldInstance, host: CharacterInstance) -> Dictio
 		checks["goal_or_alternative"] = not alt_reasons.is_empty()
 	if not checks["goal_or_alternative"]:
 		reasons.append("尚未完成重要人生目标，也未达成合法替代目标")
+	# 新设定：飞升者必须是此界唯一的最高境界修行者
+	checks["sole_peak"] = false
+	var peak_rivals: Array = []
+	if host != null and world != null:
+		for c in world.characters:
+			if c is CharacterInstance and c.character_id != host.character_id and c.alive and not c.ascended and int(c.realm) >= limit:
+				peak_rivals.append(c.name)
+		checks["sole_peak"] = peak_rivals.is_empty()
+	if not checks["sole_peak"]:
+		reasons.append("此界尚有其他最高境界修行者（%s）在世，须先将其除去方可飞升" % "、".join(peak_rivals))
 	var eligible: bool = true
 	for k in checks:
 		if not bool(checks[k]):
 			eligible = false
 			break
 	var rank: String = StarConfig.get_ascension_rank(world.stars) if world != null else "A"
-	return {"eligible": eligible, "reasons": reasons, "checks": checks, "rank": rank, "goal_names": goal_names, "realm_limit": limit}
+	return {"eligible": eligible, "reasons": reasons, "checks": checks, "rank": rank, "goal_names": goal_names, "realm_limit": limit, "peak_rivals": peak_rivals}
 
 func evaluate_host(world_id: String, host_id: String) -> Dictionary:
 	_ensure_refs()

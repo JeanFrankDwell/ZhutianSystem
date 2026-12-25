@@ -634,6 +634,7 @@ func get_result_panel_visible() -> bool:
 
 var _invitation: ConfirmationDialog
 var _encounter_dialog: ConfirmationDialog
+var _dialog_scene: Dictionary = {}
 
 func _consider_invitation(info: Dictionary) -> void:
 	if visible or is_instance_valid(_invitation) or info.get("source",{}).get("type","") in ["demo","training","test"]:
@@ -1592,7 +1593,7 @@ func _encounter_label(action_id: String) -> String:
 func _can_popup_encounter(w: WorldInstance, event: Dictionary, hero: CharacterInstance) -> bool:
 	if w == null or hero == null or event.is_empty():
 		return false
-	if str(event.get("event_type", "")) != "host_encounter":
+	if str(event.get("event_type", "")) not in ["host_encounter", "romance"]:
 		return false
 	if str(event.get("world_id", "")) != w.world_id:
 		return false
@@ -1622,10 +1623,18 @@ func _on_event_recorded(event: Dictionary) -> void:
 		return
 	w.world_flags["last_encounter_popup_day"] = w.world_time
 	var sc: Dictionary = event.get("state_changes", {}) if typeof(event.get("state_changes", {})) == TYPE_DICTIONARY else {}
+	_dialog_scene = {}
+	var is_romance := str(event.get("event_type", "")) == "romance"
 	var enc_id := str(sc.get("encounter", ""))
 	var label := _encounter_label(enc_id)
 	var image_path := _encounter_image_path(enc_id)
-	if enc_id == "":
+	if is_romance:
+		label = "情缘 · " + str(sc.get("stage_label", "心动"))
+		image_path = _encounter_image_path("reunion")
+		var romance_scene = sc.get("scene", {})
+		if typeof(romance_scene) == TYPE_DICTIONARY:
+			_dialog_scene = (romance_scene as Dictionary).duplicate(true)
+	elif enc_id == "":
 		if sc.has("ai_seed"):
 			label = str(sc.get("seed_title", "际遇"))
 			var seed_kind := str(sc.get("seed_kind", "opportunity"))
@@ -1633,12 +1642,12 @@ func _on_event_recorded(event: Dictionary) -> void:
 		elif sc.has("goal"):
 			label = str(sc.get("goal", "际遇")).left(14)
 	_encounter_dialog = ConfirmationDialog.new()
-	_encounter_dialog.title = "宿主际遇 · " + label
-	_encounter_dialog.dialog_text = "%s · 第 %d 天\n%s 在%s有了新的际遇：%s\n\n%s" % [
+	_encounter_dialog.title = label if is_romance else ("宿主际遇 · " + label)
+	_encounter_dialog.dialog_text = "%s · 第 %d 天\n%s 在%s有了新的经历：%s\n\n%s" % [
 		w.name, int(event.get("world_time", w.world_time)), hero.name,
 		w.get_region_name(str(event.get("location_id", ""))), label, w.story_text(event),
 	]
-	_encounter_dialog.ok_button_text = "查看际遇"
+	_encounter_dialog.ok_button_text = ("查看剧情" if not _dialog_scene.is_empty() else "查看际遇")
 	_encounter_dialog.cancel_button_text = "知道了"
 	_attach_dialog_image(_encounter_dialog, image_path)
 	_encounter_dialog.confirmed.connect(_finish_encounter_dialog.bind(wid, true))
@@ -1650,7 +1659,14 @@ func _finish_encounter_dialog(world_id: String, view: bool) -> void:
 	if is_instance_valid(_encounter_dialog):
 		_encounter_dialog.queue_free()
 	_encounter_dialog = null
+	var scene: Dictionary = _dialog_scene
+	_dialog_scene = {}
 	if not view or _main == null:
+		return
+	if not scene.is_empty():
+		var w := _find_world(world_id)
+		if w != null:
+			open_story(w, scene)
 		return
 	var panels = _main.get_node_or_null("UI/MainUI/WorldPanels")
 	if panels != null and panels.has_method("open_world_view"):

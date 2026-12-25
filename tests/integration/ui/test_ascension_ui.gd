@@ -26,6 +26,10 @@ func _create_ascended() -> AscendedCharacter:
 	host.cultivation_progress = world.get_realm_required_progress(host.realm)
 	host.breakthrough_count = maxi(1, host.breakthrough_count)
 	host.system_trust = 75
+	# 新飞升规则：宿主必须是此界唯一的最高境界修行者——夹具把其他最高境界者降回次一境
+	for c in world.characters:
+		if c is CharacterInstance and c != host and c.alive and int(c.realm) >= world.get_realm_limit():
+			c.realm = world.get_realm_limit() - 1
 	if host.personality_traits.is_empty():
 		host.personality_traits = {"ambition": 60, "discipline": 50, "warmth": 50, "bravery": 50, "integrity": 50, "system_reliance": 70}
 	var invitation: Dictionary = ascensions.invite_host(WORLD_ID, host.character_id, {"force_decision": "accepted", "ignore_cooldown": true})

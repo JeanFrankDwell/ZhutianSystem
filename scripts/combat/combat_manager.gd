@@ -71,7 +71,8 @@ func start_battle(world: WorldInstance, team0_ids: Array, team1_ids: Array, opti
 		if seed_value == 0:
 			seed_value = 1
 	# 战前护命预留：必须消耗真实资源与永久护命次数；战斗中不可购买/恢复
-	var exhibition:bool = options.get("source",{}).get("encounter","")=="story"
+	var ex_src = options.get("source", {})
+	var exhibition:bool = typeof(ex_src) == TYPE_DICTIONARY and str(ex_src.get("encounter", "")) == "story" and str(ex_src.get("type", "")) == "spar"
 	var life_guard_flags: Dictionary = {}
 	var reservations: Array = []
 	for p in participants:
@@ -225,6 +226,8 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 	var source_type: String = str(source_dict.get("type", ""))
 	var spar: bool = source_type in ["spar", "npc_feud", "practice"]
 	var death_battle: bool = source_type == "death_encounter"
+	# 只有“切磋类剧情战”才走不死的约战结算；剧情死战（death_encounter）要正常进入战后处置
+	var story_duel: bool = str(source_dict.get("encounter", "")) == "story" and spar
 	var defeated_ids: Array = []
 	var aftermath_log: Array = []
 	var loot: Dictionary = {"items": {}, "unique_items": []}
@@ -244,7 +247,7 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 			CharacterCorruption.apply(world, ch, clampf(cs.corruption_exposure * 0.35, 0.5, 20.0), src_id, sctx)
 			character_states[cs.character_id]["corruption_before"] = corr_before
 			character_states[cs.character_id]["corruption_after"] = ch.corruption_value
-		if record.get("source",{}).get("encounter","")=="story":
+		if story_duel:
 			# 约战不消耗护命，避免每日模拟将切磋落败误作重伤或死亡。
 			ch.health = maxi(1,ch.health-(6 if ch.character_id==loser_id else 2))
 			var line := "赴约参加%s，%s。" % [record.source.label, "小胜一场" if ch.character_id==winner_id else ("惜败收招" if ch.character_id==loser_id else "未分高下")]

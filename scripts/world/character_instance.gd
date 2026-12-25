@@ -76,6 +76,8 @@ var checkin_total: int = 0
 var checkin_streak: int = 0
 var last_checkin_day: int = 0
 var breakthrough_count: int = 0
+## 系统吞噬最高境界修行者后获得的永久战力加成
+var absorbed_power: int = 0
 # 曾到访过的区域 ID 列表
 var visited_regions: Array = []
 
@@ -214,6 +216,7 @@ func to_dict() -> Dictionary:
 		"checkin_streak": checkin_streak,
 		"last_checkin_day": last_checkin_day,
 		"breakthrough_count": breakthrough_count,
+		"absorbed_power": absorbed_power,
 		"visited_regions": visited_regions.duplicate(),
 		# ---- 0.5 ----
 		"birth_world_day": birth_world_day,
@@ -323,6 +326,7 @@ static func from_dict(data: Dictionary) -> CharacterInstance:
 	c.checkin_streak = int(data.get("checkin_streak", 0))
 	c.last_checkin_day = int(data.get("last_checkin_day", 0))
 	c.breakthrough_count = int(data.get("breakthrough_count", 0))
+	c.absorbed_power = int(data.get("absorbed_power", 0))
 	var raw_visited = data.get("visited_regions", [])
 	if typeof(raw_visited) == TYPE_ARRAY:
 		c.visited_regions = raw_visited.duplicate()

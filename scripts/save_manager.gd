@@ -1,5 +1,5 @@
 extends Node
-## 存档管理：user:// 路径的 JSON 存档（当前 save_version = 5）。
+## 存档管理：user:// 路径的 JSON 存档（当前 save_version = 8）。
 ## 支持手动保存 / 读取 / 新游戏 / 存在判断 / 损坏存档处理 / 版本检查 / 安全写入与备份，
 ## 兼容 v1 / v2 / v3 / v4 旧存档（自动迁移保存、保留旧存档原始备份，不删除任何既有建筑资产）。
 ## v3：候选 / 已连接世界、世界时间与随机状态、人物与记忆、研发进度、系统实例与绑定、
@@ -14,8 +14,9 @@ extends Node
 ## 神器拥有与获取历史、世界情报隔离层、诸天镜三候选轮次、候选与连接历史、污染 RNG 与事件结算 ID。
 ## v7（MVP 0.8）：宿主飞升/飞升者快照/接引剧情/编队/伤病、超品道具单一归属与获取历史、
 ## 神域结界与入侵战役状态机/进行中防守战斗与波次、归来的堕魔故人记录、新主线步骤。
-## 兼容 v1–v6 旧存档：迁移时补齐 0.8 默认段，重新评估飞升资格但不自动飞升/邀请。
-const SAVE_VERSION: int = 7
+## v8（0.9）：新手引导阶段、完成与跳过状态；旧档默认已完成引导，避免老玩家再次被教程打断。
+## 兼容 v1–v7 旧存档：迁移时补齐 0.8/0.9 默认段，重新评估飞升资格但不自动飞升/邀请。
+const SAVE_VERSION: int = 8
 const REQUIRED_BUILDING_FIELDS := [
 	"instance_id", "building_id", "building_level", "grid_position", "enabled"
 ]
@@ -125,17 +126,24 @@ func load_game() -> bool:
 		push_warning("[SaveManager] 已把 v%d 旧存档迁移为 v%d（旧存档备份：%s）" % [from_version, SAVE_VERSION, _legacy_backup_path(from_version)])
 	return true
 
-## 应用启动：所有节点就绪后进入正式开局（主神殿 + 初始信仰 + 赠送世界/系统）。
+## 应用启动：所有节点就绪后按标题页动作继续存档或进入正式开局。
 ## 使用 deferred，避免早于 WorldManager / SystemManager 的 _ready 执行而被其 reset_state 清空。
 func _ready() -> void:
-	call_deferred("_startup_enter_new_game")
+	call_deferred("_startup_enter_game")
 
 var _startup_done: bool = false
 
-func _startup_enter_new_game() -> void:
+func _startup_enter_game() -> void:
 	if _startup_done:
 		return
 	_startup_done = true
+	var launch_action: String = str(get_tree().get_meta("launch_action", ""))
+	if get_tree().has_meta("launch_action"):
+		get_tree().remove_meta("launch_action")
+	if launch_action == "continue" and has_save() and load_game():
+		return
+	if launch_action == "continue":
+		push_warning("[SaveManager] 继续游戏失败，已回退为新游戏")
 	new_game(true)
 
 ## 新游戏：恢复初始状态（tick 计时归零、1 倍速、清空世界/系统/任务运行态）。
@@ -196,6 +204,7 @@ func _collect_state() -> Dictionary:
 		"buildings": buildings_data,
 		"total_faith_earned": game_state.total_faith_earned,
 		"first_faith_return_done": game_state.first_faith_return_done,
+		"onboarding": game_state.collect_onboarding_state(),
 		"worlds": world_manager.collect_save_state(),
 		"systems": system_manager.collect_save_state(),
 		"quests": quest_manager.collect_save_state(),
@@ -215,6 +224,7 @@ func _apply_state(state: Dictionary) -> void:
 	game_state.set_faith(state["faith"])
 	game_state.set_combo_tick_progress(state["combo_tick_progress"])
 	game_state.set_progress_state(int(state["total_faith_earned"]), bool(state["first_faith_return_done"]))
+	game_state.restore_onboarding_state(state.get("onboarding_state", {}))
 	building_manager.replace_buildings(state["buildings"], state["next_instance_seq"])
 
 	# 0.7：先恢复神器与全局状态，再恢复世界（圣天眼拥有时同步深层情报）
@@ -324,7 +334,9 @@ func _read_state_with_version(path: String) -> Dictionary:
 		return {}
 
 	var state = null
-	if version == 7:
+	if version == 8:
+		state = _parse_state_v8(data)
+	elif version == 7:
 		state = _parse_state_v7(data)
 	elif version == 6:
 		state = _parse_state_v6(data)
@@ -483,6 +495,46 @@ func _parse_state_v7(data: Dictionary):
 	base["equipment_state"] = equip_state
 	base["invasion_state"] = invasion_state
 	return base
+
+## v8 存档：在 v7 基础上校验新手引导呈现状态。
+func _parse_state_v8(data: Dictionary):
+	var base = _parse_state_v7(data)
+	if not (base is Dictionary) or (base as Dictionary).is_empty():
+		return {}
+	var onboarding_state = _parse_onboarding_section_v8(data.get("onboarding", null))
+	if onboarding_state == null:
+		return {}
+	base["onboarding_state"] = onboarding_state
+	return base
+
+func _parse_onboarding_section_v8(raw) -> Variant:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return null
+	if typeof(raw.get("stage", null)) != TYPE_STRING:
+		return null
+	var stage: String = str(raw["stage"])
+	if not game_state.ONBOARDING_STAGES.has(stage):
+		return null
+	if typeof(raw.get("completed", null)) != TYPE_BOOL or typeof(raw.get("skipped", null)) != TYPE_BOOL:
+		return null
+	var completed: bool = bool(raw["completed"])
+	var skipped: bool = bool(raw["skipped"])
+	if completed and skipped:
+		return null
+	if (completed or skipped) and stage != "complete":
+		return null
+	return {
+		"stage": stage,
+		"completed": completed,
+		"skipped": skipped,
+	}
+
+func _default_onboarding_state() -> Dictionary:
+	return {
+		"stage": "complete",
+		"completed": true,
+		"skipped": false,
+	}
 
 func _parse_ascension_section_v7(raw) -> Variant:
 	if raw == null:
@@ -839,6 +891,7 @@ func _parse_state_v3(data: Dictionary, strict_v4: bool = false, include_v6: bool
 	base["events_state"] = events_state
 	base["main_line_state"] = main_line_state
 	base["session_world_id"] = str(data["session_world_id"])
+	base["onboarding_state"] = _default_onboarding_state()
 	return base
 
 ## 为 v1 / v2 迁移结果补齐 v3 默认段（无已连接世界 / 无系统 / 无任务）。
@@ -857,6 +910,7 @@ func _enrich_migrated_state(base: Dictionary) -> Dictionary:
 	base["events_state"] = {"next_event_seq": 1, "main_events": []}
 	base["main_line_state"] = {"completed": []}
 	base["session_world_id"] = ""
+	base["onboarding_state"] = _default_onboarding_state()
 	return base
 
 ## v1 旧存档：缺少时间速度 / 组合进度字段时补默认值；建筑按新定义尺寸重新校验布局，

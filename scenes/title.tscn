@@ -1,0 +1,170 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/title_screen.gd" id="1_title"]
+[ext_resource type="Shader" path="res://resources/sky_background.gdshader" id="2_sky"]
+[ext_resource type="Texture2D" path="res://assets/buildings/main_temple.png" id="3_temple"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2_sky")
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+bg_color = Color(0.035, 0.075, 0.11, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.592, 0.498, 0.325, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+content_margin_left = 26.0
+content_margin_top = 22.0
+content_margin_right = 26.0
+content_margin_bottom = 20.0
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_sky")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.05, 0.15, 1)
+
+[node name="Vignette" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.01, 0.015, 0.03, 0.34)
+
+[node name="TitleLayout" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 32
+
+[node name="Center" type="CenterContainer" parent="TitleLayout"]
+layout_mode = 2
+
+[node name="TitleCard" type="PanelContainer" parent="TitleLayout/Center"]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="Margin" type="MarginContainer" parent="TitleLayout/Center/TitleCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 2
+
+[node name="Column" type="VBoxContainer" parent="TitleLayout/Center/TitleCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Emblem" type="TextureRect" parent="TitleLayout/Center/TitleCard/Margin/Column"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+texture = ExtResource("3_temple")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Kicker" type="Label" parent="TitleLayout/Center/TitleCard/Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.44, 0.88, 0.75, 1)
+theme_override_font_sizes/font_size = 14
+text = "万界为卷 · 宿主为笔 · 你是幕后的系统供应商"
+horizontal_alignment = 1
+
+[node name="GameTitle" type="Label" parent="TitleLayout/Center/TitleCard/Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 42
+text = "诸天系统供应商"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="TitleLayout/Center/TitleCard/Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.82, 0.84, 1)
+theme_override_font_sizes/font_size = 15
+text = "点亮神火，投下系统，静观诸天命运流转"
+horizontal_alignment = 1
+
+[node name="Rule" type="HSeparator" parent="TitleLayout/Center/TitleCard/Margin/Column"]
+layout_mode = 2
+
+[node name="ContinueButton" type="Button" parent="TitleLayout/Center/TitleCard/Margin/Column"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "继续游戏"
+
+[node name="NewGameButton" type="Button" parent="TitleLayout/Center/TitleCard/Margin/Column"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "新游戏"
+
+[node name="SaveStateLabel" type="Label" parent="TitleLayout/Center/TitleCard/Margin/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "尚未发现存档"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="TitleLayout/Center/TitleCard/Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.62, 0.66, 1)
+theme_override_font_sizes/font_size = 12
+text = "首次进入将从神域初醒开始；已有存档时，新游戏会请求确认。"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="VersionLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -38.0
+offset_right = -18.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.58, 0.64, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "版本 0.9.0"
+horizontal_alignment = 2
+
+[node name="NewGameConfirm" type="ConfirmationDialog" parent="."]
+title = "开始新游戏"
+size = Vector2i(420, 150)
+dialog_text = "已有存档。开始新游戏会回到神域初醒，但不会立即删除旧存档；下一次保存前仍可通过「继续游戏」读取。"
+ok_button_text = "开始新游戏"
+cancel_button_text = "返回"

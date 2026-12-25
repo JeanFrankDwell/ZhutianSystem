@@ -1048,7 +1048,7 @@ func test_11_save_v7_roundtrip_and_migration() -> void:
 		for raw_building in saved_json.get("buildings", []):
 			if typeof(raw_building) == TYPE_DICTIONARY and str(raw_building.get("building_id", "")) == "ascension_platform":
 				saved_platform_level = int(raw_building.get("building_level", 0))
-	_check("存档 v7 写出成功：save_version=7，包含 ascension/equipment/invasion 三段", save_ok and typeof(saved_json) == TYPE_DICTIONARY and int(saved_json.get("save_version", 0)) == 7 and saved_json.has("ascension") and saved_json.has("equipment") and saved_json.has("invasion"))
+	_check("存档 v8 写出成功：save_version=8，包含 onboarding/ascension/equipment/invasion 四段", save_ok and typeof(saved_json) == TYPE_DICTIONARY and int(saved_json.get("save_version", 0)) == 8 and saved_json.has("onboarding") and saved_json.has("ascension") and saved_json.has("equipment") and saved_json.has("invasion"))
 	_check("存档文本不含任何 AI 密钥/配置", saved_text.find("api_key") < 0 and saved_text.find("OPENAI_API_KEY") < 0 and saved_text.find("sk-") < 0)
 	sm.new_game()
 	await process_frame
@@ -1072,28 +1072,29 @@ func test_11_save_v7_roundtrip_and_migration() -> void:
 	if victory_end:
 		var again_end: Dictionary = inv.run_active_battle_to_end(bid)
 		_check("读档结算后重复调用不再发放奖励", not bool(again_end.get("ok", true)) and gs.faith == faith_before_end + 15)
-	# 旧版迁移：v1–v6 均可读取并写回 v7
+	# 旧版迁移：v1–v7 均可读取并写回 v8
 	var base_save: Dictionary = JSON.parse_string(saved_text).duplicate(true)
 	base_save.erase("ascension")
 	base_save.erase("equipment")
 	base_save.erase("invasion")
 	var migration_all_ok: bool = true
 	var migration_detail: String = ""
-	for ver in range(1, 7):
+	for ver in range(1, 8):
 		var legacy: Dictionary = base_save.duplicate(true)
 		legacy["save_version"] = ver
+		legacy.erase("onboarding")
 		_write_text(sm.save_path, JSON.stringify(legacy))
 		sm.new_game()
 		await process_frame
 		var ok_v: bool = sm.load_game()
 		var mig_json = JSON.parse_string(FileAccess.get_file_as_string(sm.save_path))
 		var lw: WorldInstance = wm.get_world(w.world_id)
-		var ok_sections: bool = typeof(mig_json) == TYPE_DICTIONARY and int(mig_json.get("save_version", 0)) == 7 and mig_json.has("ascension") and mig_json.has("equipment") and mig_json.has("invasion")
+		var ok_sections: bool = typeof(mig_json) == TYPE_DICTIONARY and int(mig_json.get("save_version", 0)) == 8 and mig_json.has("onboarding") and mig_json.has("ascension") and mig_json.has("equipment") and mig_json.has("invasion")
 		var world_expect: bool = (ver >= 3) or true
 		if not (ok_v and (lw != null or ver <= 2) and (lw == null or lw.name == w.name) and asc.get_all_ascended().is_empty() and not EquipmentManager.has_any_owned() and inv.get_campaign_state("void_scout") == "locked" and ok_sections):
 			migration_all_ok = false
 			migration_detail += "v%d(load=%s lw=%s sections=%s); " % [ver, str(ok_v), str(lw != null), str(ok_sections)]
-	_check("v1–v6 旧存档均可迁移读取并写回 v7，旧世界/宿主保留，0.8 新段使用安全默认值", migration_all_ok, migration_detail)
+	_check("v1–v7 旧存档均可迁移读取并写回 v8，旧世界/宿主保留，新增段使用安全默认值", migration_all_ok, migration_detail)
 	_check("迁移为旧存档保留 .vN.bak.json 原始备份（版本号不变）", FileAccess.file_exists("user://test_mvp08_save.v6.bak.json") and int(JSON.parse_string(FileAccess.get_file_as_string("user://test_mvp08_save.v6.bak.json")).get("save_version", 0)) == 6 and FileAccess.file_exists("user://test_mvp08_save.v1.bak.json") and int(JSON.parse_string(FileAccess.get_file_as_string("user://test_mvp08_save.v1.bak.json")).get("save_version", 0)) == 1)
 	# 迁移后旧存档可继续运行：补建飞升台并重新接引/存档
 	var mig_w: WorldInstance = wm.get_connected_world(w.world_id)

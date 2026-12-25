@@ -1130,7 +1130,7 @@ func test_10_save_v6_full_restore_and_v5_migration() -> void:
 	var save_ok: bool = sm.save_game()
 	var saved_text: String = FileAccess.get_file_as_string(sm.save_path)
 	var saved = JSON.parse_string(saved_text)
-	var save_json_ok: bool = typeof(saved) == TYPE_DICTIONARY and int(saved.get("save_version", 0)) == 7 and saved.has("artifacts")
+	var save_json_ok: bool = typeof(saved) == TYPE_DICTIONARY and int(saved.get("save_version", 0)) == 8 and saved.has("artifacts") and saved.has("onboarding")
 	var saved_worlds: Dictionary = saved.get("worlds", {}) if typeof(saved) == TYPE_DICTIONARY and typeof(saved.get("worlds", {})) == TYPE_DICTIONARY else {}
 	var saved_w1: Dictionary = {}
 	for wr in saved_worlds.get("connected", []):
@@ -1199,7 +1199,7 @@ func test_10_save_v6_full_restore_and_v5_migration() -> void:
 		var mw1: WorldInstance = wm.get_connected_world(w1.world_id)
 		var migrated = JSON.parse_string(FileAccess.get_file_as_string(sm.save_path))
 		var migrated_ver: int = int(migrated.get("save_version", 0)) if typeof(migrated) == TYPE_DICTIONARY else 0
-		_check("v5 旧存档可迁移读取并写回 v7（旧文件保留 .v5.bak.json 原始备份）", v5_load and mw1 != null and migrated_ver == 7 and FileAccess.file_exists("user://test_mvp07_save.v5.bak.json") and int(JSON.parse_string(FileAccess.get_file_as_string("user://test_mvp07_save.v5.bak.json")).get("save_version", 0)) == 5, "v5_load=%s mw1=%s ver=%d" % [str(v5_load), str(mw1 != null), migrated_ver])
+		_check("v5 旧存档可迁移读取并写回 v8（旧文件保留 .v5.bak.json 原始备份）", v5_load and mw1 != null and migrated_ver == 8 and FileAccess.file_exists("user://test_mvp07_save.v5.bak.json") and int(JSON.parse_string(FileAccess.get_file_as_string("user://test_mvp07_save.v5.bak.json")).get("save_version", 0)) == 5, "v5_load=%s mw1=%s ver=%d" % [str(v5_load), str(mw1 != null), migrated_ver])
 		if mw1 != null:
 			var mcst: Dictionary = CorruptionManager.ensure_state(mw1)
 			_check("v5 迁移不强制给正常旧世界添加污染、不重生成世界、不修改旧宿主身份/系统绑定/历史关系", not CorruptionManager.is_polluted(mw1) and is_zero_approx(float(mcst.get("corruption_value", 0.0))) and CorruptionManager.get_all_sources(mw1).is_empty() and not bool(mw1.world_flags.get("demon_corruption", false)) and mw1.name == w1.name and mw1.seed == w1.seed and mw1.template_id == w1.template_id and mw1.stars == w1.stars and mw1.get_character(ch1.character_id) != null and mw1.get_character(ch1.character_id).name == ch1.name and mw1.get_character(ch1.character_id).system_id == c_sys_bind and mw1.event_history.size() >= 0, "polluted=%s value=%.2f" % [str(CorruptionManager.is_polluted(mw1)), float(mcst.get("corruption_value", 0.0))])

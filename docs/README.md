@@ -42,7 +42,7 @@
 
 ## 截图与证据
 
-- 截图不进入版本库。新截图由 `tests/audit_screenshot_09.gd` 等脚本输出到 `artifacts/screenshots/`；`artifacts/` 有 `.gdignore`，Godot 不会导入。
+- 截图不进入版本库。通用截图由 `tests/audit_screenshot_09.gd` 输出；标题页、渐进式引导、软披露 HUD 与完成后 HUD 由 `tests/audit_onboarding_screenshot_09.gd` 输出。文件统一写入 `artifacts/screenshots/`；`artifacts/` 有 `.gdignore`，Godot 不会导入。
 - `screenshots/` 与 `screenshots_0.9/` 已从当前 HEAD 删除，共 371 个跟踪文件。完整历史证据在提交 `672452f`：
   - `git show 672452f:screenshots/1080p_01_initial_island.png`
   - `git show 672452f:screenshots_0.9/1080p_mvp09_01_main_world_new_buildings.png`

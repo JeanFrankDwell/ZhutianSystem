@@ -953,7 +953,7 @@ func _test_n21_legacy_v1_save() -> void:
 		_check("旧版备份内容保持为原始 v1（save_version = 1，含 2 个熔炉）", typeof(bak_data) == TYPE_DICTIONARY and int(bak_data.get("save_version", 0)) == 1 and bak_data.get("buildings", []).size() == 4, str(bak_data.get("save_version", -1) if typeof(bak_data) == TYPE_DICTIONARY else "bad"))
 	# 迁移后正式存档已写回 v3（MVP 0.4 起）
 	var migrated_data = JSON.parse_string(FileAccess.get_file_as_string(sm.save_path))
-	_check("迁移后的正式存档为 v7", typeof(migrated_data) == TYPE_DICTIONARY and int(migrated_data.get("save_version", 0)) == 7, str(migrated_data.get("save_version", -1) if typeof(migrated_data) == TYPE_DICTIONARY else "bad"))
+	_check("迁移后的正式存档为 v8", typeof(migrated_data) == TYPE_DICTIONARY and int(migrated_data.get("save_version", 0)) == 8, str(migrated_data.get("save_version", -1) if typeof(migrated_data) == TYPE_DICTIONARY else "bad"))
 	# 迁移后的 v5 正式存档可再次读取，不丢数据
 	_check("再次读取迁移后的 v5 存档成功", sm.load_game() and bm.get_all_buildings().size() == 4 and bm.get_building("inst_0003").level == 2)
 	# 旧存档已升级的主神殿不会因缺少首次回流标记而受影响
@@ -2071,7 +2071,7 @@ func _test_w27_save_v3_roundtrip() -> void:
 	}
 	_check("保存 v5 存档成功", sm.save_game())
 	var saved = JSON.parse_string(FileAccess.get_file_as_string(sm.save_path))
-	_check("存档根节点 save_version = 7 并包含全部新段", typeof(saved) == TYPE_DICTIONARY and int(saved.get("save_version", 0)) == 7 and saved.has("worlds") and saved.has("systems") and saved.has("quests") and saved.has("events") and saved.has("main_line") and saved.has("session_world_id"), str(saved.get("save_version", -1) if typeof(saved) == TYPE_DICTIONARY else "bad"))
+	_check("存档根节点 save_version = 8 并包含全部新段", typeof(saved) == TYPE_DICTIONARY and int(saved.get("save_version", 0)) == 8 and saved.has("onboarding") and saved.has("worlds") and saved.has("systems") and saved.has("quests") and saved.has("events") and saved.has("main_line") and saved.has("session_world_id"), str(saved.get("save_version", -1) if typeof(saved) == TYPE_DICTIONARY else "bad"))
 	sm.new_game()
 	_check("新游戏清空全部运行态", wm.get_connected_count() == 0 and wm.get_candidate_count() == 0 and sysm.get_all_systems().is_empty() and qm.get_all_quests().is_empty() and em.main_world_events.is_empty() and ml.get_completed_count() == 0 and not gs.first_faith_return_done and gs.total_faith_earned == 0)
 	_check("读档 v5 成功", sm.load_game())
@@ -2131,7 +2131,7 @@ func _test_w28_legacy_v2_migration_and_corrupt_sections() -> void:
 	_check("v2 迁移累计信仰补为当前信仰、首次回流默认为 false", gs.total_faith_earned == 123 and not gs.first_faith_return_done)
 	_check("v2 旧存档原始文件已备份（.v2.bak.json，版本保持 2）", FileAccess.file_exists("user://test_savegame.v2.bak.json") and int(JSON.parse_string(FileAccess.get_file_as_string("user://test_savegame.v2.bak.json")).get("save_version", 0)) == 2)
 	var migrated = JSON.parse_string(FileAccess.get_file_as_string(sm.save_path))
-	_check("迁移后的正式存档写回 v7 且含默认新段", typeof(migrated) == TYPE_DICTIONARY and int(migrated.get("save_version", 0)) == 7 and migrated.get("worlds", {}).get("connected", []).is_empty() and migrated.has("main_line"), str(migrated.get("save_version", -1) if typeof(migrated) == TYPE_DICTIONARY else "bad"))
+	_check("迁移后的正式存档写回 v8 且含默认新段", typeof(migrated) == TYPE_DICTIONARY and int(migrated.get("save_version", 0)) == 8 and migrated.get("worlds", {}).get("connected", []).is_empty() and migrated.has("main_line") and migrated.has("onboarding"), str(migrated.get("save_version", -1) if typeof(migrated) == TYPE_DICTIONARY else "bad"))
 	_check("迁移后主线按真实状态推导（累计信仰/熔炉 Lv.2/观测台已完成 = 3 步）", ml.is_step_completed("accumulate_faith") and ml.is_step_completed("upgrade_furnace") and ml.is_step_completed("build_observatory") and not ml.is_step_completed("discover_world") and ml.get_completed_count() == 3, "count=%d" % ml.get_completed_count())
 	_check("v2 旧存档中已升级的主神殿仍可继续升级（不受回流标记阻塞）", (func():
 		gs.add_faith(1000)
@@ -4625,7 +4625,7 @@ func _test_x19_save_v4_roundtrip_and_pending_ai() -> void:
 	for qraw in saved_data.get("quests", {}).get("quests", []) if typeof(saved_data) == TYPE_DICTIONARY else []:
 		if typeof(qraw) == TYPE_DICTIONARY and str(qraw.get("quest_instance_id", "")) == active_qid:
 			saved_player_quest = qraw
-	_check("保存 v7 成功且 save_version=7", saved_ok and typeof(saved_data) == TYPE_DICTIONARY and int(saved_data.get("save_version", 0)) == 7)
+	_check("保存 v8 成功且 save_version=8", saved_ok and typeof(saved_data) == TYPE_DICTIONARY and int(saved_data.get("save_version", 0)) == 8 and saved_data.has("onboarding"))
 	_check("v5 文件包含世界级扩展段、人物关系/重要记忆与玩家任务预留字段", saved_world.has("faction_states") and saved_world.has("decisions") and saved_world.has("system_communications") and saved_world.has("host_requests") and saved_world.has("active_battle") and saved_world.has("competition_tag") and saved_char.has("relations") and saved_char.has("important_memories") and saved_char.has("life_summary") and saved_char.has("combat_school") and str(saved_player_quest.get("source", "")) == "player" and saved_player_quest.has("custom_def") and saved_player_quest.has("reserved_faith") and saved_player_quest.has("reservation_refunded"), "world=%s char=%s q=%s" % [str(saved_world.keys().size()), str(saved_char.keys().size()), str(saved_player_quest.keys().size())])
 	_check("v4 存档文本不包含 AI 密钥/配置", saved_text.find("api_key") < 0 and saved_text.find("OPENAI_API_KEY") < 0 and saved_text.find("sk-") < 0)
 	# 新游戏清理所有 0.5 运行态
@@ -4714,11 +4714,11 @@ func _test_x20_v3_migration_preserves_and_fills() -> void:
 	var load_ok: bool = sm.load_game()
 	var lw: WorldInstance = wm.get_connected_world(world_id)
 	var lh: CharacterInstance = lw.get_character(host_id) if lw != null else null
-	_check("v3 存档迁移读取成功并写回 v7，旧文件备份 .v3.bak.json（版本保持 3）", load_ok and lw != null and lh != null and FileAccess.file_exists("user://test_savegame.v3.bak.json") and int(JSON.parse_string(FileAccess.get_file_as_string("user://test_savegame.v3.bak.json")).get("save_version", 0)) == 3 and int(JSON.parse_string(FileAccess.get_file_as_string(sm.save_path)).get("save_version", 0)) == 7)
+	_check("v3 存档迁移读取成功并写回 v8，旧文件备份 .v3.bak.json（版本保持 3）", load_ok and lw != null and lh != null and FileAccess.file_exists("user://test_savegame.v3.bak.json") and int(JSON.parse_string(FileAccess.get_file_as_string("user://test_savegame.v3.bak.json")).get("save_version", 0)) == 3 and int(JSON.parse_string(FileAccess.get_file_as_string(sm.save_path)).get("save_version", 0)) == 8)
 	if lw == null or lh == null:
 		return
 	var migrated = JSON.parse_string(FileAccess.get_file_as_string(sm.save_path))
-	_check("v3 迁移保留世界身份/宿主身份/绑定系统/时间/信仰/贡献/任务/事件", lw.name == world.name and lw.seed == world.seed and lw.world_time == 12 and lh.name == host.name and lh.system_id == sys_id and gs.faith == 77 and lw.faith_contribution == 9 and lw.event_history.size() >= events_before and qm.get_quests_for_host(world_id, host_id).size() == quest_count_before and typeof(migrated) == TYPE_DICTIONARY and int(migrated.get("save_version", 0)) == 7)
+	_check("v3 迁移保留世界身份/宿主身份/绑定系统/时间/信仰/贡献/任务/事件", lw.name == world.name and lw.seed == world.seed and lw.world_time == 12 and lh.name == host.name and lh.system_id == sys_id and gs.faith == 77 and lw.faith_contribution == 9 and lw.event_history.size() >= events_before and qm.get_quests_for_host(world_id, host_id).size() == quest_count_before and typeof(migrated) == TYPE_DICTIONARY and int(migrated.get("save_version", 0)) == 8)
 	var migrated_quests: Array = qm.get_quests_for_host(world_id, host_id)
 	var any_active: bool = false
 	for q in migrated_quests:

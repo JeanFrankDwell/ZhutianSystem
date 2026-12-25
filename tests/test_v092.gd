@@ -32,6 +32,7 @@ func run():
 	var sm=main.get_node("SaveManager")
 	sm.save_path="user://test_v092.json"
 	sm.new_game(true)
+	main.get_node("GameState").complete_onboarding()
 	main.get_node("TickManager").set_paused(true)
 	ui._tutorial.hide()
 	w=main.get_node("WorldManager").get_connected_worlds()[0]

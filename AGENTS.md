@@ -13,14 +13,14 @@
 ## 开始前
 
 - 先看 `git status --short`，保留已有改动。按任务阅读相关实现、配置和测试，避免顺手重排大文件或调整经济数值。
-- 项目使用 Godot 4.8 stable 标准版、GDScript、Forward Plus。用编辑器导入 `project.godot`，按 F5 运行 `res://scenes/main.tscn`。正常游玩无需启动 Python 服务。
+- 项目使用 Godot 4.8 stable 标准版、GDScript、Forward Plus。用编辑器导入 `project.godot`，按 F5 进入标题页 `res://scenes/title.tscn`，选择继续或新游戏后载入 `res://scenes/main.tscn`。正常游玩无需启动 Python 服务。
 - `docs/development/handoff-0.8.md` 记录的是 0.8 交接流程。查 0.9 的已知问题、复现方法和建议验收指标，先看 `docs/reports/0.9/overview.md` 和 `docs/planning/roadmap-0.9.md`。以当前代码、配置和复测结果判断现状，按本次任务确定范围。
 
 ## 找到改动入口
 
 | 领域 | 入口与约定 |
 | --- | --- |
-| 主场景与时间 | `scenes/main.tscn` 装配各管理器。许多脚本通过相对路径找兄弟节点，改名或移动时检查调用方、场景连接和测试。`TickManager.tick` 已连接到 `GameState`、`SystemManager`、`WorldSimulation`，避免再次连接或在 UI 中重复推进。 |
+| 启动、主场景与时间 | `scenes/title.tscn` 负责继续/新游戏入口，`scenes/main.tscn` 装配各管理器。许多脚本通过相对路径找兄弟节点，改名或移动时检查调用方、场景连接和测试。`TickManager.tick` 已连接到 `GameState`、`SystemManager`、`WorldSimulation`，避免再次连接或在 UI 中重复推进。 |
 | 世界与人物 | 从 `scripts/world/world_simulation.gd` 的 `on_main_tick` → `advance_world_days` → `_simulate_day` 追踪。宿主和普通 NPC 分别由 `HostBehavior` 和 `CharacterBehavior` 选择行动。已连接世界在观察时继续推进，候选世界冻结。 |
 | 战斗与装备 | `scripts/combat/` 中的 `CombatSimulation` 负责固定步长模拟，`CombatManager` 管理战斗与结算。观看、加速、跳过和后台模拟应得到一致结果，回放不得重复发奖。`scripts/equipment/` 管理超品道具，保持每件道具只有一个归属。 |
 | 界面与美术 | 主界面和世界面板在 `ui/main_ui.gd`、`ui/world_panels.gd`、`ui/panels/`。战斗、立绘和接引仪式在 `scripts/ui/`。沿用 `ui/pixel_theme.gd`、最近邻采样及 `data/buildings.json` 的 `visual_ref` 映射。 |
@@ -29,7 +29,7 @@
 
 - **代码与配置**：沿用相邻 GDScript 的 Tab 缩进、类型标注和命名。先查 `data/` 下的 JSON 与读取它的脚本。改配置 ID 时查清跨表引用、存档和测试，显示名称与内部 ID 分开。界面通过管理器执行操作，玩家可见情报遵循 `IntelManager` 的可见性规则。
 - **模拟可复现**：世界日内使用传入的随机数生成器，保留 `world.make_rng()` 和 `world.set_rng_state_from(rng)` 的读取与回写流程。避免用系统时间、全局随机数或绘制帧率决定模拟结果。
-- **存档兼容**：`scripts/save_manager.gd` 当前写入 v7，支持 v1–v6 迁移。新增持久化字段时一起检查实例序列化、`_collect_state`、版本解析与校验、`_apply_state` 和旧档默认值。保留临时文件校验、备份恢复和迁移前备份。验证读写往返、旧档迁移及坏档拒绝，校验失败不能污染运行状态。
+- **存档兼容**：`scripts/save_manager.gd` 当前写入 v8，支持 v1–v7 迁移。新增持久化字段时一起检查实例序列化、`_collect_state`、版本解析与校验、`_apply_state` 和旧档默认值。保留临时文件校验、备份恢复和迁移前备份。验证读写往返、旧档迁移及坏档拒绝，校验失败不能污染运行状态。
 - **测试隔离**：仿照 `tests/test_runner.gd`，在任何存读档操作前将 `SaveManager.save_path` 指向独立的 `user://` 测试文件。只清理该测试的文件和备份，勿触碰玩家的 `user://savegame.json`。
 - **可选 AI**：`data/ai_service.json` 默认关闭并使用 `rule`。保留离线玩法和失败回退。Python 服务仅提供建议或文本，Godot 负责校验状态版本、合法行动和重复执行。密钥只交给服务端环境变量，禁止写入仓库、日志和存档。调用付费服务或下载模型需明确授权。
 
@@ -78,13 +78,13 @@ foreach ($suite in 'run_tests', 'test_runner', 'test_mvp06', 'test_mvp07', 'test
 }
 ```
 
-改动游戏逻辑、配置、场景或资源后跑全部新用例和原有四组回归。核对退出码、脚本错误和各组汇总。本次整理后全量实测四组依次为 940、154、105、150 项通过，均为零失败；TDD 5 项通过。纯文档改动可只核对引用、命令和差异。
+改动游戏逻辑、配置、场景或资源后跑全部新用例和原有四组回归。核对退出码、脚本错误和各组汇总。本次整理后全量实测四组依次为 940、154、105、150 项通过，均为零失败；TDD 29 项通过。纯文档改动可只核对引用、命令和差异。
 
 按影响范围补做以下验证。无头脚本可替换上面 `--script` 的路径。
 
 - **流程与存档**：先跑 `tests/audit_playthrough_09.gd`，再在同一用户目录跑 `tests/audit_save_09.gd`。后者依赖前者生成的 `user://audit09_playthrough_save.json`。
 - **人物与平衡**：人生模拟、玩家建议和战斗平衡分别用 `tests/audit_npc_life_09.gd`、`tests/audit_advice_09.gd`、`tests/audit_balance_09.gd`。对比输出指标，说明行为变化。
-- **界面**：分别设置 `$env:SHOT_RES` 为 `1280x720` 和 `1920x1080`，各执行一次 `& $godot --path . --fixed-fps 60 --script res://tests/audit_screenshot_09.gd`。截图写入 `artifacts/screenshots/0.9/`（不入库）。使用图形模式，查看实际截图中的换行、遮挡、裁切和原始 ID 泄漏。
+- **界面**：分别设置 `$env:SHOT_RES` 为 `1280x720` 和 `1920x1080`，各执行一次 `& $godot --path . --fixed-fps 60 --script res://tests/audit_screenshot_09.gd`；涉及新手引导时再执行 `tests/audit_onboarding_screenshot_09.gd`。截图写入 `artifacts/screenshots/0.9/`（不入库）。使用图形模式，查看实际截图中的换行、遮挡、裁切和原始 ID 泄漏。
 - **AI 联调**：在另一个终端用 Python 3.10+ 运行 `python ai_service/server_stdlib.py --host 127.0.0.1 --port 8792 --provider mock`，再跑 `tests/ai_integration_runner.gd`。该脚本固定使用 8792，游戏默认端口为 8765。分别说明 mock 和真实模型的验证情况。
 
 审查脚本可能覆盖 Git 已跟踪的 `tests/` 报告；截图只写 `artifacts/screenshots/`，不会改动版本库。需要保留基线时在副本中运行。交付前复查 `git status --short` 和差异，排除无关产物，保留与新资源对应的 `.import`、`.uid` 文件。说明实际验证结果、未验证项及原因。

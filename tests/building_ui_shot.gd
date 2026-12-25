@@ -1,7 +1,7 @@
 extends SceneTree
 ## 实机图形截图脚本：验证 5 座 32-bit 像素风建筑在 Godot 4.8 浮空岛与建造/详情 UI 中的真实渲染效果！
 
-const OUT_DIR := "res://screenshots/buildings_v1"
+const OUT_DIR := "res://artifacts/screenshots/legacy/buildings_v1"
 const SHOT_SAVE_PATH := "user://building_shot_save.json"
 
 func _initialize() -> void:

@@ -4,7 +4,7 @@ extends SceneTree
 ##   SHOT_RES=1920x1080 环境变量下输出 1080p_ 前缀的 1920×1080 版本。
 ## 全部通过真实主场景、真实 UI、真实飞升/装备/编队/防守战斗数据驱动，不使用概念图或伪造状态。
 
-const OUT_DIR := "res://screenshots"
+const OUT_DIR := "res://artifacts/screenshots/legacy"
 const SHOT_SAVE_PATH := "user://screenshot_08_savegame.json"
 
 var main: Node

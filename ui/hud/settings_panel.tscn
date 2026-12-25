@@ -1,0 +1,74 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/settings_panel.gd" id="1_panel"]
+
+[node name="SettingsPanel" type="PanelContainer"]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -300.0
+offset_right = -12.0
+offset_bottom = -76.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("1_panel")
+
+[node name="SettingsMargin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="SettingsColumn" type="VBoxContainer" parent="SettingsMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SettingsHeader" type="HBoxContainer" parent="SettingsMargin/SettingsColumn"]
+layout_mode = 2
+
+[node name="SettingsTitle" type="Label" parent="SettingsMargin/SettingsColumn/SettingsHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "设置"
+
+[node name="SettingsCloseButton" type="Button" parent="SettingsMargin/SettingsColumn/SettingsHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 28)
+layout_mode = 2
+text = "关闭"
+
+[node name="TutorialButton" type="Button" parent="SettingsMargin/SettingsColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "新手教程 / 建筑图鉴"
+
+[node name="AIButton" type="Button" parent="SettingsMargin/SettingsColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "AI 设置（可选外部服务）"
+
+[node name="GridCheck" type="CheckBox" parent="SettingsMargin/SettingsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "显示网格 (G)"
+
+[node name="NewGameButton" type="Button" parent="SettingsMargin/SettingsColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "开始新游戏（重置当前进度）"
+
+[node name="SettingsHint" type="Label" parent="SettingsMargin/SettingsColumn"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.65, 0.72, 0.78, 1)
+theme_override_font_sizes/font_size = 12
+text = "操作：WASD/方向键平移镜头 · 滚轮缩放 · 中键拖动 · Home 复位镜头 · 左键选择建筑 · 右键/Esc 取消"

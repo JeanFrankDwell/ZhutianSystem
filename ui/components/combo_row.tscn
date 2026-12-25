@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/components/combo_row.gd" id="1_row"]
+
+[node name="ComboRow" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("1_row")
+
+[node name="NameLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="DescriptionLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.82, 0.78, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3

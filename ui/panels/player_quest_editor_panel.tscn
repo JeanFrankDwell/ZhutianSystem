@@ -1,0 +1,263 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/player_quest_editor_panel.gd" id="1_page"]
+
+[node name="Page" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="WarningLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.56, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="NoHostLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.8, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="Form" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HostRow" type="HBoxContainer" parent="Form"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HostLabel" type="Label" parent="Form/HostRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "目标宿主："
+
+[node name="HostSelect" type="OptionButton" parent="Form/HostRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HostInfo" type="Label" parent="Form/HostRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.78, 0.9, 0.94, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="LastResultLabel" type="Label" parent="Form"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.58, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="TypeRow" type="HBoxContainer" parent="Form"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TypeLabel" type="Label" parent="Form/TypeRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "任务类型："
+
+[node name="TypeSelect" type="OptionButton" parent="Form/TypeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 30)
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Form/TypeRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "标题："
+
+[node name="TitleEdit" type="LineEdit" parent="Form/TypeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "任务标题（可选）"
+
+[node name="DeadlineLabel" type="Label" parent="Form/TypeRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "期限(天)："
+
+[node name="DeadlineEdit" type="LineEdit" parent="Form/TypeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 30)
+layout_mode = 2
+text = "30"
+
+[node name="DescriptionRow" type="HBoxContainer" parent="Form"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DescriptionLabel" type="Label" parent="Form/DescriptionRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "描述："
+
+[node name="DescriptionEdit" type="LineEdit" parent="Form/DescriptionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "任务描述（可选，默认使用模板）"
+
+[node name="ParamBox" type="VBoxContainer" parent="Form"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ParamRegion" type="HBoxContainer" parent="Form/ParamBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+metadata/param_tag = "region"
+
+[node name="Label" type="Label" parent="Form/ParamBox/ParamRegion"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "目标区域："
+
+[node name="RegionSelect" type="OptionButton" parent="Form/ParamBox/ParamRegion"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 30)
+layout_mode = 2
+
+[node name="ParamItem" type="HBoxContainer" parent="Form/ParamBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+metadata/param_tag = "item"
+
+[node name="Label" type="Label" parent="Form/ParamBox/ParamItem"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "目标物品："
+
+[node name="ItemSelect" type="OptionButton" parent="Form/ParamBox/ParamItem"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 30)
+layout_mode = 2
+
+[node name="ParamAmount" type="HBoxContainer" parent="Form/ParamBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+metadata/param_tag = "item"
+
+[node name="Label" type="Label" parent="Form/ParamBox/ParamAmount"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "物品数量："
+
+[node name="AmountEdit" type="LineEdit" parent="Form/ParamBox/ParamAmount"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 30)
+layout_mode = 2
+text = "1"
+
+[node name="ParamCount" type="HBoxContainer" parent="Form/ParamBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+metadata/param_tag = "count"
+
+[node name="Label" type="Label" parent="Form/ParamBox/ParamCount"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "修炼次数："
+
+[node name="CountEdit" type="LineEdit" parent="Form/ParamBox/ParamCount"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 30)
+layout_mode = 2
+text = "2"
+
+[node name="ParamCharacter" type="HBoxContainer" parent="Form/ParamBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+metadata/param_tag = "char"
+
+[node name="Label" type="Label" parent="Form/ParamBox/ParamCharacter"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "目标人物："
+
+[node name="CharacterSelect" type="OptionButton" parent="Form/ParamBox/ParamCharacter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 30)
+layout_mode = 2
+
+[node name="ParamAffection" type="HBoxContainer" parent="Form/ParamBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+metadata/param_tag = "affection"
+
+[node name="Label" type="Label" parent="Form/ParamBox/ParamAffection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "目标好感："
+
+[node name="AffectionEdit" type="LineEdit" parent="Form/ParamBox/ParamAffection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 30)
+layout_mode = 2
+text = "25"
+
+[node name="PreviewLabel" type="Label" parent="Form/ParamBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.8, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="PublishRow" type="HBoxContainer" parent="Form"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PublishButton" type="Button" parent="Form/PublishRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 34)
+layout_mode = 2
+text = "发布任务（宿主自主决定）"
+
+[node name="CommunicationButton" type="Button" parent="Form/PublishRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 32)
+layout_mode = 2
+text = "查看系统通讯"
+
+[node name="QuestSection" type="Label" parent="Form"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+text = "当前宿主的玩家任务（预留/退款/状态）"
+autowrap_mode = 3
+
+[node name="QuestList" type="VBoxContainer" parent="Form"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

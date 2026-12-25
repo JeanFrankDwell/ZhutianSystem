@@ -1,0 +1,48 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/ascension_story_panel.gd" id="1_page"]
+
+[node name="AscensionStoryPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="FilterRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FilterSummary" type="Label" parent="FilterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.82, 0.86, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="ShowAllButton" type="Button" parent="FilterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 28)
+layout_mode = 2
+focus_mode = 0
+text = "查看全部"
+
+[node name="ReturnButton" type="Button" parent="FilterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 28)
+layout_mode = 2
+focus_mode = 0
+text = "返回飞升台"
+
+[node name="EmptyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "尚无飞升纪事。向满足条件的宿主发出邀请后，将依据其真实经历生成剧情。"
+autowrap_mode = 3
+
+[node name="StoryList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

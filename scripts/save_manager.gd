@@ -1567,8 +1567,10 @@ func _validate_world_v5_extras(entry: Dictionary, world: WorldInstance) -> bool:
 		if sid == "" or settled_seen.has(sid):
 			return false
 		settled_seen[sid] = true
-		var bid2: String = sid.trim_prefix("settle_")
-		if not hist_ids.has(bid2):
+	# 战报历史只保留最近记录，结算 ID 用于永久去重，允许早于历史窗口。
+	# 反向要求每条仍在历史中的战斗都能找到结算 ID，避免携带未结算战报。
+	for recorded_bid in hist_ids.keys():
+		if not settled_seen.has("settle_" + str(recorded_bid)) and not settled_seen.has(str(recorded_bid)):
 			return false
 	# 进行中的战斗：必须含完整步进状态；参战者存在且未被提前结算
 	if not world.active_battle.is_empty():

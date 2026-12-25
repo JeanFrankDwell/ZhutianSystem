@@ -56,16 +56,17 @@ var building_manager: Node
 var system_manager: Node
 var tick_manager: Node
 
-var _dim: ColorRect
-var _panel: PanelContainer
-var _progress_label: Label
-var _title_label: Label
-var _body_label: RichTextLabel
-var _objective_label: Label
-var _primary_button: Button
-var _later_button: Button
-var _skip_button: Button
-var _reveal_button: Button
+@onready var _dim: ColorRect = %Dim
+@onready var _panel: PanelContainer = %Panel
+@onready var _objective_box: PanelContainer = %ObjectiveBox
+@onready var _progress_label: Label = %ProgressLabel
+@onready var _title_label: Label = %TitleLabel
+@onready var _body_label: RichTextLabel = %BodyLabel
+@onready var _objective_label: Label = %ObjectiveLabel
+@onready var _primary_button: Button = %PrimaryButton
+@onready var _later_button: Button = %LaterButton
+@onready var _skip_button: Button = %SkipButton
+@onready var _reveal_button: Button = %RevealButton
 
 var _visible_stage: String = ""
 var _shown_stage: String = ""
@@ -86,7 +87,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
-	_build_ui()
+	_bind_scene()
 	_connect_signals()
 	_queue_sync()
 
@@ -229,94 +230,11 @@ func _resume_tick() -> void:
 	tick_manager.set_paused(_tick_was_paused)
 	_guide_paused_tick = false
 
-func _build_ui() -> void:
-	_dim = ColorRect.new()
-	_dim.color = Color(0.01, 0.015, 0.03, 0.78)
-	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_dim)
-
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-
-	_panel = PanelContainer.new()
-	_panel.custom_minimum_size = Vector2(660, 0)
+func _bind_scene() -> void:
 	_panel.add_theme_stylebox_override("panel", PixelTheme.panel_box())
-	center.add_child(_panel)
-
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 26)
-	margin.add_theme_constant_override("margin_right", 26)
-	margin.add_theme_constant_override("margin_top", 22)
-	margin.add_theme_constant_override("margin_bottom", 20)
-	_panel.add_child(margin)
-
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
-	margin.add_child(column)
-
-	_progress_label = Label.new()
-	_progress_label.add_theme_font_size_override("font_size", 13)
-	_progress_label.add_theme_color_override("font_color", PixelTheme.JADE)
-	column.add_child(_progress_label)
-
-	_title_label = Label.new()
-	_title_label.add_theme_font_size_override("font_size", 28)
-	_title_label.add_theme_color_override("font_color", PixelTheme.GOLD)
-	column.add_child(_title_label)
-
-	_body_label = RichTextLabel.new()
-	_body_label.bbcode_enabled = true
-	_body_label.fit_content = true
-	_body_label.scroll_active = false
-	_body_label.custom_minimum_size = Vector2(0, 126)
-	_body_label.add_theme_font_size_override("normal_font_size", 16)
-	_body_label.add_theme_color_override("default_color", Color(0.90, 0.92, 0.94))
-	column.add_child(_body_label)
-
-	var objective_box := PanelContainer.new()
-	objective_box.add_theme_stylebox_override("panel", PixelTheme.card_box(10, true))
-	column.add_child(objective_box)
-	_objective_label = Label.new()
-	_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_objective_label.add_theme_font_size_override("font_size", 15)
-	_objective_label.add_theme_color_override("font_color", Color(0.98, 0.88, 0.60))
-	objective_box.add_child(_objective_label)
-
-	var utility_row := HBoxContainer.new()
-	utility_row.add_theme_constant_override("separation", 10)
-	column.add_child(utility_row)
-	_reveal_button = Button.new()
-	_reveal_button.text = "先查看全部功能"
-	_reveal_button.custom_minimum_size = Vector2(156, 34)
+	_objective_box.add_theme_stylebox_override("panel", PixelTheme.card_box(10, true))
 	_reveal_button.pressed.connect(_on_reveal_pressed)
-	utility_row.add_child(_reveal_button)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	utility_row.add_child(spacer)
-	_later_button = Button.new()
-	_later_button.text = "稍后再看"
-	_later_button.custom_minimum_size = Vector2(104, 34)
 	_later_button.pressed.connect(close_guide)
-	utility_row.add_child(_later_button)
-
-	var action_row := HBoxContainer.new()
-	action_row.add_theme_constant_override("separation", 10)
-	column.add_child(action_row)
-	_skip_button = Button.new()
-	_skip_button.text = "跳过新手引导"
-	_skip_button.custom_minimum_size = Vector2(132, 42)
 	_skip_button.pressed.connect(_on_skip_pressed)
-	action_row.add_child(_skip_button)
-	var action_spacer := Control.new()
-	action_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	action_row.add_child(action_spacer)
-	_primary_button = Button.new()
-	_primary_button.custom_minimum_size = Vector2(168, 42)
-	_primary_button.add_theme_font_size_override("font_size", 16)
 	_primary_button.pressed.connect(press_primary)
-	action_row.add_child(_primary_button)
-
 	UIMotion.bind_buttons(self)

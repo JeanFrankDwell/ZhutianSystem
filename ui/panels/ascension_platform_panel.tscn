@@ -1,0 +1,100 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/ascension_platform_panel.gd" id="1_page"]
+
+[node name="AscensionPlatformPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="SummaryCard" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="SummaryBox" type="VBoxContainer" parent="SummaryCard"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="PlatformSummary" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.58, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="PlatformDescription" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="CandidateHeader" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "可接引宿主（实时资格评估）"
+
+[node name="CandidateEmptyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "当前没有满足飞升条件的玩家宿主。条件：宿主存活、有效系统绑定、达到本世界最高境界圆满、完成重要人生目标或合法替代目标、未完全堕魔、不在未结算战斗中。"
+autowrap_mode = 3
+
+[node name="CandidateList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RosterHeader" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "飞升者名册与飞升纪事"
+
+[node name="RosterActions" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AllAscendedButton" type="Button" parent="RosterActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 32)
+layout_mode = 2
+focus_mode = 0
+text = "查看全部飞升者"
+
+[node name="StoryButton" type="Button" parent="RosterActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 32)
+layout_mode = 2
+focus_mode = 0
+text = "查看飞升纪事"
+
+[node name="TreasuryButton" type="Button" parent="RosterActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+focus_mode = 0
+text = "打开神庭宝库"
+
+[node name="ArenaButton" type="Button" parent="RosterActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+focus_mode = 0
+text = "打开神庭演武场"
+
+[node name="InvitationHeader" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "邀请与接引记录"
+
+[node name="InvitationList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

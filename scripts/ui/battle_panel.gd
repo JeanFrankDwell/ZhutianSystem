@@ -8,6 +8,7 @@ const PANEL_BORDER := Color("8b7955")
 const GOLD := Color(0.96, 0.82, 0.46, 1.0)
 const TEXT_MAIN := Color(0.90, 0.93, 0.97, 1.0)
 const TEXT_DIM := Color(0.64, 0.72, 0.82, 1.0)
+const BattlePlayback = preload("res://ui/presenters/battle_presenter.gd")
 
 var _main: Node = null
 var _combat_manager: Node = null
@@ -62,6 +63,8 @@ var _result_shown: bool = false
 var _is_invasion: bool = false
 var _invasion_campaign_id: String = ""
 var _invasion_result: Dictionary = {}
+var _playback = BattlePlayback.new()
+var _playback_result: Dictionary = {}
 
 func _ready() -> void:
 	add_child(writer)
@@ -79,7 +82,7 @@ func _ready() -> void:
 		if _invasion_manager != null:
 			if _invasion_manager.has_signal("defense_started"):
 				_invasion_manager.defense_started.connect(_on_defense_started)
-	_build_ui()
+	_bind_scene()
 	if _combat_manager != null:
 		if _combat_manager.has_signal("battle_started"):
 			_combat_manager.battle_started.connect(_on_battle_started)
@@ -116,283 +119,69 @@ func _style(bg: Color, border: Color, radius: int = 8) -> StyleBoxFlat:
 	sb.content_margin_bottom = 8
 	return sb
 
-func _make_button(text: String, min_w: float = 62.0) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(min_w, 30)
-	b.focus_mode = Control.FOCUS_NONE
-	UIMotion.bind_button(b)
-	return b
-
-func _build_ui() -> void:
-	# 背景遮罩
-	var dim := ColorRect.new()
-	dim.color = Color(0.01, 0.015, 0.03, 0.86)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(dim)
-	_camera = BattleCamera.new()
-	_camera.name = "BattleCamera"
-	add_child(_camera)
-	_view = BattleView.new()
+func _bind_scene() -> void:
+	# 固定布局由 battle_panel.tscn 持有；这里只绑定节点、主题和交互入口。
+	_view = get_node("BattleView") as BattleView
+	_camera = get_node("BattleCamera") as BattleCamera
 	_view.name = "BattleView"
-	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_view.anchor_right = 1.0
-	_view.anchor_bottom = 1.0
-	# 战场只占据左右信息栏之间的可见区域，避免 Boss / 右侧敌人被面板遮挡
-	_view.offset_left = 230.0
-	_view.offset_right = -315.0
-	_view.offset_top = 92.0
-	_view.offset_bottom = -8.0
-	add_child(_view)
 	_view.setup(_camera)
 
-	# 顶部控制栏（纯观看操作）
-	var top := PanelContainer.new()
-	top.name = "BattleTopBar"
+	var top := get_node("%BattleTopBar") as PanelContainer
 	top.add_theme_stylebox_override("panel", _style(PANEL_BG, PANEL_BORDER))
-	top.anchor_right = 1.0
-	top.offset_left = 0
-	top.offset_top = 38
-	top.offset_right = 0
-	top.offset_bottom = 84
-	add_child(top)
-	var top_margin := MarginContainer.new()
-	top_margin.add_theme_constant_override("margin_left", 12)
-	top_margin.add_theme_constant_override("margin_right", 12)
-	top_margin.add_theme_constant_override("margin_top", 4)
-	top_margin.add_theme_constant_override("margin_bottom", 4)
-	top.add_child(top_margin)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	top_margin.add_child(row)
-	_top_title = Label.new()
-	_top_title.name = "BattleTitleLabel"
-	_top_title.text = "战斗观战"
-	_top_title.add_theme_color_override("font_color", GOLD)
-	_top_title.add_theme_font_size_override("font_size", 16)
-	row.add_child(_top_title)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
-	_top_mode = Label.new()
-	_top_mode.name = "BattleModeLabel"
-	_top_title.text = "宿主交锋"
-	_top_mode.text = "实时观战"
-	_top_mode.add_theme_color_override("font_color", Color(0.98, 0.80, 0.46))
-	_top_mode.add_theme_font_size_override("font_size", 13)
-	row.add_child(_top_mode)
-	_top_time = Label.new()
-	_top_time.name = "BattleTimeLabel"
-	_top_time.text = "0.00s"
-	_top_time.custom_minimum_size = Vector2(140, 0)
-	_top_time.add_theme_color_override("font_color", Color(0.72, 0.86, 0.96))
-	row.add_child(_top_time)
-	_pause_btn = _make_button("暂停", 58)
-	_pause_btn.name = "BattlePauseButton"
+	_top_title = get_node("%BattleTitleLabel") as Label
+	_top_mode = get_node("%BattleModeLabel") as Label
+	_top_time = get_node("%BattleTimeLabel") as Label
+	_pause_btn = get_node("%BattlePauseButton") as Button
 	_pause_btn.pressed.connect(_toggle_pause)
-	row.add_child(_pause_btn)
-	for sp in [1, 2, 4]:
-		var b := _make_button("%d×" % sp, 48)
-		b.name = "BattleSpeed%dButton" % sp
-		b.pressed.connect(_set_speed.bind(sp))
-		row.add_child(b)
-		_speed_btns.append(b)
-	_skip_btn = _make_button("跳过", 58)
-	_skip_btn.name = "BattleSkipButton"
+	_speed_btns = [get_node("%BattleSpeed1Button"), get_node("%BattleSpeed2Button"), get_node("%BattleSpeed4Button")]
+	for index in range(3):
+		var speed: int = [1, 2, 4][index]
+		var button := _speed_btns[index] as Button
+		button.pressed.connect(_set_speed.bind(speed))
+	_skip_btn = get_node("%BattleSkipButton") as Button
 	_skip_btn.pressed.connect(_skip_battle)
-	row.add_child(_skip_btn)
-	_follow_opt = OptionButton.new()
-	_follow_opt.name = "BattleFollowOption"
-	_follow_opt.custom_minimum_size = Vector2(140, 30)
-	_follow_opt.focus_mode = Control.FOCUS_NONE
+	_follow_opt = get_node("%BattleFollowOption") as OptionButton
 	_follow_opt.add_item("镜头：自动")
 	_follow_opt.item_selected.connect(_on_follow_selected)
-	row.add_child(_follow_opt)
-	_auto_defer_check = CheckBox.new()
-	_auto_defer_check.name = "AutoDeferCheck"
-	_auto_defer_check.text = "自动观战"
-	_auto_defer_check.tooltip_text = "开启后：竞争遭遇战选择战斗将进入观战界面，可暂停/加速/跳过"
-	_auto_defer_check.focus_mode = Control.FOCUS_NONE
+	_auto_defer_check = get_node("%AutoDeferCheck") as CheckBox
 	_auto_defer_check.toggled.connect(_on_auto_defer_toggled)
-	row.add_child(_auto_defer_check)
-	_auto_defer_check.hide()
-	var wide := _make_button("全景",64)
-	wide.name = "CinemaView"
-	wide.toggle_mode = true
-	wide.tooltip_text = "收起两侧面板，放大战场"
-	row.add_child(wide)
-	var close_btn := _make_button("关闭", 58)
-	close_btn.name = "BattleCloseButton"
-	close_btn.pressed.connect(close_panel)
-	row.add_child(close_btn)
-
-	# 左侧参战者列表
-	var left := PanelContainer.new()
-	left.name = "BattleLeftPanel"
+	var wide := get_node("%CinemaView") as Button
+	var left := get_node("%BattleLeftPanel") as PanelContainer
+	var right := get_node("%BattleRightPanel") as PanelContainer
 	left.add_theme_stylebox_override("panel", _style(PANEL_BG, PANEL_BORDER))
-	left.anchor_left = 0.0
-	left.anchor_right = 0.0
-	left.anchor_top = 0.0
-	left.anchor_bottom = 1.0
-	left.offset_left = 12
-	left.offset_top = 96
-	left.offset_right = 226
-	left.offset_bottom = -16
-	add_child(left)
-	var left_scroll := ScrollContainer.new()
-	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left.add_child(left_scroll)
-	_fighters_box = VBoxContainer.new()
-	_fighters_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_fighters_box.add_theme_constant_override("separation", 6)
-	left_scroll.add_child(_fighters_box)
-	var f_title := Label.new()
-	f_title.text = "参战者（点击查看）"
-	f_title.add_theme_color_override("font_color", GOLD)
-	f_title.add_theme_font_size_override("font_size", 14)
-	_fighters_box.add_child(f_title)
-	_hint_label = Label.new()
-	_hint_label.text = "仅观看 · 出招积势\n三格蓄满可施展绝招\n空格暂停 · 1/2/4 调速 · Esc 关闭"
-	_hint_label.add_theme_color_override("font_color", TEXT_DIM)
-	_hint_label.add_theme_font_size_override("font_size", 11)
-	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_fighters_box.add_child(_hint_label)
-
-	# 右侧信息：属性/技能/状态 + 日志
-	var right := PanelContainer.new()
-	right.name = "BattleRightPanel"
 	right.add_theme_stylebox_override("panel", _style(PANEL_BG, PANEL_BORDER))
-	right.anchor_left = 1.0
-	right.anchor_right = 1.0
-	right.anchor_top = 0.0
-	right.anchor_bottom = 1.0
-	right.offset_left = -311
-	right.offset_top = 96
-	right.offset_right = -12
-	right.offset_bottom = -16
-	add_child(right)
-	wide.toggled.connect(func(expanded:bool):
+	wide.toggled.connect(func(expanded: bool):
 		left.visible = not expanded
 		right.visible = not expanded
-		_view.offset_left = 8. if expanded else 230.
-		_view.offset_right = -8. if expanded else -315.
+		_view.offset_left = 8.0 if expanded else 230.0
+		_view.offset_right = -8.0 if expanded else -315.0
 		wide.text = "详情" if expanded else "全景"
-		wide.tooltip_text = "展开人物与战报" if expanded else "收起两侧面板，放大战场")
-	var rbox := VBoxContainer.new()
-	rbox.add_theme_constant_override("separation", 6)
-	right.add_child(rbox)
-	var inspect_title := Label.new()
-	inspect_title.text = "人物属性 / 技能 / 状态"
-	inspect_title.add_theme_color_override("font_color", GOLD)
-	inspect_title.add_theme_font_size_override("font_size", 14)
-	rbox.add_child(inspect_title)
-	var inspect_hdr := HBoxContainer.new()
-	inspect_hdr.add_theme_constant_override("separation", 8)
-	_inspect_portrait = PortraitView.new()
-	_inspect_portrait.custom_minimum_size = Vector2(52, 61)
-	_inspect_portrait.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_inspect_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	inspect_hdr.add_child(_inspect_portrait)
-	_barrier_icon.custom_minimum_size = Vector2(52,61)
-	_barrier_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_barrier_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		wide.tooltip_text = "展开人物与战报" if expanded else "收起两侧面板，放大战场"
+	)
+	(get_node("%BattleCloseButton") as Button).pressed.connect(close_panel)
+
+	_fighters_box = get_node("%BattleFightersBox") as VBoxContainer
+	_hint_label = get_node("%BattleHintLabel") as Label
+	_inspect_portrait = get_node("%BattleInspectPortrait") as PortraitView
+	_barrier_icon = get_node("%BattleBarrierIcon") as TextureRect
 	_barrier_icon.texture = BuildingView.get_building_texture("divine_barrier")
 	_barrier_icon.hide()
-	inspect_hdr.add_child(_barrier_icon)
-	_inspect_header_label = Label.new()
-	_inspect_header_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_inspect_header_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_inspect_header_label.add_theme_font_size_override("font_size", 12)
-	_inspect_header_label.add_theme_color_override("font_color", GOLD)
-	_inspect_header_label.text = "点击左侧参战者查看详情"
-	inspect_hdr.add_child(_inspect_header_label)
-	rbox.add_child(inspect_hdr)
-	_inspect_label = RichTextLabel.new()
-	_inspect_label.name = "BattleInspectLabel"
-	_inspect_label.bbcode_enabled = true
-	_inspect_label.fit_content = false
-	_inspect_label.custom_minimum_size = Vector2(0, 230)
-	_inspect_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_inspect_label.add_theme_font_size_override("normal_font_size", 12)
-	_inspect_label.add_theme_color_override("default_color", TEXT_MAIN)
-	_inspect_label.text = "点击左侧参战者查看详细属性、技能与状态。"
-	rbox.add_child(_inspect_label)
-	var log_title := Label.new()
-	log_title.text = "战斗日志"
-	log_title.add_theme_color_override("font_color", GOLD)
-	log_title.add_theme_font_size_override("font_size", 14)
-	rbox.add_child(log_title)
-	_log_label = RichTextLabel.new()
-	_log_label.name = "BattleLogLabel"
-	_log_label.bbcode_enabled = true
-	_log_label.scroll_following = true
-	_log_label.custom_minimum_size = Vector2(0, 180)
-	_log_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_log_label.add_theme_font_size_override("normal_font_size", 11)
-	_log_label.add_theme_color_override("default_color", Color(0.82, 0.88, 0.95))
-	rbox.add_child(_log_label)
+	_inspect_header_label = get_node("%BattleInspectHeaderLabel") as Label
+	_inspect_label = get_node("%BattleInspectLabel") as RichTextLabel
+	_log_label = get_node("%BattleLogLabel") as RichTextLabel
 
-	# 结果面板
-	_result_panel = PanelContainer.new()
-	_result_panel.name = "BattleResultPanel"
-	_result_panel.add_theme_stylebox_override("panel", _style(Color(0.07, 0.09, 0.14, 0.98), Color(0.65, 0.55, 0.32, 0.9), 10))
-	_result_panel.anchor_left = 0.5
-	_result_panel.anchor_right = 0.5
-	_result_panel.anchor_top = 0.5
-	_result_panel.anchor_bottom = 0.5
-	_result_panel.offset_left = -350
-	_result_panel.offset_right = 350
-	_result_panel.offset_top = -300
-	_result_panel.offset_bottom = 285
-	_result_panel.visible = false
-	add_child(_result_panel)
-	var rcol := VBoxContainer.new()
-	rcol.add_theme_constant_override("separation", 6)
-	_result_panel.add_child(rcol)
-	_result_title = Label.new()
-	_result_title.name = "BattleResultTitle"
-	_result_title.text = "战斗结果"
-	_result_title.add_theme_color_override("font_color", GOLD)
-	_result_title.add_theme_font_size_override("font_size", 20)
-	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rcol.add_child(_result_title)
-	_result_summary = Label.new()
-	_result_summary.name = "BattleResultSummary"
-	_result_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_result_summary.add_theme_color_override("font_color", TEXT_MAIN)
-	_result_summary.add_theme_font_size_override("font_size", 13)
-	rcol.add_child(_result_summary)
-	_result_details = RichTextLabel.new()
-	_result_details.name = "BattleResultDetails"
-	_result_details.bbcode_enabled = true
-	_result_details.scroll_active = true
-	_result_details.custom_minimum_size = Vector2(0, 160)
-	_result_details.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_result_details.add_theme_font_size_override("normal_font_size", 12)
-	rcol.add_child(_result_details)
-	_result_narrative = RichTextLabel.new()
-	_result_narrative.name = "BattleResultNarrative"
-	_result_narrative.bbcode_enabled = true
-	_result_narrative.scroll_active = true
-	_result_narrative.custom_minimum_size = Vector2(0, 62)
-	_result_narrative.add_theme_font_size_override("normal_font_size", 12)
-	_result_narrative.add_theme_color_override("default_color", Color(0.82, 0.90, 0.82))
-	rcol.add_child(_result_narrative)
-	var rbtns := HBoxContainer.new()
-	rbtns.alignment = BoxContainer.ALIGNMENT_CENTER
-	rbtns.add_theme_constant_override("separation", 10)
-	rcol.add_child(rbtns)
-	_replay_btn = _make_button("回放（只读）", 120)
-	_replay_btn.name = "BattleReplayButton"
+	var result_card := get_node("%BattleResultPanel") as BattleResultCard
+	_result_panel = result_card
+	result_card.add_theme_stylebox_override("panel", _style(Color(0.07, 0.09, 0.14, 0.98), Color(0.65, 0.55, 0.32, 0.9), 10))
+	_result_title = result_card.title_label
+	_result_summary = result_card.summary_label
+	_result_details = result_card.detail_text
+	_result_narrative = result_card.narrative_text
+	_replay_btn = result_card.replay_button
 	_replay_btn.pressed.connect(_on_replay_pressed)
-	rbtns.add_child(_replay_btn)
-	_result_close_btn = _make_button("关闭", 90)
-	_result_close_btn.name = "BattleResultCloseButton"
+	_result_close_btn = result_card.close_button
 	_result_close_btn.pressed.connect(close_panel)
-	rbtns.add_child(_result_close_btn)
 	UIMotion.bind_buttons(self)
-
 # ---------------------------------------------------------------------------
 # 对外接口
 # ---------------------------------------------------------------------------
@@ -413,6 +202,8 @@ func open_live_battle(world_id: String, battle_id: String) -> bool:
 	var sim: CombatSimulation = _combat_manager.get_active_simulation(w, battle_id)
 	if sim == null:
 		return show_result_for(world_id, battle_id)
+	if not _playback.bind_live(_combat_manager, w, battle_id):
+		return false
 	_world = w
 	_world_id = world_id
 	_battle_id = battle_id
@@ -424,6 +215,7 @@ func open_live_battle(world_id: String, battle_id: String) -> bool:
 	_is_invasion = false
 	_invasion_campaign_id = ""
 	_invasion_result = {}
+	_playback_result = {}
 	_mode = "live"
 	_paused = false
 	_speed = 1
@@ -459,6 +251,8 @@ func open_invasion_battle(battle_id: String) -> bool:
 	var sim: CombatSimulation = _invasion_manager.get_active_simulation(battle_id)
 	if sim == null:
 		return _show_invasion_result_by_battle(battle_id)
+	if not _playback.bind_invasion(_invasion_manager, battle_id):
+		return false
 	var meta: Dictionary = _invasion_manager.get_active_meta(battle_id)
 	_world = null
 	_world_id = "main"
@@ -469,6 +263,7 @@ func open_invasion_battle(battle_id: String) -> bool:
 	_settled_summary = {}
 	_result_shown = false
 	_invasion_result = {}
+	_playback_result = {}
 	_is_invasion = true
 	_invasion_campaign_id = str(meta.get("campaign_id", ""))
 	_mode = "live"
@@ -506,6 +301,8 @@ func _show_invasion_result_by_battle(battle_id: String) -> bool:
 	var rec: Dictionary = _invasion_manager.get_battle_record(battle_id)
 	if rec.is_empty():
 		return false
+	_playback.clear()
+	_playback_result = {}
 	var camp: Dictionary = {}
 	for c in _invasion_manager.get_all_campaigns():
 		if str(c.get("last_battle_id", "")) == battle_id:
@@ -582,6 +379,8 @@ func show_result_for(world_id: String, battle_id: String) -> bool:
 				break
 	if rec.is_empty():
 		return false
+	_playback.clear()
+	_playback_result = {}
 	_record = rec
 	_world = w
 	_world_id = world_id
@@ -595,7 +394,7 @@ func show_result_for(world_id: String, battle_id: String) -> bool:
 	_show_result(rec, str(rec.get("final_result", {}).get("outcome", "")), true)
 	return true
 
-const Stage = preload("res://ui/encounter_stage.gd")
+const Stage = preload("res://ui/encounter_stage.tscn")
 const Dramas = preload("res://scripts/world/encounter_scenes.gd")
 var writer:=preload("res://scripts/ui/local_scene_writer.gd").new()
 var _stage:Control
@@ -648,7 +447,7 @@ func _tip_for(w:WorldInstance,info:Dictionary) -> void:
 func _start_stage(w:WorldInstance,scene:Dictionary,can_watch:bool) -> void:
 	_clear_stage()
 	_hide_tip()
-	_stage=Stage.new()
+	_stage=Stage.instantiate() as Control
 	add_child(_stage)
 	_stage.setup(w,scene,can_watch)
 	_stage.finished.connect(_end_stage,CONNECT_ONE_SHOT)
@@ -659,6 +458,8 @@ func _end_stage(watch:bool) -> void:
 		close_panel()
 
 func open_story(w:WorldInstance,scene:Dictionary) -> void:
+	_playback.clear()
+	_playback_result = {}
 	_pause_world_for_view()
 	_mode="result"
 	_world=w
@@ -703,6 +504,8 @@ func practice(w: WorldInstance, hero: CharacterInstance, school: String) -> bool
 	return _play_record(w,BattleRecorder.build_record(training))
 
 func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
+	_playback.clear()
+	_playback_result = {}
 	_pause_world_for_view()
 	_is_invasion = false
 	_settled_summary = {}
@@ -733,6 +536,8 @@ func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
 		return true
 	_mode = "replay"
 	_replay_sim = CombatSimulation.from_state(init_state)
+	if not _playback.bind_replay(_replay_sim):
+		return false
 	_replay_sim.state = "running"
 	_replay_sim.result = {}
 	_replay_sim.settled = false
@@ -761,6 +566,8 @@ func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
 	return true
 
 func close_panel() -> void:
+	_playback.clear()
+	_playback_result = {}
 	_clear_stage()
 	visible = false
 	_restore_world_pause()
@@ -929,25 +736,21 @@ func _process(delta: float) -> void:
 			_view_accum = 0.0
 			_refresh_view(sim.get_snapshot_for_view(), delta, false)
 		return
+	var playback_result: Dictionary = {}
 	if sim.state == "running" and not _paused:
-		_accum += delta * float(_speed)
-		var steps_to_run: int = 0
-		while _accum >= sim.timestep and steps_to_run < 120:
-			_accum -= sim.timestep
-			steps_to_run += 1
-		for i in range(steps_to_run):
-			if sim.state != "running":
-				break
-			sim.step()
-		if _mode == "live" and not _is_invasion and _world != null:
-			_world.active_battle = sim.serialize_state()
+		playback_result = _playback.advance(delta)
+		_accum = _playback.accumulator
+		if bool(playback_result.get("advanced", false)):
+			_playback_result = playback_result
+			if _mode == "replay":
+				_replay_sim = _playback.simulation
 	_view_accum += delta
 	if _view_accum >= 0.033 or sim.state == "finished":
 		var dt_view: float = _view_accum
 		_view_accum = 0.0
 		_refresh_view(sim.get_snapshot_for_view(), dt_view, false)
 	if _mode == "live" and sim.state == "finished":
-		_finish_live_settlement()
+		_finish_live_settlement(playback_result)
 	elif _mode == "replay" and sim.state == "finished" and not _result_shown:
 		_paused = true
 		_result_shown = true
@@ -968,9 +771,9 @@ func _refresh_view(snap: Dictionary, delta: float, force_log: bool) -> void:
 		_update_inspect()
 		_update_fighter_values(snap)
 
-func _finish_live_settlement() -> void:
+func _finish_live_settlement(playback_result: Dictionary = {}) -> void:
 	if _is_invasion:
-		_finish_invasion_settlement()
+		_finish_invasion_settlement(playback_result)
 		return
 	if _result_shown or _sim == null or _world == null or _combat_manager == null:
 		return
@@ -978,37 +781,39 @@ func _finish_live_settlement() -> void:
 	_paused = true
 	_update_speed_buttons()
 	_skip_btn.disabled = true
-	# 若战斗已被其他入口（例如后台快进/同一帧内的跳过）正式结算，只读取已存记录，绝不重复结算
-	if _sim.settled or _world.settled_battle_ids.has("settle_" + _battle_id) or _world.settled_battle_ids.has(_battle_id):
-		var existing: Dictionary = _combat_manager.get_replay(_world, _battle_id)
-		var last_summary: Dictionary = _combat_manager.get_last_result(_battle_id)
-		_record = existing
-		_settled_summary = last_summary if not last_summary.is_empty() else {"record": existing, "already_settled": true}
-		_world.active_battle = {}
-		_show_result(_record, str(_sim.result.get("outcome", "")), true)
-		return
-	var record: Dictionary = BattleRecorder.build_record(_sim, "")
-	var summary: Dictionary = _combat_manager.settle_battle(_world, _sim, record)
-	_settled_summary = summary
+	var effective_result: Dictionary = playback_result if not playback_result.is_empty() else _playback.finalized_result
+	var summary: Dictionary = effective_result.get("settlement", {}) if typeof(effective_result.get("settlement", {})) == TYPE_DICTIONARY else {}
+	if summary.is_empty():
+		summary = _combat_manager.get_last_result(_battle_id)
+	var record: Dictionary = summary.get("record", {}) if typeof(summary.get("record", {})) == TYPE_DICTIONARY else {}
+	if record.is_empty():
+		record = _combat_manager.get_replay(_world, _battle_id)
+	_settled_summary = summary if not summary.is_empty() else {"record": record, "already_settled": true}
+	_record = record
 	_world.active_battle = {}
-	_record = summary.get("record", record)
-	_show_result(_record, str(_sim.result.get("outcome", "")), false)
+	var outcome: String = str(_sim.result.get("outcome", record.get("final_result", {}).get("outcome", "")))
+	_show_result(_record, outcome, true)
 
-func _finish_invasion_settlement() -> void:
+func _finish_invasion_settlement(playback_result: Dictionary = {}) -> void:
 	if _result_shown or _sim == null or _invasion_manager == null:
 		return
 	_result_shown = true
 	_paused = true
 	_update_speed_buttons()
 	_skip_btn.disabled = true
-	var settled_res: Dictionary = _invasion_manager.settle_active_battle(_battle_id)
-	var record: Dictionary = _invasion_manager.get_battle_record(_battle_id)
+	var effective_result: Dictionary = playback_result if not playback_result.is_empty() else _playback.finalized_result
+	var settled_res: Dictionary = effective_result.get("settlement", {}) if typeof(effective_result.get("settlement", {})) == TYPE_DICTIONARY else {}
+	if settled_res.is_empty():
+		settled_res = effective_result
+	var record: Dictionary = effective_result.get("record", {}) if typeof(effective_result.get("record", {})) == TYPE_DICTIONARY else {}
 	if record.is_empty():
-		record = BattleRecorder.build_record(_sim, str(settled_res.get("settlement_id", "")))
+		record = _invasion_manager.get_battle_record(_battle_id)
+	if record.is_empty():
+		record = BattleRecorder.build_record(_sim, str(effective_result.get("settlement_id", "")))
 	_invasion_result = settled_res.get("result", {}) if typeof(settled_res.get("result", {})) == TYPE_DICTIONARY else {}
 	_settled_summary = settled_res
 	_record = record
-	_show_result(_record, str(_sim.result.get("outcome", "")), false)
+	_show_result(_record, str(_sim.result.get("outcome", "")), true)
 	_append_invasion_result_text()
 
 func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> void:
@@ -1016,6 +821,7 @@ func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> vo
 	_result_shown = true
 	_skip_btn.disabled = true
 	_speed = 0
+	_playback.set_speed(0)
 	_update_speed_buttons()
 	var fr: Dictionary = rec.get("final_result", {}) if typeof(rec.get("final_result", {})) == TYPE_DICTIONARY else {}
 	var winner_id: String = str(fr.get("winner_id", ""))
@@ -1169,6 +975,7 @@ func _toggle_pause() -> void:
 	if _mode == "result" or (_sim == null and _replay_sim == null):
 		return
 	_paused = not _paused
+	_playback.set_paused(_paused)
 	_update_speed_buttons()
 	if _last_snapshot.size() > 0:
 		_top_time.text = "%.2fs · %d×%s" % [float(_last_snapshot.get("time", 0.0)), _speed, " · 已暂停" if _paused else ""]
@@ -1178,6 +985,8 @@ func _set_speed(sp: int) -> void:
 		return
 	_speed = sp
 	_paused = false
+	_playback.set_speed(sp)
+	_playback.set_paused(false)
 	_update_speed_buttons()
 	if _last_snapshot.size() > 0:
 		_top_time.text = "%.2fs · %d×%s" % [float(_last_snapshot.get("time", 0.0)), _speed, ""]
@@ -1196,29 +1005,30 @@ func _update_speed_buttons() -> void:
 			b.modulate = Color(1.0, 0.92, 0.62) if _speed == 4 and not _paused else Color.WHITE
 
 func _skip_battle() -> void:
-	if _is_invasion and _mode == "live" and _sim != null:
-		if _sim.state == "running":
-			_sim.run_to_end()
+	if _mode == "replay" and _replay_sim != null:
+		var replay_result: Dictionary = _playback.skip()
+		if replay_result.is_empty():
+			return
+		_playback_result = replay_result
+		_replay_sim = _playback.simulation
 		_view_accum = 1.0
-		_refresh_view(_sim.get_snapshot_for_view(), 0.0, true)
-		_finish_live_settlement()
-		return
-	if _mode == "live" and _sim != null and _world != null and _combat_manager != null:
-		if _sim.state == "running":
-			# 跳过：直接以同一固定步长模拟到结束，再走正式结算（结果与逐帧观看一致）
-			_sim.run_to_end()
-			_world.active_battle = _sim.serialize_state()
-		_view_accum = 1.0
-		_refresh_view(_sim.get_snapshot_for_view(), 0.0, true)
-		_finish_live_settlement()
-	elif _mode == "replay" and _replay_sim != null:
-		_replay_sim.run_to_end()
 		_refresh_view(_replay_sim.get_snapshot_for_view(), 0.0, true)
 		if not _result_shown:
 			_result_shown = true
 			_paused = true
+			_playback.set_paused(true)
 			_update_speed_buttons()
 			_show_result(_record, "replay_end", true)
+		return
+	if _mode == "live" and _sim != null and _playback.mode != "":
+		var result: Dictionary = _playback.skip()
+		if result.is_empty():
+			return
+		_playback_result = result
+		_view_accum = 1.0
+		var snapshot: Dictionary = result.get("snapshot", {}) if typeof(result.get("snapshot", {})) == TYPE_DICTIONARY else {}
+		_refresh_view(snapshot if not snapshot.is_empty() else _sim.get_snapshot_for_view(), 0.0, true)
+		_finish_live_settlement(result)
 
 func _on_follow_selected(index: int) -> void:
 	if _camera == null:
@@ -1267,6 +1077,8 @@ func _select_first_combatant(snap: Dictionary) -> void:
 	_selected_id = host_sel if host_sel != "" else first_id
 	_update_inspect()
 
+const FIGHTER_CARD_SCENE = preload("res://scripts/ui/fighter_card.tscn")
+
 func _rebuild_fighter_cards(snap: Dictionary) -> void:
 	if _fighters_box == null:
 		return
@@ -1274,54 +1086,20 @@ func _rebuild_fighter_cards(snap: Dictionary) -> void:
 		if child.has_meta("fighter_card"):
 			_fighters_box.remove_child(child)
 			child.queue_free()
-	for c in snap.get("combatants", []):
-		if typeof(c) != TYPE_DICTIONARY:
+	for raw in snap.get("combatants", []):
+		if typeof(raw) != TYPE_DICTIONARY:
 			continue
-		var cid: String = str(c.get("character_id", ""))
-		var frow := HBoxContainer.new()
-		frow.set_meta("fighter_card", true)
-		frow.add_theme_constant_override("separation", 6)
-		if bool(c.get("is_barrier", false)):
-			# 神域结界不是人物：用结界建筑贴图代替人物立绘
-			var btex: Texture2D = BuildingView.get_building_texture("divine_barrier")
-			if btex != null:
-				var bicon := TextureRect.new()
-				bicon.texture = btex
-				bicon.custom_minimum_size = Vector2(48, 56)
-				bicon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				bicon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				frow.add_child(bicon)
-			else:
-				var blab := Label.new()
-				blab.text = "结界"
-				blab.custom_minimum_size = Vector2(48, 56)
-				blab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				blab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-				frow.add_child(blab)
-		else:
-			frow.add_child(PortraitView.create_for_snapshot(c, _world, Vector2(48, 56)))
-		var fcol := VBoxContainer.new()
-		fcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		fcol.add_theme_constant_override("separation", 2)
-		var btn := Button.new()
-		btn.name = "FighterCard_%s" % cid
-		btn.text = "神域结界" if c.is_barrier else "%s · %s" % [str(c.get("name", cid)), _school_label(str(c.get("school", "")))]
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(0, 30)
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.pressed.connect(_on_fighter_selected.bind(cid))
-		UIMotion.bind_button(btn)
-		fcol.add_child(btn)
-		var l := Label.new()
-		l.name = "FighterValue_%s" % cid
-		l.add_theme_font_size_override("font_size", 12)
-		l.add_theme_color_override("font_color", TEXT_DIM)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.text = _fighter_brief(c)
-		fcol.add_child(l)
-		frow.add_child(fcol)
-		_fighters_box.add_child(frow)
-
+		var combatant: Dictionary = raw
+		var cid: String = str(combatant.get("character_id", ""))
+		var card := FIGHTER_CARD_SCENE.instantiate() as FighterCard
+		card.set_meta("fighter_card", true)
+		_fighters_box.add_child(card)
+		var title: String = "神域结界" if bool(combatant.get("is_barrier", false)) else "%s · %s" % [
+			str(combatant.get("name", cid)), _school_label(str(combatant.get("school", ""))),
+		]
+		card.bind_snapshot(combatant, _world, title)
+		card.set_brief(_fighter_brief(combatant))
+		card.selected.connect(_on_fighter_selected)
 func _fighter_brief(c: Dictionary) -> String:
 	var alive: bool = bool(c.get("alive", true))
 	var escaped: bool = bool(c.get("escaped", false))
@@ -1350,14 +1128,15 @@ func _fighter_brief(c: Dictionary) -> String:
 	return "\n".join(lines)
 
 func _update_fighter_values(snap: Dictionary) -> void:
-	for c in snap.get("combatants", []):
-		if typeof(c) != TYPE_DICTIONARY:
+	for raw in snap.get("combatants", []):
+		if typeof(raw) != TYPE_DICTIONARY:
 			continue
-		var cid: String = str(c.get("character_id", ""))
-		var lbl = _fighters_box.find_child("FighterValue_%s" % cid, true, false)
-		if lbl != null:
-			lbl.text = _fighter_brief(c)
-
+		var combatant: Dictionary = raw
+		var cid: String = str(combatant.get("character_id", ""))
+		for child in _fighters_box.get_children():
+			if child is FighterCard and child.character_id == cid:
+				child.set_brief(_fighter_brief(combatant))
+				break
 func _on_fighter_selected(cid: String) -> void:
 	_selected_id = cid
 	_update_inspect()

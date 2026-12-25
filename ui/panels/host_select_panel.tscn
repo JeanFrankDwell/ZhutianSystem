@@ -1,0 +1,129 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/host_select_panel.gd" id="1_page"]
+
+[node name="HostSelectPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="TargetSummary" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.9, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="BackButton" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 30)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+text = "← 返回投射门"
+
+[node name="InvalidWorldCard" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.6, 0.52, 1)
+theme_override_font_sizes/font_size = 14
+text = "目标世界不存在或尚未建立连接，无法投放系统。"
+autowrap_mode = 3
+
+[node name="FormArea" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DeployNotice" type="Label" parent="FormArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.64, 0.52, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="NoSystemsCard" type="VBoxContainer" parent="FormArea"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="NoSystemsTitle" type="Label" parent="FormArea/NoSystemsCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.6, 1)
+theme_override_font_sizes/font_size = 15
+text = "没有可投放的系统"
+
+[node name="NoSystemsHint" type="Label" parent="FormArea/NoSystemsCard"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "请先在系统研究院完成一次系统研发，再返回此处选择宿主投放。"
+autowrap_mode = 3
+
+[node name="HostSystemRow" type="HBoxContainer" parent="FormArea"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SystemLabel" type="Label" parent="FormArea/HostSystemRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.9, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "选择要投放的系统："
+
+[node name="HostSystemSelect" type="OptionButton" parent="FormArea/HostSystemRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+
+[node name="RandomDeployRow" type="VBoxContainer" parent="FormArea"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="RandomHeader" type="Label" parent="FormArea/RandomDeployRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "随缘投放"
+
+[node name="RandomNote" type="Label" parent="FormArea/RandomDeployRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "系统会在此界随机寻找一位有缘人。首次信仰回流后，可在神器收藏领取三生司命盘，从三人中挑选宿主。"
+autowrap_mode = 3
+
+[node name="RandomDeployButton" type="Button" parent="FormArea/RandomDeployRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+text = "随机结缘"
+
+[node name="RandomDeployBlock" type="Label" parent="FormArea/RandomDeployRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.6, 0.52, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="CandidateSection" type="VBoxContainer" parent="FormArea"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CandidateHeader" type="Label" parent="FormArea/CandidateSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "三生司命盘 · 选定一位宿主"
+
+[node name="HostList" type="VBoxContainer" parent="FormArea/CandidateSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

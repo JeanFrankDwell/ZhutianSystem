@@ -1,0 +1,61 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/quick_access.gd" id="1_quick"]
+
+[node name="QuickAccess" type="VBoxContainer"]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -157.0
+offset_top = 98.0
+offset_right = -16.0
+offset_bottom = 98.0
+grow_horizontal = 0
+theme_override_constants/separation = 7
+script = ExtResource("1_quick")
+
+[node name="host" type="Button" parent="."]
+custom_minimum_size = Vector2(138, 43)
+layout_mode = 2
+text = "宿主世界"
+
+[node name="observatory" type="Button" parent="."]
+custom_minimum_size = Vector2(138, 43)
+layout_mode = 2
+text = "＋ 诸天观测台"
+
+[node name="projection_gate" type="Button" parent="."]
+custom_minimum_size = Vector2(138, 43)
+layout_mode = 2
+text = "＋ 诸天投射门"
+
+[node name="system_lab" type="Button" parent="."]
+custom_minimum_size = Vector2(138, 43)
+layout_mode = 2
+text = "＋ 系统研究院"
+
+[node name="ascension_platform" type="Button" parent="."]
+custom_minimum_size = Vector2(138, 43)
+layout_mode = 2
+text = "＋ 飞升台"
+
+[node name="celestial_treasury" type="Button" parent="."]
+custom_minimum_size = Vector2(138, 43)
+layout_mode = 2
+text = "＋ 神庭宝库"
+
+[node name="training_arena" type="Button" parent="."]
+custom_minimum_size = Vector2(138, 43)
+layout_mode = 2
+text = "＋ 神庭演武场"
+
+[node name="divine_barrier" type="Button" parent="."]
+custom_minimum_size = Vector2(138, 43)
+layout_mode = 2
+text = "＋ 神域结界"
+
+[node name="artifacts" type="Button" parent="."]
+custom_minimum_size = Vector2(138, 43)
+layout_mode = 2
+text = "神器收藏"

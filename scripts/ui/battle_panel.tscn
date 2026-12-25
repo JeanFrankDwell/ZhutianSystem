@@ -1,0 +1,285 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/battle_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://scripts/ui/battle_camera.gd" id="2_camera"]
+[ext_resource type="Script" path="res://scripts/ui/battle_view.gd" id="3_view"]
+[ext_resource type="Script" path="res://scripts/ui/portrait_view.gd" id="4_portrait"]
+[ext_resource type="PackedScene" path="res://scripts/ui/battle_result.tscn" id="5_result"]
+[ext_resource type="PackedScene" path="res://scripts/ui/fighter_card.tscn" id="6_fighter"]
+
+[node name="BattlePanel" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_panel")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.01, 0.015, 0.03, 0.86)
+
+[node name="BattleCamera" type="Node2D" parent="."]
+script = ExtResource("2_camera")
+
+[node name="BattleView" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 230.0
+offset_top = 92.0
+offset_right = -315.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_view")
+
+[node name="BattleTopBar" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 38.0
+offset_bottom = 84.0
+grow_horizontal = 2
+
+[node name="TopMargin" type="MarginContainer" parent="BattleTopBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 4
+
+[node name="TopRow" type="HBoxContainer" parent="BattleTopBar/TopMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BattleTitleLabel" type="Label" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "战斗观战"
+
+[node name="TopSpacer" type="Control" parent="BattleTopBar/TopMargin/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BattleModeLabel" type="Label" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.8, 0.46, 1)
+theme_override_font_sizes/font_size = 13
+text = "实时观战"
+
+[node name="BattleTimeLabel" type="Label" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.86, 0.96, 1)
+text = "0.00s"
+
+[node name="BattlePauseButton" type="Button" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 30)
+layout_mode = 2
+focus_mode = 0
+text = "暂停"
+
+[node name="BattleSpeed1Button" type="Button" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 30)
+layout_mode = 2
+focus_mode = 0
+text = "1×"
+
+[node name="BattleSpeed2Button" type="Button" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 30)
+layout_mode = 2
+focus_mode = 0
+text = "2×"
+
+[node name="BattleSpeed4Button" type="Button" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 30)
+layout_mode = 2
+focus_mode = 0
+text = "4×"
+
+[node name="BattleSkipButton" type="Button" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 30)
+layout_mode = 2
+focus_mode = 0
+text = "跳过"
+
+[node name="BattleFollowOption" type="OptionButton" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 30)
+layout_mode = 2
+focus_mode = 0
+
+[node name="AutoDeferCheck" type="CheckBox" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+text = "自动观战"
+tooltip_text = "开启后：竞争遭遇战选择战斗将进入观战界面，可暂停/加速/跳过"
+
+[node name="CinemaView" type="Button" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 30)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "全景"
+tooltip_text = "收起两侧面板，放大战场"
+
+[node name="BattleCloseButton" type="Button" parent="BattleTopBar/TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 30)
+layout_mode = 2
+focus_mode = 0
+text = "关闭"
+
+[node name="BattleLeftPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 96.0
+offset_right = 226.0
+offset_bottom = -16.0
+grow_vertical = 2
+
+[node name="LeftScroll" type="ScrollContainer" parent="BattleLeftPanel"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="BattleFightersBox" type="VBoxContainer" parent="BattleLeftPanel/LeftScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="FightersTitle" type="Label" parent="BattleLeftPanel/LeftScroll/BattleFightersBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 14
+text = "参战者（点击查看）"
+
+[node name="BattleHintLabel" type="Label" parent="BattleLeftPanel/LeftScroll/BattleFightersBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.64, 0.72, 0.82, 1)
+theme_override_font_sizes/font_size = 11
+text = "仅观看 · 出招积势
+三格蓄满可施展绝招
+空格暂停 · 1/2/4 调速 · Esc 关闭"
+autowrap_mode = 3
+
+[node name="BattleRightPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -311.0
+offset_top = 96.0
+offset_right = -12.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="RightBox" type="VBoxContainer" parent="BattleRightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="InspectTitle" type="Label" parent="BattleRightPanel/RightBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 14
+text = "人物属性 / 技能 / 状态"
+
+[node name="InspectHeader" type="HBoxContainer" parent="BattleRightPanel/RightBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BattleInspectPortrait" type="Control" parent="BattleRightPanel/RightBox/InspectHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 61)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+script = ExtResource("4_portrait")
+
+[node name="BattleBarrierIcon" type="TextureRect" parent="BattleRightPanel/RightBox/InspectHeader"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(52, 61)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BattleInspectHeaderLabel" type="Label" parent="BattleRightPanel/RightBox/InspectHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 12
+text = "点击左侧参战者查看详情"
+autowrap_mode = 3
+
+[node name="BattleInspectLabel" type="RichTextLabel" parent="BattleRightPanel/RightBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 230)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.9, 0.93, 0.97, 1)
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "点击左侧参战者查看详细属性、技能与状态。"
+
+[node name="LogTitle" type="Label" parent="BattleRightPanel/RightBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 14
+text = "战斗日志"
+
+[node name="BattleLogLabel" type="RichTextLabel" parent="BattleRightPanel/RightBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 180)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.82, 0.88, 0.95, 1)
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+scroll_following = true
+
+[node name="BattleResultPanel" parent="." instance=ExtResource("5_result")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -300.0
+offset_right = 350.0
+offset_bottom = 285.0
+grow_horizontal = 2
+grow_vertical = 2

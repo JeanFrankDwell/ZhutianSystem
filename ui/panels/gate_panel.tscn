@@ -1,0 +1,110 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/gate_panel.gd" id="1_page"]
+
+[node name="GatePageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="SummaryCard" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="SummaryBox" type="VBoxContainer" parent="SummaryCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="GateSummary" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.88, 0.68, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="GateRules" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.84, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="CapacityWarning" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.6, 0.52, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="ConnectedHeader" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "已连接世界"
+
+[node name="ConnectedEmptyBox" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ConnectedEmptyLabel" type="Label" parent="ConnectedEmptyBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.78, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+text = "尚未连接任何世界。请前往诸天观测台探索并接受候选世界。"
+autowrap_mode = 3
+
+[node name="GoObservatoryButton" type="Button" parent="ConnectedEmptyBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+text = "前往观测台"
+
+[node name="ConnectedList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CandidateNotice" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="CandidateBox" type="VBoxContainer" parent="CandidateNotice"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CandidateTitle" type="Label" parent="CandidateNotice/CandidateBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.6, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="CandidateBody" type="Label" parent="CandidateNotice/CandidateBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="IdleHeader" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "待投放系统"
+
+[node name="IdleEmptyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.78, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+text = "暂无已研发待投放的系统。请在系统研究院完成一次研发。"
+autowrap_mode = 3
+
+[node name="IdleList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4

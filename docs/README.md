@@ -8,6 +8,7 @@
 2. [`reports/0.9/overview.md`](reports/0.9/overview.md) — 0.9 审查总览、关键数字与 P0–P3 问题。
 3. [`reports/0.9/full-audit.md`](reports/0.9/full-audit.md) — 全工程审查总报告（含证据与工时）。
 4. [`planning/roadmap-0.9.md`](planning/roadmap-0.9.md) — 后续优先级、阶段计划与验收指标。
+5. [UI 一次性重构方案](planning/ui-refactor-0.9.md) 与 [TDD 验收清单](planning/ui-refactor-tdd-0.9.md) — 场景拆分、页面迁移、红灯修复、全量回归与图形验收；最终交付范围与实测结果见文首状态。
 
 ## 0.9 审查报告
 

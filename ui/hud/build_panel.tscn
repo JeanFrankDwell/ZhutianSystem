@@ -1,0 +1,99 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/build_panel.gd" id="1_panel"]
+
+[node name="LeftPanel" type="PanelContainer"]
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 70.0
+offset_right = 292.0
+offset_bottom = -76.0
+grow_vertical = 2
+script = ExtResource("1_panel")
+
+[node name="LeftMargin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="LeftColumn" type="VBoxContainer" parent="LeftMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="GoalTitle" type="Label" parent="LeftMargin/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 15
+text = "当前目标"
+
+[node name="GoalLabel" type="Label" parent="LeftMargin/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+text = "目标"
+
+[node name="MainLineLabel" type="Label" parent="LeftMargin/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.88, 0.95, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+text = "主线 0/10"
+
+[node name="OnboardingRevealButton" type="Button" parent="LeftMargin/LeftColumn"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "查看全部建筑与功能"
+
+[node name="HSep1" type="HSeparator" parent="LeftMargin/LeftColumn"]
+layout_mode = 2
+
+[node name="BuildTitle" type="Label" parent="LeftMargin/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 15
+text = "建造"
+
+[node name="CategoryBar" type="HBoxContainer" parent="LeftMargin/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BuildScroll" type="ScrollContainer" parent="LeftMargin/LeftColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="BuildList" type="VBoxContainer" parent="LeftMargin/LeftColumn/BuildScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="HSep2" type="HSeparator" parent="LeftMargin/LeftColumn"]
+layout_mode = 2
+
+[node name="ComboTitle" type="Label" parent="LeftMargin/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 15
+text = "已激活组合"
+
+[node name="ComboList" type="VBoxContainer" parent="LeftMargin/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="EmptyComboLabel" type="Label" parent="LeftMargin/LeftColumn/ComboList"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.66, 0.72, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+text = "暂无（相邻放置可触发组合）"

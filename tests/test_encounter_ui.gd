@@ -59,5 +59,6 @@ func run():
 		verify(1 in panels.friend_pages.values(),"后台刷新保留页码")
 	panels.open_chapters()
 	await process_frame
-	verify(panels._content.get_child_count()>1,"浮生录")
+	var chapter_page: Node = panels._content.get_child(0) if panels._content.get_child_count() == 1 else null
+	verify(chapter_page != null and chapter_page.get_child_count()>1,"浮生录")
 	quit(failed)

@@ -45,7 +45,7 @@ Godot 4.8 单机模拟经营 / 养成项目。玩家经营神域、投放宿主�
 .\tests\test_windows_package.ps1                 # 单独复验生成的包
 ```
 
-0.9.0 测试基线（2026-12-25 全量实测）：`test_runner` 940、`test_mvp06` 154、`test_mvp07` 105、`test_mvp08` 150，均零失败；TDD 36 项通过。
+0.9.0 测试基线（2026-12-25 全量实测）：`test_runner` 940、`test_mvp06` 154、`test_mvp07` 105、`test_mvp08` 150，均零失败；TDD 123 项通过。
 
 ## 截图与产物
 

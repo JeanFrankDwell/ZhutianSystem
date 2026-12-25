@@ -1,0 +1,40 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/artifact_collection_panel.gd" id="1_page"]
+
+[node name="ArtifactCollectionPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="CollectionSummary" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.6, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="AvailableCard" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="AvailableLabel" type="Label" parent="AvailableCard"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="AvailableHint" type="Label" parent="AvailableCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "完成遗迹任务后可领取对应神器；每件神器奖励仅结算一次。"
+autowrap_mode = 3
+
+[node name="CollectionList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

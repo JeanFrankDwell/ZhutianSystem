@@ -7,55 +7,67 @@ const MUTED := Color(0.71, 0.81, 0.90)
 const ERROR := Color(1.0, 0.63, 0.51)
 var sp: Control
 var ai: Node
-var _enable_check := CheckBox.new()
-var _provider_select := OptionButton.new()
-var _base_url_edit := LineEdit.new()
-var _api_key_edit := LineEdit.new()
-var _model_select := OptionButton.new()
-var _timeout_edit := LineEdit.new()
-var _concurrency_edit := LineEdit.new()
-var _budget_edit := LineEdit.new()
-var _advanced := VBoxContainer.new()
-var _state: Label
-var _result: Label
-var _stats: Label
-var _test: Button
-var _save: Button
-var _forget: Button
-var _model_row: HBoxContainer
+@onready var _enable_check: CheckBox = %EnableCheck
+@onready var _provider_select: OptionButton = %ProviderSelect
+@onready var _base_url_edit: LineEdit = %BaseUrlEdit
+@onready var _api_key_edit: LineEdit = %ApiKey
+@onready var _model_select: OptionButton = %ModelSelect
+@onready var _timeout_edit: LineEdit = %TimeoutEdit
+@onready var _concurrency_edit: LineEdit = %ConcurrencyEdit
+@onready var _budget_edit: LineEdit = %BudgetEdit
+@onready var _advanced: VBoxContainer = %AdvancedSettings
+@onready var _connection_card: PanelContainer = %ConnectionCard
+@onready var _state: Label = %StateLabel
+@onready var _result: Label = %ResultLabel
+@onready var _stats: Label = %StatsLabel
+@onready var _test: Button = %TestButton
+@onready var _save: Button = %SaveButton
+@onready var _forget: Button = %ForgetButton
+@onready var _model_row: HBoxContainer = %ModelRow
+@onready var _advanced_toggle: Button = %AdvancedToggle
 var _model_ids: Array[String] = []
 var _revision := 0
 var _verified := false
 var _busy := false
+var _signals_connected := false
+
+func _ready() -> void:
+	_connection_card.add_theme_stylebox_override("panel", PixelTheme.card_box(14))
+	UIMotion.bind_buttons(self)
+	_advanced_toggle.pressed.connect(_toggle_advanced)
+	_base_url_edit.text_changed.connect(_invalidate)
+	_api_key_edit.text_changed.connect(_invalidate)
+	_api_key_edit.text_submitted.connect(_on_key_submitted)
+	_model_select.item_selected.connect(_on_model_selected)
+	_provider_select.item_selected.connect(_change_provider)
+	_advanced.visible = false
 
 func setup(panel_host: Control) -> void:
 	sp = panel_host
 	ai = sp.get_node_or_null("../../../AIServiceClient")
-	add_theme_constant_override("separation", 12)
-	visibility_changed.connect(_on_visibility_changed)
+	if not _signals_connected:
+		visibility_changed.connect(_on_visibility_changed)
+		_signals_connected = true
 
 func _on_visibility_changed() -> void:
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() and is_instance_valid(_api_key_edit):
 		_revision += 1
 		_api_key_edit.text = ""
 
-func _row() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	return row
+func _toggle_advanced() -> void:
+	_advanced.visible = not _advanced.visible
+	sp._apply_panel_size(false, not _advanced.visible)
+	sp._scroll.scroll_vertical = 0
+	_advanced_toggle.text = "收起设置  －" if _advanced.visible else "高级设置  ＋"
 
-func _field(title: String, control: Control) -> HBoxContainer:
-	var row := _row()
-	var caption: Label = sp._make_label(title, 14, PixelTheme.PAPER, false)
-	caption.custom_minimum_size.x = 86
-	row.add_child(caption)
-	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	control.custom_minimum_size.y = 38
-	row.add_child(control)
-	return row
+func _on_key_submitted(_value: String) -> void:
+	_test_connection()
+
+func _on_model_selected(_index: int) -> void:
+	_note("点击「保存并应用」切换到所选模型。", PixelTheme.GOLD)
 
 func _provider() -> String:
-	return PROVIDERS[_provider_select.selected]
+	return PROVIDERS[clampi(_provider_select.selected, 0, PROVIDERS.size() - 1)]
 
 func _url() -> String:
 	return _base_url_edit.text.strip_edges().rstrip("/")
@@ -68,88 +80,27 @@ func refresh() -> void:
 	sp._title_label.text = "AI 设置"
 	sp._subtitle_label.text = "连接本机模型，为宿主对话、重要决策和事件叙述提供 AI 回复。连接失败时自动使用游戏规则。"
 	if ai == null:
-		add_child(sp._make_label("AI 服务未加载。", 14, ERROR))
+		_note("AI 服务未加载。", ERROR)
 		return
 	var st: Dictionary = ai.get_status()
 	var idx := PROVIDERS.find(st.provider)
 	if idx < 0 or st.provider == "rule":
 		idx = 0
+	_provider_select.clear()
 	for title in ["OpenAI 兼容 · 直连", "Python 适配 · OpenAI", "Python 适配 · Ollama", "Python 适配 · Mock", "内置规则"]:
 		_provider_select.add_item(title)
 	_provider_select.select(idx)
-	var header := _row()
-	_enable_check.text = "启用 AI 服务"
 	_enable_check.button_pressed = st.enabled
-	header.add_child(_enable_check)
-	_state = sp._make_label("", 13, PixelTheme.JADE, false, true)
-	_state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	header.add_child(_state)
-	add_child(header)
-
-	var connection := VBoxContainer.new()
-	connection.add_theme_constant_override("separation", 10)
 	_base_url_edit.placeholder_text = DEFAULT_URL
 	_base_url_edit.text = DEFAULT_URL if st.provider == "rule" else str(st.base_url)
-	connection.add_child(_field("接口地址", _base_url_edit))
-	_api_key_edit.secret = true
-	_api_key_edit.secret_character = "*"
-	_api_key_edit.name = "ApiKey"
-	_api_key_edit.max_length = 1600
-	var key_row := _field("API Key", _api_key_edit)
-	_test = sp._make_button("测试连接", _test_connection, 126, 38)
-	key_row.add_child(_test)
-	connection.add_child(key_row)
-	_model_select.fit_to_longest_item = false
-	_model_select.clip_text = true
 	_model_select.get_popup().max_size = Vector2i(620, 320)
-	_model_row = _field("选择模型", _model_select)
-	connection.add_child(_model_row)
-	_result = sp._make_label("", 13, MUTED, true)
-	_result.custom_minimum_size.y = 22
-	connection.add_child(_result)
-	add_child(sp._make_card([connection], 12))
-
-	var actions := _row()
-	_save = sp._make_button("保存并应用", _save_profile, 158, 40)
-	_save.add_theme_color_override("font_color", PixelTheme.GOLD)
-	actions.add_child(_save)
-	actions.add_child(sp._make_label("API 密钥由 Windows 加密保存，下次启动自动恢复。", 13, MUTED, true, true))
-	_forget = sp._make_button("清除密钥", _forget_key, 110, 36)
-	actions.add_child(_forget)
-	add_child(actions)
-	var extra := _row()
-	var toggle: Button = sp._make_button("高级设置  ＋", Callable(), 130, 32)
-	toggle.pressed.connect(func():
-		_advanced.visible = not _advanced.visible
-		sp._apply_panel_size(false, not _advanced.visible)
-		sp._scroll.scroll_vertical = 0
-		toggle.text = "收起设置  －" if _advanced.visible else "高级设置  ＋"
-	)
-	extra.add_child(toggle)
-	_stats = sp._make_label("", 12, MUTED, true, true)
-	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	extra.add_child(_stats)
-	add_child(extra)
 	_advanced.visible = false
-	_advanced.add_theme_constant_override("separation", 8)
-	_advanced.add_child(_field("Provider", _provider_select))
-	var limits := _row()
+	_advanced_toggle.text = "高级设置  ＋"
 	for pair in [["超时（秒）", _timeout_edit, 45.0 if st.provider == "rule" else st.timeout_sec], ["并发数", _concurrency_edit, st.max_concurrent_requests], ["会话预算", _budget_edit, st.budget_limit]]:
 		var edit: LineEdit = pair[1]
 		edit.text = str(pair[2])
-		edit.custom_minimum_size.x = 80
-		limits.add_child(_field(pair[0], edit))
-	_advanced.add_child(limits)
-	_advanced.add_child(sp._make_label("直连使用 /v1 地址。旧版 Python 适配服务使用根地址，模型由服务端指定。会话预算为 0 时不限次数。", 12, MUTED))
-	add_child(_advanced)
-	_base_url_edit.text_changed.connect(_invalidate)
-	_api_key_edit.text_changed.connect(_invalidate)
-	_api_key_edit.text_submitted.connect(func(_value): _test_connection())
-	_model_select.item_selected.connect(func(_index):
-		_note("点击「保存并应用」切换到所选模型。", PixelTheme.GOLD)
-	)
-	_provider_select.item_selected.connect(_change_provider)
-	ai.status_changed.connect(_status)
+	if not ai.status_changed.is_connected(_status):
+		ai.status_changed.connect(_status)
 	_status()
 	_invalidate()
 	if ai.key_load_failed:

@@ -1,0 +1,43 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/character_profile_panel.gd" id="1_page"]
+
+[node name="Page" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="SelectorRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SelectorLabel" type="Label" parent="SelectorRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "切换人物："
+
+[node name="CharacterSelect" type="OptionButton" parent="SelectorRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 30)
+layout_mode = 2
+focus_mode = 0
+
+[node name="OpenRelationshipButton" type="Button" parent="SelectorRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 30)
+layout_mode = 2
+focus_mode = 0
+text = "人物关系网络"
+
+[node name="OpenTimelineButton" type="Button" parent="SelectorRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 30)
+layout_mode = 2
+focus_mode = 0
+text = "人生事件时间线"
+
+[node name="Body" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

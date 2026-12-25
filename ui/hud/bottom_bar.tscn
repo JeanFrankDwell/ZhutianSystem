@@ -1,0 +1,64 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/bottom_bar.gd" id="1_bar"]
+
+[node name="BottomBar" type="PanelContainer"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -64.0
+offset_right = 300.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("1_bar")
+
+[node name="BottomMargin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="BottomRow" type="HBoxContainer" parent="BottomMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="BuildButton" type="Button" parent="BottomMargin/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "建造"
+
+[node name="ManageButton" type="Button" parent="BottomMargin/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+text = "建筑管理"
+
+[node name="SaveButton" type="Button" parent="BottomMargin/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "存档"
+
+[node name="LoadButton" type="Button" parent="BottomMargin/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "读档"
+
+[node name="SettingsButton" type="Button" parent="BottomMargin/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+text = "设置"
+
+[node name="CameraResetButton" type="Button" parent="BottomMargin/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+text = "镜头复位"

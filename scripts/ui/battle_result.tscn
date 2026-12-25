@@ -1,0 +1,65 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/battle_result.gd" id="1_result"]
+
+[node name="BattleResultCard" type="PanelContainer"]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_result")
+
+[node name="ResultColumn" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BattleResultTitle" type="Label" parent="ResultColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 20
+text = "战斗结果"
+horizontal_alignment = 1
+
+[node name="BattleResultSummary" type="Label" parent="ResultColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.93, 0.97, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="BattleResultDetails" type="RichTextLabel" parent="ResultColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+scroll_active = true
+
+[node name="BattleResultNarrative" type="RichTextLabel" parent="ResultColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.82, 0.9, 0.82, 1)
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+scroll_active = true
+
+[node name="ResultButtons" type="HBoxContainer" parent="ResultColumn"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="BattleReplayButton" type="Button" parent="ResultColumn/ResultButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 30)
+layout_mode = 2
+focus_mode = 0
+text = "回放（只读）"
+
+[node name="BattleResultCloseButton" type="Button" parent="ResultColumn/ResultButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 30)
+layout_mode = 2
+focus_mode = 0
+text = "关闭"

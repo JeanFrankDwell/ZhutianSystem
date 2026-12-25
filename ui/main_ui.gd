@@ -6,8 +6,12 @@ extends Control
 ## game_loaded / tick / selection_changed / mode_changed），不在 _process 中刷新数据。
 
 const CONFIG_PATH := "res://data/game_config.json"
-const TutorialOverlayScript := preload("res://ui/tutorial_overlay.gd")
-const OnboardingOverlayScript := preload("res://ui/onboarding_overlay.gd")
+const TutorialOverlayScene := preload("res://ui/tutorial_overlay.tscn")
+const OnboardingOverlayScene := preload("res://ui/onboarding_overlay.tscn")
+const BuildPanelPresenterScript := preload("res://ui/presenters/build_panel_presenter.gd")
+const TopBarPresenterScript := preload("res://ui/presenters/top_bar_presenter.gd")
+const BuildingHudPresenterScript := preload("res://ui/presenters/building_hud_presenter.gd")
+const QuickAccessPresenterScript := preload("res://ui/presenters/quick_access_presenter.gd")
 
 @onready var game_state: Node = get_node("../../GameState")
 @onready var building_manager: Node = get_node("../../BuildingManager")
@@ -21,79 +25,59 @@ const OnboardingOverlayScript := preload("res://ui/onboarding_overlay.gd")
 @onready var quest_manager: Node = get_node("../../QuestManager")
 @onready var main_line_manager: Node = get_node("../../MainLineManager")
 @onready var world_panels: Control = $WorldPanels
+@onready var quick_access: QuickAccessView = $QuickAccess
 
 # 顶部资源栏
-@onready var faith_label: Label = $TopBar/TopMargin/TopRow/FaithLabel
-@onready var production_label: Label = $TopBar/TopMargin/TopRow/ProductionLabel
-@onready var domain_label: Label = $TopBar/TopMargin/TopRow/DomainLabel
-@onready var time_label: Label = $TopBar/TopMargin/TopRow/TimeLabel
-@onready var pause_button: Button = $TopBar/TopMargin/TopRow/PauseButton
-@onready var speed1_button: Button = $TopBar/TopMargin/TopRow/Speed1Button
-@onready var speed2_button: Button = $TopBar/TopMargin/TopRow/Speed2Button
-@onready var speed4_button: Button = $TopBar/TopMargin/TopRow/Speed4Button
+@onready var top_bar: TopBarView = $TopBar
 
 # 左侧面板
-@onready var left_panel: PanelContainer = $LeftPanel
-@onready var goal_label: Label = $LeftPanel/LeftMargin/LeftColumn/GoalLabel
-@onready var main_line_label: Label = $LeftPanel/LeftMargin/LeftColumn/MainLineLabel
-@onready var category_bar: HBoxContainer = $LeftPanel/LeftMargin/LeftColumn/CategoryBar
-@onready var build_list: VBoxContainer = $LeftPanel/LeftMargin/LeftColumn/BuildScroll/BuildList
-@onready var combo_list: VBoxContainer = $LeftPanel/LeftMargin/LeftColumn/ComboList
+@onready var left_panel: BuildPanelView = $LeftPanel
 
 # 右侧建筑详情
-@onready var right_panel: PanelContainer = $RightPanel
-@onready var detail_name: Label = $RightPanel/RightMargin/RightColumn/RightHeader/DetailName
-@onready var close_button: Button = $RightPanel/RightMargin/RightColumn/RightHeader/CloseButton
-@onready var detail_level: Label = $RightPanel/RightMargin/RightColumn/DetailLevel
-@onready var detail_current: Label = $RightPanel/RightMargin/RightColumn/DetailCurrent
-@onready var detail_next: Label = $RightPanel/RightMargin/RightColumn/DetailNext
-@onready var detail_cost: Label = $RightPanel/RightMargin/RightColumn/DetailCost
-@onready var detail_reason: Label = $RightPanel/RightMargin/RightColumn/DetailReason
-@onready var upgrade_button: Button = $RightPanel/RightMargin/RightColumn/DetailActions/UpgradeButton
-@onready var move_button: Button = $RightPanel/RightMargin/RightColumn/DetailActions/MoveButton
-@onready var special_button: Button = $RightPanel/RightMargin/RightColumn/SpecialButton
+@onready var right_panel: BuildingDetailView = $RightPanel
 
 # 顶部 / 底部
-@onready var top_bar: PanelContainer = $TopBar
-@onready var bottom_bar: PanelContainer = $BottomBar
-
-# 底部操作栏
-@onready var build_button: Button = $BottomBar/BottomMargin/BottomRow/BuildButton
-@onready var manage_button: Button = $BottomBar/BottomMargin/BottomRow/ManageButton
-@onready var save_button: Button = $BottomBar/BottomMargin/BottomRow/SaveButton
-@onready var load_button: Button = $BottomBar/BottomMargin/BottomRow/LoadButton
-@onready var settings_button: Button = $BottomBar/BottomMargin/BottomRow/SettingsButton
-@onready var camera_reset_button: Button = $BottomBar/BottomMargin/BottomRow/CameraResetButton
+@onready var bottom_bar: BottomBarView = $BottomBar
 
 # 建筑管理面板
-@onready var manage_panel: PanelContainer = $ManagePanel
-@onready var manage_close_button: Button = $ManagePanel/ManageMargin/ManageColumn/ManageHeader/ManageCloseButton
-@onready var manage_list: VBoxContainer = $ManagePanel/ManageMargin/ManageColumn/ManageScroll/ManageList
+@onready var manage_panel: ManagePanelView = $ManagePanel
 
 # 设置面板
-@onready var settings_panel: PanelContainer = $SettingsPanel
-@onready var settings_close_button: Button = $SettingsPanel/SettingsMargin/SettingsColumn/SettingsHeader/SettingsCloseButton
-@onready var grid_check: CheckBox = $SettingsPanel/SettingsMargin/SettingsColumn/GridCheck
-@onready var ai_settings_button: Button = $SettingsPanel/SettingsMargin/SettingsColumn/AIButton
-@onready var new_game_button: Button = $SettingsPanel/SettingsMargin/SettingsColumn/NewGameButton
+@onready var settings_panel: SettingsPanelView = $SettingsPanel
 
 # 提示条
 @onready var toast_label: Label = $ToastLabel
+
+# 旧测试和流程脚本使用的公开节点别名；真实控件归各 HUD 场景所有。
+@onready var faith_label: Label = top_bar.faith_label
+@onready var domain_label: Label = top_bar.domain_label
+@onready var goal_label: Label = left_panel.goal_label
+@onready var main_line_label: Label = left_panel.main_line_label
+@onready var onboarding_reveal_button: Button = left_panel.reveal_button
+@onready var category_bar: HBoxContainer = left_panel.category_bar
+@onready var combo_list: VBoxContainer = left_panel.combo_list
+@onready var detail_name: Label = right_panel.detail_name
+@onready var detail_level: Label = right_panel.detail_level
+@onready var special_button: Button = right_panel.special_button
+@onready var move_button: Button = right_panel.move_button
+@onready var _detail_preview_box: PanelContainer = right_panel.preview_box
+@onready var _detail_preview_tex: TextureButton = right_panel.preview_button
+@onready var _shortcuts: VBoxContainer = quick_access
 
 var _categories: Array = []
 var _selected_category: String = "all"
 var _hours_per_tick: int = 1
 var _hours_per_day: int = 24
 var _build_rows: Array[Dictionary] = []
+var _build_presenter: RefCounted = null
+var _top_bar_presenter: TopBarPresenter = null
+var _building_hud_presenter: BuildingHudPresenter = null
+var _quick_presenter: QuickAccessPresenter = null
 var _last_combo_ids: Array = []
 var _toast_token: int = 0
 var _rebuild_manage_pending: bool = false
-@onready var _detail_preview_box: PanelContainer = $RightPanel/RightMargin/RightColumn/BuildingPreview
-@onready var _detail_preview_tex: TextureButton = $RightPanel/RightMargin/RightColumn/BuildingPreview/PreviewButton
-var _detail_desc_label: Label = null
 var _tutorial: Control = null
 var _onboarding: Control = null
-var onboarding_reveal_button: Button = null
 var _onboarding_reveal_all: bool = false
 var _build_rate_timer: float = 0.0
 
@@ -102,9 +86,15 @@ func _ready() -> void:
 	_load_config()
 	_connect_signals()
 	_setup_buttons()
+	_top_bar_presenter = TopBarPresenterScript.new()
+	_top_bar_presenter.setup(game_state, building_manager, tick_manager, _hours_per_tick, _hours_per_day)
+	_build_presenter = BuildPanelPresenterScript.new()
+	_build_presenter.setup(building_manager)
+	_building_hud_presenter = BuildingHudPresenterScript.new()
+	_building_hud_presenter.setup(building_manager)
+	_quick_presenter = QuickAccessPresenterScript.new()
+	_quick_presenter.setup(building_manager, Callable(self, "_is_quick_entry_disclosed"))
 	_build_category_buttons()
-	_detail_preview_box.add_theme_stylebox_override("panel", _style_box(Color(0.06, 0.09, 0.18, 0.92), Color(0.80, 0.64, 0.33, 0.55), 1, 8, 6))
-	_setup_detail_description()
 	_setup_tutorial()
 	_setup_onboarding()
 	_rebuild_build_list()
@@ -119,36 +109,8 @@ func _ready() -> void:
 	UIMotion.bind_buttons(self)
 	_play_intro_motion()
 
-var _shortcuts: VBoxContainer
-const QUICK_BUILDINGS := ["observatory", "projection_gate", "system_lab", "ascension_platform", "celestial_treasury", "training_arena", "divine_barrier"]
-
 func _build_shortcuts() -> void:
-	_shortcuts = VBoxContainer.new()
-	_shortcuts.name = "QuickAccess"
-	add_child(_shortcuts)
-	_shortcuts.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_shortcuts.offset_left = -157
-	_shortcuts.offset_right = -16
-	_shortcuts.offset_top = 98
-	_shortcuts.offset_bottom = 98
-	_shortcuts.add_theme_constant_override("separation", 7)
-	move_child(_shortcuts, world_panels.get_index())
-	for key in ["host"] + QUICK_BUILDINGS + ["artifacts"]:
-		var btn := Button.new()
-		btn.name = key
-		btn.custom_minimum_size = Vector2(138, 43)
-		btn.add_theme_font_size_override("font_size", 14)
-		btn.pressed.connect(_on_quick.bind(key))
-		if key in QUICK_BUILDINGS:
-			btn.icon = BuildingView.get_building_texture(key)
-			btn.expand_icon = true
-			btn.add_theme_constant_override("icon_max_width", 27)
-			btn.add_theme_constant_override("h_separation", 6)
-		else:
-			btn.add_theme_color_override("font_color", PixelTheme.GOLD)
-			btn.add_theme_stylebox_override("normal", PixelTheme.card_box(8, true))
-		_shortcuts.add_child(btn)
-	UIMotion.bind_buttons(_shortcuts)
+	quick_access.quick_requested.connect(_on_quick)
 	right_panel.visibility_changed.connect(_refresh_shortcuts)
 	world_panels.visibility_changed.connect(_refresh_shortcuts)
 	building_manager.building_changed.connect(_refresh_shortcuts)
@@ -160,28 +122,14 @@ func _play_intro_motion() -> void:
 	UIMotion.pop_in(top_bar, 0.0, 0.985, 0.18)
 	UIMotion.pop_in(left_panel, 0.02, 0.975, 0.2)
 	UIMotion.pop_in(bottom_bar, 0.04, 0.975, 0.2)
-	if _shortcuts.visible:
-		UIMotion.pop_in(_shortcuts, 0.06, 0.98, 0.18)
+	if quick_access.visible:
+		UIMotion.pop_in(quick_access, 0.06, 0.98, 0.18)
 
 func _refresh_shortcuts() -> void:
-	if _shortcuts == null:
+	if quick_access == null or _quick_presenter == null:
 		return
-	var any_visible: bool = false
-	for btn in _shortcuts.get_children():
-		var key := str(btn.name)
-		btn.visible = _is_quick_entry_disclosed(key)
-		any_visible = any_visible or btn.visible
-		if key == "host":
-			btn.text = "宿主世界"
-			btn.tooltip_text = "查看宿主旅程，多界时前往投射门选择"
-		elif key == "artifacts":
-			btn.text = "神器收藏"
-		else:
-			var title: String = building_manager.get_definition(key).display_name
-			var built: bool = building_manager.get_instance_by_building_id(key) != null
-			btn.text = title if built else "＋ " + title
-			btn.tooltip_text = ("打开" if built else "前往建造") + title
-	_shortcuts.visible = any_visible and top_bar.visible and not right_panel.visible and not world_panels.visible
+	var panel_available: bool = top_bar.visible and not right_panel.visible and not world_panels.visible
+	quick_access.bind(_quick_presenter.get_view_data(panel_available))
 
 func _on_quick(key: String) -> void:
 	if controller.is_in_build_mode() or controller.is_in_move_mode():
@@ -209,29 +157,11 @@ func _style_toast() -> void:
 
 func _setup_pixel_layout() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	# 像素边框更厚：底栏向上生长，左右面板和提示条下移，避免被顶栏遮挡
-	bottom_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# 像素边框更厚：左右面板和提示条下移，避免被顶栏遮挡
 	left_panel.offset_top = 86.0
 	right_panel.offset_top = 86.0
 	toast_label.offset_top = 94.0
 	toast_label.offset_bottom = 134.0
-	# 顶栏资源前加像素图标
-	var row: HBoxContainer = $TopBar/TopMargin/TopRow
-	var pairs := [[faith_label, "icon_faith.png"], [production_label, "icon_output.png"], [domain_label, "icon_domain.png"], [time_label, "icon_time.png"]]
-	for pair in pairs:
-		var tex: Texture2D = PixelTheme.texture(pair[1])
-		if tex == null:
-			continue
-		var icon := TextureRect.new()
-		icon.texture = tex
-		icon.custom_minimum_size = Vector2(28, 28)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(icon)
-		row.move_child(icon, (pair[0] as Label).get_index())
-		(pair[0] as Label).add_theme_font_size_override("font_size", 16)
 	var battle_panel: Control = get_node_or_null("../../BattleLayer/BattlePanel")
 	if battle_panel != null:
 		battle_panel.theme = theme
@@ -273,45 +203,45 @@ func _connect_signals() -> void:
 	controller.action_failed.connect(_on_action_failed)
 	main_line_manager.main_line_updated.connect(_on_main_line_updated)
 	world_panels.world_view_opened.connect(_on_world_view_opened)
+	top_bar.pause_requested.connect(_on_pause_pressed)
+	top_bar.speed_requested.connect(_on_speed_pressed)
 
 func _setup_buttons() -> void:
-	pause_button.toggle_mode = true
-	speed1_button.toggle_mode = true
-	speed2_button.toggle_mode = true
-	speed4_button.toggle_mode = true
-	pause_button.pressed.connect(_on_pause_pressed)
-	speed1_button.pressed.connect(_on_speed_pressed.bind(1))
-	speed2_button.pressed.connect(_on_speed_pressed.bind(2))
-	speed4_button.pressed.connect(_on_speed_pressed.bind(4))
-	build_button.pressed.connect(_on_build_button_pressed)
-	manage_button.pressed.connect(_on_manage_button_pressed)
-	save_button.pressed.connect(_on_save_pressed)
-	load_button.pressed.connect(_on_load_pressed)
-	settings_button.pressed.connect(_on_settings_button_pressed)
-	camera_reset_button.pressed.connect(_on_camera_reset_pressed)
-	close_button.pressed.connect(_on_detail_close_pressed)
-	upgrade_button.pressed.connect(_on_upgrade_pressed)
-	move_button.pressed.connect(_on_move_pressed)
-	special_button.pressed.connect(_on_special_pressed)
-	_detail_preview_tex.pressed.connect(_on_special_pressed)
-	manage_close_button.pressed.connect(_close_manage_panel)
-	settings_close_button.pressed.connect(_close_settings_panel)
-	grid_check.button_pressed = world.grid_overlay.show_grid
-	grid_check.toggled.connect(_on_grid_toggled)
-	ai_settings_button.pressed.connect(_on_ai_settings_pressed)
-	new_game_button.pressed.connect(_on_new_game_pressed)
-	# 设置面板新增「新手教程 / 建筑图鉴」入口
-	var settings_col: Node = $SettingsPanel/SettingsMargin/SettingsColumn
-	if settings_col != null and settings_col.get_node_or_null("TutorialButton") == null:
-		var tutorial_btn := Button.new()
-		tutorial_btn.name = "TutorialButton"
-		tutorial_btn.text = "新手教程 / 建筑图鉴"
-		tutorial_btn.pressed.connect(_on_tutorial_button_pressed)
-		settings_col.add_child(tutorial_btn)
-		settings_col.move_child(tutorial_btn, ai_settings_button.get_index())
+	bottom_bar.action_requested.connect(_on_bottom_action_requested)
+	right_panel.close_requested.connect(_on_detail_close_pressed)
+	right_panel.upgrade_requested.connect(_on_upgrade_pressed)
+	right_panel.move_requested.connect(_on_move_pressed)
+	right_panel.special_requested.connect(_on_special_pressed)
+	left_panel.category_requested.connect(_on_category_pressed)
+	left_panel.build_requested.connect(_on_build_entry_pressed)
+	left_panel.help_requested.connect(_open_tutorial_for_building)
+	left_panel.reveal_requested.connect(_on_onboarding_reveal_pressed)
+	manage_panel.close_requested.connect(_close_manage_panel)
+	manage_panel.select_requested.connect(_on_manage_select_pressed)
+	settings_panel.close_requested.connect(_close_settings_panel)
+	settings_panel.tutorial_requested.connect(_on_tutorial_button_pressed)
+	settings_panel.ai_settings_requested.connect(_on_ai_settings_pressed)
+	settings_panel.grid_toggled.connect(_on_grid_toggled)
+	settings_panel.new_game_requested.connect(_on_new_game_pressed)
+	settings_panel.bind({"show_grid": world.grid_overlay.show_grid})
 	right_panel.visible = false
 	manage_panel.visible = false
 	settings_panel.visible = false
+
+func _on_bottom_action_requested(action: String) -> void:
+	match action:
+		"build":
+			_on_build_button_pressed()
+		"manage":
+			_on_manage_button_pressed()
+		"save":
+			_on_save_pressed()
+		"load":
+			_on_load_pressed()
+		"settings":
+			_on_settings_button_pressed()
+		"camera_reset":
+			_on_camera_reset_pressed()
 
 # ---------------------------------------------------------------------------
 # 主题（原创东方幻想风格：深靛蓝底 + 鎏金描边 + 青玉点缀）
@@ -442,37 +372,21 @@ func _on_action_failed(message: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _on_pause_pressed() -> void:
-	tick_manager.toggle_paused()
-	_refresh_speed_buttons()
-	_refresh_time_label()
+	_top_bar_presenter.toggle_pause()
+	_refresh_top_bar()
 
 func _on_speed_pressed(speed: int) -> void:
-	tick_manager.set_speed(speed)
-	_refresh_speed_buttons()
-	_refresh_time_label()
+	_top_bar_presenter.set_speed(speed)
+	_refresh_top_bar()
 
 func _refresh_top_bar() -> void:
-	faith_label.text = "信仰 %d" % game_state.faith
-	production_label.text = "每时辰 +%d" % building_manager.get_total_production()
-	domain_label.text = "神域 Lv.%d" % building_manager.get_domain_level()
-	_refresh_time_label()
-	_refresh_speed_buttons()
+	top_bar.bind(_top_bar_presenter.get_view_data())
 
 func _refresh_time_label() -> void:
-	var total_hours: int = tick_manager.get_tick_count() * _hours_per_tick
-	var day_index: int = int(floor(float(total_hours) / float(_hours_per_day)))
-	var hour: int = total_hours % _hours_per_day
-	var speed_text: String = "暂停" if tick_manager.is_paused() else "%d×速" % tick_manager.get_speed()
-	time_label.text = "神历 %d 日 %02d:00 · %s" % [day_index + 1, hour, speed_text]
+	_refresh_top_bar()
 
 func _refresh_speed_buttons() -> void:
-	var paused: bool = tick_manager.is_paused()
-	var speed: int = tick_manager.get_speed()
-	pause_button.button_pressed = paused
-	pause_button.text = "继续" if paused else "暂停"
-	speed1_button.button_pressed = (not paused) and speed == 1
-	speed2_button.button_pressed = (not paused) and speed == 2
-	speed4_button.button_pressed = (not paused) and speed == 4
+	_refresh_top_bar()
 
 # ---------------------------------------------------------------------------
 # 左侧：目标 / 分类 / 建造列表 / 组合
@@ -480,18 +394,16 @@ func _refresh_speed_buttons() -> void:
 
 func _refresh_goal() -> void:
 	var goal_text: String = _compute_goal()
-	if goal_label.text != goal_text:
-		goal_label.text = goal_text
+	var changed: bool = left_panel.goal_label.text != goal_text
+	var tooltip_text: String = ""
+	if not _is_onboarding_disclosure_active():
+		var current: Dictionary = main_line_manager.get_current_step()
+		if not current.is_empty():
+			tooltip_text = str(current.get("description", ""))
+	left_panel.bind_goal({"goal_text": goal_text, "goal_tooltip": tooltip_text})
+	if changed:
 		if is_inside_tree():
-			UIMotion.pop_in(goal_label, 0.0, 0.99, 0.14)
-	if _is_onboarding_disclosure_active():
-		goal_label.tooltip_text = ""
-		return
-	var current: Dictionary = main_line_manager.get_current_step()
-	if not current.is_empty():
-		goal_label.tooltip_text = str(current.get("description", ""))
-	else:
-		goal_label.tooltip_text = ""
+			UIMotion.pop_in(left_panel.goal_label, 0.0, 0.99, 0.14)
 
 func _compute_goal() -> String:
 	if _is_onboarding_disclosure_active():
@@ -499,7 +411,6 @@ func _compute_goal() -> String:
 	var current: Dictionary = main_line_manager.get_current_step()
 	if not current.is_empty():
 		return "主线目标：%s" % str(current.get("title", ""))
-	goal_label.tooltip_text = ""
 	var temple: BuildingInstance = building_manager.get_instance_by_building_id("main_temple")
 	var furnace: BuildingInstance = building_manager.get_instance_by_building_id("faith_furnace")
 	if furnace != null and furnace.level < 2:
@@ -518,21 +429,7 @@ func temple_level_cap(temple: BuildingInstance) -> int:
 	return def.max_level if def != null else temple.level
 
 func _build_category_buttons() -> void:
-	for child in category_bar.get_children():
-		category_bar.remove_child(child)
-		child.queue_free()
-	for cat in _categories:
-		var cat_id: String = str(cat.get("id", "all"))
-		var button := Button.new()
-		button.text = str(cat.get("name", cat_id))
-		button.toggle_mode = true
-		button.button_pressed = (cat_id == _selected_category)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(0, 30)
-		button.add_theme_font_size_override("font_size", 13)
-		button.pressed.connect(_on_category_pressed.bind(cat_id))
-		category_bar.add_child(button)
-	UIMotion.bind_buttons(category_bar)
+	left_panel.bind_categories(_categories, _selected_category)
 
 func _on_category_pressed(category_id: String) -> void:
 	_selected_category = category_id
@@ -540,129 +437,28 @@ func _on_category_pressed(category_id: String) -> void:
 	_rebuild_build_list()
 
 func _rebuild_build_list() -> void:
-	for child in build_list.get_children():
-		build_list.remove_child(child)
-		child.queue_free()
-	_build_rows.clear()
-	for def in building_manager.get_all_definitions():
-		if not _is_building_disclosed(def.id):
-			continue
-		if _selected_category != "all" and def.category != _selected_category:
-			continue
-		var row := VBoxContainer.new()
-		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_theme_constant_override("separation", 2)
-
-		var top_row := HBoxContainer.new()
-		top_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		top_row.add_theme_constant_override("separation", 6)
-		var b_tex: Texture2D = BuildingView.get_building_texture(def.id)
-		if b_tex != null:
-			var icon := TextureRect.new()
-			icon.texture = b_tex
-			icon.custom_minimum_size = Vector2(36, 36)
-			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			top_row.add_child(icon)
-		var name_label := Label.new()
-		name_label.text = def.display_name
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		name_label.add_theme_color_override("font_color", Color(0.98, 0.88, 0.60))
-		name_label.add_theme_font_size_override("font_size", 15)
-		var build_btn := Button.new()
-		build_btn.text = "建造"
-		build_btn.custom_minimum_size = Vector2(56, 30)
-		build_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		build_btn.pressed.connect(_on_build_entry_pressed.bind(def.id))
-		var info_btn := Button.new()
-		info_btn.text = "?"
-		info_btn.tooltip_text = "查看「%s」的用途与建造提示" % def.display_name
-		info_btn.custom_minimum_size = Vector2(28, 30)
-		info_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		info_btn.focus_mode = Control.FOCUS_NONE
-		info_btn.pressed.connect(_open_tutorial_for_building.bind(def.id))
-		top_row.add_child(name_label)
-		top_row.add_child(info_btn)
-		top_row.add_child(build_btn)
-
-		var info_label := Label.new()
-		info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info_label.add_theme_font_size_override("font_size", 12)
-		info_label.add_theme_color_override("font_color", Color(0.72, 0.80, 0.82))
-		var reason_label := Label.new()
-		reason_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		reason_label.add_theme_font_size_override("font_size", 12)
-		reason_label.add_theme_color_override("font_color", Color(0.95, 0.62, 0.52))
-		reason_label.visible = false
-
-		row.add_child(top_row)
-		row.add_child(info_label)
-		row.add_child(reason_label)
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", PixelTheme.card_box(7))
-		card.add_child(row)
-		build_list.add_child(card)
-		_build_rows.append({
-			"building_id": def.id,
-			"button": build_btn,
-			"info_label": info_label,
-			"reason_label": reason_label,
-		})
-	_refresh_build_rows()
-	UIMotion.bind_buttons(build_list)
+	var ids: Array[String] = _build_presenter.get_visible_building_ids(_selected_category, Callable(self, "_is_building_disclosed"))
+	var entries: Array[Dictionary] = []
+	for building_id in ids:
+		entries.append(_build_presenter.get_card_data(building_id))
+	left_panel.bind_cards(entries)
+	_build_rows = left_panel.get_build_rows()
 
 func _refresh_build_rows() -> void:
+	var entries: Array[Dictionary] = []
 	for entry in _build_rows:
-		var building_id: String = entry["building_id"]
-		var def: BuildingDefinition = building_manager.get_definition(building_id)
-		if def == null:
-			continue
-		var info: Label = entry["info_label"]
-		info.text = "成本 %d 信仰 · %s" % [def.base_cost, building_manager.get_preview_effect_text(building_id)]
-		var reason: String = building_manager.get_build_block_reason(building_id)
-		var reason_label: Label = entry["reason_label"]
-		var built := building_manager.get_instance_by_building_id(building_id) != null and reason == "唯一建筑，已经建造过了"
-		reason_label.add_theme_color_override("font_color", PixelTheme.JADE if built else Color("f39d86"))
-		reason_label.text = "已建成" if built else reason
-		reason_label.visible = reason != ""
-		var button: Button = entry["button"]
-		button.disabled = reason != ""
+		var building_id: String = str(entry.get("building_id", ""))
+		entries.append(_build_presenter.get_card_data(building_id))
+	left_panel.bind_cards(entries)
+	_build_rows = left_panel.get_build_rows()
+
 
 func _on_build_entry_pressed(building_id: String) -> void:
 	# 进入建造模式：只切换交互状态，真正的建造在左键确认时统一校验
 	controller.start_build(building_id)
 
 func _refresh_combo_list() -> void:
-	for child in combo_list.get_children():
-		combo_list.remove_child(child)
-		child.queue_free()
-	var active: Array = building_manager.get_active_combos()
-	if active.is_empty():
-		var empty_label := Label.new()
-		empty_label.text = "暂无（相邻放置可触发组合）"
-		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		empty_label.add_theme_font_size_override("font_size", 12)
-		empty_label.add_theme_color_override("font_color", Color(0.60, 0.66, 0.72))
-		combo_list.add_child(empty_label)
-		return
-	for combo in active:
-		var row := VBoxContainer.new()
-		row.add_theme_constant_override("separation", 1)
-		var name_label := Label.new()
-		name_label.text = "◆ %s" % str(combo.get("name", combo.get("id", "")))
-		var color_str: String = str(combo.get("color", "#ffd166"))
-		name_label.add_theme_color_override("font_color", Color(color_str) if Color.html_is_valid(color_str) else Color(1.0, 0.82, 0.4))
-		name_label.add_theme_font_size_override("font_size", 14)
-		var desc_label := Label.new()
-		desc_label.text = str(combo.get("description", ""))
-		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_label.add_theme_font_size_override("font_size", 12)
-		desc_label.add_theme_color_override("font_color", Color(0.80, 0.82, 0.78))
-		row.add_child(name_label)
-		row.add_child(desc_label)
-		combo_list.add_child(row)
+	left_panel.bind_combos(_building_hud_presenter.get_combo_data())
 
 # ---------------------------------------------------------------------------
 # 右侧：选中建筑详情
@@ -688,12 +484,11 @@ func _on_move_pressed() -> void:
 	controller.start_move(instance_id)
 
 func _refresh_main_line() -> void:
-	if main_line_label == null:
+	if left_panel == null or left_panel.main_line_label == null:
 		return
-	main_line_label.visible = not _is_onboarding_disclosure_active()
-	if not main_line_label.visible:
-		main_line_label.tooltip_text = ""
-		main_line_label.text = ""
+	var shown: bool = not _is_onboarding_disclosure_active()
+	if not shown:
+		left_panel.bind_main_line({"main_line_visible": false, "main_line_text": "", "main_line_tooltip": ""})
 		return
 	var total: int = main_line_manager.STEP_IDS.size()
 	var count: int = main_line_manager.get_completed_count()
@@ -702,44 +497,24 @@ func _refresh_main_line() -> void:
 	for step in main_line_manager.get_steps():
 		var mark: String = "✔" if bool(step.get("completed", false)) else ("▶" if bool(step.get("is_current", false)) else "·")
 		lines.append("%s %d. %s" % [mark, int(step.get("step_index", 0)), str(step.get("title", ""))])
-	main_line_label.tooltip_text = "\n".join(lines)
+	var text: String = ""
 	if current.is_empty():
-		main_line_label.text = "主线 %d/%d · 全部主线已完成！" % [count, total]
+		text = "主线 %d/%d · 全部主线已完成！" % [count, total]
 	else:
-		main_line_label.text = "主线 %d/%d · 下一步：%s" % [count, total, str(current.get("title", ""))]
-	main_line_label.mouse_filter = Control.MOUSE_FILTER_PASS
-
-func _setup_detail_description() -> void:
-	if detail_level == null:
-		return
-	var right_col: Node = detail_level.get_parent()
-	if right_col == null:
-		return
-	_detail_desc_label = Label.new()
-	_detail_desc_label.name = "DetailDescription"
-	_detail_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_desc_label.add_theme_font_size_override("font_size", 12)
-	_detail_desc_label.add_theme_color_override("font_color", Color(0.78, 0.85, 0.88))
-	_detail_desc_label.custom_minimum_size = Vector2(200, 0)
-	right_col.add_child(_detail_desc_label)
-	right_col.move_child(_detail_desc_label, detail_level.get_index() + 1)
+		text = "主线 %d/%d · 下一步：%s" % [count, total, str(current.get("title", ""))]
+	left_panel.bind_main_line({
+		"main_line_visible": true,
+		"main_line_text": text,
+		"main_line_tooltip": "\n".join(lines),
+	})
 
 func _setup_tutorial() -> void:
-	_tutorial = TutorialOverlayScript.new()
+	_tutorial = TutorialOverlayScene.instantiate()
 	_tutorial.name = "TutorialOverlay"
 	add_child(_tutorial)
 
 func _setup_onboarding() -> void:
-	var left_column: Node = main_line_label.get_parent()
-	onboarding_reveal_button = Button.new()
-	onboarding_reveal_button.name = "OnboardingRevealButton"
-	onboarding_reveal_button.text = "查看全部建筑与功能"
-	onboarding_reveal_button.custom_minimum_size = Vector2(0, 34)
-	onboarding_reveal_button.add_theme_font_size_override("font_size", 13)
-	onboarding_reveal_button.pressed.connect(_on_onboarding_reveal_pressed)
-	left_column.add_child(onboarding_reveal_button)
-	left_column.move_child(onboarding_reveal_button, main_line_label.get_index() + 1)
-	_onboarding = OnboardingOverlayScript.new()
+	_onboarding = OnboardingOverlayScene.instantiate()
 	_onboarding.configure(game_state, building_manager, system_manager, tick_manager)
 	_onboarding.primary_action_requested.connect(_on_onboarding_primary_action)
 	_onboarding.reveal_all_requested.connect(_on_onboarding_reveal_requested)
@@ -763,11 +538,11 @@ func _refresh_onboarding_disclosure() -> void:
 	var active: bool = bool(game_state.is_onboarding_active())
 	if not active:
 		_onboarding_reveal_all = false
-	if onboarding_reveal_button != null:
-		onboarding_reveal_button.visible = active
-		onboarding_reveal_button.text = "收起未到阶段的内容" if _onboarding_reveal_all else "查看全部建筑与功能"
-	if category_bar != null:
-		category_bar.visible = not _is_onboarding_disclosure_active()
+	left_panel.bind_disclosure({
+		"reveal_visible": active,
+		"reveal_text": "收起未到阶段的内容" if _onboarding_reveal_all else "查看全部建筑与功能",
+		"categories_visible": not _is_onboarding_disclosure_active(),
+	})
 	_rebuild_build_list()
 	_refresh_goal()
 	_refresh_main_line()
@@ -849,48 +624,13 @@ func _refresh_right_panel() -> void:
 		UIMotion.pop_in(right_panel, 0.0, 0.975, 0.16)
 	else:
 		right_panel.visible = true
-	var def: BuildingDefinition = building_manager.get_definition(inst.building_id)
-	detail_name.text = def.display_name if def != null else inst.building_id
-	if _detail_desc_label != null:
-		_detail_desc_label.text = def.description if def != null else ""
-	_detail_preview_tex.texture_normal = BuildingView.get_building_texture(inst.building_id)
-	_detail_preview_box.visible = _detail_preview_tex.texture_normal != null
-	detail_level.text = "等级：Lv.%d / %d" % [inst.level, def.max_level if def != null else inst.level]
-	detail_current.text = "当前效果：%s" % building_manager.get_effect_text(instance_id)
-	var next_text: String = building_manager.get_next_level_effect_text(instance_id)
-	if next_text != "":
-		detail_next.text = "下一级效果：%s" % next_text
-	else:
-		detail_next.text = "下一级效果：已达最高等级"
-	detail_cost.text = "升级所需：%d 信仰" % building_manager.get_upgrade_cost(instance_id)
-	var reason: String = building_manager.get_upgrade_block_reason(instance_id)
-	detail_reason.text = reason
-	detail_reason.visible = reason != ""
-	upgrade_button.disabled = reason != ""
-	move_button.disabled = false
-	var special_names: Dictionary = {
-		"observatory": "打开观测台",
-		"projection_gate": "打开投射门",
-		"system_lab": "打开研究院",
-		"ascension_platform": "打开飞升台",
-		"celestial_treasury": "打开神庭宝库",
-		"training_arena": "打开神庭演武场",
-		"divine_barrier": "打开神域结界",
-	}
-	var special_text: String = str(special_names.get(inst.building_id, ""))
-	special_button.visible = special_text != ""
-	_detail_preview_tex.disabled = special_text.is_empty()
-	_detail_preview_tex.tooltip_text = special_text
-	_detail_preview_tex.mouse_default_cursor_shape = Control.CURSOR_ARROW if special_text.is_empty() else Control.CURSOR_POINTING_HAND
-	if special_text != "":
-		special_button.text = special_text
-		special_button.disabled = false
+	right_panel.bind(_building_hud_presenter.get_detail_data(instance_id))
 
 func _on_special_pressed() -> void:
-	if not special_button.is_visible_in_tree():
-		return
 	var inst: BuildingInstance = building_manager.get_building(controller.selected_instance_id) if controller.selected_instance_id != "" else null
 	if inst == null:
+		return
+	if str(_building_hud_presenter.get_detail_data(inst.instance_id).get("special_text", "")) == "":
 		return
 	world_panels.open_for_building(inst.building_id)
 
@@ -951,6 +691,7 @@ func _on_camera_reset_pressed() -> void:
 func _on_grid_toggled(pressed: bool) -> void:
 	world.grid_overlay.show_grid = pressed
 	world.grid_overlay.queue_redraw()
+	settings_panel.bind({"show_grid": pressed})
 
 func _on_new_game_pressed() -> void:
 	save_manager.new_game(true)
@@ -960,7 +701,8 @@ func _on_new_game_pressed() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_G:
-		grid_check.button_pressed = not grid_check.button_pressed
+		var next_enabled: bool = not world.grid_overlay.show_grid
+		_on_grid_toggled(next_enabled)
 		get_viewport().set_input_as_handled()
 
 # ---------------------------------------------------------------------------
@@ -979,30 +721,7 @@ func _do_deferred_manage_rebuild() -> void:
 		_rebuild_manage_list()
 
 func _rebuild_manage_list() -> void:
-	for child in manage_list.get_children():
-		manage_list.remove_child(child)
-		child.queue_free()
-	var all: Array[BuildingInstance] = building_manager.get_all_buildings()
-	if all.is_empty():
-		var empty_label := Label.new()
-		empty_label.text = "暂无建筑"
-		manage_list.add_child(empty_label)
-		return
-	for inst in all:
-		var def: BuildingDefinition = building_manager.get_definition(inst.building_id)
-		var row := HBoxContainer.new()
-		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var label := Label.new()
-		label.text = "%s  Lv.%d" % [def.display_name if def != null else inst.building_id, inst.level]
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var select_btn := Button.new()
-		select_btn.text = "选中"
-		select_btn.custom_minimum_size = Vector2(56, 28)
-		select_btn.pressed.connect(_on_manage_select_pressed.bind(inst.instance_id))
-		row.add_child(label)
-		row.add_child(select_btn)
-		manage_list.add_child(row)
-	UIMotion.bind_buttons(manage_list)
+	manage_panel.bind({"items": _building_hud_presenter.get_manage_items()})
 
 func _on_manage_select_pressed(instance_id: String) -> void:
 	var inst: BuildingInstance = building_manager.get_building(instance_id)

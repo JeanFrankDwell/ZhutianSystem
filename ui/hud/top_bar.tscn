@@ -1,0 +1,128 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/top_bar.gd" id="1_bar"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_faith.png" id="2_faith"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_output.png" id="3_output"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_domain.png" id="4_domain"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_time.png" id="5_time"]
+
+[node name="TopBar" type="PanelContainer"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 58.0
+grow_horizontal = 2
+script = ExtResource("1_bar")
+
+[node name="TopMargin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="TopRow" type="HBoxContainer" parent="TopMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="TopMargin/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 20
+text = "诸天系统供应商"
+
+[node name="TitleSep" type="VSeparator" parent="TopMargin/TopRow"]
+layout_mode = 2
+
+[node name="FaithIcon" type="TextureRect" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_faith")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FaithLabel" type="Label" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "信仰 0"
+
+[node name="OutputIcon" type="TextureRect" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_output")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ProductionLabel" type="Label" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "每时辰 +0"
+
+[node name="DomainIcon" type="TextureRect" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_domain")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DomainLabel" type="Label" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "神域 Lv.0"
+
+[node name="TimeIcon" type="TextureRect" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_time")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TimeLabel" type="Label" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.86, 0.92, 1)
+theme_override_font_sizes/font_size = 16
+text = "神历 1 日 00:00"
+
+[node name="Spacer" type="Control" parent="TopMargin/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PauseButton" type="Button" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 32)
+layout_mode = 2
+text = "暂停"
+
+[node name="Speed1Button" type="Button" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+text = "1×"
+
+[node name="Speed2Button" type="Button" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+text = "2×"
+
+[node name="Speed4Button" type="Button" parent="TopMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+text = "4×"

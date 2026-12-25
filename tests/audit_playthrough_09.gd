@@ -113,6 +113,14 @@ func _wait_faith(target: int, max_ticks: int = MAX_TICKS_PER_WAIT) -> int:
 		used += 1
 	return used
 
+## 建造等待值只读配置，不在审查脚本里复制价格。
+func _building_cost(building_id: String) -> int:
+	var definition: BuildingDefinition = bm.get_definition(building_id) if bm != null else null
+	if definition == null:
+		_blocker("缺少建筑定义：%s" % building_id)
+		return 0
+	return int(definition.base_cost)
+
 func _wait_until(cond_name: String, max_ticks: int = MAX_TICKS_PER_WAIT) -> int:
 	# 不使用 lambda 闭包；由 cond_name 分支判断
 	var used: int = 0
@@ -186,17 +194,44 @@ func _ensure_connected_world(required_capacity: int) -> Dictionary:
 		_blocker_log("gate upgrade capacity=%d cost=%d ok=%s waited_ticks=%d reason=%s" % [bm.get_world_capacity(), cost, str(ok), need, bm.get_upgrade_block_reason(gate.instance_id)])
 		if not ok:
 			break
-	var used: int = _wait_faith(wm.get_exploration_cost())
-	var r: Dictionary = gs.request_explore_world()
-	_ui_ops += 1
-	if not bool(r.get("ok", false)):
-		return {"ok": false, "reason": str(r.get("reason", "")), "explore": r}
-	var w: WorldInstance = r.get("world", null)
-	var acc: bool = gs.request_accept_candidate(w.world_id)
-	_ui_ops += 1
-	if not acc:
-		return {"ok": false, "reason": "接受候选失败", "world_id": w.world_id}
-	return {"ok": true, "world": w, "world_id": w.world_id, "gate_capacity": bm.get_world_capacity(), "explore_cost": wm.get_exploration_cost() + 0, "wait_ticks": used}
+	# 正常玩家可查看候选迹象并放弃污染/竞争世界，继续花费信仰探索。
+	# 审查目标是验证普通世界可培养第二、第三飞升者，不应要求玩家绑定首个危险候选。
+	var total_wait: int = 0
+	var abandoned_rounds: int = 0
+	for attempt in range(12):
+		total_wait += _wait_faith(wm.get_exploration_cost())
+		var explored: Dictionary = gs.request_explore_world()
+		_ui_ops += 1
+		if not bool(explored.get("ok", false)):
+			return {"ok": false, "reason": str(explored.get("reason", "")), "explore": explored}
+		var safe_world: WorldInstance = null
+		for candidate in explored.get("worlds", []):
+			if candidate is WorldInstance and _is_safe_audit_world(candidate):
+				safe_world = candidate
+				break
+		if safe_world == null:
+			abandoned_rounds += 1
+			var abandoned: bool = wm.abandon_candidate_round()
+			_ui_ops += 1
+			_blocker_log("放弃含污染/竞争候选的探索轮次 attempt=%d abandoned=%s" % [attempt + 1, str(abandoned)])
+			if not abandoned:
+				return {"ok": false, "reason": "无法放弃危险候选轮次"}
+			continue
+		var accepted: bool = gs.request_accept_candidate(safe_world.world_id)
+		_ui_ops += 1
+		if not accepted:
+			return {"ok": false, "reason": "接受候选失败", "world_id": safe_world.world_id}
+		return {
+			"ok": true, "world": safe_world, "world_id": safe_world.world_id,
+			"gate_capacity": bm.get_world_capacity(), "explore_cost": wm.get_exploration_cost() + 0,
+			"wait_ticks": total_wait, "abandoned_rounds": abandoned_rounds,
+		}
+	return {"ok": false, "reason": "连续 12 轮探索未遇到适合审查的普通世界"}
+
+func _is_safe_audit_world(world: WorldInstance) -> bool:
+	return not bool(world.world_flags.get("demon_corruption", false)) \
+		and not bool(world.world_flags.get("tianmo_corruption", false)) \
+		and not bool(world.world_flags.get("system_competition", false))
 
 func _blocker_log(text: String) -> void:
 	_events.append({"tick": _tick_total, "event": text})
@@ -360,8 +395,9 @@ func _run() -> void:
 	_end_step({"result": "ok" if ok3 else "blocked", "detail": "wait_ticks=%d cost=%d level=%d production/tick=%d" % [w3, c3, furnace.level, gs.get_faith_per_tick()]})
 
 	# ---- 4 建造诸天观测台 ----
-	_begin_step(4, "建造诸天观测台（20 信仰）")
-	var w4: int = _wait_faith(30)  # 留出探索费用
+	var cost4: int = _building_cost("observatory")
+	_begin_step(4, "建造诸天观测台（%d 信仰）" % cost4)
+	var w4: int = _wait_faith(cost4)
 	_open_panel("open_observatory")
 	var ok4: bool = gs.request_build("observatory")
 	_ui_ops += 1
@@ -394,8 +430,9 @@ func _run() -> void:
 	_end_step({"result": "ok" if ok6 else "blocked", "detail": "connected=%d capacity=%d（此时投射门未建，容量 0，需先建投射门才能接受——观察玩家流程顺序）" % [wm.get_connected_count(), bm.get_world_capacity()]})
 
 	# ---- 7 建造诸天投射门（若上一步失败，则先建门再接受） ----
-	_begin_step(7, "建造诸天投射门（30 信仰）并连接世界")
-	var w7: int = _wait_faith(30)
+	var cost7: int = _building_cost("projection_gate")
+	_begin_step(7, "建造诸天投射门（%d 信仰）并连接世界" % cost7)
+	var w7: int = _wait_faith(cost7)
 	_open_panel("open_gate")
 	var ok7: bool = gs.request_build("projection_gate")
 	_ui_ops += 1
@@ -407,8 +444,9 @@ func _run() -> void:
 	_end_step({"result": "ok" if ok7 else "blocked", "detail": "wait_ticks=%d gate=%s connected=%d capacity=%d" % [w7, str(bm.get_instance_by_building_id("projection_gate") != null), wm.get_connected_count(), bm.get_world_capacity()]})
 
 	# ---- 8 建造系统研究院 ----
-	_begin_step(8, "建造系统研究院（30 信仰）")
-	var w8: int = _wait_faith(30)
+	var cost8: int = _building_cost("system_lab")
+	_begin_step(8, "建造系统研究院（%d 信仰）" % cost8)
+	var w8: int = _wait_faith(cost8)
 	_open_panel("open_lab")
 	var ok8: bool = gs.request_build("system_lab")
 	_ui_ops += 1
@@ -417,14 +455,15 @@ func _run() -> void:
 	_end_step({"result": "ok" if ok8 else "blocked", "detail": "wait_ticks=%d lab=%s" % [w8, str(bm.get_instance_by_building_id("system_lab") != null)]})
 
 	# ---- 9 研发签到系统 ----
-	_begin_step(9, "研发签到系统（10 信仰）")
-	var w9: int = _wait_faith(10)
+	var cost9: int = sysm.get_research_cost("checkin_system")
+	_begin_step(9, "研发签到系统（%d 信仰）" % cost9)
+	var w9: int = _wait_faith(cost9)
 	_open_panel("open_lab")
 	var ok9: bool = gs.request_start_research("checkin_system")
 	_ui_ops += 1
 	var research_ticks: int = 0
 	if ok9:
-		for i in range(20):
+		for i in range(200):
 			if sysm.has_researched_type("checkin_system"):
 				break
 			_tick()
@@ -436,14 +475,23 @@ func _run() -> void:
 	_end_step({"result": "ok" if ok9 else "blocked", "detail": "wait_ticks=%d research_ticks=%d system=%s affixes=%s" % [w9, research_ticks, sys_inst.system_id if sys_inst != null else "无", str(sys_inst.affixes) if sys_inst != null else "[]"]})
 
 	# ---- 10 选择宿主并投放系统 ----
-	_begin_step(10, "选择候选宿主并投放签到系统（5 信仰）")
-	var w10: int = _wait_faith(5)
+	var cost10: int = sysm.get_deploy_cost()
+	_begin_step(10, "选择候选宿主并投放签到系统（%d 信仰）" % cost10)
+	var w10: int = _wait_faith(cost10)
 	var host1: CharacterInstance = _host_of(w1)
 	var ok10: bool = false
 	if sys_inst != null and w1 != null and host1 != null:
 		_open_panel("open_gate")
 		ok10 = gs.request_deploy_system(sys_inst.system_id, w1.world_id, host1.character_id)
 		_ui_ops += 1
+	if ok10 and sys_inst != null:
+		var bound_id: String = sys_inst.bound_host_id
+		var actual_host: CharacterInstance = w1.get_character(bound_id) if w1 != null and bound_id != "" else null
+		if actual_host == null:
+			ok10 = false
+			_blocker("投放成功后无法取得实际绑定宿主：bound_host_id=%s" % bound_id)
+		else:
+			host1 = actual_host
 	if not ok10:
 		_blocker("投放系统失败 host=%s" % (host1.name if host1 != null else "无"))
 	_end_step({"result": "ok" if ok10 else "blocked", "detail": "wait_ticks=%d host=%s host_realm=%s host_goals=%d quests=%d" % [w10, host1.name if host1 != null else "无", str(host1.realm) if host1 != null else "-", host1.long_term_goals.size() if host1 != null else 0, qm.get_quests_for_host(w1.world_id, host1.character_id).size() if host1 != null else 0]})
@@ -453,9 +501,9 @@ func _run() -> void:
 	var used11: int = _wait_until_manual("first_faith_return", 200)
 	var ok11: bool = gs.first_faith_return_done
 	if not ok11:
-		_blocker("等待 200 tick 后首次信仰回流未完成；host alive=%s action=%s checkin=%s realm=%s quests=%s" % [str(host1.alive) if host1 != null else "-", host1.action_state if host1 != null else "-", str(host1.checkin_total) if host1 != null else "-", str(host1.realm) if host1 != null else "-", str(qm.get_quests_for_host(w1.world_id, host1.character_id)) if host1 != null else "-"])
+		_blocker("等待 200 tick 后首次信仰回流未完成；host alive=%s action=%s checkin=%s realm=%s quests=%s" % [str(host1.alive) if host1 != null else "-", host1.action_state if host1 != null else "-", str(host1.checkin_total) if host1 != null else "-", str(host1.realm) if host1 != null else "-", str(qm.get_quests_for_host(w1.world_id, host1.character_id)) if host1 != null and w1 != null else "-"])
 	var w_contrib: int = w1.faith_contribution if w1 != null else 0
-	_end_step({"result": "ok" if ok11 else "blocked", "detail": "extra_ticks=%d world_time=%d host_realm=%s checkin=%d action=%s faith_contribution=%d quests_done=%d" % [used11, w1.world_time, str(host1.realm) if host1 != null else "-", host1.checkin_total if host1 != null else 0, host1.action_state if host1 != null else "-", w_contrib, qm.get_quests_for_host(w1.world_id, host1.character_id).size() if host1 != null else 0]})
+	_end_step({"result": "ok" if ok11 else "blocked", "detail": "extra_ticks=%d world_time=%d host_realm=%s checkin=%d action=%s faith_contribution=%d quests_done=%d" % [used11, w1.world_time, str(host1.realm) if host1 != null else "-", host1.checkin_total if host1 != null else 0, host1.action_state if host1 != null else "-", w_contrib, qm.get_quests_for_host(w1.world_id, host1.character_id).size() if host1 != null and w1 != null else 0]})
 
 	# ---- 12 升级主神殿 Lv.2 ----
 	_begin_step(12, "升级主神殿至 Lv.2（解锁飞升台）")
@@ -468,8 +516,9 @@ func _run() -> void:
 	_end_step({"result": "ok" if ok12 else "blocked", "detail": "wait_ticks=%d cost=%d temple_level=%d reason=%s" % [w12, cost12, temple.level, bm.get_upgrade_block_reason(temple.instance_id)]})
 
 	# ---- 13 建造飞升台 ----
-	_begin_step(13, "建造飞升台（60 信仰）")
-	var w13: int = _wait_faith(60)
+	var cost13: int = _building_cost("ascension_platform")
+	_begin_step(13, "建造飞升台（%d 信仰）" % cost13)
+	var w13: int = _wait_faith(cost13)
 	var ok13: bool = gs.request_build("ascension_platform")
 	_ui_ops += 1
 	if not ok13:
@@ -537,8 +586,9 @@ func _run() -> void:
 	_end_step({"result": "ok" if asc1 != null else "partial", "detail": "ascended=%d stories=%d ritual_layer=%s overlay_layer=%s first_equipment_owned=%s instances=%s" % [asc.get_all_ascended().size(), asc.get_story_log().size(), str(ritual_ok), str(overlay_ok), str(equip_owned), str(inst_list.map(func(x): return "%s@%s" % [x.get("definition_id", ""), x.get("location", "")]))]})
 
 	# ---- 18 建造神庭宝库 ----
-	_begin_step(18, "建造神庭宝库（50 信仰）")
-	var w18: int = _wait_faith(50)
+	var cost18: int = _building_cost("celestial_treasury")
+	_begin_step(18, "建造神庭宝库（%d 信仰）" % cost18)
+	var w18: int = _wait_faith(cost18)
 	var ok18: bool = gs.request_build("celestial_treasury")
 	_ui_ops += 1
 	if not ok18:
@@ -565,8 +615,9 @@ func _run() -> void:
 		_blocker("飞升后未自动获得任何超品道具")
 
 	# ---- 20 建造神庭演武场 ----
-	_begin_step(20, "建造神庭演武场（80 信仰）")
-	var w20: int = _wait_faith(80)
+	var cost20: int = _building_cost("training_arena")
+	_begin_step(20, "建造神庭演武场（%d 信仰）" % cost20)
+	var w20: int = _wait_faith(cost20)
 	var ok20: bool = gs.request_build("training_arena")
 	_ui_ops += 1
 	if not ok20:
@@ -596,8 +647,9 @@ func _run() -> void:
 	_end_step({"result": "ok" if ok22 else "blocked", "detail": "reports=%d outcome=%s" % [asc.get_arena_reports().size(), str(arena_res.get("report", {}).get("result", {}).get("outcome", "")) if typeof(arena_res.get("report", {})) == TYPE_DICTIONARY else ""]})
 
 	# ---- 23 建造神域结界 ----
-	_begin_step(23, "建造神域结界（80 信仰）")
-	var w23: int = _wait_faith(80)
+	var cost23: int = _building_cost("divine_barrier")
+	_begin_step(23, "建造神域结界（%d 信仰）" % cost23)
+	var w23: int = _wait_faith(cost23)
 	var ok23: bool = gs.request_build("divine_barrier")
 	_ui_ops += 1
 	if not ok23:
@@ -637,29 +689,35 @@ func _run() -> void:
 	var ok26_detail: String = ""
 	var asc2: AscendedCharacter = null
 	if ok25 and host2 != null and sys_inst != null:
-		var wf: int = _wait_faith(5)
+		var wf: int = _wait_faith(sysm.get_deploy_cost())
 		var dep_ok: bool = gs.request_deploy_system(sys_inst.system_id, w2.world_id, host2.character_id)
 		_ui_ops += 1
 		if not dep_ok:
 			ok26_detail += " deploy=false"
 		else:
-			var used26: int = 0
-			var elig26: Dictionary = {}
-			for i in range(MAX_TICKS_PER_WAIT):
-				elig26 = asc.evaluate_host(w2.world_id, host2.character_id)
-				if bool(elig26.get("eligible", false)) or not host2.alive:
-					break
-				_tick()
-				used26 += 1
-			ok26_detail += " wait_faith=%d wait_eligible_ticks=%d eligible=%s realm=%s progress=%s" % [wf, used26, str(elig26.get("eligible", false)), str(host2.realm), str(host2.cultivation_progress)]
-			if bool(elig26.get("eligible", false)):
-				var invr: Dictionary = _send_invite_until_accepted(w2.world_id, host2.character_id, 16)
-				ok26_detail += " invites=%d accepted=%s" % [int(invr.get("invites", 0)), str(invr.get("ok", false))]
-				if bool(invr.get("ok", false)):
-					var cr2: Dictionary = asc.confirm_ascension(w2.world_id, host2.character_id)
-					_ui_ops += 1
-					asc2 = cr2.get("ascended", null)
-					ok26 = bool(cr2.get("ok", false)) and asc2 != null
+			# 未持有三生司命盘时由管理器随缘选宿主，后续流程必须跟随实际绑定宿主。
+			var actual2: CharacterInstance = w2.get_character(sys_inst.bound_host_id) if sys_inst.bound_host_id != "" else null
+			if actual2 == null:
+				ok26_detail += " actual_host_missing=%s" % sys_inst.bound_host_id
+			else:
+				host2 = actual2
+				var used26: int = 0
+				var elig26: Dictionary = {}
+				for i in range(MAX_TICKS_PER_WAIT):
+					elig26 = asc.evaluate_host(w2.world_id, host2.character_id)
+					if bool(elig26.get("eligible", false)) or not host2.alive:
+						break
+					_tick()
+					used26 += 1
+				ok26_detail += " host=%s wait_faith=%d wait_eligible_ticks=%d eligible=%s realm=%s progress=%s" % [host2.character_id, wf, used26, str(elig26.get("eligible", false)), str(host2.realm), str(host2.cultivation_progress)]
+				if bool(elig26.get("eligible", false)):
+					var invr: Dictionary = _send_invite_until_accepted(w2.world_id, host2.character_id, 16)
+					ok26_detail += " invites=%d accepted=%s" % [int(invr.get("invites", 0)), str(invr.get("ok", false))]
+					if bool(invr.get("ok", false)):
+						var cr2: Dictionary = asc.confirm_ascension(w2.world_id, host2.character_id)
+						_ui_ops += 1
+						asc2 = cr2.get("ascended", null)
+						ok26 = bool(cr2.get("ok", false)) and asc2 != null
 	if not ok26:
 		_blocker("第二飞升者未成功：" + ok26_detail + " host_realm=%s/%s alive=%s" % [str(host2.realm) if host2 != null else "-", str(w2.get_realm_limit()) if w2 != null else "-", str(host2.alive) if host2 != null else "-"])
 	_end_step({"result": "ok" if ok26 else "blocked", "detail": "ascended=%d%s" % [asc.get_all_ascended().size(), ok26_detail]})
@@ -677,27 +735,34 @@ func _run() -> void:
 			world3 = conn3.get("world", null)
 			var host3: CharacterInstance = _host_of(world3)
 			if host3 != null and sys_inst != null:
-				var wf3: int = _wait_faith(5)
+				var wf3: int = _wait_faith(sysm.get_deploy_cost())
 				var dep3: bool = gs.request_deploy_system(sys_inst.system_id, world3.world_id, host3.character_id)
 				_ui_ops += 1
-				if dep3:
-					var used27: int = 0
-					var elig27: Dictionary = {}
-					for i in range(MAX_TICKS_PER_WAIT):
-						elig27 = asc.evaluate_host(world3.world_id, host3.character_id)
-						if bool(elig27.get("eligible", false)) or not host3.alive:
-							break
-						_tick()
-						used27 += 1
-					ok27_detail += " wait_faith=%d wait_eligible_ticks=%d eligible=%s realm=%s progress=%s" % [wf3, used27, str(elig27.get("eligible", false)), str(host3.realm), str(host3.cultivation_progress)]
-					if bool(elig27.get("eligible", false)):
-						var invr3: Dictionary = _send_invite_until_accepted(world3.world_id, host3.character_id, 16)
-						ok27_detail += " invites=%d accepted=%s" % [int(invr3.get("invites", 0)), str(invr3.get("ok", false))]
-						if bool(invr3.get("ok", false)):
-							var cr3: Dictionary = asc.confirm_ascension(world3.world_id, host3.character_id)
-							_ui_ops += 1
-							asc3 = cr3.get("ascended", null)
-							ok27 = bool(cr3.get("ok", false)) and asc3 != null
+				if not dep3:
+					ok27_detail += " deploy=false"
+				else:
+					var actual3: CharacterInstance = world3.get_character(sys_inst.bound_host_id) if sys_inst.bound_host_id != "" else null
+					if actual3 == null:
+						ok27_detail += " actual_host_missing=%s" % sys_inst.bound_host_id
+					else:
+						host3 = actual3
+						var used27: int = 0
+						var elig27: Dictionary = {}
+						for i in range(MAX_TICKS_PER_WAIT):
+							elig27 = asc.evaluate_host(world3.world_id, host3.character_id)
+							if bool(elig27.get("eligible", false)) or not host3.alive:
+								break
+							_tick()
+							used27 += 1
+						ok27_detail += " host=%s wait_faith=%d wait_eligible_ticks=%d eligible=%s realm=%s progress=%s" % [host3.character_id, wf3, used27, str(elig27.get("eligible", false)), str(host3.realm), str(host3.cultivation_progress)]
+						if bool(elig27.get("eligible", false)):
+							var invr3: Dictionary = _send_invite_until_accepted(world3.world_id, host3.character_id, 16)
+							ok27_detail += " invites=%d accepted=%s" % [int(invr3.get("invites", 0)), str(invr3.get("ok", false))]
+							if bool(invr3.get("ok", false)):
+								var cr3: Dictionary = asc.confirm_ascension(world3.world_id, host3.character_id)
+								_ui_ops += 1
+								asc3 = cr3.get("ascended", null)
+								ok27 = bool(cr3.get("ok", false)) and asc3 != null
 		else:
 			ok27_detail = " connect3_failed=" + str(conn3.get("reason", ""))
 	if not ok27:
@@ -802,7 +867,8 @@ func _run() -> void:
 		fout.store_string(JSON.stringify(report, "  "))
 		fout.close()
 	print("[audit09 play] DONE ticks=%d real_time_4x=%.1fs mainline=%d/23 ascended=%d blockers=%d completed=%s -> %s" % [total_ticks, _real_seconds_for_ticks(total_ticks, 4), snap_ml, snap_asc, _blockers.size(), str(_completed), OUT_PATH])
-	quit(0)
+	# 流程未完成必须返回非零，避免旧的 0 退出码掩盖夹具阻塞。
+	quit(0 if restored_ok and _completed else 1)
 
 func _count_alive(w: WorldInstance) -> int:
 	var n: int = 0

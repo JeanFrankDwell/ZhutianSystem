@@ -1,0 +1,191 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/ascended_profile_panel.gd" id="1_page"]
+
+[node name="AscendedProfilePageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="EmptyCard" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="EmptyLabel" type="Label" parent="EmptyCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.7, 1)
+theme_override_font_sizes/font_size = 13
+text = "尚无飞升者。"
+
+[node name="EmptyReturnButton" type="Button" parent="EmptyCard"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+text = "返回飞升台"
+
+[node name="ProfileContent" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeroCard" type="PanelContainer" parent="ProfileContent"]
+layout_mode = 2
+
+[node name="HeroRow" type="HBoxContainer" parent="ProfileContent/HeroCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PortraitSlot" type="HBoxContainer" parent="ProfileContent/HeroCard/HeroRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 122)
+layout_mode = 2
+
+[node name="HeroInfo" type="VBoxContainer" parent="ProfileContent/HeroCard/HeroRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="NameRow" type="HBoxContainer" parent="ProfileContent/HeroCard/HeroRow/HeroInfo"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="ProfileContent/HeroCard/HeroRow/HeroInfo/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="RankLabel" type="Label" parent="ProfileContent/HeroCard/HeroRow/HeroInfo/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="OriginLine" type="Label" parent="ProfileContent/HeroCard/HeroRow/HeroInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.87, 0.94, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="MetaLine" type="Label" parent="ProfileContent/HeroCard/HeroRow/HeroInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.84, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="StatusLine" type="Label" parent="ProfileContent/HeroCard/HeroRow/HeroInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.86, 0.94, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="PartingLabel" type="Label" parent="ProfileContent/HeroCard/HeroRow/HeroInfo"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.84, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="AttributeHeader" type="Label" parent="ProfileContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "战斗属性与继承"
+
+[node name="AttributeBody" type="Label" parent="ProfileContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="EquipmentHeader" type="Label" parent="ProfileContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "已装备超品道具"
+
+[node name="EquipmentEmptyLabel" type="Label" parent="ProfileContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.84, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+text = "尚未装备超品道具。可前往神庭宝库装备。"
+
+[node name="EquipmentList" type="VBoxContainer" parent="ProfileContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LifeHeader" type="Label" parent="ProfileContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "原世界人生 · 记忆 · 关系 · 目标"
+
+[node name="LifeBody" type="Label" parent="ProfileContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.86, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="CorruptionHeader" type="Label" parent="ProfileContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "污染与净化历史"
+
+[node name="CorruptionBody" type="Label" parent="ProfileContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="ProfileContent"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ReturnButton" type="Button" parent="ProfileContent/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+focus_mode = 0
+text = "返回飞升者名录"
+
+[node name="StoryButton" type="Button" parent="ProfileContent/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 32)
+layout_mode = 2
+focus_mode = 0
+text = "查看飞升纪事"
+
+[node name="ArenaButton" type="Button" parent="ProfileContent/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+focus_mode = 0
+text = "前往演武场编队"
+
+[node name="TreasuryButton" type="Button" parent="ProfileContent/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+focus_mode = 0
+text = "打开神庭宝库"
+
+[node name="OriginHostButton" type="Button" parent="ProfileContent/ActionRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+focus_mode = 0
+text = "查看原世界宿主"

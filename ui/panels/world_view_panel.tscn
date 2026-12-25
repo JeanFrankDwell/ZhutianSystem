@@ -1,0 +1,393 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/world_view_panel.gd" id="1_page"]
+
+[node name="WorldViewPanel" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="PrimaryActions" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ReturnMainButton" type="Button" parent="PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+focus_mode = 0
+text = "返回主世界"
+
+[node name="DeployButton" type="Button" parent="PrimaryActions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+focus_mode = 0
+text = "投放系统"
+
+[node name="CharacterProfileButton" type="Button" parent="PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+focus_mode = 0
+text = "人物档案"
+
+[node name="RelationshipButton" type="Button" parent="PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+focus_mode = 0
+text = "关系网络"
+
+[node name="TimelineButton" type="Button" parent="PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 32)
+layout_mode = 2
+focus_mode = 0
+text = "人生时间线"
+
+[node name="CommunicationButton" type="Button" parent="PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+focus_mode = 0
+text = "系统通讯"
+
+[node name="QuestEditorButton" type="Button" parent="PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(106, 32)
+layout_mode = 2
+focus_mode = 0
+text = "任务编辑器"
+
+[node name="AISettingsButton" type="Button" parent="PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 32)
+layout_mode = 2
+focus_mode = 0
+text = "AI设置"
+
+[node name="AtlasButton" type="Button" parent="PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 32)
+layout_mode = 2
+focus_mode = 0
+text = "山河全图"
+
+[node name="SecondaryActions" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ChaptersButton" type="Button" parent="SecondaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 32)
+layout_mode = 2
+focus_mode = 0
+text = "浮生录"
+
+[node name="IntelButton" type="Button" parent="SecondaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+focus_mode = 0
+text = "世界情报"
+
+[node name="PollutionButton" type="Button" parent="SecondaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+focus_mode = 0
+text = "污染面板"
+
+[node name="EndingButton" type="Button" parent="SecondaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+focus_mode = 0
+text = "世界终局"
+
+[node name="ArtifactButton" type="Button" parent="SecondaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+focus_mode = 0
+text = "神器收藏"
+
+[node name="FollowList" type="HBoxContainer" parent="SecondaryActions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="HeaderDivider" type="HSeparator" parent="."]
+layout_mode = 2
+
+[node name="AtlasActions" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CollapseAtlasButton" type="Button" parent="AtlasActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(116, 30)
+layout_mode = 2
+focus_mode = 0
+text = "收起全图"
+
+[node name="LocateHostButton" type="Button" parent="AtlasActions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(140, 30)
+layout_mode = 2
+focus_mode = 0
+text = "定位宿主"
+
+[node name="AtlasSummary" type="Label" parent="AtlasActions"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="AtlasContent" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AtlasMapSlot" type="Control" parent="AtlasContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1000, 416)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AtlasRegionLabel" type="Label" parent="AtlasContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="BodyRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="LeftColumn" type="VBoxContainer" parent="BodyRow"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="MapSlot" type="Control" parent="BodyRow/LeftColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(540, 354)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RegionInfoLabel" type="Label" parent="BodyRow/LeftColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.88, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="FriendsHeader" type="Label" parent="BodyRow/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="FriendEmptyLabel" type="Label" parent="BodyRow/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "旅途才刚开始，遇见的人会留在这里。"
+autowrap_mode = 3
+
+[node name="FriendGrid" type="GridContainer" parent="BodyRow/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="FriendNav" type="HBoxContainer" parent="BodyRow/LeftColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PrevFriendsButton" type="Button" parent="BodyRow/LeftColumn/FriendNav"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 28)
+layout_mode = 2
+focus_mode = 0
+text = "上一页"
+
+[node name="FriendsPageLabel" type="Label" parent="BodyRow/LeftColumn/FriendNav"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="NextFriends" type="Button" parent="BodyRow/LeftColumn/FriendNav"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 28)
+layout_mode = 2
+focus_mode = 0
+text = "下一页"
+
+[node name="RightColumn" type="VBoxContainer" parent="BodyRow"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="FeedHeader" type="HBoxContainer" parent="BodyRow/RightColumn"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FeedTitle" type="Label" parent="BodyRow/RightColumn/FeedHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 18
+text = "人生事件时间线"
+
+[node name="MoreEventsButton" type="Button" parent="BodyRow/RightColumn/FeedHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 28)
+layout_mode = 2
+focus_mode = 0
+text = "更多记录"
+
+[node name="LatestDayLabel" type="Label" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="LatestStoryLabel" type="Label" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+max_lines_visible = 3
+text_overrun_behavior = 3
+
+[node name="EventList" type="VBoxContainer" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="DuelBox" type="VBoxContainer" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="AscensionSection" type="VBoxContainer" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="AscensionTitle" type="Label" parent="BodyRow/RightColumn/AscensionSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="AscensionBody" type="Label" parent="BodyRow/RightColumn/AscensionSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="AscensionButton" type="Button" parent="BodyRow/RightColumn/AscensionSection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+text = "前往飞升台"
+
+[node name="ChronicleSection" type="VBoxContainer" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ChronicleTitle" type="Label" parent="BodyRow/RightColumn/ChronicleSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="ChronicleBody" type="Label" parent="BodyRow/RightColumn/ChronicleSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="HostHeader" type="Label" parent="BodyRow/RightColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "宿主状态"
+
+[node name="HostCardSlot" type="VBoxContainer" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="QuestHeader" type="Label" parent="BodyRow/RightColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "系统任务"
+
+[node name="QuestEmptyLabel" type="Label" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.78, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+text = "暂无系统任务（投放系统后自动生成）。"
+autowrap_mode = 3
+
+[node name="QuestList" type="VBoxContainer" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ClaimedToggleButton" type="Button" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(160, 30)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+text = "展开已领奖励"
+
+[node name="ClaimedSummaryLabel" type="Label" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.57, 0.65, 0.75, 1)
+theme_override_font_sizes/font_size = 12
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="ClaimedList" type="VBoxContainer" parent="BodyRow/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5

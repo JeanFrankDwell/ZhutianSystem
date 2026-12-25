@@ -1,0 +1,158 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/system_communication_panel.gd" id="1_page"]
+
+[node name="Page" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="WarningLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.56, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="NoHostLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.8, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="Form" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HostCard" type="PanelContainer" parent="Form"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HostRow" type="HBoxContainer" parent="Form/HostCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PortraitSlot" type="Control" parent="Form/HostCard/HostRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 98)
+layout_mode = 2
+
+[node name="HostColumn" type="VBoxContainer" parent="Form/HostCard/HostRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="PickerRow" type="HBoxContainer" parent="Form/HostCard/HostRow/HostColumn"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PickerLabel" type="Label" parent="Form/HostCard/HostRow/HostColumn/PickerRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "沟通宿主："
+
+[node name="ConversationSelect" type="OptionButton" parent="Form/HostCard/HostRow/HostColumn/PickerRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SystemInfo" type="Label" parent="Form/HostCard/HostRow/HostColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.9, 0.84, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="LocationInfo" type="Label" parent="Form/HostCard/HostRow/HostColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="LastResultLabel" type="Label" parent="Form"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.58, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="ChatTitle" type="Label" parent="Form"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+text = "与宿主对话（玩家主动发起）"
+
+[node name="ChatRow" type="HBoxContainer" parent="Form"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ChatInput" type="LineEdit" parent="Form/ChatRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "输入想对宿主说的话……"
+
+[node name="SendButton" type="Button" parent="Form/ChatRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 32)
+layout_mode = 2
+text = "发送"
+
+[node name="AdviceTitle" type="Label" parent="Form"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+text = "给予建议（宿主按自身规则参考，低信任会降低依从）"
+
+[node name="AdviceRow" type="HBoxContainer" parent="Form"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GiftTitle" type="Label" parent="Form"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+text = "赐予道具（主世界信仰兑换 → 进入宿主库存，由宿主自主决定使用）"
+
+[node name="GiftRow" type="HBoxContainer" parent="Form"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NavigationRow" type="HBoxContainer" parent="Form"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="QuestEditorButton" type="Button" parent="Form/NavigationRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 30)
+layout_mode = 2
+text = "玩家任务编辑器"
+
+[node name="ProfileButton" type="Button" parent="Form/NavigationRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 30)
+layout_mode = 2
+text = "人物档案"
+
+[node name="AISettingsButton" type="Button" parent="Form/NavigationRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 30)
+layout_mode = 2
+text = "AI设置"
+
+[node name="Updates" type="VBoxContainer" parent="Form"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

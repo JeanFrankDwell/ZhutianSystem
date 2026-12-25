@@ -1,0 +1,54 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/ascended_list_panel.gd" id="1_page"]
+
+[node name="AscendedListPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="Controls" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FilterButton" type="Button" parent="Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 30)
+layout_mode = 2
+focus_mode = 0
+text = "筛选：全部"
+
+[node name="SortButton" type="Button" parent="Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 30)
+layout_mode = 2
+focus_mode = 0
+text = "排序：评级"
+
+[node name="ReturnButton" type="Button" parent="Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 30)
+layout_mode = 2
+focus_mode = 0
+text = "返回飞升台"
+
+[node name="ArenaButton" type="Button" parent="Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 30)
+layout_mode = 2
+focus_mode = 0
+text = "打开演武场"
+
+[node name="EmptyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "暂无符合条件的飞升者。完成宿主飞升后，他们会真实出现在主世界神域中。"
+autowrap_mode = 3
+
+[node name="AscendedList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

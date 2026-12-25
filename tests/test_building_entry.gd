@@ -52,12 +52,14 @@ func _run() -> void:
 	main.get_node("AIServiceClient").apply_settings({"enabled":false,"provider":"rule","api_key":""})
 	ui.save_manager.save_path = "user://test_building_entry.json"
 	ui.save_manager.new_game(true)
+	ui.game_state.complete_onboarding()
 	ui._tutorial.hide()
 	tm = ui.tick_manager
 	tm.set_physics_process(false)
 	tm.set_paused(true)
 	ui.left_panel.show()
 	await _frames(6)
+	_check(not ui.get_node("OnboardingOverlay").is_open() and ui.left_panel.category_bar.visible and ui.left_panel.category_bar.get_child_count() > 0,"完整 HUD 夹具已结束引导并显示分类")
 	var panels = ui.world_panels
 	var column: Node = ui.detail_level.get_parent()
 	var original := column.get_child_count()

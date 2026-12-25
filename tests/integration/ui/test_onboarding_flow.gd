@@ -47,6 +47,25 @@ func test_guide_pauses_tick_and_restores_unpaused_state() -> void:
 	overlay.close_guide()
 	assert_false(tick_manager.is_paused(), "关闭引导后恢复原速度")
 
+func test_open_guide_blocks_clicks_to_build_controls() -> void:
+	var build_panel: Control = ui.left_panel
+	var rows: Array = build_panel.get_build_rows()
+	assert_eq(rows.size(), 1, "初始引导只披露信仰熔炉")
+	var build_button: Button = rows[0]["button"]
+	var position: Vector2 = build_button.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = position
+		event.global_position = position
+		tree.root.push_input(event, true)
+		await tree.process_frame
+	var controller: Node = main.get_node("World/BuildModeController")
+	assert_true(overlay.is_open(), "点击不能关闭或穿透引导遮罩")
+	assert_false(bool(controller.is_in_build_mode()), "引导开着时点击下方建造按钮无效")
+	assert_eq(int(game_state.faith), 30, "未进入建造也不消耗初始信仰")
+
 func test_new_starter_guide_pauses_after_startup_reset() -> void:
 	assert_true(overlay.is_open(), "新开局应显示序章卡")
 	assert_true(tick_manager.is_paused(), "新开局重置时钟后，引导卡仍需重新暂停")

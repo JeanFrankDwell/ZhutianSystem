@@ -48,23 +48,23 @@ const FLOW_PAGES := [
 
 var _page_index: int = 0
 var _pages: Array[Dictionary] = []
-var _page_jump: OptionButton = null
-var _title_label: Label = null
-var _body_label: RichTextLabel = null
-var _progress_label: Label = null
-var _prev_btn: Button = null
-var _next_btn: Button = null
-var _close_btn: Button = null
+@onready var _page_jump: OptionButton = %PageJump
+@onready var _title_label: Label = %TitleLabel
+@onready var _body_label: RichTextLabel = %BodyLabel
+@onready var _progress_label: Label = %ProgressLabel
+@onready var _prev_btn: Button = %PrevButton
+@onready var _next_btn: Button = %NextButton
+@onready var _close_btn: Button = %CloseButton
 var _built: bool = false
-var _dim: ColorRect = null
-var _panel: PanelContainer = null
+@onready var _dim: ColorRect = %Dim
+@onready var _panel: PanelContainer = %Panel
 
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_pages()
-	_build_ui()
+	_wire_scene()
 
 func _build_pages() -> void:
 	_pages.clear()
@@ -88,74 +88,12 @@ func _build_pages() -> void:
 		lines.append("提示：%s" % str(BUILDING_TIPS.get(bid, "")))
 		_pages.append({"title": "建筑图鉴 · %s" % str(def.display_name), "text": "\n".join(lines), "building_id": bid})
 
-func _build_ui() -> void:
-	_dim = ColorRect.new()
-	_dim.color = Color(0.01, 0.015, 0.03, 0.78)
-	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-	_panel = PanelContainer.new()
-	_panel.custom_minimum_size = Vector2(680, 430)
+func _wire_scene() -> void:
 	_panel.add_theme_stylebox_override("panel", PixelTheme.panel_box())
-	center.add_child(_panel)
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_bottom", 14)
-	_panel.add_child(margin)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	margin.add_child(col)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
-	col.add_child(head)
-	_title_label = Label.new()
-	_title_label.add_theme_font_size_override("font_size", 22)
-	_title_label.add_theme_color_override("font_color", Color(0.98, 0.86, 0.52))
-	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_title_label)
-	_page_jump = OptionButton.new()
-	_page_jump.custom_minimum_size = Vector2(190, 30)
-	_page_jump.focus_mode = Control.FOCUS_NONE
-	_page_jump.add_theme_font_size_override("font_size", 12)
 	_page_jump.item_selected.connect(_on_jump_selected)
-	head.add_child(_page_jump)
-	_body_label = RichTextLabel.new()
-	_body_label.bbcode_enabled = true
-	_body_label.fit_content = false
-	_body_label.scroll_active = true
-	_body_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_body_label.add_theme_font_size_override("normal_font_size", 16)
-	_body_label.add_theme_color_override("default_color", Color(0.90, 0.92, 0.96))
-	col.add_child(_body_label)
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", 10)
-	col.add_child(foot)
-	_progress_label = Label.new()
-	_progress_label.add_theme_font_size_override("font_size", 13)
-	_progress_label.add_theme_color_override("font_color", Color(0.66, 0.76, 0.86))
-	_progress_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	foot.add_child(_progress_label)
-	_prev_btn = Button.new()
-	_prev_btn.text = "上一步"
-	_prev_btn.custom_minimum_size = Vector2(92, 34)
 	_prev_btn.pressed.connect(_on_prev_pressed)
-	foot.add_child(_prev_btn)
-	_next_btn = Button.new()
-	_next_btn.text = "下一步"
-	_next_btn.custom_minimum_size = Vector2(92, 34)
 	_next_btn.pressed.connect(_on_next_pressed)
-	foot.add_child(_next_btn)
-	_close_btn = Button.new()
-	_close_btn.text = "跳过教程"
-	_close_btn.custom_minimum_size = Vector2(104, 34)
 	_close_btn.pressed.connect(close_tutorial)
-	foot.add_child(_close_btn)
 	for i in range(_pages.size()):
 		_page_jump.add_item(str(_pages[i].get("title", "")))
 	_built = true

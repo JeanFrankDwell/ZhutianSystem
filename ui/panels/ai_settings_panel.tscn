@@ -1,0 +1,244 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/ai_settings_panel.gd" id="1_page"]
+
+[node name="Page" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+script = ExtResource("1_page")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="EnableCheck" type="CheckBox" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "启用 AI 服务"
+
+[node name="StateLabel" type="Label" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.49, 0.78, 0.67, 1)
+theme_override_font_sizes/font_size = 13
+text = "当前启用：否（规则模式）"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="ConnectionCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ConnectionColumn" type="VBoxContainer" parent="ConnectionCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="UrlRow" type="HBoxContainer" parent="ConnectionCard/ConnectionColumn"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="UrlCaption" type="Label" parent="ConnectionCard/ConnectionColumn/UrlRow"]
+custom_minimum_size = Vector2(86, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "接口地址"
+
+[node name="BaseUrlEdit" type="LineEdit" parent="ConnectionCard/ConnectionColumn/UrlRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "http://127.0.0.1:8788/v1"
+
+[node name="KeyRow" type="HBoxContainer" parent="ConnectionCard/ConnectionColumn"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="KeyCaption" type="Label" parent="ConnectionCard/ConnectionColumn/KeyRow"]
+custom_minimum_size = Vector2(86, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "API Key"
+
+[node name="ApiKey" type="LineEdit" parent="ConnectionCard/ConnectionColumn/KeyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+max_length = 1600
+placeholder_text = "粘贴 API Key"
+secret = true
+secret_character = "*"
+
+[node name="TestButton" type="Button" parent="ConnectionCard/ConnectionColumn/KeyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(126, 38)
+layout_mode = 2
+text = "测试连接"
+
+[node name="ModelRow" type="HBoxContainer" parent="ConnectionCard/ConnectionColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ModelCaption" type="Label" parent="ConnectionCard/ConnectionColumn/ModelRow"]
+custom_minimum_size = Vector2(86, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "选择模型"
+
+[node name="ModelSelect" type="OptionButton" parent="ConnectionCard/ConnectionColumn/ModelRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
+clip_text = true
+text = "测试连接后自动读取可用模型"
+
+[node name="ResultLabel" type="Label" parent="ConnectionCard/ConnectionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.71, 0.81, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SaveButton" type="Button" parent="Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(158, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+text = "保存并应用"
+
+[node name="ApiHint" type="Label" parent="Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.71, 0.81, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "API 密钥由 Windows 加密保存，下次启动自动恢复。"
+autowrap_mode = 3
+
+[node name="ForgetButton" type="Button" parent="Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 36)
+layout_mode = 2
+text = "清除密钥"
+
+[node name="Extra" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AdvancedToggle" type="Button" parent="Extra"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 32)
+layout_mode = 2
+text = "高级设置  ＋"
+
+[node name="StatsLabel" type="Label" parent="Extra"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.71, 0.81, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="AdvancedSettings" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ProviderRow" type="HBoxContainer" parent="AdvancedSettings"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ProviderCaption" type="Label" parent="AdvancedSettings/ProviderRow"]
+custom_minimum_size = Vector2(86, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "Provider"
+
+[node name="ProviderSelect" type="OptionButton" parent="AdvancedSettings/ProviderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LimitsRow" type="HBoxContainer" parent="AdvancedSettings"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TimeoutField" type="HBoxContainer" parent="AdvancedSettings/LimitsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Caption" type="Label" parent="AdvancedSettings/LimitsRow/TimeoutField"]
+custom_minimum_size = Vector2(86, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "超时（秒）"
+
+[node name="TimeoutEdit" type="LineEdit" parent="AdvancedSettings/LimitsRow/TimeoutField"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "45.0"
+
+[node name="ConcurrencyField" type="HBoxContainer" parent="AdvancedSettings/LimitsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Caption" type="Label" parent="AdvancedSettings/LimitsRow/ConcurrencyField"]
+custom_minimum_size = Vector2(86, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "并发数"
+
+[node name="ConcurrencyEdit" type="LineEdit" parent="AdvancedSettings/LimitsRow/ConcurrencyField"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1"
+
+[node name="BudgetField" type="HBoxContainer" parent="AdvancedSettings/LimitsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Caption" type="Label" parent="AdvancedSettings/LimitsRow/BudgetField"]
+custom_minimum_size = Vector2(86, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "会话预算"
+
+[node name="BudgetEdit" type="LineEdit" parent="AdvancedSettings/LimitsRow/BudgetField"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "0"
+
+[node name="AdvancedHint" type="Label" parent="AdvancedSettings"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.71, 0.81, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "直连使用 /v1 地址。旧版 Python 适配服务使用根地址，模型由服务端指定。会话预算为 0 时不限次数。"
+autowrap_mode = 3

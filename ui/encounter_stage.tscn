@@ -1,0 +1,192 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/encounter_stage.gd" id="1_stage"]
+[ext_resource type="Texture2D" path="res://assets/ui/encounter.png" id="2_vista"]
+
+[node name="StoryStage" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_stage")
+
+[node name="Vista" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_vista")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.027451, 0.0627451, 0.137255, 0.223529)
+
+[node name="PortraitLeftSlot" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 114.0
+offset_top = 127.0
+offset_right = 366.0
+offset_bottom = 421.0
+mouse_filter = 2
+
+[node name="PortraitRightSlot" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 914.0
+offset_top = 127.0
+offset_right = 1166.0
+offset_bottom = 421.0
+mouse_filter = 2
+
+[node name="PlaqueLeft" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 114.0
+offset_top = 411.0
+offset_right = 366.0
+offset_bottom = 447.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PlaqueRight" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 914.0
+offset_top = 411.0
+offset_right = 1166.0
+offset_bottom = 447.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Caption" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 345.0
+offset_top = 39.0
+offset_right = 935.0
+offset_bottom = 88.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DialoguePanel" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 84.0
+offset_top = 462.0
+offset_right = 1196.0
+offset_bottom = 672.0
+
+[node name="SpeakerLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 119.0
+offset_top = 480.0
+offset_right = 819.0
+offset_bottom = 512.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.44, 0.88, 0.75, 1)
+theme_override_font_sizes/font_size = 21
+vertical_alignment = 1
+
+[node name="LineLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 119.0
+offset_top = 516.0
+offset_right = 1151.0
+offset_bottom = 594.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 21
+vertical_alignment = 1
+autowrap_mode = 3
+visible_ratio = 0.0
+
+[node name="CounterLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 120.0
+offset_top = 606.0
+offset_right = 360.0
+offset_bottom = 642.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.658824, 0.780392, 0.768627, 1)
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+
+[node name="RewriteButton" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 385.0
+offset_top = 603.0
+offset_right = 625.0
+offset_bottom = 644.0
+focus_mode = 0
+text = "本机续写"
+
+[node name="PreviousButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 665.0
+offset_top = 603.0
+offset_right = 782.0
+offset_bottom = 644.0
+focus_mode = 0
+text = "上一句"
+
+[node name="SkipButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 797.0
+offset_top = 603.0
+offset_right = 914.0
+offset_bottom = 644.0
+focus_mode = 0
+text = "跳过剧情"
+
+[node name="NextButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 929.0
+offset_top = 603.0
+offset_right = 1046.0
+offset_bottom = 644.0
+focus_mode = 0
+text = "下一句"
+
+[node name="ReturnButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1136.0
+offset_top = 42.0
+offset_right = 1236.0
+offset_bottom = 81.0
+focus_mode = 0
+text = "返回"

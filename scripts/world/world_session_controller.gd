@@ -39,6 +39,19 @@ func return_to_main_world() -> void:
 	if was_in_world:
 		session_changed.emit("", false)
 
+## 在当前已连接世界内切换被观察宿主；只允许真实已绑定、非竞争且未飞升的人物。
+func request_focus_host(world_id: String, host_id: String) -> bool:
+	if world_id == "" or host_id == "" or world_id != current_world_id:
+		return false
+	var world: WorldInstance = get_current_world()
+	if world == null:
+		return false
+	var host: CharacterInstance = world.get_character(host_id)
+	if host == null or host.system_id == "" or host.is_competitor or host.ascended:
+		return false
+	world.world_flags["focus_host"] = host.character_id
+	return true
+
 ## 新游戏 / 迁移旧档：回到主世界。
 func reset_state() -> void:
 	current_world_id = ""

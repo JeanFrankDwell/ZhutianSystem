@@ -1,0 +1,67 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/celestial_treasury_panel.gd" id="1_page"]
+
+[node name="CelestialTreasuryPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="SummaryCard" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="SummaryBox" type="VBoxContainer" parent="SummaryCard"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="TreasurySummary" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.86, 0.66, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="ItemsHeader" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "超品道具与流转"
+
+[node name="EmptyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "宝库中尚无超品道具。首次宿主飞升时会获赠一件，亦可通过世界净化、特殊事件等渠道获得。"
+autowrap_mode = 3
+
+[node name="ItemList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FooterActions" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BarrierButton" type="Button" parent="FooterActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 32)
+layout_mode = 2
+focus_mode = 0
+text = "查看神域结界"
+
+[node name="AscendedListButton" type="Button" parent="FooterActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+focus_mode = 0
+text = "查看飞升者名录"
+
+[node name="PlatformButton" type="Button" parent="FooterActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+focus_mode = 0
+text = "返回飞升台"

@@ -1,0 +1,223 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/training_arena_panel.gd" id="1_page"]
+
+[node name="TrainingArenaPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="FormationCard" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="FormationBox" type="VBoxContainer" parent="FormationCard"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="FormationSummary" type="Label" parent="FormationCard/FormationBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.58, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="FormationEffects" type="Label" parent="FormationCard/FormationBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.94, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="PresetHeader" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "选择阵型（前卫/中卫/后卫）"
+
+[node name="PresetRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PresetBalanced" type="Button" parent="PresetRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 30)
+layout_mode = 2
+focus_mode = 0
+text = "均衡阵型"
+
+[node name="PresetAssault" type="Button" parent="PresetRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 30)
+layout_mode = 2
+focus_mode = 0
+text = "强攻阵型"
+
+[node name="PresetGuard" type="Button" parent="PresetRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 30)
+layout_mode = 2
+focus_mode = 0
+text = "坚守阵型"
+
+[node name="PresetCustom" type="Button" parent="PresetRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 30)
+layout_mode = 2
+focus_mode = 0
+text = "自由编队"
+
+[node name="SlotHeader" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "编队席位"
+
+[node name="FrontCard" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="FrontCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SlotLabel" type="Label" parent="FrontCard/Row"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 13
+text = "前卫："
+
+[node name="FrontSelect" type="OptionButton" parent="FrontCard/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 30)
+layout_mode = 2
+focus_mode = 0
+
+[node name="FrontInfo" type="Label" parent="FrontCard/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+
+[node name="MidCard" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="MidCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SlotLabel" type="Label" parent="MidCard/Row"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 13
+text = "中卫："
+
+[node name="MidSelect" type="OptionButton" parent="MidCard/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 30)
+layout_mode = 2
+focus_mode = 0
+
+[node name="MidInfo" type="Label" parent="MidCard/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+
+[node name="RearCard" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="RearCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SlotLabel" type="Label" parent="RearCard/Row"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 13
+text = "后卫："
+
+[node name="RearSelect" type="OptionButton" parent="RearCard/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 30)
+layout_mode = 2
+focus_mode = 0
+
+[node name="RearInfo" type="Label" parent="RearCard/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+
+[node name="InjuryCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="InjuryLabel" type="Label" parent="InjuryCard"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.72, 0.62, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="ArenaHeader" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "演武场切磋"
+
+[node name="ArenaActions" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SimulateButton" type="Button" parent="ArenaActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 32)
+layout_mode = 2
+focus_mode = 0
+text = "开始模拟战"
+
+[node name="BarrierButton" type="Button" parent="ArenaActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 32)
+layout_mode = 2
+focus_mode = 0
+text = "打开神域结界/防守"
+
+[node name="AscendedListButton" type="Button" parent="ArenaActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+focus_mode = 0
+text = "查看飞升者名录"
+
+[node name="PlatformButton" type="Button" parent="ArenaActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+focus_mode = 0
+text = "返回飞升台"
+
+[node name="ArenaLimitLabel" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+text = "使用当前编队切磋，不消耗生命、护具、护命次数或道具。"
+autowrap_mode = 3
+
+[node name="ReportCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ReportLabel" type="Label" parent="ReportCard"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.86, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3

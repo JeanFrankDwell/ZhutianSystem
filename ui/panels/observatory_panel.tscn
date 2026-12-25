@@ -1,0 +1,127 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/observatory_panel.gd" id="1_page"]
+
+[node name="ObservatoryPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="SummaryCard" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="SummaryBox" type="VBoxContainer" parent="SummaryCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ObservatorySummary" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.88, 0.68, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="CostLabel" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.88, 0.94, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="StatsLabel" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.84, 0.88, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="EcologyLabel" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.86, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="BlockLabel" type="Label" parent="SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.6, 0.52, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ExploreButton" type="Button" parent="ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 36)
+layout_mode = 2
+focus_mode = 0
+text = "探索新世界"
+
+[node name="ExploreHint" type="Label" parent="ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.74, 0.8, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="ArtifactButton" type="Button" parent="ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+focus_mode = 0
+text = "神器收藏"
+
+[node name="CandidateHeaderRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CandidateHeader" type="Label" parent="CandidateHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "候选世界"
+
+[node name="AbandonRoundButton" type="Button" parent="CandidateHeaderRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(150, 32)
+layout_mode = 2
+focus_mode = 0
+text = "放弃整轮候选"
+
+[node name="CandidateEmptyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.78, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+text = "当前没有候选世界。点击上方「探索新世界」开始探索。"
+autowrap_mode = 3
+
+[node name="CandidateList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ConnectedHeader" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "已连接世界"
+
+[node name="ConnectedEmptyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.78, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+text = "当前没有已连接世界。"
+
+[node name="ConnectedList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

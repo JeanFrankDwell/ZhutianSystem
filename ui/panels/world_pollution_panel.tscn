@@ -1,0 +1,103 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/world_pollution_panel.gd" id="1_page"]
+
+[node name="WorldPollutionPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="PollutionTitle" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.76, 0.94, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="LockedCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LockedBox" type="VBoxContainer" parent="LockedCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LockedConfidence" type="Label" parent="LockedCard/LockedBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="LockedMessage" type="Label" parent="LockedCard/LockedBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="UnknownHint" type="Label" parent="LockedCard/LockedBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.76, 0.84, 1)
+theme_override_font_sizes/font_size = 12
+text = "未获得深层情报时，污染数值、污染源、区域污染与净化进度均不会显示。"
+autowrap_mode = 3
+
+[node name="Report" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StatsLine" type="Label" parent="Report"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.84, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="CrisisLine" type="Label" parent="Report"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.76, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="SourceHeader" type="Label" parent="Report"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="SourcesBody" type="Label" parent="Report"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="RegionHeader" type="Label" parent="Report"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="RegionsBody" type="Label" parent="Report"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.8, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="ChangeHeader" type="Label" parent="Report"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "污染变化记录"
+
+[node name="ChangeBody" type="Label" parent="Report"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.84, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3

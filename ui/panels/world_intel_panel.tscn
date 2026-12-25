@@ -1,0 +1,112 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/world_intel_panel.gd" id="1_page"]
+
+[node name="WorldIntelPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="EmptyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.66, 0.54, 1)
+theme_override_font_sizes/font_size = 14
+text = "世界不存在或尚未选择世界。"
+
+[node name="Report" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BasicCard" type="PanelContainer" parent="Report"]
+layout_mode = 2
+
+[node name="BasicBox" type="VBoxContainer" parent="Report/BasicCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="IntelTitle" type="Label" parent="Report/BasicCard/BasicBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.5, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="CultivationLine" type="Label" parent="Report/BasicCard/BasicBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="PublicLine" type="Label" parent="Report/BasicCard/BasicBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="AnomalySection" type="VBoxContainer" parent="Report"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AnomalyHeader" type="Label" parent="Report/AnomalySection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "异常迹象（有限公开信息）"
+
+[node name="AnomalyBody" type="Label" parent="Report/AnomalySection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.78, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="LockedCard" type="PanelContainer" parent="Report"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="LockedBox" type="VBoxContainer" parent="Report/LockedCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LockedTitle" type="Label" parent="Report/LockedCard/LockedBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.7, 1)
+theme_override_font_sizes/font_size = 15
+text = "尚未解锁深层情报。"
+
+[node name="LockedHint" type="Label" parent="Report/LockedCard/LockedBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 13
+text = "当前仅显示基础信息、星级、公开修炼概况与有限异常迹象。获得圣天眼后可观测势力格局、控制区域、重要强者、其他系统宿主、世界污染等级、污染区域/被侵蚀强者线索与特殊机缘线索。"
+autowrap_mode = 3
+
+[node name="DeepHeader" type="Label" parent="Report"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "圣天眼深层情报"
+
+[node name="DeepList" type="VBoxContainer" parent="Report"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DeepFootnote" type="Label" parent="Report"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.76, 0.84, 1)
+theme_override_font_sizes/font_size = 12
+text = "说明：所有深层情报均来自圣天眼对已发生/已存在事实的观测，不包含未来事件或隐藏目标。"
+autowrap_mode = 3

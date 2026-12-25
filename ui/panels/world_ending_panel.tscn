@@ -1,0 +1,122 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/world_ending_panel.gd" id="1_page"]
+
+[node name="WorldEndingPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="InvalidLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.66, 0.54, 1)
+theme_override_font_sizes/font_size = 14
+text = "世界不存在或尚未选择世界。"
+
+[node name="EndingContent" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SummaryCard" type="PanelContainer" parent="EndingContent"]
+layout_mode = 2
+
+[node name="SummaryBox" type="VBoxContainer" parent="EndingContent/SummaryCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="EndingTitle" type="Label" parent="EndingContent/SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.5, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="WorldOutcome" type="Label" parent="EndingContent/SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="HostOutcome" type="Label" parent="EndingContent/SummaryCard/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="Explanation" type="Label" parent="EndingContent/SummaryCard/SummaryBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.8, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+text = "说明：世界结局（成功净化 / 暂时封印 / 成功撤离 / 世界崩溃 / 联合抵抗）与宿主结局（陨落 / 魔化 / 获救 / 净化）独立判定。"
+autowrap_mode = 3
+
+[node name="LockedNote" type="Label" parent="EndingContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.8, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+text = "未获得圣天眼深层情报：不显示污染史、关键人物命运与势力变更等隐藏细节。"
+autowrap_mode = 3
+
+[node name="DeepReport" type="VBoxContainer" parent="EndingContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="KeyPeopleHeader" type="Label" parent="EndingContent/DeepReport"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "关键人物命运"
+
+[node name="KeyPeopleBody" type="Label" parent="EndingContent/DeepReport"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.88, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="FactionHeader" type="Label" parent="EndingContent/DeepReport"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "势力变更"
+
+[node name="FactionBody" type="Label" parent="EndingContent/DeepReport"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="HistoryHeader" type="Label" parent="EndingContent/DeepReport"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "终局与污染历史"
+
+[node name="HistoryBody" type="Label" parent="EndingContent/DeepReport"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.84, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="RewardHeader" type="Label" parent="EndingContent/DeepReport"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "最终奖励与归档"
+
+[node name="RewardBody" type="Label" parent="EndingContent/DeepReport"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3

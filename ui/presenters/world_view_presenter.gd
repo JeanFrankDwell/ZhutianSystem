@@ -101,6 +101,7 @@ func overview(world_id: String, selected_region_id: String, page_request: int, r
 		"scribe_summary": AIPresence.get_scribe_summary(world),
 		"realm_logs": AIPresence.get_realm_logs(world, host.character_id) if host != null else [],
 		"ascension": ascension_summary(world, host),
+		"peak_kill_list": peak_kill_list_summary(world, host),
 		"quests": active_rows,
 		"claimed": claimed_rows,
 		"claimed_expanded": rewards_expanded,
@@ -206,7 +207,28 @@ func ascension_summary(world: WorldInstance, host: CharacterInstance) -> Diction
 	else:
 		var reasons: Array = result.get("reasons", []) if typeof(result.get("reasons", [])) == TYPE_ARRAY else []
 		body = "尚缺：" + "；".join(reasons)
+		if not bool(result.get("checks", {}).get("sole_peak", true)):
+			body += "\n可打开「飞升击杀名单」查看对手并发布击杀令。"
 	return {"visible": true, "title": "飞升之路", "body": body}
+
+func peak_kill_list_summary(world: WorldInstance, host: CharacterInstance) -> Dictionary:
+	if world == null or host == null or not host.alive or host.ascended or host.is_competitor or host.system_id == "":
+		return {"visible": false, "count": 0, "order_target_id": ""}
+	if int(host.realm) < world.get_realm_limit():
+		return {"visible": false, "count": 0, "order_target_id": ""}
+	var ids: Dictionary = {}
+	for c in world.characters:
+		if c is CharacterInstance and c.character_id != host.character_id and c.alive and not c.ascended and int(c.realm) >= world.get_realm_limit():
+			ids[c.character_id] = true
+	var order_id := ""
+	var raw = world.world_flags.get("peak_hunt_order_" + host.character_id, {})
+	if typeof(raw) == TYPE_DICTIONARY:
+		order_id = str(raw.get("target_id", ""))
+	elif typeof(raw) == TYPE_STRING:
+		order_id = str(raw)
+	if order_id != "" and not ids.has(order_id):
+		order_id = ""
+	return {"visible": not ids.is_empty(), "count": ids.size(), "order_target_id": order_id}
 
 func duel_summary(world: WorldInstance, host: CharacterInstance) -> Dictionary:
 	if host == null:
@@ -238,7 +260,9 @@ func duel_summary(world: WorldInstance, host: CharacterInstance) -> Dictionary:
 func quest_row(world: WorldInstance, quest: Dictionary) -> Dictionary:
 	var is_player: bool = str(quest.get("source", "")) == quest_manager.SOURCE_PLAYER
 	var definition: Dictionary = quest_manager.get_quest_definition(str(quest.get("quest_id", "")))
-	var name: String = quest_manager.get_quest_title(quest) if is_player else str(definition.get("name", "任务"))
+	if definition.is_empty() and typeof(quest.get("custom_def", null)) == TYPE_DICTIONARY:
+		definition = quest["custom_def"]
+	var name: String = quest_manager.get_quest_title(quest) if is_player else str(definition.get("name", quest_manager.get_quest_title(quest)))
 	var state: String = str(quest.get("state", ""))
 	var state_text: String = {
 		"available": "可接取", "offered": "待宿主决定", "active": "进行中", "completed": "已完成（结算中）",

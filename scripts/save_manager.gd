@@ -1699,8 +1699,12 @@ func _parse_quests_section(raw, strict_v4: bool = false) -> Variant:
 					return null
 		else:
 			if quest_manager.get_quest_definition(qid).is_empty():
-				push_warning("[SaveManager] 存档包含未知任务定义：%s" % qid)
-				return null
+				# 循环系统任务没有静态 quests.json 定义，但必须带有完整的 custom_def 才能读档恢复。
+				var auto_def = raw_q.get("custom_def", {})
+				var valid_auto_def: bool = source == "system_auto" and qid.begins_with("auto_") and typeof(auto_def) == TYPE_DICTIONARY and str(auto_def.get("kind", "")) != "" and str(auto_def.get("name", "")) != "" and str(auto_def.get("type", "")) != "" and _is_number(auto_def.get("target", null))
+				if not valid_auto_def:
+					push_warning("[SaveManager] 存档包含未知任务定义：%s" % qid)
+					return null
 			if strict_v4 and qstate in ["offered", "declined", "cancelled"]:
 				return null
 		if str(raw_q.get("world_id", "")) == "" or str(raw_q.get("host_id", "")) == "":

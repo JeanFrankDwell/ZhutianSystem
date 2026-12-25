@@ -609,6 +609,8 @@ func _build_quest_info(world: WorldInstance, host: CharacterInstance) -> Diction
 					info["visit_target_region_id"] = target_rid
 			continue
 		var def: Dictionary = quest_manager.get_quest_definition(str(q.get("quest_id", "")))
+		if def.is_empty() and typeof(q.get("custom_def", null)) == TYPE_DICTIONARY:
+			def = q["custom_def"]
 		var qtype: String = str(def.get("type", ""))
 		if qtype == "checkin_total":
 			info["has_active_checkin_quest"] = true
@@ -2488,6 +2490,74 @@ func _receive_realm_log(response: Dictionary, meta: Dictionary) -> void:
 # 成功：斩杀目标、系统吞噬其修为（永久战力）、夺取法宝丹药；败露：招致其交好者仇恨
 # ---------------------------------------------------------------------------
 
+const PEAK_HUNT_METHODS := ["assassinate", "poison", "scheme", "duel"]
+const PEAK_HUNT_METHOD_LABELS := {
+	"assassinate": "暗杀",
+	"poison": "下毒",
+	"scheme": "用计",
+	"duel": "正面对决",
+}
+
+func get_peak_hunt_order(world: WorldInstance, host: CharacterInstance) -> Dictionary:
+	if world == null or host == null:
+		return {}
+	var raw = world.world_flags.get("peak_hunt_order_" + host.character_id, {})
+	if typeof(raw) == TYPE_DICTIONARY:
+		var target_id: String = str(raw.get("target_id", ""))
+		if target_id != "":
+			return raw
+	elif typeof(raw) == TYPE_STRING and str(raw) != "":
+		return {"target_id": str(raw), "method": "", "method_label": "由宿主自行判断", "issued_day": 0}
+	return {}
+
+## 玩家在“飞升击杀名单”中指定目标并发布击杀令。
+## 令状持久化在 world_flags，下一次宿主行动日优先执行；目标仍由真实存活/境界校验。
+func assign_peak_hunt_target(world: WorldInstance, host: CharacterInstance, target_id: String, method: String = "") -> Dictionary:
+	if world == null or host == null or not host.alive or host.ascended or host.is_competitor:
+		return {"ok": false, "reason": "当前宿主无法接受击杀令"}
+	if host.system_id == "" or host.system_suspended or host.demon_fallen:
+		return {"ok": false, "reason": "宿主系统未处于可发布状态"}
+	if host.in_battle:
+		return {"ok": false, "reason": "宿主正在战斗中，无法发布击杀令"}
+	if not world.is_connected_world():
+		return {"ok": false, "reason": "世界尚未连接"}
+	var limit: int = world.get_realm_limit()
+	if int(host.realm) < limit:
+		return {"ok": false, "reason": "宿主尚未达到本界最高境界"}
+	var target: CharacterInstance = world.get_character(target_id)
+	if target == null or not target.alive or target.ascended or target.character_id == host.character_id:
+		return {"ok": false, "reason": "目标不存在、已故或不可猎杀"}
+	if int(target.realm) < limit:
+		return {"ok": false, "reason": "目标已不再是本界最高境界修行者"}
+	if method != "" and not PEAK_HUNT_METHODS.has(method):
+		return {"ok": false, "reason": "不支持的猎杀手法"}
+	var previous: Dictionary = get_peak_hunt_order(world, host)
+	var same_order: bool = str(previous.get("target_id", "")) == target.character_id and str(previous.get("method", "")) == method and int(previous.get("issued_day", -1)) == int(world.world_time)
+	var method_label: String = "由宿主自行判断" if method == "" else str(PEAK_HUNT_METHOD_LABELS.get(method, method))
+	var order: Dictionary = {
+		"target_id": target.character_id,
+		"target_name": target.name,
+		"method": method,
+		"method_label": method_label,
+		"issued_day": int(world.world_time),
+	}
+	world.world_flags["peak_hunt_order_" + host.character_id] = order
+	# 发布当刻解除旧冷却，让宿主在下一个行动日立即出手。
+	world.world_flags["peak_hunt_next_" + host.character_id] = int(world.world_time)
+	if same_order:
+		return {"ok": true, "order": order.duplicate(true), "message": "击杀令已生效：目标 %s（%s）" % [target.name, method_label]}
+	var text: String = "系统已向%s发布击杀令：目标「%s」（%s，战力 %d），手法：%s。宿主将在下一个行动日择机出手；若行动败露，目标交好者会记恨宿主。" % [
+		host.name, target.name, world.get_realm_name(target.realm), CombatPowerCalculator.get_total(target), method_label,
+	]
+	world.system_communications.append({
+		"day": int(world.world_time), "speaker": "system", "text": text, "kind": "peak_hunt_order",
+		"host_id": host.character_id, "target_id": target.character_id, "method": method,
+	})
+	while world.system_communications.size() > 300:
+		world.system_communications.pop_front()
+	host.add_memory(int(world.world_time), "peak_hunt_order", text, MemoryManager.recent_limit())
+	return {"ok": true, "order": order.duplicate(true), "message": "击杀令已发布：%s（%s）" % [target.name, method_label]}
+
 func _maybe_peak_hunt(world: WorldInstance, host: CharacterInstance, day: int) -> void:
 	if host == null or not host.alive or host.ascended or host.is_competitor or host.in_battle or host.system_suspended or host.demon_fallen:
 		return
@@ -2499,13 +2569,35 @@ func _maybe_peak_hunt(world: WorldInstance, host: CharacterInstance, day: int) -
 	var next_day: int = int(world.world_flags.get("peak_hunt_next_" + host.character_id, 0))
 	if day < next_day:
 		return
+	var order: Dictionary = get_peak_hunt_order(world, host)
+	var ordered_id: String = str(order.get("target_id", ""))
 	var targets: Array = []
+	var ordered_target: CharacterInstance = null
 	for c in world.characters:
-		if c is CharacterInstance and c.character_id != host.character_id and c.alive and not c.ascended and not c.in_battle and int(c.realm) >= limit:
-			targets.append(c)
+		if not (c is CharacterInstance) or c.character_id == host.character_id or not c.alive or c.ascended or int(c.realm) < limit:
+			continue
+		targets.append(c)
+		if ordered_id != "" and c.character_id == ordered_id:
+			ordered_target = c
 	if targets.is_empty():
+		if ordered_id != "":
+			world.world_flags.erase("peak_hunt_order_" + host.character_id)
 		return
-	targets.sort_custom(func(a, b):
+	if ordered_id != "":
+		if ordered_target == null:
+			# 令状目标已死亡或不再是巅峰修士，撤销旧令后回到常规推演。
+			world.world_flags.erase("peak_hunt_order_" + host.character_id)
+			order = {}
+			ordered_id = ""
+		elif ordered_target.in_battle:
+			return
+	var available: Array = []
+	for t in targets:
+		if not t.in_battle:
+			available.append(t)
+	if available.is_empty():
+		return
+	available.sort_custom(func(a, b):
 		var pa: int = CombatPowerCalculator.get_total(a)
 		var pb: int = CombatPowerCalculator.get_total(b)
 		if pa == pb:
@@ -2513,7 +2605,14 @@ func _maybe_peak_hunt(world: WorldInstance, host: CharacterInstance, day: int) -
 		return pa < pb
 	)
 	world.world_flags["peak_hunt_next_" + host.character_id] = day + 30
-	var target: CharacterInstance = targets[0]
+	var target: CharacterInstance = ordered_target if ordered_target != null else available[0]
+	var forced_method: String = str(order.get("method", ""))
+	if not PEAK_HUNT_METHODS.has(forced_method):
+		forced_method = ""
+	if forced_method != "":
+		var forced_label: String = str(PEAK_HUNT_METHOD_LABELS.get(forced_method, "暗杀"))
+		_resolve_peak_hunt(world, host, target, forced_method, "奉系统击杀令，以%s除掉%s" % [forced_label, target.name])
+		return
 	var ai := get_node_or_null("../AIServiceClient")
 	if ai != null and ai.has_method("can_use_ai_in_world") and bool(ai.can_use_ai_in_world(world)):
 		var options: Array = [
@@ -2523,8 +2622,11 @@ func _maybe_peak_hunt(world: WorldInstance, host: CharacterInstance, day: int) -
 			{"action_id": "duel", "label": "正面对决", "说明": "光明正大以死战定生死，成败看战力，必然人尽皆知"},
 		]
 		var target_list: Array = []
-		for t in targets:
+		for t in available:
 			target_list.append({"target_id": t.character_id, "name": t.name, "realm": world.get_realm_name(t.realm), "health": int(t.health), "power": CombatPowerCalculator.get_total(t)})
+		var prompt: String = "宿主已至本界最高境界。为独享飞升，需要除掉另一位最高境界修行者。请从合法手法中选择一种，并可填 target_id 指定目标；reason 用第一人称简述打算，不要透露选项代号。"
+		if ordered_id != "":
+			prompt = "系统已发布击杀令，目标锁定为%s。请从合法手法中选择一种并说明打算；target_id 必须保持为%s。" % [target.name, target.character_id]
 		var ask: Dictionary = {
 			"decision_id": "peak_hunt_" + str(day),
 			"legal_actions": options,
@@ -2535,12 +2637,16 @@ func _maybe_peak_hunt(world: WorldInstance, host: CharacterInstance, day: int) -
 			"relationships": [],
 			"人物": ai.character_context(world, host),
 			"目标": target_list,
-			"问题": "宿主已至本界最高境界。为独享飞升，需要除掉另一位最高境界修行者。请从合法手法中选择一种，并可填 target_id 指定目标；reason 用第一人称简述打算，不要透露选项代号。",
+			"问题": prompt,
 		}
-		var meta: Dictionary = {"kind": "peak_hunt", "world_id": world.world_id, "character_id": host.character_id, "day": day, "options": ["assassinate", "poison", "scheme", "duel"], "target_default": target.character_id}
+		var meta: Dictionary = {
+			"kind": "peak_hunt", "world_id": world.world_id, "character_id": host.character_id, "day": day,
+			"options": ["assassinate", "poison", "scheme", "duel"], "target_default": target.character_id,
+			"forced_target_id": ordered_id,
+		}
 		if ai.has_method("_enqueue") and bool(ai._enqueue("/decision", ask, meta).get("queued", false)):
 			return
-	var methods: Array = ["assassinate", "poison", "scheme", "duel"]
+	var methods: Array = PEAK_HUNT_METHODS
 	var method: String = str(methods[absi(hash(host.character_id + "|" + str(day) + "|" + target.character_id)) % methods.size()])
 	_resolve_peak_hunt(world, host, target, method, "规则推演")
 
@@ -2557,9 +2663,16 @@ func _receive_peak_hunt(response: Dictionary, meta: Dictionary) -> void:
 	var options = meta.get("options", [])
 	if typeof(options) != TYPE_ARRAY or not method in options:
 		method = "assassinate"
-	var tid := str(response.get("target_id", ""))
-	var target: CharacterInstance = world.get_character(tid) if tid != "" else null
-	if target == null or not target.alive or target.character_id == host.character_id or int(target.realm) < world.get_realm_limit():
+	var target: CharacterInstance = null
+	var forced_id: String = str(meta.get("forced_target_id", ""))
+	if forced_id != "":
+		var forced: CharacterInstance = world.get_character(forced_id)
+		if forced != null and forced.alive and forced.character_id != host.character_id and int(forced.realm) >= world.get_realm_limit() and not forced.ascended:
+			target = forced
+	if target == null:
+		var tid := str(response.get("target_id", ""))
+		target = world.get_character(tid) if tid != "" else null
+	if target == null or not target.alive or target.character_id == host.character_id or int(target.realm) < world.get_realm_limit() or target.ascended:
 		target = world.get_character(str(meta.get("target_default", "")))
 	if target == null or not target.alive:
 		return
@@ -2622,6 +2735,9 @@ func _resolve_peak_hunt(world: WorldInstance, host: CharacterInstance, target: C
 		absorbed = maxi(10, int(round(float(target_power) * 0.15)))
 		host.absorbed_power = int(host.absorbed_power) + absorbed
 		world.world_flags["peak_absorbed_count_" + host.character_id] = int(world.world_flags.get("peak_absorbed_count_" + host.character_id, 0)) + 1
+		var current_order: Dictionary = get_peak_hunt_order(world, host)
+		if str(current_order.get("target_id", "")) == target.character_id:
+			world.world_flags.erase("peak_hunt_order_" + host.character_id)
 		for iid_raw in target.inventory.keys():
 			var iid := str(iid_raw)
 			var cnt: int = int(target.get_item_count(iid))

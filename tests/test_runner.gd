@@ -1833,22 +1833,37 @@ func _test_w22_all_checkin_quests_and_ai_progress() -> void:
 	_check("宿主在 30~42 天内至少突破一次", host.breakthrough_count >= 1, "breakthrough=%d realm=%d progress=%d" % [host.breakthrough_count, host.realm, host.cultivation_progress])
 	_check("首次突破任务已领取（信仰 +6）并产生 realm_breakthrough 事件", _find_quest(world.world_id, host.character_id, "first_breakthrough").get("state", "") == "rewarded" and _find_event(world, "realm_breakthrough").size() > 0)
 	_check("宿主自主到访修炼区域并完成任务（信仰 +3）", host.visited_regions.has("cultivation_area") and _find_quest(world.world_id, host.character_id, "visit_cultivation_area").get("state", "") == "rewarded", "visited=%s" % str(host.visited_regions))
-	var quests: Array[Dictionary] = qm.get_quests_for_host(world.world_id, host.character_id)
 	# 需要折返的世界允许五地游历在第三十日之后完成。
 	for i in 30:
 		if host.visited_regions.size() == world.regions.size():
 			break
 		sim.advance_world_days(world.world_id,1)
-	_check("六个任务全部 rewarded", quests.size() == 6 and _all_quests_state(quests, "rewarded"), _quest_states_text(quests))
-	var expected_contrib: int = 0
+	var quests: Array[Dictionary] = qm.get_quests_for_host(world.world_id, host.character_id)
+	var initial_quests: Array[Dictionary] = []
+	var dynamic_quests: Array[Dictionary] = []
 	for q in quests:
-		expected_contrib += int(qm.get_quest_definition(str(q.get("quest_id", ""))).get("faith_reward", 0))
-	_check("世界累计信仰贡献等于六个任务回流之和（2+3+6+3+4+6=24）", world.faith_contribution == expected_contrib and expected_contrib == 24, "contrib=%d expected=%d" % [world.faith_contribution, expected_contrib])
+		if qm.get_quest_definition(str(q.get("quest_id", ""))).is_empty():
+			dynamic_quests.append(q)
+		else:
+			initial_quests.append(q)
+	_check("六个初始任务全部 rewarded", initial_quests.size() == 6 and _all_quests_state(initial_quests, "rewarded"), _quest_states_text(initial_quests))
+	_check("系统自动任务在完成后继续补发新任务", dynamic_quests.size() >= 1 and quests.size() > 6 and _quest_states_text(dynamic_quests).find("active") >= 0, "dynamic=%d total=%d %s" % [dynamic_quests.size(), quests.size(), _quest_states_text(dynamic_quests)])
+	var expected_contrib: int = 0
+	var rewarded_count: int = 0
+	for q in quests:
+		if not str(q.get("state", "")) in ["rewarded", "completed"]:
+			continue
+		rewarded_count += 1
+		var def: Dictionary = qm.get_quest_definition(str(q.get("quest_id", "")))
+		if def.is_empty() and typeof(q.get("custom_def", null)) == TYPE_DICTIONARY:
+			def = q["custom_def"]
+		expected_contrib += int(def.get("faith_reward", 0))
+	_check("世界累计信仰贡献等于所有已结算任务回流之和", world.faith_contribution == expected_contrib and expected_contrib >= 24, "contrib=%d expected=%d rewarded=%d" % [world.faith_contribution, expected_contrib, rewarded_count])
 	_check("首次信仰回流标记已置位", gs.first_faith_return_done)
 	_check("事件历史包含签到/突破/移动/任务完成/信仰回流", _find_event(world, "host_checkin").size() > 0 and _find_event(world, "host_move").size() > 0 and _find_event(world, "quest_completed").size() >= 4 and _find_event(world, "faith_return").size() >= 4)
 	_check("任务全部领取后宿主记忆保留关键事件", _host_memory_has(host, "realm_breakthrough") and (_host_memory_has(host, "quest_completed") or _host_memory_has(host, "faith_return") or host.memories.size() > 0))
-	_check("所有任务实例结算 ID 互不相同", _unique_settlement_ids(quests) == 6)
-	_check("同一宿主任务不会重复结算（奖励事件数 = 6）", _count_events(world, "quest_completed") == 6, "count=%d" % _count_events(world, "quest_completed"))
+	_check("所有任务实例结算 ID 互不相同", _unique_settlement_ids(quests) == rewarded_count)
+	_check("同一宿主任务不会重复结算（奖励事件数 = 已结算任务数）", _count_events(world, "quest_completed") == rewarded_count, "count=%d rewarded=%d" % [_count_events(world, "quest_completed"), rewarded_count])
 
 func _test_w23_multi_world_background_advance() -> void:
 	print("\n--- W23. 多世界独立时间、后台推进与主 tick 驱动 ---")
@@ -2437,7 +2452,7 @@ func _test_w31_e2e_normal_gameplay_acceptance() -> void:
 	for q in lq:
 		if str(q.get("state", "")) in ["rewarded", "completed"]:
 			rewarded_count += 1
-	_check("读档后继续运行：世界时间推进 1 天、旧任务结算 ID 不重复", wm.get_connected_world(world.world_id).world_time == time_before_tick + 1 and lq.size() == 6 and _unique_settlement_ids(lq) == rewarded_count and lhost.get_item_count("cultivation_pill") >= pill_before_tick, "time=%d->%d quests=%d unique=%d rewarded=%d" % [time_before_tick, wm.get_connected_world(world.world_id).world_time, lq.size(), _unique_settlement_ids(lq), rewarded_count])
+	_check("读档后继续运行：世界时间推进 1 天、旧任务结算 ID 不重复", wm.get_connected_world(world.world_id).world_time == time_before_tick + 1 and lq.size() >= int(snap["quests"].size()) and _unique_settlement_ids(lq) == rewarded_count and lhost.get_item_count("cultivation_pill") >= pill_before_tick, "time=%d->%d quests=%d(saved %d) unique=%d rewarded=%d" % [time_before_tick, wm.get_connected_world(world.world_id).world_time, lq.size(), int(snap["quests"].size()), _unique_settlement_ids(lq), rewarded_count])
 	_check("旧任务已领取状态与结算 ID 保持不变", str(_find_quest(world.world_id, host.character_id, "first_checkin").get("settlement_id", "")).find("first_checkin") >= 0 and qm.collect_save_state().get("settled_reward_ids", []).size() >= 1)
 	tm.set_speed(1)
 

@@ -193,3 +193,114 @@ func test_duel_encounter_battle_creates_intro_dialogue_scene() -> void:
 		var lines: Array = scene.get("lines", [])
 		assert_true(lines.size() >= 3, "对战开场有多句对白")
 		assert_true(str(scene.get("image", "")) in ["encounters/duel.png", "encounters/rival.png"], "对战开场有对应配图")
+
+func test_peak_hunt_order_prioritizes_designated_target_and_clears_after_success() -> void:
+	var limit: int = world.get_realm_limit()
+	host.realm = limit
+	host.health = 100
+	host.in_battle = false
+	var others := _others()
+	assert_true(others.size() >= 3, "需要至少三名候选巅峰修士")
+	if others.size() < 3:
+		return
+	for c in world.characters:
+		if c is CharacterInstance and c != host and c.alive:
+			c.realm = mini(int(c.realm), limit - 1)
+			c.ascended = false
+			c.in_battle = false
+	var first: CharacterInstance = others[0]
+	var second: CharacterInstance = others[1]
+	var third: CharacterInstance = others[2]
+	first.realm = limit
+	second.realm = limit
+	third.realm = limit
+	var designated: CharacterInstance = first
+	var weaker: CharacterInstance = second
+	if CombatPowerCalculator.get_total(first) < CombatPowerCalculator.get_total(second):
+		designated = second
+		weaker = first
+	var assigned: Dictionary = simulation.assign_peak_hunt_target(world, host, designated.character_id, "duel")
+	assert_true(bool(assigned.get("ok", false)), "可向达到最高境界的宿主发布指定击杀令")
+	var order: Dictionary = simulation.get_peak_hunt_order(world, host)
+	assert_eq(str(order.get("target_id", "")), designated.character_id, "令状记录指定目标")
+	assert_eq(str(order.get("method", "")), "duel", "令状记录选定手法")
+	var comm_found := false
+	for entry in world.system_communications:
+		if typeof(entry) == TYPE_DICTIONARY and str(entry.get("kind", "")) == "peak_hunt_order" and str(entry.get("target_id", "")) == designated.character_id:
+			comm_found = true
+	assert_true(comm_found, "发布击杀令会写入系统通讯")
+	world.world_flags["peak_hunt_next_" + host.character_id] = int(world.world_time)
+	simulation._maybe_peak_hunt(world, host, int(world.world_time))
+	var hunt_target_id := ""
+	for index in range(world.event_history.size() - 1, -1, -1):
+		var ev = world.event_history[index]
+		if typeof(ev) == TYPE_DICTIONARY and str(ev.get("event_type", "")) == "peak_hunt":
+			hunt_target_id = str(ev.get("state_changes", {}).get("target_id", ""))
+			break
+	assert_eq(hunt_target_id, designated.character_id, "指定目标优先于自动选择的最弱巅峰修士")
+	assert_true(CombatPowerCalculator.get_total(designated) >= CombatPowerCalculator.get_total(weaker), "指定目标确实不是最弱者")
+	var success_target: CharacterInstance = null
+	for c in world.characters:
+		if c is CharacterInstance and c != host and c.alive and not c.ascended and int(c.realm) >= limit:
+			success_target = c
+			break
+	if success_target == null:
+		third.alive = true
+		third.realm = limit
+		success_target = third
+	var assigned2: Dictionary = simulation.assign_peak_hunt_target(world, host, success_target.character_id, "poison")
+	assert_true(bool(assigned2.get("ok", false)), "可再次发布必成击杀令")
+	simulation._resolve_peak_hunt(world, host, success_target, "poison", "测试必成", 0.0, 0.99)
+	assert_false(success_target.alive, "指定目标被成功击杀")
+	assert_true(simulation.get_peak_hunt_order(world, host).is_empty(), "目标身亡后击杀令自动清除")
+
+func test_peak_hunt_order_rejects_non_peak_target() -> void:
+	var limit: int = world.get_realm_limit()
+	host.realm = limit
+	var others := _others()
+	assert_true(others.size() >= 1)
+	if others.is_empty():
+		return
+	var weak: CharacterInstance = others[0]
+	weak.realm = maxi(0, limit - 1)
+	var bad: Dictionary = simulation.assign_peak_hunt_target(world, host, weak.character_id, "poison")
+	assert_false(bool(bad.get("ok", true)), "未达到最高境界者不能进入击杀名单")
+
+func test_peak_hunt_forced_order_overrides_ai_target() -> void:
+	var limit: int = world.get_realm_limit()
+	host.realm = limit
+	host.health = 100
+	host.in_battle = false
+	var others := _others()
+	assert_true(others.size() >= 2, "需要至少两名候选巅峰修士")
+	if others.size() < 2:
+		return
+	for c in world.characters:
+		if c is CharacterInstance and c != host and c.alive:
+			c.realm = mini(int(c.realm), limit - 1)
+			c.in_battle = false
+			c.ascended = false
+	var designated: CharacterInstance = others[0]
+	var decoy: CharacterInstance = others[1]
+	designated.realm = limit
+	decoy.realm = limit
+	if CombatPowerCalculator.get_total(designated) < CombatPowerCalculator.get_total(decoy):
+		var tmp: CharacterInstance = designated
+		designated = decoy
+		decoy = tmp
+	var assigned: Dictionary = simulation.assign_peak_hunt_target(world, host, designated.character_id, "")
+	assert_true(bool(assigned.get("ok", false)), "可发布由宿主自行判断题手法的指定目标令")
+	var meta: Dictionary = {
+		"kind": "peak_hunt", "world_id": world.world_id, "character_id": host.character_id,
+		"day": int(world.world_time), "options": ["assassinate", "poison", "scheme", "duel"],
+		"target_default": designated.character_id, "forced_target_id": designated.character_id,
+	}
+	var response: Dictionary = {"action_id": "poison", "target_id": decoy.character_id, "reason": "模型擅自更换目标"}
+	simulation._receive_peak_hunt(response, meta)
+	var hunt_target_id := ""
+	for index in range(world.event_history.size() - 1, -1, -1):
+		var ev = world.event_history[index]
+		if typeof(ev) == TYPE_DICTIONARY and str(ev.get("event_type", "")) == "peak_hunt":
+			hunt_target_id = str(ev.get("state_changes", {}).get("target_id", ""))
+			break
+	assert_eq(hunt_target_id, designated.character_id, "AI 响应不得把玩家指定的目标改成其他巅峰修士")

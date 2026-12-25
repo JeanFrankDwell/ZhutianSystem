@@ -59,6 +59,7 @@ func _bind_once() -> void:
 	%PollutionButton.pressed.connect(func() -> void: sp.open_world_pollution(world_id))
 	%EndingButton.pressed.connect(func() -> void: sp.open_world_ending(world_id))
 	%ArtifactButton.pressed.connect(func() -> void: sp.open_artifact_collection())
+	%KillListButton.pressed.connect(func() -> void: sp.open_peak_kill_list(world_id, _host_id))
 	%MoreEventsButton.pressed.connect(func() -> void: sp.open_event_timeline(world_id, "all"))
 	%AscensionButton.pressed.connect(func() -> void: sp.open_ascension_platform())
 	%CollapseAtlasButton.pressed.connect(func() -> void: sp.open_world_view(world_id))
@@ -110,6 +111,7 @@ func _refresh_overview(data: Dictionary) -> void:
 		_clear(%DuelBox)
 		%AscensionSection.visible = false
 		%ChronicleSection.visible = false
+		%KillListButton.visible = false
 		_clear(%HostCardSlot)
 		_clear(%QuestList)
 		%QuestEmptyLabel.visible = true
@@ -124,6 +126,10 @@ func _refresh_overview(data: Dictionary) -> void:
 		button.visible = host != null
 	%MoreEventsButton.visible = host != null
 	%ChaptersButton.visible = host != null
+	var kill_summary: Dictionary = data.get("peak_kill_list", {}) if typeof(data.get("peak_kill_list", {})) == TYPE_DICTIONARY else {}
+	%KillListButton.visible = bool(kill_summary.get("visible", false))
+	if %KillListButton.visible:
+		%KillListButton.text = "飞升击杀名单（%d）" % int(kill_summary.get("count", 0))
 	%RegionInfoLabel.text = str(data.get("region_text", ""))
 	_rebuild_follow_rows(data.get("follow", []))
 	_refresh_map(world, host)

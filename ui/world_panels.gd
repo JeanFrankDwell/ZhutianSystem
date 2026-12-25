@@ -22,6 +22,7 @@ const WORLD_VIEW_HEIGHT := 680.0
 @onready var session: Node = get_node("../../../WorldSessionController")
 @onready var main_line_manager: Node = get_node("../../../MainLineManager")
 @onready var ascension_manager: Node = get_node("../../../AscensionManager")
+@onready var world_simulation: Node = get_node("../../../WorldSimulation")
 @onready var invasion_manager: Node = get_node("../../../InvasionManager")
 @onready var equipment_panel_ref: Node = null
 
@@ -337,6 +338,22 @@ func open_world_ending(world_id: String = "") -> void:
 		_view_world_id = _default_world_id()
 	_open_panel("world_ending")
 
+func open_peak_kill_list(world_id: String = "", host_id: String = "") -> void:
+	if world_id != "":
+		_view_world_id = world_id
+	elif _view_world_id == "":
+		_view_world_id = _default_world_id()
+	if host_id != "":
+		_selected_host_id = host_id
+	_open_panel("peak_kill_list")
+
+func publish_peak_hunt_order(world_id: String, target_id: String, method: String = "") -> Dictionary:
+	var world: WorldInstance = world_manager.get_world(world_id)
+	var host: CharacterInstance = world.focus_host() if world != null else null
+	if world_simulation == null or not world_simulation.has_method("assign_peak_hunt_target"):
+		return {"ok": false, "reason": "世界模拟管理器不可用"}
+	return world_simulation.assign_peak_hunt_target(world, host, target_id, method)
+
 func open_ascension_platform() -> void:
 	_open_panel("ascension_platform")
 
@@ -424,7 +441,7 @@ func _on_session_changed(world_id: String, in_world: bool) -> void:
 		_selected_region_id = ""
 		_selected_host_id = ""
 		_selected_character_id = ""
-		if _current_panel in ["world_view", "atlas", "character_profile", "relationship_graph", "event_timeline", "system_communication", "quest_editor"]:
+		if _current_panel in ["world_view", "atlas", "character_profile", "relationship_graph", "event_timeline", "system_communication", "quest_editor", "peak_kill_list"]:
 			_current_panel = ""
 			visible = false
 			if was_open and not _closing_all_from_session:
@@ -549,7 +566,7 @@ func _on_quest_rewarded(quest: Dictionary, _settlement_id: String) -> void:
 		var c: CharacterInstance = world.get_character(host)
 		if c != null:
 			host_name = c.name
-	var quest_name: String = quest_manager.get_quest_title(quest) if str(quest.get("source", "")) == quest_manager.SOURCE_PLAYER else quest_manager.get_quest_name(str(quest.get("quest_id", "")))
+	var quest_name: String = quest_manager.get_quest_title(quest)
 	_set_status("%s 完成「%s」" % [host_name, quest_name], false)
 
 func _on_event_recorded(event: Dictionary) -> void:
@@ -671,6 +688,10 @@ func _refresh_content() -> void:
 			_title_label.text = "世界终局"
 			_subtitle_label.text = "世界结局与宿主结局分别记录；崩溃世界已归档并释放投射门名额。"
 			_mount_inline_page("world_ending")
+		"peak_kill_list":
+			_title_label.text = "飞升击杀名单"
+			_subtitle_label.text = "宿主已达本界最高境界。清除其他最高境界修行者后方可独享飞升；查看情报并指定目标、发布击杀令。"
+			_mount_inline_page("peak_kill_list")
 		"ascension_platform":
 			_title_label.text = "飞升台"
 			_subtitle_label.text = "接引满足真实条件的宿主并保存其完整档案；不限制飞升名额。宿主会依据性格、记忆、关系与经历自主决定，飞升后原世界行动冻结，系统解绑但保留绑定历史。"

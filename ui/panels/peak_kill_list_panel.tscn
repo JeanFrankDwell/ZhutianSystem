@@ -1,0 +1,102 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/peak_kill_list_panel.gd" id="1_page"]
+
+[node name="PeakKillListPageView" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("1_page")
+
+[node name="SummaryLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
+[node name="OrderStatus" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.80, 0.90, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="MethodRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MethodLabel" type="Label" parent="MethodRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.86, 0.78, 1)
+theme_override_font_sizes/font_size = 13
+text = "指定手法："
+
+[node name="MethodSelect" type="OptionButton" parent="MethodRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 32)
+layout_mode = 2
+focus_mode = 0
+
+[node name="FeedbackLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.84, 0.52, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="EmptyCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="EmptyLabel" type="Label" parent="EmptyCard"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.84, 0.88, 1)
+theme_override_font_sizes/font_size = 13
+text = "当前没有需要清除的最高境界修行者。"
+autowrap_mode = 3
+
+[node name="RivalList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DetailHint" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.78, 0.84, 1)
+theme_override_font_sizes/font_size = 12
+text = "点击任一目标的“查看信息”，可查看其境界、战力、位置、关系与交好者。"
+autowrap_mode = 3
+
+[node name="DetailCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="DetailBox" type="VBoxContainer" parent="DetailCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DetailTitle" type="Label" parent="DetailCard/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.5, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="DetailBody" type="Label" parent="DetailCard/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.90, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="Footnote" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.74, 0.82, 1)
+theme_override_font_sizes/font_size = 12
+text = "说明：名单只展示当前世界真实存活且仍处最高境界的修行者；目标死亡后会自动从名单移除。发布击杀令后，宿主将在下一个行动日优先执行。"
+autowrap_mode = 3

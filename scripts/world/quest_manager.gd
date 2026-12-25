@@ -538,10 +538,16 @@ func update_quests(world: WorldInstance, host: CharacterInstance) -> void:
 			if str(q.get("state", "")) != STATE_ACTIVE:
 				continue
 			var def: Dictionary = get_quest_definition(str(q.get("quest_id", "")))
+			if def.is_empty() and typeof(q.get("custom_def", null)) == TYPE_DICTIONARY:
+				def = q["custom_def"]
+			if def.is_empty():
+				continue
 			var target2: int = maxi(1, int(def.get("target", 1)))
 			var progress2: int = _compute_progress(def, world, host, template)
 			if def.get("type") == "breakthrough_count":
 				progress2 = maxi(0, progress2 - int(q.get("bind_breakthroughs",0)))
+			elif def.get("type") == "action_count":
+				progress2 = maxi(0, progress2 - int(q.get("bind_counter", 0)))
 			if progress2 != int(q.get("progress", 0)):
 				q["progress"] = progress2
 			if progress2 >= target2:
@@ -554,6 +560,8 @@ func update_quests(world: WorldInstance, host: CharacterInstance) -> void:
 		if not any_changed:
 			break
 	_updating = false
+	# 系统自动任务不会停：完成的越多，系统会继续发布新的循环任务补足 3 个进行中
+	_maybe_issue_more_auto_quests(world, host, template)
 	quests_changed.emit()
 
 func _compute_progress(def: Dictionary, world: WorldInstance, host: CharacterInstance, template: WorldDefinition) -> int:
@@ -565,6 +573,11 @@ func _compute_progress(def: Dictionary, world: WorldInstance, host: CharacterIns
 			return host.checkin_total
 		"breakthrough_count":
 			return host.breakthrough_count
+		"action_count":
+			var action_id: String = str(def.get("action_id", ""))
+			if action_id == "" or typeof(host.action_counters) != TYPE_DICTIONARY:
+				return 0
+			return int(host.action_counters.get(action_id, 0))
 		"visit_region_type":
 			var target_type: String = str(def.get("target_region_type", ""))
 			var count: int = 0
@@ -597,6 +610,8 @@ func _settle_quest(world: WorldInstance, host: CharacterInstance, quest: Diction
 	_settled_reward_ids[settlement_id] = true
 	quest["settlement_id"] = settlement_id
 	var def: Dictionary = get_quest_definition(str(quest.get("quest_id", "")))
+	if def.is_empty() and typeof(quest.get("custom_def", null)) == TYPE_DICTIONARY:
+		def = quest["custom_def"]
 	var host_reward: Dictionary = def.get("host_reward", {}) if typeof(def.get("host_reward", {})) == TYPE_DICTIONARY else {}
 	var cult_gain: int = maxi(0, int(host_reward.get("cultivation", 0)))
 	var items = host_reward.get("items", {})
@@ -753,3 +768,114 @@ func _refund_reservation_if_any(quest: Dictionary, reason: String) -> void:
 		im.refund_quest_reservation(quest, reason)
 	else:
 		apply_reservation_refund(quest, reason, world_manager.get_world(str(quest.get("world_id", ""))))
+
+
+# ---------------------------------------------------------------------------
+# 循环系统任务：系统自动推给宿主的任务会持续增加（保持约 3 个进行中）
+# ---------------------------------------------------------------------------
+
+const AUTO_ACTIVE_TARGET := 3
+
+func _maybe_issue_more_auto_quests(world: WorldInstance, host: CharacterInstance, _template: WorldDefinition) -> void:
+	if world == null or host == null or not host.alive or host.ascended or host.is_competitor:
+		return
+	if host.system_id == "":
+		return
+	var active_auto: Array = []
+	var any_failed := false
+	var kinds_active: Dictionary = {}
+	for q in get_quests_for_host(world.world_id, host.character_id):
+		if str(q.get("source", SOURCE_SYSTEM_AUTO)) != SOURCE_SYSTEM_AUTO:
+			continue
+		var st: String = str(q.get("state", ""))
+		if st in [STATE_FAILED, "declined", "cancelled"]:
+			any_failed = true
+			continue
+		if st == STATE_ACTIVE:
+			active_auto.append(q)
+			var cd: Dictionary = q.get("custom_def", {}) if typeof(q.get("custom_def", {})) == TYPE_DICTIONARY else {}
+			if str(cd.get("kind", "")) != "":
+				kinds_active[str(cd.get("kind", ""))] = true
+	if any_failed:
+		return
+	if active_auto.size() >= AUTO_ACTIVE_TARGET:
+		return
+	# 若该宿主此前所有自动任务都已终止，不再无限补发；正常完成/结算会继续补足。
+	var issue_count: int = AUTO_ACTIVE_TARGET - active_auto.size()
+	while issue_count > 0 and active_auto.size() < AUTO_ACTIVE_TARGET:
+		issue_count -= 1
+		var seq: int = int(world.world_flags.get("auto_quest_round_" + host.character_id, 0)) + 1
+		var kinds: Array = _auto_quest_kinds_for(world, host)
+		if kinds.is_empty():
+			break
+		var start: int = absi(hash(host.character_id + "|" + str(world.world_time) + "|" + str(seq))) % kinds.size()
+		var chosen := ""
+		for i in range(kinds.size()):
+			var k: String = str(kinds[(start + i) % kinds.size()])
+			if not kinds_active.has(k):
+				chosen = k
+				break
+		if chosen == "":
+			# 所有类型都已有进行中任务，退而生成“勤修不辍”
+			if not kinds_active.has("action_count"):
+				chosen = "action_count"
+			else:
+				break
+		var def: Dictionary = _build_auto_quest_def(world, host, chosen, seq)
+		if def.is_empty():
+			break
+		world.world_flags["auto_quest_round_" + host.character_id] = seq
+		var qiid: String = "q_%04d" % _next_quest_seq
+		_next_quest_seq += 1
+		var action_key: String = str(def.get("action_id", ""))
+		var bind_counter := 0
+		if action_key != "" and typeof(host.action_counters) == TYPE_DICTIONARY:
+			bind_counter = int(host.action_counters.get(action_key, 0))
+		var quest: Dictionary = {
+			"quest_instance_id": qiid,
+			"quest_id": "auto_%s_%s" % [chosen, qiid],
+			"world_id": world.world_id,
+			"host_id": host.character_id,
+			"source": SOURCE_SYSTEM_AUTO,
+			"bind_breakthroughs": host.breakthrough_count,
+			"bind_counter": bind_counter,
+			"state": STATE_ACTIVE,
+			"progress": 0,
+			"created_world_time": world.world_time,
+			"completed_world_time": 0,
+			"settlement_id": "",
+			"custom_def": def,
+		}
+		_quests[qiid] = quest
+		_quest_instance_order.append(qiid)
+		active_auto.append(quest)
+		kinds_active[chosen] = true
+		_append_comm(world, "system", "系统发布了新的任务「%s」：%s" % [str(def.get("name", "任务")), str(def.get("description", ""))], "quest_issued", {"host_id": host.character_id, "quest_instance_id": qiid})
+		quests_changed.emit()
+
+func _auto_quest_kinds_for(world: WorldInstance, host: CharacterInstance) -> Array:
+	var kinds: Array = ["action_count", "breakthrough", "checkin"]
+	if world != null and host != null and host.visited_regions.size() < world.regions.size():
+		kinds.append("journey")
+	return kinds
+
+func _build_auto_quest_def(world: WorldInstance, host: CharacterInstance, kind: String, seq: int) -> Dictionary:
+	var scale: int = maxi(1, seq)
+	match kind:
+		"checkin":
+			var target_n: int = maxi(2, int(host.checkin_total) + 5 + (scale % 3) * 2)
+			return {"kind": "checkin", "name": "累计签到 %d 次" % target_n, "description": "系统循环任务：宿主累计完成 %d 次签到。" % target_n, "type": "checkin_total", "target": target_n, "host_reward": {"cultivation": 20 + target_n * 2, "items": {"spirit_stone": 2}}, "faith_reward": 3}
+		"breakthrough":
+			return {"kind": "breakthrough", "name": "再破一境", "description": "系统循环任务：宿主再次完成一次境界突破。", "type": "breakthrough_count", "target": 1, "host_reward": {"cultivation": 30 + scale * 5, "items": {"cultivation_pill": 1}}, "faith_reward": 5}
+		"journey":
+			var visited_n: int = host.visited_regions.size()
+			var target_j: int = visited_n + 1
+			var region_total: int = world.regions.size() if world != null else 5
+			if target_j > region_total:
+				return {}
+			return {"kind": "journey", "name": "踏足新地（%d 处）" % target_j, "description": "系统循环任务：宿主亲自走过 %d 处不同的地方。" % target_j, "type": "journey", "target": target_j, "host_reward": {"cultivation": 15, "items": {"spirit_herb": 1}}, "faith_reward": 3}
+		"action_count":
+			var cur: int = int((host.action_counters as Dictionary).get("cultivate", 0)) if typeof(host.action_counters) == TYPE_DICTIONARY else 0
+			var target_a: int = cur + 5
+			return {"kind": "action_count", "name": "勤修不辍（修炼 %d 次）" % target_a, "description": "系统循环任务：累计完成 %d 次修炼（当前 %d 次）。" % [target_a, cur], "type": "action_count", "action_id": "cultivate", "target": target_a, "host_reward": {"cultivation": 18 + scale * 3, "items": {"cultivation_pill": 1}}, "faith_reward": 3}
+	return {}

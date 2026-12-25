@@ -312,7 +312,29 @@ func _set_hud_visible(shown: bool) -> void:
 		UIMotion.pop_in(bottom_bar, 0.04, 0.98, 0.18)
 		_refresh_right_panel()
 
+func _category_exists(category_id: String) -> bool:
+	for category in _categories:
+		if typeof(category) == TYPE_DICTIONARY and str(category.get("id", "")) == category_id:
+			return true
+	return false
+
+func _ensure_valid_category() -> void:
+	if _selected_category == "" or not _category_exists(_selected_category):
+		_selected_category = "all" if _category_exists("all") else (str(_categories[0].get("id", "all")) if not _categories.is_empty() else "all")
+
+func _reset_transient_ui_state() -> void:
+	if controller.is_in_build_mode() or controller.is_in_move_mode():
+		controller.cancel_current()
+	controller.select_instance("")
+	_ensure_valid_category()
+	_onboarding_reveal_all = false
+	UIMotion.hide_now(right_panel)
+	UIMotion.hide_now(manage_panel)
+	UIMotion.hide_now(settings_panel)
+
 func _on_game_loaded() -> void:
+	_reset_transient_ui_state()
+	_build_category_buttons()
 	_refresh_shortcuts()
 	_refresh_all()
 	_rebuild_manage_list()
@@ -432,7 +454,10 @@ func _build_category_buttons() -> void:
 	left_panel.bind_categories(_categories, _selected_category)
 
 func _on_category_pressed(category_id: String) -> void:
-	_selected_category = category_id
+	if not _category_exists(category_id):
+		_selected_category = "all" if _category_exists("all") else (str(_categories[0].get("id", "all")) if not _categories.is_empty() else "all")
+	else:
+		_selected_category = category_id
 	_build_category_buttons()
 	_rebuild_build_list()
 
@@ -538,6 +563,11 @@ func _refresh_onboarding_disclosure() -> void:
 	var active: bool = bool(game_state.is_onboarding_active())
 	if not active:
 		_onboarding_reveal_all = false
+	if _is_onboarding_disclosure_active():
+		_selected_category = "all" if _category_exists("all") else _selected_category
+	else:
+		_ensure_valid_category()
+	_build_category_buttons()
 	left_panel.bind_disclosure({
 		"reveal_visible": active,
 		"reveal_text": "收起未到阶段的内容" if _onboarding_reveal_all else "查看全部建筑与功能",

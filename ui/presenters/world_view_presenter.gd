@@ -67,7 +67,10 @@ func overview(world_id: String, selected_region_id: String, page_request: int, r
 		claimed_rows.append(quest_row(world, quest))
 	var follow_rows: Array = []
 	if host != null:
+		var visible_ids: Dictionary = _visible_character_ids(world, host)
 		for hero in world.characters:
+			if not visible_ids.has(hero.character_id):
+				continue
 			if not hero.is_competitor and hero.system_id != "" and hero != host and not hero.ascended:
 				follow_rows.append({"id": hero.character_id, "name": hero.name})
 	return {
@@ -98,6 +101,29 @@ func overview(world_id: String, selected_region_id: String, page_request: int, r
 		"follow": follow_rows,
 		"duel": duel_summary(world, host),
 	}
+
+func _visible_character_ids(world: WorldInstance, host: CharacterInstance) -> Dictionary:
+	var ids: Dictionary = {}
+	if host != null:
+		ids[host.character_id] = true
+	for person in world.known_people():
+		if person is CharacterInstance:
+			ids[person.character_id] = true
+	if host != null:
+		for event in world.journey_events(host):
+			if typeof(event) != TYPE_DICTIONARY:
+				continue
+			for participant_id in event.get("participants", []):
+				if str(participant_id) != "":
+					ids[str(participant_id)] = true
+	if IntelManager.is_deep_unlocked(world):
+		var deep: Dictionary = IntelManager.get_deep_intel(world)
+		for key in ["observed_strong", "identified_hosts", "corrupted_strong_clues"]:
+			var group = deep.get(key, {})
+			if typeof(group) == TYPE_DICTIONARY:
+				for character_id in group.keys():
+					ids[str(character_id)] = true
+	return ids
 
 func journey_worthy(event: Dictionary) -> bool:
 	if event.get("event_type", "") in ["host_cultivation", "npc_cultivation", "host_checkin", "special_checkin", "faith_return"]:

@@ -122,10 +122,9 @@ func ascended_profile_view(requested_id: String) -> Dictionary:
 		"rank_text": "◆ %s ｜ %s" % [str(rank.get("symbol", ascended.ascension_rank)), str(rank.get("title", ascended.ascension_rank))],
 		"rank_color": str(rank.get("color", "#ffd76a")),
 		"portrait_spec": ascended.portrait_spec,
-		"origin_line": "来自 %s（%d 星）｜ 原 %s ｜ 原系统 %s（%s）" % [
+		"origin_line": "来自 %s（%d 星）｜ 原 %s ｜ 原系统 %s" % [
 			ascended.origin_world_name, ascended.origin_world_stars, ascended.original_realm_name,
-			str(system_manager.get_system_name(ascended.system_type_id)) if system_manager != null and ascended.system_type_id != "" else (ascended.system_type_id if ascended.system_type_id != "" else "无"),
-			"无系统" if ascended.original_system_id == "" else "编号 %s" % ascended.original_system_id,
+			_system_display_name(ascended.system_type_id, ascended.original_system_id),
 		],
 		"meta_line": "飞升时辰 %d ｜ 世界日 %d ｜ 当前定位：%s ｜ 对主神态度：%s（%d）" % [
 			ascended.ascension_tick, ascended.ascension_world_day, ascended.current_role, ascended.attitude_label, ascended.attitude,
@@ -141,11 +140,10 @@ func ascended_profile_view(requested_id: String) -> Dictionary:
 	}
 
 func platform_view() -> Dictionary:
-	ascension_manager.refresh_eligible_hosts()
 	var ascended_list: Array = ascension_manager.get_all_ascended()
 	var platform_built: bool = ascension_manager.get_platform_level() > 0
 	var candidates: Array[Dictionary] = []
-	for raw in ascension_manager.get_candidates("", true):
+	for raw in ascension_manager.get_platform_candidates():
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 		var record: Dictionary = raw
@@ -155,7 +153,7 @@ func platform_view() -> Dictionary:
 		var host = world.get_character(character_id) if world != null else null
 		if host == null:
 			continue
-		var evaluation: Dictionary = ascension_manager.evaluate_host(world_id, character_id)
+		var evaluation: Dictionary = ascension_manager.evaluate_host_read_only(world_id, character_id)
 		var state: String = str(evaluation.get("state", record.get("state", "not_eligible")))
 		var rank: String = str(evaluation.get("rank", record.get("rank", "A")))
 		var rank_data: Dictionary = _rank_info(rank)
@@ -334,7 +332,16 @@ func _status_text(ascended: AscendedCharacter) -> String:
 	]
 
 func _school_display_name(school: String) -> String:
-	return {"sword":"剑修","body":"体修","mage":"法修","poison":"毒修"}.get(school, school if school != "" else "未定")
+	return str({"sword":"剑修","body":"体修","mage":"法修","poison":"毒修"}.get(school, "未定流派"))
+
+func _system_display_name(system_type_id: String, original_system_id: String = "") -> String:
+	if system_type_id == "":
+		return "已解绑系统" if original_system_id != "" else "无系统"
+	if system_manager != null and system_manager.has_method("get_system_name"):
+		var display_name: String = str(system_manager.get_system_name(system_type_id))
+		if display_name != "" and display_name != system_type_id:
+			return display_name
+	return "未知系统"
 
 func _skill_names(skill_ids: Array) -> Array[String]:
 	var names: Array[String] = []
@@ -346,7 +353,8 @@ func _affix_names(affix_ids: Array) -> Array[String]:
 	var names: Array[String] = []
 	for raw in affix_ids:
 		var affix_id: String = str(raw)
-		names.append(str(system_manager.get_affix_name(affix_id)) if system_manager != null and system_manager.has_method("get_affix_name") else affix_id)
+		var display_name: String = str(system_manager.get_affix_name(affix_id)) if system_manager != null and system_manager.has_method("get_affix_name") else ""
+		names.append(display_name if display_name != "" and display_name != affix_id else "未知词条")
 	return names
 
 func _item_type_label(item_type: String) -> String:

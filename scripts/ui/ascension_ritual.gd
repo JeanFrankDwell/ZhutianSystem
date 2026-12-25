@@ -72,7 +72,12 @@ func play(asc: AscendedCharacter) -> void:
 	_rank_label.add_theme_color_override("font_color", color)
 	var lines: Array[String] = []
 	lines.append("%s ｜ 来自 %s（%s）" % [asc.name, asc.origin_world_name, asc.original_realm_name])
-	lines.append("原系统：%s ｜ 流派：%s ｜ 评级系数 ×%.2f" % [asc.original_system_id, asc.combat_school, asc.rank_coefficient])
+	var system_manager: Node = get_node_or_null("../../SystemManager")
+	if system_manager == null:
+		system_manager = get_node_or_null("../SystemManager")
+	lines.append("原系统：%s ｜ 流派：%s ｜ 评级系数 ×%.2f" % [
+		_system_display_name(asc, system_manager), _school_display_name(asc.combat_school), asc.rank_coefficient,
+	])
 	lines.append("")
 	if asc.parting_words != "":
 		lines.append("「%s」" % asc.parting_words)
@@ -107,3 +112,15 @@ func is_playing() -> bool:
 
 func get_playing_ascended_id() -> String:
 	return _ascended_id
+
+func _school_display_name(school: String) -> String:
+	return str({"sword": "剑修", "body": "体修", "mage": "法修", "poison": "毒修"}.get(school, "未定流派"))
+
+func _system_display_name(asc: AscendedCharacter, system_manager: Node) -> String:
+	if asc.system_type_id == "":
+		return "已解绑系统" if asc.original_system_id != "" else "无系统"
+	if system_manager != null and system_manager.has_method("get_system_name"):
+		var display_name: String = str(system_manager.get_system_name(asc.system_type_id))
+		if display_name != "" and display_name != asc.system_type_id:
+			return display_name
+	return "未知系统"

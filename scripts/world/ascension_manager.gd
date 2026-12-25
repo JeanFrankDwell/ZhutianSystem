@@ -322,6 +322,91 @@ func evaluate_host(world_id: String, host_id: String) -> Dictionary:
 		_candidates[key] = rec
 	return res
 
+## 只读资格预览：不写候选记录、不更新 ascension_state、不写记忆/历史、不发送通知。
+func evaluate_host_read_only(world_id: String, host_id: String) -> Dictionary:
+	_ensure_refs()
+	var world: WorldInstance = world_manager.get_world(world_id) if world_manager != null else null
+	if world == null:
+		return {"eligible": false, "reasons": ["世界不存在"], "state": "not_eligible", "checks": {}, "rank": "A", "record": {}}
+	var host: CharacterInstance = world.get_character(host_id)
+	if host == null:
+		return {"eligible": false, "reasons": ["宿主不存在"], "state": "not_eligible", "checks": {}, "rank": "A", "record": {}}
+	var res: Dictionary = _check_eligibility(world, host)
+	var key: String = _candidate_key(world_id, host_id)
+	var rec: Dictionary = _candidates.get(key, {})
+	var prev_state: String = str(rec.get("state", ""))
+	var state: String = prev_state
+	if not (prev_state in ["invited", "accepted", "deferred", "declined", "ascending", "ascended"]):
+		state = "eligible" if bool(res.get("eligible", false)) else "not_eligible"
+	var view_rec: Dictionary = rec.duplicate(true)
+	view_rec["world_id"] = world_id
+	view_rec["character_id"] = host_id
+	view_rec["state"] = state
+	view_rec["eligible"] = bool(res.get("eligible", false))
+	view_rec["rank"] = str(res.get("rank", rec.get("rank", "A")))
+	view_rec["reasons"] = (res.get("reasons", []) as Array).duplicate()
+	res["state"] = state
+	res["record"] = view_rec
+	return res
+
+func refresh_eligible_hosts_read_only(world_id: String = "") -> Array:
+	_ensure_refs()
+	var out: Array = []
+	if world_manager == null:
+		return out
+	var worlds: Array = []
+	if world_id != "":
+		var w: WorldInstance = world_manager.get_world(world_id)
+		if w != null:
+			worlds.append(w)
+	else:
+		worlds.append_array(world_manager.get_connected_worlds())
+	for w in worlds:
+		for raw in w.characters:
+			if not (raw is CharacterInstance):
+				continue
+			var host: CharacterInstance = raw
+			if host.is_competitor or host.ascended or host.system_id == "":
+				continue
+			var res: Dictionary = evaluate_host_read_only(w.world_id, host.character_id)
+			if bool(res.get("eligible", false)):
+				out.append({"world_id": w.world_id, "world_name": w.name, "character_id": host.character_id, "name": host.name, "rank": str(res.get("rank", "A")), "state": str(res.get("state", "eligible")), "reasons": res.get("reasons", [])})
+	return out
+
+## 飞升台专用只读候选集合：包含既有候选/飞升记录以及当前纯资格计算结果，不提交任何状态。
+func get_platform_candidates() -> Array:
+	_ensure_refs()
+	var out: Array = []
+	var seen: Dictionary = {}
+	if world_manager == null:
+		return out
+	for w in world_manager.get_connected_worlds():
+		if w == null:
+			continue
+		for raw in w.characters:
+			if not (raw is CharacterInstance):
+				continue
+			var host: CharacterInstance = raw
+			if host.is_competitor:
+				continue
+			var key: String = _candidate_key(w.world_id, host.character_id)
+			var existing: Dictionary = _candidates.get(key, {})
+			if host.system_id == "" and existing.is_empty():
+				continue
+			var eval_res: Dictionary = evaluate_host_read_only(w.world_id, host.character_id)
+			var rec: Dictionary = eval_res.get("record", {})
+			out.append(rec.duplicate(true) if typeof(rec) == TYPE_DICTIONARY else existing.duplicate(true))
+			seen[key] = true
+	# 保留旧逻辑中仍可读取的既有记录（例如已归档来源或特殊测试夹具），但绝不因读取新建记录。
+	for key2 in _candidates:
+		if seen.has(key2):
+			continue
+		var rec2 = _candidates[key2]
+		if typeof(rec2) == TYPE_DICTIONARY:
+			out.append((rec2 as Dictionary).duplicate(true))
+	out.sort_custom(func(a, b): return str(a.get("world_id", "") + a.get("character_id", "")) < str(b.get("world_id", "") + b.get("character_id", "")))
+	return out
+
 func _notify_eligible(world: WorldInstance, host: CharacterInstance, res: Dictionary) -> void:
 	var text: String = "飞升通知：%s 在 %s 已达 %s 圆满，满足飞升资格（%s）。可在飞升台发出接引邀请。" % [host.name, world.name, world.get_realm_name(host.realm), str(res.get("rank", "A"))]
 	host.add_memory(world.world_time, "ascension_eligible", text, 30)

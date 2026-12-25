@@ -285,7 +285,7 @@ func _apply_state(state: Dictionary) -> void:
 	var main_line_state: Dictionary = state["main_line_state"]
 	main_line_manager.restore_state(main_line_state["completed"])
 
-	session_controller.restore_session(str(state["session_world_id"]))
+	session_controller.restore_session(str(state["session_world_id"]), false)
 
 	tick_manager.set_tick_state(state["tick_count"], state["tick_remaining_time"])
 	tick_manager.set_time_state(state["time_speed"], state["is_paused"])

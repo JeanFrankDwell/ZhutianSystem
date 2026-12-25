@@ -430,11 +430,37 @@ func _on_session_changed(world_id: String, in_world: bool) -> void:
 			if was_open and not _closing_all_from_session:
 				world_view_opened.emit(false)
 
-func _on_game_loaded() -> void:
+func _reset_gameplay_state() -> void:
 	_reset_journey()
+	_host_select_world_id = ""
+	_host_select_system_id = ""
+	_view_world_id = ""
+	_selected_region_id = ""
+	_selected_character_id = ""
+	_selected_host_id = ""
+	_timeline_filter = "all"
+	_quest_editor_result = ""
+	_selected_ascended_id = ""
+	_ascended_filter = "all"
+	_ascended_sort = "rank"
+	_story_filter_ascended_id = ""
+	_equipment_target_id = ""
+	_formation_option_slots.clear()
+	_equipment_item_rows.clear()
 	map_motion.clear()
+	friend_pages.clear()
 	_recycle_pending = ""
-	# 读档 / 新游戏：关闭普通面板；若存档恢复了世界内会话则打开世界观察
+	_world_view_panel = null
+
+func _on_game_loaded() -> void:
+	_reset_gameplay_state()
+	_status_token += 1
+	_status_label.text = ""
+	if _content != null:
+		for child in _content.get_children():
+			_content.remove_child(child)
+			child.queue_free()
+	# 读档 / 新游戏：关闭普通面板；若存档恢复了世界内会话则只在此处打开一次世界观察。
 	_first_return_announced = bool(game_state.first_faith_return_done)
 	if session.is_in_world():
 		var was_visible: bool = visible
@@ -444,17 +470,17 @@ func _on_game_loaded() -> void:
 		_apply_panel_size(true)
 		world_view_opened.emit(true)
 		_refresh_content()
+		_scroll.scroll_vertical = 0
 		_show_shell_motion(was_visible)
 		return
-	if _current_panel in ["world_view","atlas"]:
-		_current_panel = ""
-		visible = false
+	var was_open: bool = visible or _current_panel != ""
+	_current_panel = ""
+	visible = false
+	if was_open:
 		world_view_opened.emit(false)
-	elif _current_panel != "":
-		_current_panel = ""
-		visible = false
 
 func close_panels_for_new_game() -> void:
+	_reset_gameplay_state()
 	_current_panel = ""
 	visible = false
 

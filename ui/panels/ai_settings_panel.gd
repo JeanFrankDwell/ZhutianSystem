@@ -152,9 +152,9 @@ func _invalidate(_value: String = "") -> void:
 	_forget.text = "清除密钥"
 	_revision += 1
 	_verified = false
-	_busy = false
-	_test.disabled = _provider() == "rule"
-	_test.text = "测试连接"
+	# _busy 代表真实网络请求是否仍在进行；表单修订只让旧结果失效，不结束进行中的请求。
+	_test.disabled = _busy or _provider() == "rule"
+	_test.text = "连接中…" if _busy else "测试连接"
 	_model_row.visible = _provider() == "openai_direct"
 	_api_key_edit.editable = _provider() in ["openai_direct", "openai_compatible"]
 	_api_key_edit.placeholder_text = "已保存，留空沿用当前密钥" if _can_reuse() else "粘贴 API Key"
@@ -182,11 +182,11 @@ func _test_connection() -> void:
 		result = await ai.fetch_models(url, _api_key_edit.text.strip_edges())
 	else:
 		result = await ai.check_health(url)
-	if revision != _revision or not is_inside_tree():
-		return
 	_busy = false
-	_test.disabled = false
+	_test.disabled = _provider() == "rule"
 	_test.text = "测试连接"
+	if not is_inside_tree() or revision != _revision:
+		return
 	if not _model_row.visible:
 		var ok: bool = result.get("ok", false) and result.get("info", {}).get("provider", "") == _provider()
 		_note("已连接适配服务。未验证上游密钥。" if ok else "请检查适配服务地址和 Provider。", PixelTheme.JADE if ok else ERROR)
@@ -206,6 +206,9 @@ func _test_connection() -> void:
 		_note(total + "选择模型后点击「保存并应用」。", PixelTheme.JADE)
 
 func _save_profile() -> void:
+	if _busy:
+		_note("连接测试仍在进行，请等待当前请求结束。", MUTED)
+		return
 	_forget.text = "清除密钥"
 	var direct := _provider() == "openai_direct"
 	var enabled := _enable_check.button_pressed and _provider() != "rule"

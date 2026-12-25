@@ -59,7 +59,7 @@ func reset_state() -> void:
 		w.interaction_mode = WorldInstance.INTERACTION_OBSERVING
 
 ## 读档恢复会话：仅当存档世界仍处于已连接状态时恢复进入。
-func restore_session(saved_world_id: String) -> void:
+func restore_session(saved_world_id: String, emit_change: bool = true) -> void:
 	current_world_id = ""
 	for w in world_manager.get_connected_worlds():
 		w.interaction_mode = WorldInstance.INTERACTION_OBSERVING
@@ -67,4 +67,5 @@ func restore_session(saved_world_id: String) -> void:
 	if restored_world != null:
 		restored_world.interaction_mode = WorldInstance.INTERACTION_INTERACTIVE
 		current_world_id = saved_world_id
-	session_changed.emit(current_world_id, current_world_id != "")
+	if emit_change:
+		session_changed.emit(current_world_id, current_world_id != "")

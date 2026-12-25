@@ -24,14 +24,48 @@ func resolve_world(world_id: String, fallback: WorldInstance = null) -> WorldIns
 
 func eligible_hosts(world: WorldInstance) -> Array[CharacterInstance]:
 	var result: Array[CharacterInstance] = []
-	for person in world.characters:
-		if person is CharacterInstance and person.system_id != "" and not person.is_competitor:
+	if world == null:
+		return result
+	var seen: Dictionary = {}
+	var focus: CharacterInstance = world.focus_host()
+	if focus != null and focus.system_id != "" and not focus.is_competitor:
+		seen[focus.character_id] = true
+		result.append(focus)
+	for person in world.known_people():
+		if person is CharacterInstance and seen.has(person.character_id):
+			continue
+		if person is CharacterInstance and person.system_id != "" and not person.is_competitor and not person.ascended:
+			seen[person.character_id] = true
 			result.append(person)
+	if focus != null:
+		for event in world.journey_events(focus):
+			if typeof(event) != TYPE_DICTIONARY:
+				continue
+			for participant_id in event.get("participants", []):
+				var pid: String = str(participant_id)
+				if pid == "" or seen.has(pid):
+					continue
+				var person2: CharacterInstance = world.get_character(pid)
+				if person2 != null and person2.system_id != "" and not person2.is_competitor and not person2.ascended:
+					seen[pid] = true
+					result.append(person2)
+	if IntelManager.is_deep_unlocked(world):
+		var deep: Dictionary = IntelManager.get_deep_intel(world)
+		var identified = deep.get("identified_hosts", {})
+		if typeof(identified) == TYPE_DICTIONARY:
+			for cid in identified.keys():
+				var known_id: String = str(cid)
+				if seen.has(known_id):
+					continue
+				var known_host: CharacterInstance = world.get_character(known_id)
+				if known_host != null and known_host.system_id != "" and not known_host.is_competitor and not known_host.ascended:
+					seen[known_id] = true
+					result.append(known_host)
 	return result
 
 func resolve_host(world: WorldInstance, hosts: Array[CharacterInstance], host_id: String) -> CharacterInstance:
 	var selected: CharacterInstance = world.get_character(host_id)
-	if selected != null and selected.system_id != "" and not selected.is_competitor:
+	if selected != null and hosts.has(selected):
 		return selected
 	return hosts[0] if not hosts.is_empty() else null
 

@@ -90,7 +90,7 @@ func equip_item(instance_id: String, owner_id: String) -> Dictionary:
 	if bool(result.get("ok", false)):
 		var ascended: AscendedCharacter = ascension_manager.get_ascended(owner_id)
 		return {"ok": true, "message": "已装备：%s → %s" % [
-			str(result.get("instance", {}).get("name", "")), ascended.name if ascended != null else owner_id,
+			str(result.get("instance", {}).get("name", "")), ascended.name if ascended != null else "该飞升者",
 		]}
 	return {"ok": false, "message": "装备失败：%s" % str(result.get("reason", ""))}
 
@@ -198,14 +198,14 @@ func set_preset(preset: String) -> Dictionary:
 		var config: Dictionary = ascension_manager.config.get("formation", {}) if typeof(ascension_manager.config.get("formation", {})) == TYPE_DICTIONARY else {}
 		var presets: Dictionary = config.get("presets", {}) if typeof(config.get("presets", {})) == TYPE_DICTIONARY else {}
 		var preset_config: Dictionary = presets.get(preset, {}) if typeof(presets.get(preset, {})) == TYPE_DICTIONARY else {}
-		return {"ok": true, "message": "阵型已切换：%s" % str(preset_config.get("name", preset))}
+		return {"ok": true, "message": "阵型已切换：%s" % str(preset_config.get("name", "当前阵型"))}
 	return {"ok": false, "message": str(result.get("reason", ""))}
 
 func set_slot(slot_id: String, ascended_id: String) -> Dictionary:
 	var current_preset: String = str(ascension_manager.get_formation().get("preset", "custom"))
 	var result: Dictionary = ascension_manager.set_formation(current_preset, {slot_id: ascended_id})
 	if bool(result.get("ok", false)):
-		return {"ok": true, "message": "编队已更新：%s。" % {"front":"前卫","mid":"中卫","rear":"后卫"}.get(slot_id, slot_id)}
+		return {"ok": true, "message": "编队已更新：%s。" % {"front":"前卫","mid":"中卫","rear":"后卫"}.get(slot_id, "该位置")}
 	return {"ok": false, "message": "编队失败：%s" % str(result.get("reason", ""))}
 
 func simulate_arena() -> Dictionary:
@@ -342,7 +342,7 @@ func barrier_action(kind: String, campaign_id: String) -> Dictionary:
 		"prepare":
 			var prepared: Dictionary = invasion_manager.begin_preparation(campaign_id)
 			return {"ok": bool(prepared.get("ok", false)),
-				"message": "已进入备战：%s" % campaign_id if bool(prepared.get("ok", false)) else str(prepared.get("reason", "无法备战"))}
+				"message": "已进入备战：%s" % _campaign_name(campaign_id) if bool(prepared.get("ok", false)) else str(prepared.get("reason", "无法备战"))}
 		"ack":
 			var acknowledged: Dictionary = invasion_manager.acknowledge_defeat(campaign_id)
 			return {"ok": bool(acknowledged.get("ok", false)),
@@ -454,6 +454,15 @@ func _character_name(world_id: String, character_id: String) -> String:
 				return character.name
 	return "未知人物"
 
+func _campaign_name(campaign_id: String) -> String:
+	var campaign: Dictionary = invasion_manager.get_campaign(campaign_id)
+	var campaign_name: String = str(campaign.get("name", ""))
+	if campaign_name != "":
+		return campaign_name
+	var config: Dictionary = invasion_manager.get_config_campaign(campaign_id)
+	campaign_name = str(config.get("name", ""))
+	return campaign_name if campaign_name != "" else "入侵战役"
+
 func _campaign_trigger_text(campaign_id: String) -> String:
 	var config: Dictionary = invasion_manager.get_config_campaign(campaign_id)
 	var trigger: Dictionary = config.get("trigger", {}) if typeof(config.get("trigger", {})) == TYPE_DICTIONARY else {}
@@ -468,8 +477,7 @@ func _campaign_trigger_text(campaign_id: String) -> String:
 			if int(trigger.get("min_discovered_worlds", 0)) > 0:
 				extra += " 且发现至少 %d 个世界" % int(trigger.get("min_discovered_worlds", 0))
 			var previous_id: String = str(trigger.get("campaign", ""))
-			var previous: Dictionary = invasion_manager.get_config_campaign(previous_id)
-			return "击退「%s」%s" % [str(previous.get("name", previous_id)), extra]
+			return "击退「%s」%s" % [_campaign_name(previous_id), extra]
 	return "满足对应主线与世界探索条件"
 
 func _mainline_step_label(step_id: String) -> String:

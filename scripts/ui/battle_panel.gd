@@ -790,7 +790,7 @@ func _finish_live_settlement(playback_result: Dictionary = {}) -> void:
 		record = _combat_manager.get_replay(_world, _battle_id)
 	_settled_summary = summary if not summary.is_empty() else {"record": record, "already_settled": true}
 	_record = record
-	_world.active_battle = {}
+	# 活动战斗状态由 CombatManager 的正式结算/清理流程维护；面板只消费结算结果，不直接清空世界字段。
 	var outcome: String = str(_sim.result.get("outcome", record.get("final_result", {}).get("outcome", "")))
 	_show_result(_record, outcome, true)
 

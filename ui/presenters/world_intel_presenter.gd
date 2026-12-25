@@ -128,11 +128,16 @@ func ending_view(world_id: String) -> Dictionary:
 			host.name, world.get_realm_name(host.realm), "是" if host.alive else "否",
 			CharacterCorruption.stage_name(host.corruption_stage),
 		])
-	for character in world.characters:
-		if character is CharacterInstance and character.alive and character.corruption_stage >= 2:
-			view["key_people"].append("被侵蚀者：%s（%s，污染 %d）" % [
-				character.name, CharacterCorruption.stage_name(character.corruption_stage), int(round(character.corruption_value)),
-			])
+	var deep_intel: Dictionary = IntelManager.get_deep_intel(world)
+	var corrupted_clues: Dictionary = _dict(deep_intel.get("corrupted_strong_clues"))
+	for cid in corrupted_clues.keys():
+		var clue: Dictionary = _dict(corrupted_clues[cid])
+		var clue_name: String = str(clue.get("name", ""))
+		if clue_name == "":
+			continue
+		view["key_people"].append("被侵蚀者：%s（%s，污染 %d）" % [
+			clue_name, str(clue.get("stage_name", "未知阶段")), int(round(float(clue.get("value", 0.0)))),
+		])
 	if str(state.get("host_outcome", "")) == "host_fallen":
 		view["key_people"].append("宿主已完全魔化：保留人物身份、记忆与系统绑定历史；等待后续解救/净化事件。")
 	for fid in world.faction_states.keys():

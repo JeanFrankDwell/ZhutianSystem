@@ -219,6 +219,12 @@ func _second_eligible_host() -> CharacterInstance:
 	for character: CharacterInstance in world.characters:
 		if character != host and not character.is_competitor:
 			character.system_id = "test_second_host_system"
+			# 新可见性规则只允许通讯已结识宿主；将第二位宿主加入真实旅程已知集合。
+			var met_key: String = "met_" + host.character_id
+			if typeof(world.world_flags.get(met_key, null)) != TYPE_ARRAY:
+				world.world_flags[met_key] = []
+			if not (world.world_flags[met_key] as Array).has(character.character_id):
+				(world.world_flags[met_key] as Array).append(character.character_id)
 			return character
 	return null
 

@@ -218,6 +218,7 @@ func _build_shell() -> void:
 	_close_button.custom_minimum_size = Vector2(72, 30)
 	_close_button.pressed.connect(_on_close_pressed)
 	header.add_child(_close_button)
+	UIMotion.bind_button(_close_button)
 
 	_subtitle_label = Label.new()
 	_subtitle_label.add_theme_font_size_override("font_size", 13)
@@ -320,6 +321,7 @@ func open_atlas() -> void:
 	_open_panel("atlas")
 
 func open_world_view(world_id: String) -> void:
+	var was_visible: bool = visible
 	if session.current_world_id != world_id:
 		if not game_state.request_enter_world(world_id):
 			_set_status("无法进入该世界：世界未连接或不存在", true)
@@ -332,6 +334,7 @@ func open_world_view(world_id: String) -> void:
 	_apply_panel_size(true)
 	_refresh_content()
 	_scroll.scroll_vertical = 0
+	_show_shell_motion(was_visible)
 
 func _default_world_id() -> String:
 	if _view_world_id != "" and world_manager.get_world(_view_world_id) != null:
@@ -489,12 +492,22 @@ func _build_chapters() -> void:
 		_content.add_child(_make_card([row],6))
 
 func _open_panel(panel_name: String) -> void:
+	var was_visible: bool = visible
 	_recycle_pending = ""
 	_current_panel = panel_name
 	visible = true
 	_apply_panel_size(panel_name in ["world_view", "atlas"], panel_name == "ai_settings")
 	_refresh_content()
 	_scroll.scroll_vertical = 0
+	_show_shell_motion(was_visible)
+
+func _show_shell_motion(was_visible: bool) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if not was_visible:
+		UIMotion.fade_in(_backdrop, 0.0, 0.14)
+		UIMotion.pop_in(_panel, 0.0, 0.96, 0.16)
+	UIMotion.fade_in(_content, 0.01, 0.1)
 
 func _close_all() -> void:
 	var was_world_view: bool = session.is_in_world()
@@ -516,6 +529,7 @@ func _on_close_pressed() -> void:
 		visible = false
 
 func _on_session_changed(world_id: String, in_world: bool) -> void:
+	var was_visible: bool = visible
 	if in_world:
 		_view_world_id = world_id
 		_selected_region_id = ""
@@ -525,6 +539,7 @@ func _on_session_changed(world_id: String, in_world: bool) -> void:
 		world_view_opened.emit(true)
 		_refresh_content()
 		_scroll.scroll_vertical = 0
+		_show_shell_motion(was_visible)
 	else:
 		if _current_panel in ["world_view","atlas"]:
 			_current_panel = ""
@@ -538,12 +553,14 @@ func _on_game_loaded() -> void:
 	# 读档 / 新游戏：关闭普通面板；若存档恢复了世界内会话则打开世界观察
 	_first_return_announced = bool(game_state.first_faith_return_done)
 	if session.is_in_world():
+		var was_visible: bool = visible
 		_view_world_id = session.current_world_id
 		_current_panel = "world_view"
 		visible = true
 		_apply_panel_size(true)
 		world_view_opened.emit(true)
 		_refresh_content()
+		_show_shell_motion(was_visible)
 		return
 	if _current_panel in ["world_view","atlas"]:
 		_current_panel = ""
@@ -635,13 +652,13 @@ func _set_status(message: String, is_error: bool = false) -> void:
 	_status_label.text = WorldInstance.clean_ui(message) if _current_panel!="ai_settings" else message
 	_status_label.tooltip_text = message
 	_status_label.add_theme_color_override("font_color", Color(1.0, 0.58, 0.50) if is_error else Color(0.70, 0.92, 0.82))
-	_status_label.visible = true
+	UIMotion.pop_in(_status_label, 0.0, 0.96, 0.1)
 	if parent_ui != null and parent_ui.has_method("_toast") and _current_panel != "world_view":
 		parent_ui.call("_toast", message, is_error)
 	if is_inside_tree():
 		get_tree().create_timer(3.2).timeout.connect(func():
 			if token == _status_token and is_instance_valid(_status_label):
-				_status_label.visible = false
+				UIMotion.pop_out(_status_label, 0.0, 0.96, 0.1)
 		)
 
 # ---------------------------------------------------------------------------
@@ -759,6 +776,7 @@ func _refresh_content() -> void:
 		_:
 			_title_label.text = ""
 	_subtitle_label.visible = _subtitle_label.text != ""
+	UIMotion.bind_buttons(_content)
 
 # ---------------------------------------------------------------------------
 # 通用小部件
@@ -796,6 +814,7 @@ func _make_button(text: String, callback: Callable, min_width: float = 120.0, he
 	button.custom_minimum_size = Vector2(min_width, height)
 	if callback.is_valid():
 		button.pressed.connect(callback)
+	UIMotion.bind_button(button)
 	return button
 
 func _make_card(children: Array, padding: int = 10) -> PanelContainer:

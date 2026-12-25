@@ -121,6 +121,7 @@ func _make_button(text: String, min_w: float = 62.0) -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(min_w, 30)
 	b.focus_mode = Control.FOCUS_NONE
+	UIMotion.bind_button(b)
 	return b
 
 func _build_ui() -> void:
@@ -390,6 +391,7 @@ func _build_ui() -> void:
 	_result_close_btn.name = "BattleResultCloseButton"
 	_result_close_btn.pressed.connect(close_panel)
 	rbtns.add_child(_result_close_btn)
+	UIMotion.bind_buttons(self)
 
 # ---------------------------------------------------------------------------
 # 对外接口
@@ -636,6 +638,8 @@ func _tip_for(w:WorldInstance,info:Dictionary) -> void:
 		_hide_tip()
 		if not visible and _find_world(w.world_id)==w:
 			open_replay(w.world_id,bid))
+	UIMotion.bind_button(_story_tip)
+	UIMotion.pop_in(_story_tip, 0.0, 0.94, 0.16)
 	var tw:=_story_tip.create_tween()
 	tw.tween_interval(6)
 	tw.tween_property(_story_tip,"modulate:a",0.,0.45)
@@ -1005,7 +1009,7 @@ func _finish_invasion_settlement() -> void:
 	_append_invasion_result_text()
 
 func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> void:
-	_result_panel.visible = true
+	UIMotion.pop_in(_result_panel, 0.0, 0.94, 0.18)
 	_result_shown = true
 	_skip_btn.disabled = true
 	_speed = 0
@@ -1303,6 +1307,7 @@ func _rebuild_fighter_cards(snap: Dictionary) -> void:
 		btn.custom_minimum_size = Vector2(0, 30)
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.pressed.connect(_on_fighter_selected.bind(cid))
+		UIMotion.bind_button(btn)
 		fcol.add_child(btn)
 		var l := Label.new()
 		l.name = "FighterValue_%s" % cid

@@ -56,6 +56,8 @@ var _prev_btn: Button = null
 var _next_btn: Button = null
 var _close_btn: Button = null
 var _built: bool = false
+var _dim: ColorRect = null
+var _panel: PanelContainer = null
 
 func _ready() -> void:
 	visible = false
@@ -87,25 +89,25 @@ func _build_pages() -> void:
 		_pages.append({"title": "建筑图鉴 · %s" % str(def.display_name), "text": "\n".join(lines), "building_id": bid})
 
 func _build_ui() -> void:
-	var dim := ColorRect.new()
-	dim.color = Color(0.01, 0.015, 0.03, 0.78)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(dim)
+	_dim = ColorRect.new()
+	_dim.color = Color(0.01, 0.015, 0.03, 0.78)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_dim)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(680, 430)
-	panel.add_theme_stylebox_override("panel", PixelTheme.panel_box())
-	center.add_child(panel)
+	_panel = PanelContainer.new()
+	_panel.custom_minimum_size = Vector2(680, 430)
+	_panel.add_theme_stylebox_override("panel", PixelTheme.panel_box())
+	center.add_child(_panel)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 18)
 	margin.add_theme_constant_override("margin_right", 18)
 	margin.add_theme_constant_override("margin_top", 14)
 	margin.add_theme_constant_override("margin_bottom", 14)
-	panel.add_child(margin)
+	_panel.add_child(margin)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	margin.add_child(col)
@@ -157,6 +159,7 @@ func _build_ui() -> void:
 	for i in range(_pages.size()):
 		_page_jump.add_item(str(_pages[i].get("title", "")))
 	_built = true
+	UIMotion.bind_buttons(self)
 	_show_page(0)
 
 ## 打开教程；start_index 省略时从头开始，传入 building_id 时跳到对应建筑页。
@@ -170,8 +173,13 @@ func open_tutorial(start_index: int = 0, building_id: String = "") -> void:
 				break
 	visible = true
 	_show_page(start_index)
+	if DisplayServer.get_name() != "headless":
+		UIMotion.fade_in(_dim, 0.0, 0.14)
+		UIMotion.pop_in(_panel, 0.0, 0.96, 0.18)
 
 func close_tutorial() -> void:
+	UIMotion.hide_now(_panel)
+	UIMotion.hide_now(_dim)
 	visible = false
 	closed.emit()
 
@@ -199,6 +207,8 @@ func _show_page(index: int) -> void:
 	_close_btn.text = "完成" if _page_index >= _pages.size() - 1 else "跳过教程"
 	if _page_jump != null:
 		_page_jump.select(_page_index)
+	if _built and is_inside_tree():
+		UIMotion.fade_in(_body_label, 0.0, 0.08)
 
 func _on_prev_pressed() -> void:
 	_show_page(_page_index - 1)

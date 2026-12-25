@@ -111,6 +111,8 @@ func _ready() -> void:
 	_style_toast()
 	_setup_pixel_layout()
 	_build_shortcuts()
+	UIMotion.bind_buttons(self)
+	_play_intro_motion()
 
 var _shortcuts: VBoxContainer
 const QUICK_BUILDINGS := ["observatory", "projection_gate", "system_lab", "ascension_platform", "celestial_treasury", "training_arena", "divine_barrier"]
@@ -141,10 +143,20 @@ func _build_shortcuts() -> void:
 			btn.add_theme_color_override("font_color", PixelTheme.GOLD)
 			btn.add_theme_stylebox_override("normal", PixelTheme.card_box(8, true))
 		_shortcuts.add_child(btn)
+	UIMotion.bind_buttons(_shortcuts)
 	right_panel.visibility_changed.connect(_refresh_shortcuts)
 	world_panels.visibility_changed.connect(_refresh_shortcuts)
 	building_manager.building_changed.connect(_refresh_shortcuts)
 	_refresh_shortcuts()
+
+func _play_intro_motion() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	UIMotion.pop_in(top_bar, 0.0, 0.985, 0.18)
+	UIMotion.pop_in(left_panel, 0.02, 0.975, 0.2)
+	UIMotion.pop_in(bottom_bar, 0.04, 0.975, 0.2)
+	if _shortcuts.visible:
+		UIMotion.pop_in(_shortcuts, 0.06, 0.98, 0.18)
 
 func _refresh_shortcuts() -> void:
 	if _shortcuts == null:
@@ -273,8 +285,8 @@ func _setup_buttons() -> void:
 	move_button.pressed.connect(_on_move_pressed)
 	special_button.pressed.connect(_on_special_pressed)
 	_detail_preview_tex.pressed.connect(_on_special_pressed)
-	manage_close_button.pressed.connect(func(): manage_panel.visible = false)
-	settings_close_button.pressed.connect(func(): settings_panel.visible = false)
+	manage_close_button.pressed.connect(_close_manage_panel)
+	settings_close_button.pressed.connect(_close_settings_panel)
 	grid_check.button_pressed = world.grid_overlay.show_grid
 	grid_check.toggled.connect(_on_grid_toggled)
 	ai_settings_button.pressed.connect(_on_ai_settings_pressed)
@@ -351,11 +363,14 @@ func _set_hud_visible(shown: bool) -> void:
 	bottom_bar.visible = shown
 	_refresh_shortcuts()
 	if not shown:
-		right_panel.visible = false
-		manage_panel.visible = false
-		settings_panel.visible = false
-		toast_label.visible = false
+		UIMotion.hide_now(right_panel)
+		UIMotion.hide_now(manage_panel)
+		UIMotion.hide_now(settings_panel)
+		UIMotion.hide_now(toast_label)
 	else:
+		UIMotion.pop_in(top_bar, 0.0, 0.99, 0.16)
+		UIMotion.pop_in(left_panel, 0.02, 0.98, 0.18)
+		UIMotion.pop_in(bottom_bar, 0.04, 0.98, 0.18)
 		_refresh_right_panel()
 
 func _on_game_loaded() -> void:
@@ -375,7 +390,7 @@ func _maybe_show_tutorial() -> void:
 		_tutorial.open_tutorial(0)
 
 func _on_tutorial_button_pressed() -> void:
-	settings_panel.visible = false
+	_close_settings_panel()
 	if _tutorial != null:
 		_tutorial.open_tutorial(0)
 
@@ -408,6 +423,8 @@ func _on_combos_changed(active_ids: Array) -> void:
 
 func _on_selection_changed(_instance_id: String) -> void:
 	_refresh_right_panel()
+	if right_panel.visible:
+		UIMotion.pop_in(right_panel, 0.0, 0.985, 0.14)
 
 func _on_mode_changed(mode: int, info: Dictionary) -> void:
 	if mode == controller.Mode.BUILD:
@@ -463,7 +480,11 @@ func _refresh_speed_buttons() -> void:
 # ---------------------------------------------------------------------------
 
 func _refresh_goal() -> void:
-	goal_label.text = _compute_goal()
+	var goal_text: String = _compute_goal()
+	if goal_label.text != goal_text:
+		goal_label.text = goal_text
+		if is_inside_tree():
+			UIMotion.pop_in(goal_label, 0.0, 0.99, 0.14)
 	var current: Dictionary = main_line_manager.get_current_step()
 	if not current.is_empty():
 		goal_label.tooltip_text = str(current.get("description", ""))
@@ -507,6 +528,7 @@ func _build_category_buttons() -> void:
 		button.add_theme_font_size_override("font_size", 13)
 		button.pressed.connect(_on_category_pressed.bind(cat_id))
 		category_bar.add_child(button)
+	UIMotion.bind_buttons(category_bar)
 
 func _on_category_pressed(category_id: String) -> void:
 	_selected_category = category_id
@@ -583,6 +605,7 @@ func _rebuild_build_list() -> void:
 			"reason_label": reason_label,
 		})
 	_refresh_build_rows()
+	UIMotion.bind_buttons(build_list)
 
 func _refresh_build_rows() -> void:
 	for entry in _build_rows:
@@ -699,12 +722,15 @@ func _refresh_right_panel() -> void:
 	var instance_id: String = controller.selected_instance_id
 	var inst: BuildingInstance = building_manager.get_building(instance_id) if instance_id != "" else null
 	if inst == null:
-		right_panel.visible = false
+		UIMotion.hide_now(right_panel)
 		return
 	if world_panels.visible and world_panels.get_current_panel() == "world_view":
-		right_panel.visible = false
+		UIMotion.hide_now(right_panel)
 		return
-	right_panel.visible = true
+	if not right_panel.visible:
+		UIMotion.pop_in(right_panel, 0.0, 0.975, 0.16)
+	else:
+		right_panel.visible = true
 	var def: BuildingDefinition = building_manager.get_definition(inst.building_id)
 	detail_name.text = def.display_name if def != null else inst.building_id
 	if _detail_desc_label != null:
@@ -755,21 +781,34 @@ func _on_special_pressed() -> void:
 # ---------------------------------------------------------------------------
 
 func _on_build_button_pressed() -> void:
-	left_panel.visible = not left_panel.visible
+	if left_panel.visible:
+		UIMotion.hide_now(left_panel)
+	else:
+		UIMotion.pop_in(left_panel, 0.0, 0.975, 0.18)
 
 func _on_manage_button_pressed() -> void:
-	manage_panel.visible = not manage_panel.visible
 	if manage_panel.visible:
-		settings_panel.visible = false
+		_close_manage_panel()
+	else:
+		UIMotion.hide_now(settings_panel)
 		_rebuild_manage_list()
+		UIMotion.pop_in(manage_panel, 0.0, 0.97, 0.18)
 
 func _on_settings_button_pressed() -> void:
-	settings_panel.visible = not settings_panel.visible
 	if settings_panel.visible:
-		manage_panel.visible = false
+		_close_settings_panel()
+	else:
+		UIMotion.hide_now(manage_panel)
+		UIMotion.pop_in(settings_panel, 0.0, 0.97, 0.18)
+
+func _close_manage_panel() -> void:
+	UIMotion.hide_now(manage_panel)
+
+func _close_settings_panel() -> void:
+	UIMotion.hide_now(settings_panel)
 
 func _on_ai_settings_pressed() -> void:
-	settings_panel.visible = false
+	_close_settings_panel()
 	world_panels.open_ai_settings()
 
 func _on_save_pressed() -> void:
@@ -845,6 +884,7 @@ func _rebuild_manage_list() -> void:
 		row.add_child(label)
 		row.add_child(select_btn)
 		manage_list.add_child(row)
+	UIMotion.bind_buttons(manage_list)
 
 func _on_manage_select_pressed(instance_id: String) -> void:
 	var inst: BuildingInstance = building_manager.get_building(instance_id)
@@ -852,7 +892,7 @@ func _on_manage_select_pressed(instance_id: String) -> void:
 		return
 	controller.select_instance(instance_id)
 	camera.focus_on(GridUtils.get_footprint_center(inst.grid_position, inst.size))
-	manage_panel.visible = false
+	_close_manage_panel()
 
 # ---------------------------------------------------------------------------
 # 提示条
@@ -864,11 +904,11 @@ func _toast(message: String, is_error: bool = false) -> void:
 	toast_label.text = message
 	toast_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.48) if is_error else Color(1.0, 0.90, 0.60))
 	toast_label.add_theme_stylebox_override("normal", PixelTheme.toast_box(is_error))
-	toast_label.visible = true
+	UIMotion.pop_in(toast_label, 0.0, 0.92, 0.14)
 	# 定时淡出；使用 token 防止旧计时器提前隐藏新提示
 	get_tree().create_timer(2.8).timeout.connect(func():
 		if token == _toast_token:
-			toast_label.visible = false
+			UIMotion.pop_out(toast_label, 0.0, 0.96, 0.12)
 	)
 
 # ---------------------------------------------------------------------------

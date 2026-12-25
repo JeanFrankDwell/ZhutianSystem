@@ -1046,7 +1046,7 @@ func test_15_midbattle_save_load_and_v5_validation() -> void:
 	var save_ok: bool = sm.save_game()
 	var saved_text: String = FileAccess.get_file_as_string(sm.save_path)
 	var saved_json = JSON.parse_string(saved_text)
-	_check("v6 存档生成成功且 save_version=7（0.8 版本），包含竞争世界/供应商/竞争系统/进行中战斗", save_ok and typeof(saved_json) == TYPE_DICTIONARY and int(saved_json.get("save_version", 0)) == 7)
+	_check("v6 存档生成成功且 save_version=8，包含竞争世界/供应商/竞争系统/进行中战斗", save_ok and typeof(saved_json) == TYPE_DICTIONARY and int(saved_json.get("save_version", 0)) == 8 and saved_json.has("onboarding"))
 	var saved_w_raw: Dictionary = {}
 	for wraw in saved_json.get("worlds", {}).get("candidates", []):
 		if str(wraw.get("world_id", "")) == world.world_id:
@@ -1137,9 +1137,9 @@ func test_15_midbattle_save_load_and_v5_validation() -> void:
 		var v4_load: bool = sm.load_game()
 		var mw: WorldInstance = wm.get_world(v4_world.world_id)
 		var mig = JSON.parse_string(FileAccess.get_file_as_string(sm.save_path))
-		_check("v4 旧存档可迁移读取并写回 v7，保留世界/信仰/人物并补齐战斗字段", v4_load and mw != null and mw.name == v4_world.name and gs.faith == 123 and typeof(mig) == TYPE_DICTIONARY and int(mig.get("save_version", 0)) == 7 and mw.characters[0].combat_school != "")
+		_check("v4 旧存档可迁移读取并写回 v8，保留世界/信仰/人物并补齐战斗字段", v4_load and mw != null and mw.name == v4_world.name and gs.faith == 123 and typeof(mig) == TYPE_DICTIONARY and int(mig.get("save_version", 0)) == 8 and mw.characters[0].combat_school != "")
 	else:
-		_check("v4 旧存档可迁移读取并写回 v7", false)
+		_check("v4 旧存档可迁移读取并写回 v8", false)
 
 # ===========================================================================
 func test_16_ai_off_and_battle_narrative() -> void:

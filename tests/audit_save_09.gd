@@ -1,5 +1,5 @@
 extends SceneTree
-## MVP 0.9 存档体积 / 读档性能 / 重复引用 / 残留 / 缓存上限检查（基于真实正常流程 30 步生成的 v7 存档副本）
+## MVP 0.9 存档体积 / 读档性能 / 重复引用 / 残留 / 缓存上限检查（基于真实正常流程 30 步生成的当前版本存档副本）
 ## 运行：Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path . --script res://tests/audit_save_09.gd
 ## 前置：tests/audit_playthrough_09.gd 已生成 user://audit09_playthrough_save.json（本项目已生成）。
 ## 输出：tests/audit_save_09.json；不修改原存档（所有读取/保存使用副本 user://audit09_save_bench*.json）。

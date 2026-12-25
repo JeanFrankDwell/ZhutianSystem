@@ -14,7 +14,7 @@
 1. 将压缩包完整解压到一个可写目录。
 2. 打开 Godot 4.8 stable，在项目管理器中点击「导入」，选择本目录的 `project.godot`。
 3. 首次导入时 Godot 会重新生成 `.godot/` 缓存并导入素材，请等待导入完成。
-4. 主场景为 `res://scenes/main.tscn`，在编辑器中按 **F5** 即可运行。
+4. 在编辑器中按 **F5** 会进入标题页 `res://scenes/title.tscn`；选择继续或新游戏后载入正式玩法场景 `res://scenes/main.tscn`。
 
 > 源码包不包含 `.godot/`、`build/` 或已导出的 EXE。它们属于本机缓存或发布产物，可由引擎重新生成。
 

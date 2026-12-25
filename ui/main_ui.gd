@@ -7,6 +7,7 @@ extends Control
 
 const CONFIG_PATH := "res://data/game_config.json"
 const TutorialOverlayScript := preload("res://ui/tutorial_overlay.gd")
+const OnboardingOverlayScript := preload("res://ui/onboarding_overlay.gd")
 
 @onready var game_state: Node = get_node("../../GameState")
 @onready var building_manager: Node = get_node("../../BuildingManager")
@@ -91,7 +92,9 @@ var _rebuild_manage_pending: bool = false
 @onready var _detail_preview_tex: TextureButton = $RightPanel/RightMargin/RightColumn/BuildingPreview/PreviewButton
 var _detail_desc_label: Label = null
 var _tutorial: Control = null
-var _tutorial_auto_shown: bool = false
+var _onboarding: Control = null
+var onboarding_reveal_button: Button = null
+var _onboarding_reveal_all: bool = false
 var _build_rate_timer: float = 0.0
 
 func _ready() -> void:
@@ -103,6 +106,7 @@ func _ready() -> void:
 	_detail_preview_box.add_theme_stylebox_override("panel", _style_box(Color(0.06, 0.09, 0.18, 0.92), Color(0.80, 0.64, 0.33, 0.55), 1, 8, 6))
 	_setup_detail_description()
 	_setup_tutorial()
+	_setup_onboarding()
 	_rebuild_build_list()
 	_rebuild_manage_list()
 	_refresh_all()
@@ -111,6 +115,7 @@ func _ready() -> void:
 	_style_toast()
 	_setup_pixel_layout()
 	_build_shortcuts()
+	_refresh_onboarding_disclosure()
 	UIMotion.bind_buttons(self)
 	_play_intro_motion()
 
@@ -161,9 +166,11 @@ func _play_intro_motion() -> void:
 func _refresh_shortcuts() -> void:
 	if _shortcuts == null:
 		return
-	_shortcuts.visible = top_bar.visible and not right_panel.visible and not world_panels.visible
+	var any_visible: bool = false
 	for btn in _shortcuts.get_children():
 		var key := str(btn.name)
+		btn.visible = _is_quick_entry_disclosed(key)
+		any_visible = any_visible or btn.visible
 		if key == "host":
 			btn.text = "宿主世界"
 			btn.tooltip_text = "查看宿主旅程，多界时前往投射门选择"
@@ -174,6 +181,7 @@ func _refresh_shortcuts() -> void:
 			var built: bool = building_manager.get_instance_by_building_id(key) != null
 			btn.text = title if built else "＋ " + title
 			btn.tooltip_text = ("打开" if built else "前往建造") + title
+	_shortcuts.visible = any_visible and top_bar.visible and not right_panel.visible and not world_panels.visible
 
 func _on_quick(key: String) -> void:
 	if controller.is_in_build_mode() or controller.is_in_move_mode():
@@ -253,6 +261,7 @@ func _connect_signals() -> void:
 	# 所有这些信号只在这里连接一次；读档 / 新游戏不会重复连接
 	game_state.resource_changed.connect(_on_resource_changed)
 	game_state.game_loaded.connect(_on_game_loaded)
+	game_state.onboarding_changed.connect(_on_onboarding_changed)
 	building_manager.building_changed.connect(_on_building_changed)
 	building_manager.combos_changed.connect(_on_combos_changed)
 	tick_manager.tick.connect(_on_tick)
@@ -377,17 +386,7 @@ func _on_game_loaded() -> void:
 	_refresh_shortcuts()
 	_refresh_all()
 	_rebuild_manage_list()
-	_maybe_show_tutorial()
-
-## 新开局（尚未产生累计信仰、没有信仰熔炉且主线仍处前期）自动弹出一次新手教程。
-func _maybe_show_tutorial() -> void:
-	if _tutorial == null or DisplayServer.get_name() == "headless":
-		return
-	if _tutorial_auto_shown:
-		return
-	if game_state.total_faith_earned <= 0 and building_manager.get_instance_by_building_id("faith_furnace") == null and main_line_manager.get_completed_count() <= 5:
-		_tutorial_auto_shown = true
-		_tutorial.open_tutorial(0)
+	_refresh_onboarding_disclosure()
 
 func _on_tutorial_button_pressed() -> void:
 	_close_settings_panel()
@@ -485,6 +484,9 @@ func _refresh_goal() -> void:
 		goal_label.text = goal_text
 		if is_inside_tree():
 			UIMotion.pop_in(goal_label, 0.0, 0.99, 0.14)
+	if _is_onboarding_disclosure_active():
+		goal_label.tooltip_text = ""
+		return
 	var current: Dictionary = main_line_manager.get_current_step()
 	if not current.is_empty():
 		goal_label.tooltip_text = str(current.get("description", ""))
@@ -492,6 +494,8 @@ func _refresh_goal() -> void:
 		goal_label.tooltip_text = ""
 
 func _compute_goal() -> String:
+	if _is_onboarding_disclosure_active():
+		return _compute_onboarding_goal()
 	var current: Dictionary = main_line_manager.get_current_step()
 	if not current.is_empty():
 		return "主线目标：%s" % str(current.get("title", ""))
@@ -541,6 +545,8 @@ func _rebuild_build_list() -> void:
 		child.queue_free()
 	_build_rows.clear()
 	for def in building_manager.get_all_definitions():
+		if not _is_building_disclosed(def.id):
+			continue
 		if _selected_category != "all" and def.category != _selected_category:
 			continue
 		var row := VBoxContainer.new()
@@ -684,6 +690,11 @@ func _on_move_pressed() -> void:
 func _refresh_main_line() -> void:
 	if main_line_label == null:
 		return
+	main_line_label.visible = not _is_onboarding_disclosure_active()
+	if not main_line_label.visible:
+		main_line_label.tooltip_text = ""
+		main_line_label.text = ""
+		return
 	var total: int = main_line_manager.STEP_IDS.size()
 	var count: int = main_line_manager.get_completed_count()
 	var current: Dictionary = main_line_manager.get_current_step()
@@ -717,6 +728,113 @@ func _setup_tutorial() -> void:
 	_tutorial = TutorialOverlayScript.new()
 	_tutorial.name = "TutorialOverlay"
 	add_child(_tutorial)
+
+func _setup_onboarding() -> void:
+	var left_column: Node = main_line_label.get_parent()
+	onboarding_reveal_button = Button.new()
+	onboarding_reveal_button.name = "OnboardingRevealButton"
+	onboarding_reveal_button.text = "查看全部建筑与功能"
+	onboarding_reveal_button.custom_minimum_size = Vector2(0, 34)
+	onboarding_reveal_button.add_theme_font_size_override("font_size", 13)
+	onboarding_reveal_button.pressed.connect(_on_onboarding_reveal_pressed)
+	left_column.add_child(onboarding_reveal_button)
+	left_column.move_child(onboarding_reveal_button, main_line_label.get_index() + 1)
+	_onboarding = OnboardingOverlayScript.new()
+	_onboarding.configure(game_state, building_manager, system_manager, tick_manager)
+	_onboarding.primary_action_requested.connect(_on_onboarding_primary_action)
+	_onboarding.reveal_all_requested.connect(_on_onboarding_reveal_requested)
+	add_child(_onboarding)
+
+func _on_onboarding_changed() -> void:
+	_refresh_onboarding_disclosure()
+
+func _on_onboarding_reveal_pressed() -> void:
+	_onboarding_reveal_all = not _onboarding_reveal_all
+	_refresh_onboarding_disclosure()
+	if _onboarding_reveal_all:
+		_toast("已展开全部建筑与功能；当前引导目标仍保留")
+
+func _on_onboarding_reveal_requested() -> void:
+	_onboarding_reveal_all = true
+	_refresh_onboarding_disclosure()
+	_toast("已展开全部建筑与功能；可从设置回看完整图鉴")
+
+func _refresh_onboarding_disclosure() -> void:
+	var active: bool = bool(game_state.is_onboarding_active())
+	if not active:
+		_onboarding_reveal_all = false
+	if onboarding_reveal_button != null:
+		onboarding_reveal_button.visible = active
+		onboarding_reveal_button.text = "收起未到阶段的内容" if _onboarding_reveal_all else "查看全部建筑与功能"
+	if category_bar != null:
+		category_bar.visible = not _is_onboarding_disclosure_active()
+	_rebuild_build_list()
+	_refresh_goal()
+	_refresh_main_line()
+	_refresh_shortcuts()
+
+func _is_onboarding_disclosure_active() -> bool:
+	return bool(game_state.is_onboarding_active()) and not _onboarding_reveal_all
+
+func _is_building_disclosed(building_id: String) -> bool:
+	if not _is_onboarding_disclosure_active():
+		return true
+	match str(game_state.onboarding_stage):
+		"welcome", "build_furnace", "upgrade_furnace":
+			return building_id == "faith_furnace"
+		"deploy_system":
+			return ["faith_furnace", "projection_gate", "system_lab"].has(building_id)
+		"watch_host":
+			return ["faith_furnace", "projection_gate", "system_lab", "observatory"].has(building_id)
+		_:
+			return true
+
+func _is_quick_entry_disclosed(key: String) -> bool:
+	if not _is_onboarding_disclosure_active():
+		return true
+	match str(game_state.onboarding_stage):
+		"welcome", "build_furnace", "upgrade_furnace":
+			return false
+		"deploy_system":
+			return key == "projection_gate"
+		"watch_host":
+			return ["host", "projection_gate", "system_lab"].has(key)
+		_:
+			return true
+
+func _compute_onboarding_goal() -> String:
+	if bool(game_state.first_faith_return_done):
+		return "引导目标：完成引导，进入诸天经营"
+	if bool(system_manager.has_deployed_system()):
+		return "引导目标：观察宿主，等待首次信仰回流"
+	var furnace: BuildingInstance = building_manager.get_instance_by_building_id("faith_furnace")
+	if furnace != null and furnace.level >= 2:
+		return "引导目标：打开投射门，把签到系统投放给宿主"
+	if furnace != null:
+		return "引导目标：积累 15 信仰，将熔炉升至 Lv.2"
+	if str(game_state.onboarding_stage) == "welcome":
+		return "引导目标：唤醒神域，查看第一步"
+	return "引导目标：花费 30 信仰，建造信仰熔炉"
+
+func _on_onboarding_primary_action(stage: String) -> void:
+	match stage:
+		"build_furnace":
+			UIMotion.pop_in(left_panel, 0.0, 0.975, 0.16)
+			_on_build_entry_pressed("faith_furnace")
+		"upgrade_furnace":
+			var furnace: BuildingInstance = building_manager.get_instance_by_building_id("faith_furnace")
+			if furnace != null:
+				UIMotion.pop_in(left_panel, 0.0, 0.975, 0.16)
+				controller.select_instance(furnace.instance_id)
+				camera.focus_on(GridUtils.get_footprint_center(furnace.grid_position, furnace.size))
+		"deploy_system":
+			var worlds: Array = world_manager.get_connected_worlds()
+			if worlds.is_empty():
+				world_panels.open_gate()
+			else:
+				world_panels.open_host_select(worlds[0].world_id)
+		"watch_host":
+			_on_quick("host")
 
 func _refresh_right_panel() -> void:
 	var instance_id: String = controller.selected_instance_id
@@ -836,8 +954,8 @@ func _on_grid_toggled(pressed: bool) -> void:
 
 func _on_new_game_pressed() -> void:
 	save_manager.new_game(true)
-	_tutorial_auto_shown = false
-	_maybe_show_tutorial()
+	_onboarding_reveal_all = false
+	_refresh_onboarding_disclosure()
 	_toast("已开始新游戏")
 
 func _unhandled_key_input(event: InputEvent) -> void:

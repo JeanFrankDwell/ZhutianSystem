@@ -6,7 +6,7 @@ Godot 4.8 单机模拟经营 / 养成项目。玩家经营神域、投放宿主�
 
 - 需要 Godot 4.8 stable **标准版**（非 .NET）和 Windows 64 位环境。
 - 用 Godot 项目管理器导入根目录的 `project.godot`，等待首次资源导入完成。
-- 按 **F5** 运行主场景 `res://scenes/main.tscn`。正常游玩不需要启动 Python 服务。
+- 按 **F5** 进入标题页 `res://scenes/title.tscn`，再选择「继续游戏」或「新游戏」；两种选择都会载入正式玩法场景 `res://scenes/main.tscn`。正常游玩不需要启动 Python 服务。
 - 可选 AI 服务默认关闭（`data/ai_service.json` 为 `enabled: false` / `provider: rule`），不启动也能完整游玩。
 
 ## 目录结构
@@ -45,7 +45,7 @@ Godot 4.8 单机模拟经营 / 养成项目。玩家经营神域、投放宿主�
 .\tests\test_windows_package.ps1                 # 单独复验生成的包
 ```
 
-0.9.0 测试基线（2026-12-25 全量实测）：`test_runner` 940、`test_mvp06` 154、`test_mvp07` 105、`test_mvp08` 150，均零失败；TDD 5 项通过。
+0.9.0 测试基线（2026-12-25 全量实测）：`test_runner` 940、`test_mvp06` 154、`test_mvp07` 105、`test_mvp08` 150，均零失败；TDD 29 项通过。
 
 ## 截图与产物
 

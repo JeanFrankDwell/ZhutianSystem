@@ -10,6 +10,17 @@ signal resource_changed
 signal game_loaded
 # 主线关键进度（首次信仰回流等）变化时发出
 signal main_progress_changed
+# 新手引导阶段、完成或跳过状态变化时发出
+signal onboarding_changed
+
+const ONBOARDING_STAGES: Array[String] = [
+	"welcome",
+	"build_furnace",
+	"upgrade_furnace",
+	"deploy_system",
+	"watch_host",
+	"complete",
+]
 
 # 信仰点数（int，当前唯一通用货币）
 var faith: int = 0
@@ -22,6 +33,11 @@ var total_faith_earned: int = 0
 
 # 是否已经历首次宿主信仰回流（主神殿升级前置条件，存档持久化）
 var first_faith_return_done: bool = false
+
+# 新手引导是独立于主线步骤的呈现状态；不参与建筑、世界或经济结算。
+var onboarding_stage: String = "welcome"
+var onboarding_completed: bool = false
+var onboarding_skipped: bool = false
 
 # 正式开局赠送的初始信仰（来自 game_config.json economy.starting_faith）
 var starting_faith: int = 30
@@ -193,12 +209,70 @@ func reset_new_game(starter_pack: bool = true) -> void:
 	combo_tick_progress = 0
 	total_faith_earned = 0
 	first_faith_return_done = false
+	onboarding_stage = "welcome" if starter_pack else "complete"
+	onboarding_completed = not starter_pack
+	onboarding_skipped = false
 	resource_changed.emit()
 	main_progress_changed.emit()
+	onboarding_changed.emit()
 	if starter_pack:
 		building_manager.reset_to_initial()
 	else:
 		building_manager.reset_to_initial_legacy()
+
+# ---- 新手引导状态（只影响 UI 呈现，不影响玩法规则） ----
+
+func is_onboarding_active() -> bool:
+	return not onboarding_completed and not onboarding_skipped
+
+func set_onboarding_stage(stage: String) -> void:
+	if not is_onboarding_active():
+		return
+	if not ONBOARDING_STAGES.has(stage):
+		return
+	if ONBOARDING_STAGES.find(stage) <= ONBOARDING_STAGES.find(onboarding_stage):
+		return
+	onboarding_stage = stage
+	onboarding_changed.emit()
+
+func complete_onboarding() -> void:
+	if onboarding_completed:
+		return
+	onboarding_stage = "complete"
+	onboarding_completed = true
+	onboarding_skipped = false
+	onboarding_changed.emit()
+
+func skip_onboarding() -> void:
+	if not is_onboarding_active():
+		return
+	onboarding_stage = "complete"
+	onboarding_skipped = true
+	onboarding_changed.emit()
+
+func collect_onboarding_state() -> Dictionary:
+	return {
+		"stage": onboarding_stage,
+		"completed": onboarding_completed,
+		"skipped": onboarding_skipped,
+	}
+
+func restore_onboarding_state(data: Dictionary, legacy_default_complete: bool = false) -> void:
+	if data.is_empty():
+		onboarding_stage = "complete"
+		onboarding_completed = legacy_default_complete
+		onboarding_skipped = false
+		onboarding_changed.emit()
+		return
+	var saved_stage: String = str(data.get("stage", "complete"))
+	if not ONBOARDING_STAGES.has(saved_stage):
+		saved_stage = "complete"
+	onboarding_stage = saved_stage
+	onboarding_completed = bool(data.get("completed", false))
+	onboarding_skipped = bool(data.get("skipped", false))
+	if onboarding_completed or onboarding_skipped:
+		onboarding_stage = "complete"
+	onboarding_changed.emit()
 
 # ---- MVP 0.7：神器 / 圣天眼 ----
 

@@ -1,9 +1,9 @@
 extends SceneTree
 ## MVP 0.9 真实战斗视频录制辅助脚本（真实主场景 + 真实 BattlePanel 实时观战）
 ## 用法（图形模式 + Godot Movie Maker）：
-##   $env:VIDEO_KIND="duel"     & $g --path . --fixed-fps 60 --write-movie screenshots_0.9/videos/battle_duel.avi --script res://tests/audit_battle_video_09.gd
-##   $env:VIDEO_KIND="3v3"      & $g --path . --fixed-fps 60 --write-movie screenshots_0.9/videos/battle_3v3_black_tide.avi --script res://tests/audit_battle_video_09.gd
-##   $env:VIDEO_KIND="overlord" & $g --path . --fixed-fps 60 --write-movie screenshots_0.9/videos/battle_overlord.avi --script res://tests/audit_battle_video_09.gd
+##   $env:VIDEO_KIND="duel"     & $g --path . --fixed-fps 60 --write-movie artifacts/screenshots/0.9/videos/battle_duel.avi --script res://tests/audit_battle_video_09.gd
+##   $env:VIDEO_KIND="3v3"      & $g --path . --fixed-fps 60 --write-movie artifacts/screenshots/0.9/videos/battle_3v3_black_tide.avi --script res://tests/audit_battle_video_09.gd
+##   $env:VIDEO_KIND="overlord" & $g --path . --fixed-fps 60 --write-movie artifacts/screenshots/0.9/videos/battle_overlord.avi --script res://tests/audit_battle_video_09.gd
 ## 说明：所有战斗状态/伤害/结算均由真实 CombatSimulation 与 BattlePanel 驱动；设置/晋级/装备为审计夹具（与截图运行脚本同源）。
 ## 输出日志：tests/audit_video09_<kind>.log
 

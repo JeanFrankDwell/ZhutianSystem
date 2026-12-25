@@ -38,7 +38,7 @@ if (!$TemplateDir) {
 }
 if (!(Test-Path -LiteralPath "$TemplateDir/version.txt" -PathType Leaf) -or
     (Get-Content -LiteralPath "$TemplateDir/version.txt" -Raw).Trim() -ne '4.8.stable') {
-    throw '导出模板版本应为 4.8.stable。请安装匹配的模板或用 -TemplateDir 指定目录，详见 HANDOFF.md。'
+    throw '导出模板版本应为 4.8.stable。请安装匹配的模板或用 -TemplateDir 指定目录，详见 docs/development/handoff-0.8.md。'
 }
 foreach ($name in 'windows_release_x86_64.exe','windows_release_x86_64_console.exe') {
     if (!(Test-Path -LiteralPath "$TemplateDir/$name" -PathType Leaf)) {

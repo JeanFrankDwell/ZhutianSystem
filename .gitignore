@@ -18,8 +18,8 @@ ai_service/.env
 ai_service/local_config.json
 .env
 
-# ---- 大体积视频（单个 50–104MB，超过 GitHub 限制，走 Releases / 外链）----
-screenshots_0.9/videos/
+# ---- 本地产物（截图/录像，可重新生成，不提交）----
+artifacts/screenshots/
 
 # ---- 系统/编辑器噪声 ----
 Thumbs.db

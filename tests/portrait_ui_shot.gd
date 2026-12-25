@@ -1,7 +1,7 @@
 extends SceneTree
 ## 实机图形截图脚本：验证 v8 像素级 1:1 模块化立绘在 Godot 4.8 全部 5 大角色 UI 面板中的真实渲染效果！
 
-const OUT_DIR := "res://screenshots/portraits_v8"
+const OUT_DIR := "res://artifacts/screenshots/legacy/portraits_v8"
 const SHOT_SAVE_PATH := "user://portrait_shot_save.json"
 
 func _initialize() -> void:

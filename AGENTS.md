@@ -2,11 +2,19 @@
 
 适用于整个仓库。默认用中文沟通，保留现有中文术语和玩家文案风格。
 
+## 仓库结构与文档入口
+
+- 根目录只保留工程入口与协作文件：`README.md`、`AGENTS.md`、`CHANGELOG.md`、`VERSION`、`project.godot`、`export_presets.cfg`、`SOURCE_MANIFEST.sha256`。不要再向根目录新增报告或策划文档。
+- 文档统一放在 `docs/`：`docs/design/`（内容清单）、`docs/planning/`（路线图）、`docs/development/`（交接与 CI 指南）、`docs/reports/0.9/`（当前审查）、`docs/reports/archive/`（历史交付）。总入口是 [docs/README.md](docs/README.md)。
+- `docs/` 有 `.gdignore`，Godot 不扫描本目录；不要在这里放运行资源。
+- 截图是验收产物，不进入版本库。截图脚本输出到 `artifacts/screenshots/`，该目录被 Git 忽略，并由 `artifacts/.gdignore` 阻止导入。历史截图见提交 `672452f`。
+- 新增审查报告按版本建目录（`docs/reports/<版本>/`），文件名使用英文小写短横线；历史交付放 `docs/reports/archive/`。
+
 ## 开始前
 
 - 先看 `git status --short`，保留已有改动。按任务阅读相关实现、配置和测试，避免顺手重排大文件或调整经济数值。
 - 项目使用 Godot 4.8 stable 标准版、GDScript、Forward Plus。用编辑器导入 `project.godot`，按 F5 运行 `res://scenes/main.tscn`。正常游玩无需启动 Python 服务。
-- `HANDOFF.md` 记录的是 0.8 交接流程。查 0.9 的已知问题、复现方法和建议验收指标，先看 `MVP_0.9.0_审查总览.md` 和 `0.9后续开发优先级.md`。以当前代码、配置和复测结果判断现状，按本次任务确定范围。
+- `docs/development/handoff-0.8.md` 记录的是 0.8 交接流程。查 0.9 的已知问题、复现方法和建议验收指标，先看 `docs/reports/0.9/overview.md` 和 `docs/planning/roadmap-0.9.md`。以当前代码、配置和复测结果判断现状，按本次任务确定范围。
 
 ## 找到改动入口
 
@@ -44,7 +52,7 @@ $godot = '..\Godot_v4.8-stable_win64_console.exe'
 
 ## 验证
 
-Windows 本地优先使用下列入口。脚本会创建临时项目副本、导入资源并隔离用户目录。打包前必须通过全部测试，打包后自动验证 EXE 版本、ZIP 内容和 SHA-256。安装和参数见 [HANDOFF.md](HANDOFF.md)。
+Windows 本地优先使用下列入口。脚本会创建临时项目副本、导入资源并隔离用户目录。打包前必须通过全部测试，打包后自动验证 EXE 版本、ZIP 内容和 SHA-256。安装和参数见 [docs/development/handoff-0.8.md](docs/development/handoff-0.8.md)。
 
 ```powershell
 .\tools\run_tests.ps1                            # TDD 和四组回归
@@ -53,7 +61,7 @@ Windows 本地优先使用下列入口。脚本会创建临时项目副本、导
 .\tests\test_windows_package.ps1                 # 独立复验生成的包
 ```
 
-本地构建版本由 `VERSION` 控制。发版时同步更新 `project.godot` 和 `CHANGELOG.md`，不要将构建产物或模板提交到 Git。新增顶层游戏资源目录时，检查 `tools/local_build.ps1` 的项目复制清单。
+本地构建版本由 `VERSION` 控制。发版时同步更新 `project.godot` 和 `CHANGELOG.md`，不要将构建产物或模板提交到 Git。新增顶层游戏资源目录时，检查 `tools/local_build.ps1` 的项目复制清单；`docs/` 和 `artifacts/` 是文档/产物目录，不需要加入构建复制清单。
 
 ### 直接运行 Godot
 
@@ -70,13 +78,13 @@ foreach ($suite in 'run_tests', 'test_runner', 'test_mvp06', 'test_mvp07', 'test
 }
 ```
 
-改动游戏逻辑、配置、场景或资源后跑全部新用例和原有四组回归。核对退出码、脚本错误和各组汇总。原有四组的 0.9 基线依次为 939、154、105、147 项通过，均为零失败。纯文档改动可只核对引用、命令和差异。
+改动游戏逻辑、配置、场景或资源后跑全部新用例和原有四组回归。核对退出码、脚本错误和各组汇总。本次整理后全量实测四组依次为 940、154、105、150 项通过，均为零失败；TDD 5 项通过。纯文档改动可只核对引用、命令和差异。
 
 按影响范围补做以下验证。无头脚本可替换上面 `--script` 的路径。
 
 - **流程与存档**：先跑 `tests/audit_playthrough_09.gd`，再在同一用户目录跑 `tests/audit_save_09.gd`。后者依赖前者生成的 `user://audit09_playthrough_save.json`。
 - **人物与平衡**：人生模拟、玩家建议和战斗平衡分别用 `tests/audit_npc_life_09.gd`、`tests/audit_advice_09.gd`、`tests/audit_balance_09.gd`。对比输出指标，说明行为变化。
-- **界面**：分别设置 `$env:SHOT_RES` 为 `1280x720` 和 `1920x1080`，各执行一次 `& $godot --path . --fixed-fps 60 --script res://tests/audit_screenshot_09.gd`。使用图形模式，查看实际截图中的换行、遮挡、裁切和原始 ID 泄漏。
+- **界面**：分别设置 `$env:SHOT_RES` 为 `1280x720` 和 `1920x1080`，各执行一次 `& $godot --path . --fixed-fps 60 --script res://tests/audit_screenshot_09.gd`。截图写入 `artifacts/screenshots/0.9/`（不入库）。使用图形模式，查看实际截图中的换行、遮挡、裁切和原始 ID 泄漏。
 - **AI 联调**：在另一个终端用 Python 3.10+ 运行 `python ai_service/server_stdlib.py --host 127.0.0.1 --port 8792 --provider mock`，再跑 `tests/ai_integration_runner.gd`。该脚本固定使用 8792，游戏默认端口为 8765。分别说明 mock 和真实模型的验证情况。
 
-审查脚本可能覆盖 Git 已跟踪的 `tests/` 报告和 `screenshots_0.9/` 截图。需要保留基线时在副本中运行。交付前复查 `git status --short` 和差异，排除无关产物，保留与新资源对应的 `.import`、`.uid` 文件。说明实际验证结果、未验证项及原因。
+审查脚本可能覆盖 Git 已跟踪的 `tests/` 报告；截图只写 `artifacts/screenshots/`，不会改动版本库。需要保留基线时在副本中运行。交付前复查 `git status --short` 和差异，排除无关产物，保留与新资源对应的 `.import`、`.uid` 文件。说明实际验证结果、未验证项及原因。

@@ -1,9 +1,9 @@
 ﻿extends SceneTree
 ## 实际图形模式运行截图脚本（非 headless）：
 ##   Godot_v4.8-stable_win64_console.exe --path <game目录> --script res://tests/screenshot_runner.gd --fixed-fps 60
-## 通过真实运行的主场景（真实渲染、真实 UI、真实控制器）截取验收截图，输出到 res://screenshots/。
+## 通过真实运行的主场景（真实渲染、真实 UI、真实控制器）截取验收截图，输出到 res://artifacts/screenshots/legacy/。
 
-const OUT_DIR := "res://screenshots"
+const OUT_DIR := "res://artifacts/screenshots/legacy"
 const SHOT_SAVE_PATH := "user://screenshot_savegame.json"
 
 var main: Node

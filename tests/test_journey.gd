@@ -142,13 +142,22 @@ func _run() -> void:
 		var again: bool = sys.start_research("checkin_system")
 		for i in 25:
 			sys.on_main_tick()
-		panels.open_host_select(w.world_id)
-		var candidates: Array = sys.host_pool(w)
+		# 同一世界只能绑定一位在任宿主。升级投射门，在第二世界实际验证三选一。
+		var bm := main.get_node("BuildingManager")
+		if bm.get_world_capacity() < 2:
+			gs.request_upgrade(bm.get_instance_by_building_id("main_temple").instance_id)
+			gs.request_upgrade(bm.get_instance_by_building_id("projection_gate").instance_id)
+		var second := WorldGenerator.generate(wm.get_definition("qingyun_world"), 930202, "journey_second", 1,
+			{"competition": false, "corruption": false, "corruption_roll": false})
+		wm.restore_state([second], [w], 3, "", 2)
+		check(gs.request_accept_candidate(second.world_id), "连接第二世界")
+		panels.open_host_select(second.world_id)
+		var candidates: Array = sys.host_pool(second)
 		var chosen: String = candidates.back()
-		var eligible: int = panels._content.find_children("*","Button",true,false).filter(func(b):return b.text.begins_with("将系统投放给")).size()
-		panels._on_deploy_pressed(w.world_id,chosen)
-		check(again and eligible == 3 and w.focus_host().character_id == chosen and w.known_people().size()==1,"领取神器后明确三选一，切换宿主独立视野")
-		check(sm.save_game() and sm.load_game() and wm.get_connected_worlds()[0].focus_host().character_id == chosen,"多宿主存档可恢复")
+		var eligible: int = panels.get_current_page().find_children("*","Button",true,false).filter(func(b):return b.text.begins_with("将系统投放给") and not b.disabled).size()
+		panels._on_deploy_pressed(second.world_id,chosen)
+		check(again and eligible == 3 and second.focus_host() != null and second.focus_host().character_id == chosen and second.known_people().size()==1 and w.focus_host() == h,"领取神器后明确三选一，切换宿主独立视野")
+		check(sm.save_game() and sm.load_game() and wm.get_connected_world(second.world_id).focus_host().character_id == chosen and wm.get_connected_world(w.world_id).focus_host().character_id == h.character_id,"多宿主存档可恢复")
 		sm.new_game(true)
 		ui._tutorial.hide()
 		tm.set_paused(true)

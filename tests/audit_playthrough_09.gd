@@ -304,6 +304,17 @@ func _watch_campaign(campaign_id: String, max_attempts: int = 6) -> Dictionary:
 		# 失败：等待恢复（真实时间推进）、修复重建（repair_and_retry 或下一轮 start_defense）
 		var wait_ticks: int = _wait_ascended_healthy(40)
 		_blocker("战役 %s 第 %d 次防守失败（%s），等待恢复 ticks=%d 后重试" % [campaign_id, attempt + 1, str(attempts[-1]["reason"]), wait_ticks])
+		# 不反复用同一阵容硬闯。保留首次均衡阵结果，失败后按正常操作换阵、轮换前排。
+		var roster: Array = asc.get_all_ascended()
+		if roster.size() == 3:
+			var preset := "assault" if attempt % 2 == 0 else "guard"
+			var change: Dictionary = asc.set_formation(preset, {
+				"front": roster[(attempt + 1) % 3].ascended_id,
+				"mid": roster[(attempt + 2) % 3].ascended_id,
+				"rear": roster[attempt % 3].ascended_id,
+			})
+			_ui_ops += 1
+			_blocker_log("换阵 %s ok=%s" % [preset, change.get("ok", false)])
 		var retry_res: Dictionary = inv.repair_and_retry(campaign_id)
 		_ui_ops += 1
 		if bool(retry_res.get("ok", false)):
@@ -733,36 +744,51 @@ func _run() -> void:
 		conn3 = _ensure_connected_world(3)
 		if bool(conn3.get("ok", false)):
 			world3 = conn3.get("world", null)
-			var host3: CharacterInstance = _host_of(world3)
-			if host3 != null and sys_inst != null:
-				var wf3: int = _wait_faith(sysm.get_deploy_cost())
-				var dep3: bool = gs.request_deploy_system(sys_inst.system_id, world3.world_id, host3.character_id)
+			# 失联系统保留原绑定。在已完成飞升的世界用新系统继续，不复活或修改人物。
+			var next_system := sys_inst
+			for target in [world3, w1, w2]:
+				if next_system == null or target == null:
+					break
+				if next_system.is_lost_contact():
+					if sysm.host_pool(target).is_empty() or target.focus_host() != null:
+						continue
+					_wait_faith(sysm.get_research_cost("checkin_system"))
+					_ui_ops += 1
+					if not gs.request_start_research("checkin_system"):
+						ok27_detail += " research_failed"
+						break
+					next_system = sysm.get_researching_system()
+					for i in range(MAX_TICKS_PER_WAIT):
+						if next_system.is_researched():
+							break
+						_tick()
+				var pool: Array = sysm.host_pool(target)
+				_wait_faith(sysm.get_deploy_cost())
 				_ui_ops += 1
-				if not dep3:
-					ok27_detail += " deploy=false"
-				else:
-					var actual3: CharacterInstance = world3.get_character(sys_inst.bound_host_id) if sys_inst.bound_host_id != "" else null
-					if actual3 == null:
-						ok27_detail += " actual_host_missing=%s" % sys_inst.bound_host_id
-					else:
-						host3 = actual3
-						var used27: int = 0
-						var elig27: Dictionary = {}
-						for i in range(MAX_TICKS_PER_WAIT):
-							elig27 = asc.evaluate_host(world3.world_id, host3.character_id)
-							if bool(elig27.get("eligible", false)) or not host3.alive:
-								break
-							_tick()
-							used27 += 1
-						ok27_detail += " host=%s wait_faith=%d wait_eligible_ticks=%d eligible=%s realm=%s progress=%s" % [host3.character_id, wf3, used27, str(elig27.get("eligible", false)), str(host3.realm), str(host3.cultivation_progress)]
-						if bool(elig27.get("eligible", false)):
-							var invr3: Dictionary = _send_invite_until_accepted(world3.world_id, host3.character_id, 16)
-							ok27_detail += " invites=%d accepted=%s" % [int(invr3.get("invites", 0)), str(invr3.get("ok", false))]
-							if bool(invr3.get("ok", false)):
-								var cr3: Dictionary = asc.confirm_ascension(world3.world_id, host3.character_id)
-								_ui_ops += 1
-								asc3 = cr3.get("ascended", null)
-								ok27 = bool(cr3.get("ok", false)) and asc3 != null
+				if pool.is_empty() or not gs.request_deploy_system(next_system.system_id, target.world_id, pool[0]):
+					ok27_detail += " deploy_failed"
+					break
+				var actual: CharacterInstance = target.get_character(next_system.bound_host_id)
+				if actual == null:
+					ok27_detail += " actual_host_missing"
+					break
+				var started := _tick_total
+				for i in range(MAX_TICKS_PER_WAIT):
+					if not actual.alive:
+						break
+					if asc.evaluate_host(target.world_id, actual.character_id).get("eligible", false):
+						var invite := _send_invite_until_accepted(target.world_id, actual.character_id, 16)
+						if invite.get("ok", false):
+							var result: Dictionary = asc.confirm_ascension(target.world_id, actual.character_id)
+							_ui_ops += 1
+							asc3 = result.get("ascended", null)
+							ok27 = result.get("ok", false) and asc3 != null
+						break
+					_tick()
+				ok27_detail += " world=%s host=%s ticks=%d alive=%s realm=%d lost=%s" % [
+					target.world_id, actual.character_id, _tick_total - started, actual.alive, actual.realm, next_system.is_lost_contact()]
+				if ok27 or not next_system.is_lost_contact():
+					break
 		else:
 			ok27_detail = " connect3_failed=" + str(conn3.get("reason", ""))
 	if not ok27:

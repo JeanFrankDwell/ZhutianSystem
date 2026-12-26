@@ -42,7 +42,7 @@ var _skip_btn: Button = null
 var _follow_opt: OptionButton = null
 var _auto_defer_check: CheckBox = null
 var _inspect_portrait: PortraitView = null
-var _barrier_icon := TextureRect.new()
+var _barrier_icon: TextureRect
 var _inspect_header_label: Label = null
 var _inspect_label: RichTextLabel = null
 var _log_label: RichTextLabel = null
@@ -418,7 +418,7 @@ func show_result_for(world_id: String, battle_id: String) -> bool:
 
 const Stage = preload("res://ui/encounter_stage.tscn")
 const Dramas = preload("res://scripts/world/encounter_scenes.gd")
-var writer:=preload("res://scripts/ui/local_scene_writer.gd").new()
+@onready var writer := preload("res://scripts/ui/local_scene_writer.gd").new()
 var _stage:Control
 var _story_tip:Button
 
@@ -1571,18 +1571,52 @@ func _encounter_image_path(action_id: String) -> String:
 	return str(ENCOUNTER_IMAGES.get(action_id, "encounter.png"))
 
 func _attach_dialog_image(dlg: AcceptDialog, image_path: String) -> void:
-	if dlg == null or image_path == "":
+	if dlg == null:
 		return
-	var tex: Texture2D = PixelTheme.texture(image_path)
-	if tex == null:
-		return
-	var pic := TextureRect.new()
-	pic.texture = tex
-	pic.custom_minimum_size = Vector2(540, 304)
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dlg.add_child(pic)
+	# AcceptDialog 将直接子控件铺满同一个内容区。只挂一个布局容器。
+	var theme := PixelTheme.build()
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color("102931")
+	frame.border_color = Color("bda268")
+	frame.set_border_width_all(1)
+	frame.set_content_margin_all(12)
+	frame.set_corner_radius_all(5)
+	theme.set_stylebox("panel", "AcceptDialog", frame)
+	var title_frame := frame.duplicate() as StyleBoxFlat
+	title_frame.expand_margin_top = 32
+	theme.set_stylebox("embedded_border", "Window", title_frame)
+	theme.set_color("title_color", "Window", Color("ffdc91"))
+	dlg.theme = theme
+	dlg.get_ok_button().custom_minimum_size.x = 128
+	var message := dlg.dialog_text
+	dlg.dialog_text = ""
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	dlg.add_child(column)
+	var tex := PixelTheme.texture(image_path) if image_path != "" else null
+	if tex != null:
+		var pic := TextureRect.new()
+		pic.name = "Illustration"
+		pic.texture = tex
+		pic.custom_minimum_size.y = 280
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(pic)
+	var scroll := ScrollContainer.new()
+	scroll.name = "StoryScroll"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size.y = 100
+	scroll.get_v_scroll_bar().custom_minimum_size.x = 12
+	column.add_child(scroll)
+	var body := Label.new()
+	body.text = message
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_font_size_override("font_size", 17)
+	body.add_theme_constant_override("line_spacing", 5)
+	scroll.add_child(body)
 
 func _encounter_label(action_id: String) -> String:
 	for entry in [["dao_discussion", "参研论道"], ["herb_gathering", "上山采药"], ["market_deal", "坊市交易"], ["reunion", "旧友重逢"], ["ruin_explore", "秘境探幽"], ["heal_villager", "施药救人"], ["treasure", "寻宝探秘"], ["help", "相助乡邻"], ["sect_task", "宗门差事"], ["duel", "同门切磋"], ["rival", "宿敌死战"]]:

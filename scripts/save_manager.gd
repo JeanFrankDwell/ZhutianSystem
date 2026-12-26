@@ -31,6 +31,9 @@ const VALID_DECISION_STATES := ["pending", "resolved", "expired"]
 # 存档路径（测试时可改为临时路径，避免覆盖玩家存档）
 @export var save_path: String = "user://savegame.json"
 
+# 从备份恢复后，首次写回不能把坏档轮换为备份。
+var _damaged_path: String = ""
+
 @onready var game_state: Node = get_node("../GameState")
 @onready var building_manager: Node = get_node("../BuildingManager")
 @onready var tick_manager: Node = get_node("../TickManager")
@@ -72,16 +75,15 @@ func save_game() -> bool:
 		return false
 
 	# 4. 把旧存档轮换为备份
-	if FileAccess.file_exists(save_path):
-		if FileAccess.file_exists(_backup_path()):
-			_remove_file(_backup_path())
-		var copy_err: int = DirAccess.copy_absolute(
+	if FileAccess.file_exists(save_path) and save_path != _damaged_path:
+		var backup_err := DirAccess.rename_absolute(
 			ProjectSettings.globalize_path(save_path),
 			ProjectSettings.globalize_path(_backup_path())
 		)
-		if copy_err != OK:
-			push_warning("[SaveManager] 备份旧存档失败（错误码 %d）" % copy_err)
-		_remove_file(save_path)
+		if backup_err != OK:
+			push_warning("[SaveManager] 备份失败，保留主档（错误码 %d）" % backup_err)
+			_remove_file(temp_path)
+			return false
 
 	# 5. 临时文件改名为正式存档
 	var rename_err: int = DirAccess.rename_absolute(
@@ -92,11 +94,12 @@ func save_game() -> bool:
 		push_error("[SaveManager] 替换正式存档失败（错误码 %d），尝试回滚备份" % rename_err)
 		# 回滚：如果备份存在且正式存档丢失，尝试恢复备份
 		if FileAccess.file_exists(_backup_path()) and not FileAccess.file_exists(save_path):
-			DirAccess.rename_absolute(
+			DirAccess.copy_absolute(
 				ProjectSettings.globalize_path(_backup_path()),
 				ProjectSettings.globalize_path(save_path)
 			)
 		return false
+	_damaged_path = ""
 	return true
 
 ## 手动读档。主存档损坏时自动尝试备份；都不可用则返回 false，当前状态不变。
@@ -112,6 +115,7 @@ func load_game() -> bool:
 			return false
 		push_warning("[SaveManager] 主存档不可用，已从备份存档恢复")
 
+	_damaged_path = save_path if source_path != save_path else ""
 	var from_version: int = int(result["from_version"])
 	var state: Dictionary = result["state"]
 	if from_version < SAVE_VERSION:

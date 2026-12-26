@@ -79,7 +79,8 @@ func host_select_view(world_id: String, requested_system_id: String = "") -> Dic
 		systems.append({"id": system.system_id, "text": _system_option_text(system)})
 	if selected_id == "" and not systems.is_empty():
 		selected_id = str(systems[0].get("id", ""))
-	var has_active_system: bool = world.get_host() != null or world.focus_host() != null or not world.deployed_system_ids.is_empty()
+	var notice: String = system_manager.world_deploy_notice(world, "此界宿主已绑定系统，当前宿主飞升前不可重复投放；下方候选仅作观察展示。")
+	var has_active_system := notice != ""
 	var data: Dictionary = {
 		"valid_world": true,
 		"world": world,
@@ -91,7 +92,7 @@ func host_select_view(world_id: String, requested_system_id: String = "") -> Dic
 		"selected_system_id": selected_id,
 		"has_systems": not systems.is_empty(),
 		"has_active_system": has_active_system,
-		"deploy_notice": "此界宿主已绑定系统，当前宿主飞升前不可重复投放；下方候选仅作观察展示。" if has_active_system else "",
+		"deploy_notice": notice,
 		"has_compass": ArtifactManager.owns("fate_compass"),
 		"candidates": [],
 		"random_visible": false,

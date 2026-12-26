@@ -167,6 +167,12 @@ static func _sample_list(arr: Array, limit: int, salt: int) -> Array:
 		out.append(arr[(start + i * step) % n])
 	return out
 
+# 仅在一次候选生成内复用，事件结算改变人物状态后重新查询。
+static func _region_peers(world, region_id: String, cache: Dictionary) -> Array:
+	if not cache.has(region_id):
+		cache[region_id] = world.get_characters_in_region(region_id, true)
+	return cache[region_id]
+
 static func _candidates(world, def: Dictionary, template = null, alive_override: Array = []) -> Array:
 	if not (template is WorldDefinition):
 		template = _default_definition(world)
@@ -178,6 +184,7 @@ static func _candidates(world, def: Dictionary, template = null, alive_override:
 	# 仅当人数超过阈值时采样（大世界/压力测试）；小世界保持完整遍历
 	var alive: Array = _sample_list(alive_full, 160, day_salt)
 	var peer_limit: int = 40
+	var peers_by_region := {}
 	var out: Array = []
 	match event_type:
 		"encounter_same_sect":
@@ -185,7 +192,7 @@ static func _candidates(world, def: Dictionary, template = null, alive_override:
 			for a in alive:
 				if not _check_participant_def(a, pcond) or not _region_allowed(world, a.location_id, def):
 					continue
-				var peers: Array = _sample_list(world.get_characters_in_region(a.location_id, true), peer_limit, day_salt + hash(a.character_id))
+				var peers: Array = _sample_list(_region_peers(world, a.location_id, peers_by_region), peer_limit, day_salt + hash(a.character_id))
 				for b in peers:
 					if a.character_id >= b.character_id:
 						continue
@@ -203,7 +210,7 @@ static func _candidates(world, def: Dictionary, template = null, alive_override:
 				if a.faction_id == "":
 					continue
 				var leader_id := str(FactionManager.get_faction_state(world, a.faction_id).get("leader_id", ""))
-				var peers2: Array = _sample_list(world.get_characters_in_region(a.location_id, true), peer_limit, day_salt + hash(a.character_id))
+				var peers2: Array = _sample_list(_region_peers(world, a.location_id, peers_by_region), peer_limit, day_salt + hash(a.character_id))
 				for elder in peers2:
 					if elder.character_id == a.character_id or elder.faction_id != a.faction_id:
 						continue
@@ -215,7 +222,7 @@ static func _candidates(world, def: Dictionary, template = null, alive_override:
 					continue
 				if a.master_id != "":
 					continue
-				var peers3: Array = _sample_list(world.get_characters_in_region(a.location_id, true), peer_limit, day_salt + hash(a.character_id))
+				var peers3: Array = _sample_list(_region_peers(world, a.location_id, peers_by_region), peer_limit, day_salt + hash(a.character_id))
 				for teacher in peers3:
 					if teacher.character_id == a.character_id:
 						continue
@@ -233,7 +240,7 @@ static func _candidates(world, def: Dictionary, template = null, alive_override:
 					continue
 				if helper.get_item_count("healing_pill") <= 0 and helper.get_item_count("spirit_herb") <= 0:
 					continue
-				var peers4: Array = _sample_list(world.get_characters_in_region(helper.location_id, true), peer_limit, day_salt + hash(helper.character_id))
+				var peers4: Array = _sample_list(_region_peers(world, helper.location_id, peers_by_region), peer_limit, day_salt + hash(helper.character_id))
 				for target in peers4:
 					if target.character_id == helper.character_id or target.faction_id != helper.faction_id:
 						continue
@@ -251,7 +258,7 @@ static func _candidates(world, def: Dictionary, template = null, alive_override:
 				var scarce: bool = _faction_scarce(world, a.faction_id)
 				if not scarce:
 					continue
-				var peers5: Array = _sample_list(world.get_characters_in_region(a.location_id, true), peer_limit, day_salt + hash(a.character_id))
+				var peers5: Array = _sample_list(_region_peers(world, a.location_id, peers_by_region), peer_limit, day_salt + hash(a.character_id))
 				for b in peers5:
 					if a.character_id >= b.character_id:
 						continue

@@ -28,7 +28,11 @@ func run():
 	w.world_flags.last_invitation_day=99999
 	verify(not panels.journey_worthy({"event_type":"host_checkin"}) and not panels.journey_worthy({"event_type":"host_cultivation"}) and panels.journey_worthy({"event_type":"realm_breakthrough"}),"日常修炼与突破分流")
 	verify(not "_" in w.display_text(hero.character_id+"获得spirit_stone") and not "action_id" in w.display_text('{"action_id":"cultivate"}'),"旧存档字段过滤")
-	main.get_node("WorldSimulation").advance_world_days(w.world_id,38)
+	# 约战有 90 日冷却。按日推进，集齐三段真实剧情便停止。
+	for day in range(360):
+		main.get_node("WorldSimulation").advance_world_days(w.world_id, 1)
+		if w.battle_history.filter(func(r):return r.get("source",{}).has("scene")).size() >= 3 or not hero.alive:
+			break
 	verify(sm.save_game() and sm.load_game(),"剧情存档")
 	w=wm.get_connected_worlds()[0]
 	hero=w.focus_host()

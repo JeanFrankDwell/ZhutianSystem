@@ -114,6 +114,8 @@ func test_ascension_story_uses_fixed_filter_header_and_story_list() -> void:
 		return
 	assert_true(story_list.get_child_count() > 0, "真实飞升应生成可读纪事条目")
 	var text: String = _collect_text(page)
+	assert_false("sys_" in text or "checkin_system" in text, "纪事不应显示内部系统编号")
+	assert_false("未知人物" in text, "已接引人物可从飞升名录识别")
 	assert_true(text.contains(ascended.name), "筛选摘要或条目应显示当前飞升者")
 	assert_true(text.contains("登神长阶") or text.contains("系统起源"), "条目应显示真实纪事阶段")
 	page.get_node("%ShowAllButton").pressed.emit()

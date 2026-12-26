@@ -304,3 +304,15 @@ func _collect_text(root: Node) -> String:
 		if node is Label or node is Button or node is RichTextLabel:
 			parts.append(str(node.get("text")))
 	return "\n".join(parts)
+
+func test_lost_system_explains_how_to_continue_in_another_world() -> void:
+	assert_true(LifeSimulation.kill_character(world, host, "意外身亡", simulation._sim_ctx()))
+	var wm := main.get_node("WorldManager")
+	var bm := main.get_node("BuildingManager")
+	var sm := main.get_node("SystemManager")
+	var gs := main.get_node("GameState")
+	var gate = preload("res://ui/presenters/world_access_presenter.gd").new(wm, bm, sm, gs)
+	var lab = preload("res://ui/presenters/system_presenter.gd").new(bm, sm, wm, gs)
+	for message in [gate.gate_view().connected[0].deploy_block, lab.host_select_view(WORLD_ID).deploy_notice,
+			sm.get_deploy_block_reason(host.system_id, WORLD_ID, host.character_id)]:
+		assert_true("失联" in message and "其他世界" in message and "飞升前" not in message, message)

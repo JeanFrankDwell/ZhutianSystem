@@ -473,3 +473,10 @@ func _start_defense_battle() -> Dictionary:
 	var started: Dictionary = invasion.start_defense("void_scout")
 	assert_true(bool(started.get("ok", false)), "夹具应能开始神域防守：%s" % str(started))
 	return started
+
+func test_battle_panel_releases_all_nodes() -> void:
+	var scene: PackedScene = load("res://scripts/ui/battle_panel.tscn")
+	var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	var panel := scene.instantiate()
+	panel.free()
+	assert_eq(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), before)

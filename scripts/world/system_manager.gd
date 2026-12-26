@@ -432,6 +432,15 @@ func _roll_affixes(system: SystemInstance) -> Array:
 # 投放与绑定
 # ---------------------------------------------------------------------------
 
+const LOST_NOTICE := "宿主已故，系统失联。请将空闲系统投放到其他世界，若无空闲系统可前往研究院研发。"
+
+func world_deploy_notice(world: WorldInstance, active_notice: String) -> String:
+	var host := world.focus_host()
+	if host != null and not host.alive:
+		return LOST_NOTICE
+	return active_notice if host != null or not world.deployed_system_ids.is_empty() else ""
+
+
 func get_deploy_block_reason(system_id: String, world_id: String, host_id: String) -> String:
 	var system: SystemInstance = get_system(system_id)
 	if system == null:
@@ -448,6 +457,8 @@ func get_deploy_block_reason(system_id: String, world_id: String, host_id: Strin
 		return "诸天投射门未启用，无法投放系统"
 	if not system.is_researched():
 		return "系统尚未研发完成"
+	if system.is_lost_contact():
+		return LOST_NOTICE
 	if system.is_bound() or system.bound_host_id != "":
 		return "该系统已绑定宿主，不能重复投放"
 	if not system.is_available_for_deploy():
@@ -459,8 +470,9 @@ func get_deploy_block_reason(system_id: String, world_id: String, host_id: Strin
 		return "宿主已死亡，无法绑定系统"
 	if host.system_id != "":
 		return "该宿主已经绑定其他系统"
-	if world.get_host() != null or world.focus_host() != null or not world.deployed_system_ids.is_empty():
-		return "该世界已经投放系统；需当前宿主飞升后方可重新投放"
+	var notice := world_deploy_notice(world, "该世界已经投放系统；需当前宿主飞升后方可重新投放")
+	if notice != "":
+		return notice
 	var cost: int = get_deploy_cost()
 	if game_state.faith < cost:
 		return "信仰不足（需要 %d，当前 %d）" % [cost, game_state.faith]

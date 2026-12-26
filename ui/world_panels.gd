@@ -264,6 +264,10 @@ func current_display_world() -> WorldInstance:
 		world_id = _default_world_id()
 	return world_manager.get_world(world_id) if world_id != "" else null
 
+func open_host_status(world_id: String) -> void:
+	_view_world_id = world_id
+	_open_panel("host_status")
+
 func open_character_profile(world_id: String = "", character_id: String = "") -> void:
 	if world_id != "":
 		_view_world_id = world_id
@@ -441,7 +445,7 @@ func _on_session_changed(world_id: String, in_world: bool) -> void:
 		_selected_region_id = ""
 		_selected_host_id = ""
 		_selected_character_id = ""
-		if _current_panel in ["world_view", "atlas", "character_profile", "relationship_graph", "event_timeline", "system_communication", "quest_editor", "peak_kill_list"]:
+		if _current_panel in ["world_view", "atlas", "host_status", "character_profile", "relationship_graph", "event_timeline", "system_communication", "quest_editor", "peak_kill_list"]:
 			_current_panel = ""
 			visible = false
 			if was_open and not _closing_all_from_session:
@@ -637,6 +641,10 @@ func _refresh_content() -> void:
 			_mount_inline_page("host_select")
 		"world_view", "atlas":
 			_build_world_view_content()
+		"host_status":
+			_title_label.text = "宿主状态"
+			_subtitle_label.text = ""
+			_mount_inline_page("host_status")
 		"character_profile":
 			var cp: CharacterProfilePanel = load("res://ui/panels/character_profile_panel.tscn").instantiate()
 			_content.add_child(cp)

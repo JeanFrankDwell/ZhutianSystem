@@ -88,7 +88,11 @@ func _make_eligible(host: CharacterInstance, w: WorldInstance) -> void:
 	host.in_battle = false
 	host.health = 100
 	host.realm = w.get_realm_limit()
-	host.cultivation_progress = StarConfig.get_realm_required_progress(host.realm)
+	# 截图夹具模拟本界唯一巅峰，进度按当前世界模板计算。
+	for other in w.characters:
+		if other != host and other.alive and not other.ascended and other.realm >= host.realm:
+			other.realm = host.realm - 1
+	host.cultivation_progress = wm.get_world_definition(w).get_realm_required_progress(host.realm)
 	host.breakthrough_count = maxi(1, host.breakthrough_count)
 	host.system_trust = 82
 	host.relationships = {}
@@ -404,4 +408,4 @@ func _run() -> void:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("[screenshot08] all done, shots=%d" % _shots)
-	quit(0)
+	quit(0 if _shots == 18 else 1)

@@ -355,3 +355,17 @@ func test_every_encounter_type_has_an_image() -> void:
 	var tex: Texture2D = PixelTheme.texture("encounters/rival.png")
 	assert_true(tex != null, "际遇配图可被 PixelTheme 加载")
 
+
+func test_unrelated_feud_does_not_postpone_host_story() -> void:
+	var npcs := world.characters.filter(func(c): return c != host and c.alive)
+	world.world_time = 95
+	world.world_flags["last_battle_day"] = 3
+	var cm := main.get_node("CombatManager")
+	var result: Dictionary = cm.start_battle(world, [npcs[0].character_id], [npcs[1].character_id],
+		{"source": {"type": "npc_feud"}})
+	assert_true(result.get("ok", false))
+	assert_eq(world.world_flags.last_battle_day, 3, "无关私斗不应刷新宿主冷却")
+	var involved: Dictionary = cm.start_battle(world, [npcs[2].character_id], [host.character_id],
+		{"source": {"type": "npc_feud"}})
+	assert_true(involved.get("ok", false))
+	assert_eq(world.world_flags.last_battle_day, 95, "宿主卷入时仍应冷却")

@@ -47,6 +47,8 @@ func _bind_once() -> void:
 	_bound = true
 	%ReturnMainButton.pressed.connect(func() -> void: sp._on_return_main_pressed())
 	%DeployButton.pressed.connect(func() -> void: sp._on_world_view_deploy_pressed(world_id))
+	for button in [%HostStatusButton, %HostBookButton]:
+		button.pressed.connect(func() -> void: sp.open_host_status(world_id))
 	%CharacterProfileButton.pressed.connect(func() -> void: sp.open_character_profile(world_id, _host_id))
 	%RelationshipButton.pressed.connect(func() -> void: sp.open_relationship_graph(world_id, _host_id))
 	%TimelineButton.pressed.connect(func() -> void: sp.open_event_timeline(world_id, "all"))
@@ -122,7 +124,7 @@ func _refresh_overview(data: Dictionary) -> void:
 	var world: WorldInstance = data["world"]
 	var host: CharacterInstance = data.get("host", null)
 	%DeployButton.visible = host == null
-	for button in [%CharacterProfileButton, %RelationshipButton, %TimelineButton, %CommunicationButton, %QuestEditorButton]:
+	for button in [%HostStatusButton, %HostBookButton, %CharacterProfileButton, %RelationshipButton, %TimelineButton, %CommunicationButton, %QuestEditorButton]:
 		button.visible = host != null
 	%MoreEventsButton.visible = host != null
 	%ChaptersButton.visible = host != null

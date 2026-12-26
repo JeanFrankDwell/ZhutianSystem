@@ -185,14 +185,14 @@ func _gate_world_view(world: WorldInstance) -> Dictionary:
 		]
 	var mode_text: String = "观察型（后台成长）" if world.interaction_mode == WorldInstance.INTERACTION_OBSERVING else "交互型（正在世界内）"
 	var template: WorldDefinition = world_manager.get_world_definition(world)
-	var has_active_system: bool = world.get_host() != null or world.focus_host() != null or not world.deployed_system_ids.is_empty()
+	var notice: String = system_manager.world_deploy_notice(world, "此界已投放系统，当前宿主飞升前不可再次投放。")
 	return {
 		"world_id": world.world_id,
 		"title": "%s · %d 星 ｜ 第 %d 天 ｜ %s" % [world.name, world.stars, world.world_time, mode_text],
 		"host_line": "宿主状态：%s ｜ 已投放系统 %d 个 ｜ 累计信仰贡献 %d" % [host_text, world.deployed_system_ids.size(), world.faith_contribution],
 		"cultivation_line": _cultivation_line(template, world.stars) if template != null else "",
 		"compass_line": "三生司命盘已点亮，可选定一位宿主。" if ArtifactManager.owns("fate_compass") else "随机结缘。首次信仰回流后，可在神器收藏领取三生司命盘。",
-		"deploy_block": "此界已投放系统，当前宿主飞升前不可再次投放。" if has_active_system else "",
+		"deploy_block": notice,
 	}
 
 func _cultivation_line(template: WorldDefinition, stars: int) -> String:

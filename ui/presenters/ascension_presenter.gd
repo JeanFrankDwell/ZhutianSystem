@@ -281,7 +281,11 @@ func story_view(filter_id: String) -> Dictionary:
 		var raw_paragraphs = story.get("paragraphs", [])
 		if typeof(raw_paragraphs) == TYPE_ARRAY:
 			for paragraph in raw_paragraphs:
-				paragraphs.append(str(paragraph))
+				var line := str(paragraph)
+				# 旧版本将内部编号写进纪事正文，只转换显示，不改原始存档。
+				if story.get("stage") == "system_origin" and line.begins_with("原宿主系统 ") and "已解绑" in line:
+					line = "原宿主系统已解绑，绑定历史已保留在系统档案中。"
+				paragraphs.append(line)
 		var mechanics_line: String = ""
 		if meta.has("mechanics") and typeof(meta.get("mechanics")) == TYPE_DICTIONARY:
 			var mechanics: Dictionary = meta["mechanics"]
@@ -377,6 +381,9 @@ func _world_name(world_id: String) -> String:
 	return world.name if world != null else "未知世界"
 
 func _character_name(world_id: String, character_id: String) -> String:
+	var ascended: AscendedCharacter = ascension_manager.get_ascended(character_id)
+	if ascended != null and ascended.origin_world_id == world_id:
+		return ascended.name
 	if ascension_manager.world_manager == null or character_id == "":
 		return "—"
 	var world: WorldInstance = ascension_manager.world_manager.get_world(world_id)
@@ -395,7 +402,10 @@ func _relationship_name(world_id: String, character_id: String) -> String:
 	return character.name if character != null else "故人"
 
 func _story_stage_label(stage: String) -> String:
+	if stage.begins_with("invitation_"):
+		return "接引邀请"
 	return {
 		"first_meeting": "初见主神", "farewell": "告别宿主", "arrival": "登神长阶",
-		"origin": "系统起源", "invitation": "接引邀请",
+		"arrival_gate": "登神长阶", "meet_ascended": "结识同道",
+		"system_origin": "系统起源", "origin": "系统起源", "invitation": "接引邀请",
 	}.get(stage, "往事")

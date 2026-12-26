@@ -44,6 +44,7 @@ func start_battle(world: WorldInstance, team0_ids: Array, team1_ids: Array, opti
 	if world == null:
 		return {"ok": false, "reason": "无效世界"}
 	var participants: Array = []
+	var host_involved := false
 	var seen: Dictionary = {}
 	for entry in [{"team": 0, "ids": team0_ids}, {"team": 1, "ids": team1_ids}]:
 		for raw_id in entry["ids"]:
@@ -57,12 +58,16 @@ func start_battle(world: WorldInstance, team0_ids: Array, team1_ids: Array, opti
 				return {"ok": false, "reason": "人物已死亡：%s" % ch.name}
 			if ch.in_battle:
 				return {"ok": false, "reason": "人物正在另一场战斗中：%s" % ch.name}
+			if ch.system_id != "" and not ch.is_competitor and not ch.ascended:
+				host_involved = true
 			seen[cid] = true
 			participants.append({"character_id": cid, "team_id": int(entry["team"])})
 	if team0_ids.is_empty() or team1_ids.is_empty() or participants.size() < 2:
 		return {"ok": false, "reason": "至少需要双方各一名参战者"}
-	# 记录最近一次开战的世界日：世界模拟会在 90 天内不再安排新的对战际遇
-	world.world_flags["last_battle_day"] = int(world.world_time)
+	# 频繁的旁人私斗不应无限延长宿主的 90 日剧情冷却。
+	var ex_src = options.get("source", {})
+	if host_involved or not ex_src is Dictionary or ex_src.get("type") != "npc_feud":
+		world.world_flags["last_battle_day"] = int(world.world_time)
 	world.next_battle_seq = int(world.next_battle_seq) + 1
 	var battle_id: String = str(options.get("battle_id", "bt_%s_%04d" % [world.world_id, int(world.next_battle_seq)]))
 	var seed_value: int = int(options.get("seed", 0))
@@ -71,7 +76,6 @@ func start_battle(world: WorldInstance, team0_ids: Array, team1_ids: Array, opti
 		if seed_value == 0:
 			seed_value = 1
 	# 战前护命预留：必须消耗真实资源与永久护命次数；战斗中不可购买/恢复
-	var ex_src = options.get("source", {})
 	var exhibition:bool = typeof(ex_src) == TYPE_DICTIONARY and str(ex_src.get("encounter", "")) == "story" and str(ex_src.get("type", "")) == "spar"
 	var life_guard_flags: Dictionary = {}
 	var reservations: Array = []

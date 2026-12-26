@@ -1,0 +1,114 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/panels/host_status_panel.gd" id="1"]
+
+[node name="HostStatus" type="VBoxContainer"]
+size_flags_horizontal = 3
+script = ExtResource("1")
+
+[node name="Book" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Jade" type="PanelContainer" parent="Book"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(202, 464)
+
+[node name="Identity" type="VBoxContainer" parent="Book/Jade"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Realm" type="Label" parent="Book/Jade/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.98,0.84,0.56,1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Portrait" type="CenterContainer" parent="Book/Jade/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HostName" type="Label" parent="Book/Jade/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1,0.92,0.72,1)
+theme_override_font_sizes/font_size = 24
+
+[node name="Role" type="Label" parent="Book/Jade/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.74,0.87,0.82,1)
+
+[node name="Power" type="Label" parent="Book/Jade/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.98,0.84,0.56,1)
+theme_override_font_sizes/font_size = 17
+
+[node name="Profile" type="Button" parent="Book/Jade/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0,32)
+text = "完整档案"
+
+[node name="Contact" type="Button" parent="Book/Jade/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0,32)
+text = "系统通讯"
+
+[node name="Paper" type="PanelContainer" parent="Book"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Right" type="VBoxContainer" parent="Book/Paper"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Tabs" type="HBoxContainer" parent="Book/Paper/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Scroll" type="ScrollContainer" parent="Book/Paper/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Details" type="VBoxContainer" parent="Book/Paper/Right/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Actions" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Tasks" type="Button" parent="Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "发布任务"
+
+[node name="History" type="Button" parent="Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "人生时间线"
+
+[node name="Relations" type="Button" parent="Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "关系网络"

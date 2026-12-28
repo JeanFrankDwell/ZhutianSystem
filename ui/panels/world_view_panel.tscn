@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/panels/world_view_panel.gd" id="1_page"]
+
+[ext_resource type="Script" path="res://ui/location_view.gd" id="2_location"]
 
 [node name="WorldViewPanel" type="VBoxContainer"]
 size_flags_horizontal = 3
@@ -196,6 +198,41 @@ custom_minimum_size = Vector2(540, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
+
+[node name="LocationView" type="Control" parent="BodyRow/LeftColumn"]
+unique_name_in_owner = true
+visible = false
+clip_contents = true
+custom_minimum_size = Vector2(540, 354)
+layout_mode = 2
+size_flags_horizontal = 3
+texture_filter = 1
+script = ExtResource("2_location")
+
+[node name="Map" type="Button" parent="BodyRow/LeftColumn/LocationView"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -106.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 48.0
+text = "查看地图"
+
+[node name="Inspect" type="Button" parent="BodyRow/LeftColumn/LocationView"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -76.0
+offset_top = -60.0
+offset_right = -10.0
+offset_bottom = -22.0
+text = "细看"
+tooltip_text = "切换此地的景物细节，不影响宿主行动。"
 
 [node name="MapSlot" type="Control" parent="BodyRow/LeftColumn"]
 unique_name_in_owner = true

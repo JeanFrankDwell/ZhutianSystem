@@ -8,9 +8,10 @@ var selected_region_id: String = ""
 var region_info_label: Label = null
 var _presenter: RefCounted
 var _bound: bool = false
+var _show_map := false
+var _return_scene: Button
 var _atlas_mode: bool = false
 var _map_control: RegionMapControl
-var _map_world_id: String = ""
 var _map_host_id: String = ""
 var _atlas_map_control: RegionMapControl
 var _atlas_world_id: String = ""
@@ -45,6 +46,7 @@ func _bind_once() -> void:
 	if _bound:
 		return
 	_bound = true
+	%LocationView.map_requested.connect(_set_map_mode.bind(true))
 	%ReturnMainButton.pressed.connect(func() -> void: sp._on_return_main_pressed())
 	%DeployButton.pressed.connect(func() -> void: sp._on_world_view_deploy_pressed(world_id))
 	for button in [%HostStatusButton, %HostBookButton]:
@@ -70,12 +72,20 @@ func _bind_once() -> void:
 	%NextFriends.pressed.connect(_change_friend_page.bind(1))
 	%ClaimedToggleButton.pressed.connect(_toggle_claimed)
 
+func _set_map_mode(enabled: bool) -> void:
+	_show_map = enabled
+	refresh()
+
 func refresh() -> void:
 	if sp == null or _presenter == null:
 		return
 	var current_world: WorldInstance = sp.world_manager.get_world(world_id)
 	var host: CharacterInstance = current_world.focus_host() if current_world != null else null
 	_friend_page_key = "%s/%s/%s" % [str(current_world.seed), current_world.world_id, host.character_id] if current_world != null and host != null else ""
+	if _last_view.is_empty() and host != null and selected_region_id != host.location_id:
+		_show_map = current_world.seen_region(selected_region_id)
+	if not _atlas_mode and not _show_map and host != null:
+		selected_region_id = host.location_id
 	var requested_page: int = int(sp.friend_pages.get(_friend_page_key, 0))
 	var data: Dictionary = _presenter.overview(world_id, selected_region_id, requested_page, bool(sp.rewards_expanded))
 	_last_view = data
@@ -101,6 +111,7 @@ func _refresh_overview(data: Dictionary) -> void:
 	%BodyRow.visible = true
 	if not bool(data.get("exists", false)):
 		%RegionInfoLabel.text = str(data.get("region_text", "世界不存在或已被移除。"))
+		%LocationView.hide()
 		_clear(%FollowList)
 		_clear(%MapSlot)
 		_map_control = null
@@ -176,7 +187,7 @@ func _refresh_atlas(data: Dictionary) -> void:
 
 func _refresh_map(world: WorldInstance, host: CharacterInstance) -> void:
 	var host_id: String = host.character_id if host != null else ""
-	if _map_control == null or _map_world_id != world.world_id or _map_host_id != host_id:
+	if _map_control == null or _map_control.world != world or _map_host_id != host_id:
 		_clear(%MapSlot)
 		_map_control = RegionMapControl.new()
 		_map_control.name = "WorldMap"
@@ -186,9 +197,20 @@ func _refresh_map(world: WorldInstance, host: CharacterInstance) -> void:
 		%MapSlot.add_child(_map_control)
 		_map_control.setup(world, sp.map_motion, false)
 		_map_control.region_clicked.connect(select_region)
+		_return_scene = Button.new()
+		_return_scene.name = "ReturnScene"
+		_return_scene.text = "宿主现场"
+		_return_scene.position = Vector2(10, 8)
+		_return_scene.custom_minimum_size = Vector2(94, 38)
+		_return_scene.pressed.connect(_set_map_mode.bind(false))
+		_map_control.add_child(_return_scene)
 		_map_control.expand_requested.connect(func() -> void: sp.open_atlas())
-		_map_world_id = world.world_id
 		_map_host_id = host_id
+	var available: bool = %LocationView.observe(world, host)
+	_return_scene.visible = available
+	%LocationView.visible = available and not _show_map
+	%MapSlot.visible = not %LocationView.visible
+	_map_control.sync_travel()
 	_map_control.select_region(selected_region_id)
 	_map_control.queue_redraw()
 
@@ -418,6 +440,8 @@ func select_region(region_id: String) -> void:
 	var world: WorldInstance = sp.world_manager.get_world(world_id)
 	if world == null or not world.seen_region(region_id):
 		return
+	if not _atlas_mode:
+		_show_map = true
 	selected_region_id = region_id
 	sp._selected_region_id = region_id
 	refresh()

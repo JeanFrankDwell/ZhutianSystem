@@ -65,15 +65,19 @@ func setup(value: WorldInstance, travel: Dictionary = {}, expanded := false) -> 
 	_hero = world.focus_host()
 	_motion = travel
 	if _hero != null and not full:
+		sync_travel()
+		_avatar = PortraitView.create_for_character(_hero, world, Vector2(34,40))
+		_avatar.size = Vector2(34,40)
+		add_child(_avatar)
+	queue_redraw()
+
+func sync_travel() -> void:
+	if _hero != null and not full:
 		var key := str(world.seed) + "/" + world.world_id + "/" + _hero.character_id
 		if _motion.get("key","") != key or _motion.get("to","") != _hero.location_id:
 			var start: String = _motion.get("to","") if _motion.get("key","") == key else ""
 			_motion.clear()
 			_motion.merge({"key":key,"from":start,"to":_hero.location_id,"time":Time.get_ticks_msec()})
-		_avatar = PortraitView.create_for_character(_hero, world, Vector2(34,40))
-		_avatar.size = Vector2(34,40)
-		add_child(_avatar)
-	queue_redraw()
 
 func select_region(id: String) -> void:
 	if world.seen_region(id):

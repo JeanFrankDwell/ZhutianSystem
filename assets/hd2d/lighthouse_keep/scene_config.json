@@ -1,0 +1,70 @@
+{
+  "preset": "custom",
+  "walk_y": 0.72,
+  "hero_y": -0.823,
+  "hero_feet_y": -1.473,
+  "shadow_uv_min": 0.675,
+  "shadow_uv_max": 0.765,
+  "lantern_world": [
+    [
+      -3.193,
+      2.072,
+      0.24
+    ],
+    [
+      0.99,
+      -0.187,
+      0.24
+    ],
+    [
+      4.014,
+      -0.467,
+      0.24
+    ]
+  ],
+  "lantern_uvs": [
+    [
+      0.2328,
+      0.1917,
+      0.6
+    ],
+    [
+      0.5828,
+      0.5278,
+      0.609
+    ],
+    [
+      0.8359,
+      0.5694,
+      0.578
+    ]
+  ],
+  "brazier_world": [
+    0.0,
+    20.0,
+    0.95
+  ],
+  "brazier_uv": [
+    0.2,
+    0.75,
+    0.0
+  ],
+  "sky_light_uv": [
+    0.2437,
+    0.1528
+  ],
+  "godray_color": [
+    0.96,
+    0.74,
+    0.44
+  ],
+  "haze_color": [
+    0.147,
+    0.077,
+    0.243
+  ],
+  "ambient_boost": 0.885,
+  "detected_lights_count": 3,
+  "title": "Lighthouse Keep",
+  "water_y": 1.25
+}

@@ -86,7 +86,7 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	var stage_label: String = LifeSimulation.get_life_stage_label(character) if character != null else ""
 	var age_days: int = character.get_age_days(world.world_time)
 	var remain_days: int = maxi(0, character.lifespan - age_days)
-	var gender_label: String = "女" if character.gender == "female" else "男"
+	var gender_label: String = character.gender_label()
 	var hero_row := HBoxContainer.new()
 	hero_row.add_theme_constant_override("separation", 14)
 	var portrait := PortraitView.create_for_character(character, world, Vector2(132, 154))
@@ -111,7 +111,7 @@ func refresh(wid: String = "", cid: String = "") -> void:
 	var romance = world.world_flags.get("romance_" + character.character_id, {})
 	if typeof(romance) == TYPE_DICTIONARY and str(romance.get("partner_id", "")) != "":
 		var partner: CharacterInstance = world.get_character(str(romance.get("partner_id", "")))
-		if partner != null:
+		if RelationshipManager.can_romance(character, partner):
 			var stage_names := {1: "心动", 2: "恋人", 3: "情深", 4: "道侣"}
 			info_col.add_child(ui_label("情缘：%s%s ｜ 阶段：%s" % [partner.name, "" if partner.alive else "（已故）", str(stage_names.get(int(romance.get("stage", 1)), "心动"))], 12, Color(0.98, 0.78, 0.82)))
 	if int(character.absorbed_power) > 0:

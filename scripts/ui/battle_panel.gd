@@ -528,7 +528,7 @@ func practice(w: WorldInstance, hero: CharacterInstance, school: String) -> bool
 		return false
 	var training := CombatSimulation.new()
 	var rival := CombatantState.from_character(hero,w,1,{}).to_dict()
-	rival.merge({"position":{"x":748.0,"y":270.0},"character_id":"mirror","name":{"sword":"青霜剑客","mage":"赤霞术士","poison":"碧萝药师","body":"铁衣武者"}[school],
+	rival.merge({"position":{"x":748.0,"y":270.0},"character_id":"mirror","portrait_spec":{}, "gender":hero.resolved_gender(),"name":{"sword":"青霜剑客","mage":"赤霞术士","poison":"碧萝药师","body":"铁衣武者"}[school],
 		"school":school, "team_id":1,"_custom":true,"equipped_skills":SkillDefinition.get_school_skill_ids(school),
 		"combat_preferences":{},"system_affixes":[], "system_type_id":"","current_hp":rival.max_hp,"current_mp":rival.max_mp},true)
 	training.setup(w,[{"character_id":hero.character_id,"team_id":0},rival],{
@@ -811,7 +811,7 @@ func _refresh_view(snap: Dictionary, delta: float, force_log: bool) -> void:
 	_last_snapshot = snap
 	_camera.update_follow(snap, delta, _host_id)
 	_view.encounter = _record.get("source",{}).get("scene",{})
-	_view.set_snapshot(snap, _view.view_mode)
+	_view.set_snapshot(snap, _view.view_mode, _world)
 	var sim_t: float = float(snap.get("time", 0.0))
 	_top_time.text = "%.2fs · %d×%s" % [sim_t, _speed, " · 已暂停" if _paused else ""]
 	_log_accum += delta

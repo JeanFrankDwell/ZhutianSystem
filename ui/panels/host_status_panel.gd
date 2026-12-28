@@ -86,14 +86,14 @@ func refresh_live_data() -> void:
 	if _hero == null:
 		_note("此界暂无在任宿主，可返回世界查看投放或飞升记录。")
 		return
-	var key := "%s/%s/%s" % [_world.seed, _world.world_id, _hero.character_id]
+	var key := "%s/%s/%s/%s/%s" % [_world.seed, _world.world_id, _hero.character_id, _hero.resolved_gender(), _hero.combat_school]
 	if _portrait_key != key:
 		_clear(%Portrait)
 		%Portrait.add_child(PortraitView.create_for_character(_hero, _world, Vector2(162, 189)))
 		_portrait_key = key
 	%Realm.text = "◇  %s  ◇" % _world.get_realm_name(_hero.realm)
 	%HostName.text = _hero.name
-	%Role.text = "%s  ·  %s" % [_hero.identity_name(), _hero.get_school_name()]
+	%Role.text = "%s  ·  %s  ·  %s" % [_hero.gender_label(), _hero.identity_name(), _hero.get_school_name()]
 	%Power.text = "战力   %d" % CombatPowerCalculator.get_total(_hero)
 	%Contact.disabled = not _hero.alive
 	%Tasks.disabled = not _hero.alive

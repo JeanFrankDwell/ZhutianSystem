@@ -80,7 +80,7 @@ static func create_from_host(host: CharacterInstance, world: WorldInstance, rank
 	a.origin_world_stars = world.stars if world != null else 1
 	a.origin_character_id = host.character_id
 	a.name = host.name
-	a.gender = host.gender if host.gender in ["male", "female"] else CharacterInstance.infer_gender(host.character_id, host.name, host.world_id)
+	a.gender = host.resolved_gender()
 	a.age = host.age
 	a.personality = host.personality
 	a.original_traits = host.personality_traits.duplicate(true)
@@ -297,7 +297,7 @@ static func from_dict(data: Dictionary) -> AscendedCharacter:
 	a.origin_world_stars = int(data.get("origin_world_stars", 1))
 	a.origin_character_id = str(data.get("origin_character_id", ""))
 	a.name = str(data.get("name", ""))
-	a.gender = str(data.get("gender", "male"))
+	a.gender = PortraitComposer.snapshot_gender(data)
 	a.age = int(data.get("age", 18))
 	a.original_traits = (data.get("original_traits", {}) as Dictionary).duplicate(true) if typeof(data.get("original_traits", {})) == TYPE_DICTIONARY else {}
 	a.personality = str(data.get("personality", ""))
@@ -323,6 +323,8 @@ static func from_dict(data: Dictionary) -> AscendedCharacter:
 	a.combat_stats = (data.get("combat_stats", {}) as Dictionary).duplicate(true) if typeof(data.get("combat_stats", {})) == TYPE_DICTIONARY else {}
 	a.portrait = str(data.get("portrait", ""))
 	a.portrait_spec = (data.get("portrait_spec", {}) as Dictionary).duplicate(true) if typeof(data.get("portrait_spec", {})) == TYPE_DICTIONARY else {}
+	if not PortraitComposer.matches_gender(a.portrait_spec, a.gender):
+		a.portrait_spec = PortraitComposer.resolve_from_snapshot(a.to_snapshot_dict())
 	a.memories = (data.get("memories", []) as Array).duplicate(true) if typeof(data.get("memories", [])) == TYPE_ARRAY else []
 	a.important_memories = (data.get("important_memories", []) as Array).duplicate(true) if typeof(data.get("important_memories", [])) == TYPE_ARRAY else []
 	a.relationship_snapshot = (data.get("relationship_snapshot", {}) as Dictionary).duplicate(true) if typeof(data.get("relationship_snapshot", {})) == TYPE_DICTIONARY else {}
@@ -360,7 +362,7 @@ static func from_dict(data: Dictionary) -> AscendedCharacter:
 
 func to_snapshot_dict() -> Dictionary:
 	return {
-		"character_id": ascended_id, "name": name, "school": combat_school, "team_id": 0,
+		"character_id": ascended_id, "name": name, "gender": gender, "school": combat_school, "team_id": 0,
 		"portrait_spec": portrait_spec.duplicate(true), "origin_world_id": origin_world_id,
 		"origin_character_id": origin_character_id, "ascension_rank": ascension_rank, "is_ascended": true,
 		"system_type_id": system_type_id, "alive": true,

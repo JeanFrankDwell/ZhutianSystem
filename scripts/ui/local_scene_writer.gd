@@ -39,7 +39,7 @@ func write_scene(stage:Control,w:WorldInstance,story:Dictionary) -> bool:
 			var text:=w.display_text(str(item.get("text","")))
 			if text=="" or "修为 +" in text: continue
 			past.append(text.left(42))
-		profiles.append("%s，%s，往事：%s" % [person.name,person.personality,"；".join(past.slice(-2))])
+		profiles.append("%s，%s，%s，往事：%s" % [person.name,person.gender_label(),person.personality,"；".join(past.slice(-2))])
 	var prompt := "你在写仙侠人物对白。甲是%s。乙是%s。地点%s，题目%s。情境：%s。%s。结合双方性格和过往，写出两人不同的说话习惯和真实动机。严格按乙、甲、乙、甲顺序，每人轮流说两句。每行只输出乙：台词或甲：台词，每句十至三十个汉字，勿加旁白、引号和编号，勿编造奖励、胜败、死亡、境界或改变事实。" % [profiles[0],profiles[1],story.place,story.title,story.lines[0][1],"此刻即将切磋，还未动手" if story.has("during") else "这是日常交谈，不打斗"]
 	var exe := _executable()
 	var args := PackedStringArray(["cli","-m",MODEL,"-ngl","14","-c","2048","-n","320","-st","-rea","off","--simple-io","--no-display-prompt","--color","off","-p",prompt.replace("\\","").replace('"','').replace("\n"," ").left(1050)])

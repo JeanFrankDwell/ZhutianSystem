@@ -103,6 +103,7 @@ static func from_character(character: CharacterInstance, world: WorldInstance, t
 	var realm: int = maxi(0, int(character.realm))
 	cs.character_id = character.character_id
 	cs.name = character.name
+	cs.portrait_spec = PortraitComposer.resolve_character(character, world)
 	cs.team_id = team
 	cs.school = character.combat_school if character.combat_school != "" else "sword"
 	cs.realm = realm
@@ -272,6 +273,8 @@ static func from_custom(data: Dictionary, options: Dictionary = {}) -> Combatant
 	cs.tags = (data.get("tags", []) as Array).duplicate() if typeof(data.get("tags", [])) == TYPE_ARRAY else []
 	cs.visual = (data.get("visual", {}) as Dictionary).duplicate(true) if typeof(data.get("visual", {})) == TYPE_DICTIONARY else {}
 	cs.portrait_spec = (data.get("portrait_spec", {}) as Dictionary).duplicate(true) if typeof(data.get("portrait_spec", {})) == TYPE_DICTIONARY else {}
+	if data.has("gender") and not PortraitComposer.matches_gender(cs.portrait_spec, PortraitComposer.snapshot_gender(data)):
+		cs.portrait_spec = PortraitComposer.resolve_from_snapshot(data)
 	cs.target_weights = (data.get("target_weights", {}) as Dictionary).duplicate(true) if typeof(data.get("target_weights", {})) == TYPE_DICTIONARY else {}
 	cs.prefer_barrier = bool(data.get("prefer_barrier", false))
 	cs.equipment_bundle = (data.get("equipment_bundle", {}) as Dictionary).duplicate(true) if typeof(data.get("equipment_bundle", {})) == TYPE_DICTIONARY else {}
@@ -524,8 +527,10 @@ static func from_dict(data: Dictionary) -> CombatantState:
 		c.tags = (data["tags"] as Array).duplicate()
 	if typeof(data.get("visual", {})) == TYPE_DICTIONARY:
 		c.visual = (data["visual"] as Dictionary).duplicate(true)
-	if typeof(data.get("portrait_spec", {})) == TYPE_DICTIONARY:
-		c.portrait_spec = (data["portrait_spec"] as Dictionary).duplicate(true)
+	if data.get("portrait_spec") is Dictionary:
+		c.portrait_spec = data.portrait_spec.duplicate(true)
+	if data.has("gender") and not PortraitComposer.matches_gender(c.portrait_spec, PortraitComposer.snapshot_gender(data)):
+		c.portrait_spec = PortraitComposer.resolve_from_snapshot(data)
 	if typeof(data.get("target_weights", {})) == TYPE_DICTIONARY:
 		c.target_weights = (data["target_weights"] as Dictionary).duplicate(true)
 	c.prefer_barrier = bool(data.get("prefer_barrier", false))

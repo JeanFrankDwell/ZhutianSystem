@@ -1107,7 +1107,7 @@ func build_ascended_combatant_data(ascended: AscendedCharacter, team: int, slot_
 	if slot_id == "front":
 		damage_reduction = 0.08
 	var data: Dictionary = {
-		"character_id": ascended.ascended_id, "name": ascended.name, "team_id": team,
+		"character_id": ascended.ascended_id, "name": ascended.name, "gender": ascended.gender, "team_id": team,
 		"school": ascended.combat_school, "realm": int(st.get("realm", 2)),
 		"max_hp": max_hp, "current_hp": max_hp, "max_mp": int(st.get("max_mp", 100)), "current_mp": int(st.get("max_mp", 100)),
 		"attack": attack, "defense": defense, "move_speed": move_speed,

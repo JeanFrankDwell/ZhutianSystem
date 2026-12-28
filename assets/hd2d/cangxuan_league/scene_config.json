@@ -1,0 +1,70 @@
+{
+  "preset": "custom",
+  "walk_y": 0.72,
+  "hero_y": -0.823,
+  "hero_feet_y": -1.473,
+  "shadow_uv_min": 0.675,
+  "shadow_uv_max": 0.765,
+  "lantern_world": [
+    [
+      -5.414,
+      -1.456,
+      0.24
+    ],
+    [
+      -4.593,
+      0.317,
+      0.24
+    ],
+    [
+      4.556,
+      0.317,
+      0.24
+    ]
+  ],
+  "lantern_uvs": [
+    [
+      0.0469,
+      0.7167,
+      0.792
+    ],
+    [
+      0.1156,
+      0.4528,
+      0.8
+    ],
+    [
+      0.8812,
+      0.4528,
+      0.8
+    ]
+  ],
+  "brazier_world": [
+    0.0,
+    20.0,
+    0.95
+  ],
+  "brazier_uv": [
+    0.2,
+    0.75,
+    0.0
+  ],
+  "sky_light_uv": [
+    0.5422,
+    0.3361
+  ],
+  "godray_color": [
+    0.96,
+    0.74,
+    0.44
+  ],
+  "haze_color": [
+    0.156,
+    0.09,
+    0.098
+  ],
+  "ambient_boost": 0.932,
+  "detected_lights_count": 3,
+  "title": "Cangxuan League",
+  "water_y": 1.25
+}

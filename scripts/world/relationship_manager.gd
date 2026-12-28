@@ -120,7 +120,30 @@ static func _sync_mirror(character, target_id: String) -> void:
 	if not character.known_characters.has(target_id):
 		character.known_characters.append(target_id)
 
+static func can_romance(a: CharacterInstance, b: CharacterInstance) -> bool:
+	return a != null and b != null and a != b and a.resolved_gender() != b.resolved_gender()
+
+# 加载旧世界时仅移除不符合配对条件的当前情缘与恋人标签，保留好感、共同经历和其他关系。
+static func repair_romances(world: WorldInstance) -> void:
+	for person in world.characters:
+		if not person is CharacterInstance:
+			continue
+		var key: String = "romance_" + person.character_id
+		var state = world.world_flags.get(key)
+		if state is Dictionary and not can_romance(person, world.get_character(str(state.get("partner_id", "")))):
+			world.world_flags.erase(key)
+		for target_id in person.relations:
+			var rec = person.relations[target_id]
+			if not rec is Dictionary:
+				continue
+			var tags = rec.get("relationship_tags")
+			if tags is Array and TAG_LOVER in tags and not can_romance(person, world.get_character(str(target_id))):
+				while TAG_LOVER in tags:
+					tags.erase(TAG_LOVER)
+
 static func add_tag(world, source_id: String, target_id: String, tag: String) -> bool:
+	if tag == TAG_LOVER and not can_romance(world.get_character(source_id), world.get_character(target_id)):
+		return false
 	var rec := ensure_record(world, source_id, target_id)
 	if rec.is_empty():
 		return false
@@ -161,7 +184,8 @@ static func refresh_tags(world, source_id: String, target_id: String) -> Diction
 		tags.append(TAG_FRIEND)
 	var l_th: Dictionary = thresholds.get(TAG_LOVER, {"affection": 75, "trust": 55, "familiarity": 50})
 	if int(rec.get("affection", 0)) >= int(l_th.get("affection", 75)) and int(rec.get("trust", 0)) >= int(l_th.get("trust", 55)) and int(rec.get("familiarity", 0)) >= int(l_th.get("familiarity", 50)):
-		tags.append(TAG_LOVER)
+		if can_romance(world.get_character(source_id), world.get_character(target_id)):
+			tags.append(TAG_LOVER)
 	if int(rec.get("hostility", 0)) >= 45:
 		tags.append(TAG_ENEMY)
 	elif int(rec.get("hostility", 0)) >= 20 and int(rec.get("respect", 0)) >= 15:

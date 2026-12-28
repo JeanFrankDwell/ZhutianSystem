@@ -2816,7 +2816,7 @@ func _maybe_romance(world: WorldInstance, host: CharacterInstance, day: int) -> 
 	var raw = world.world_flags.get(key, {})
 	var st: Dictionary = raw if typeof(raw) == TYPE_DICTIONARY else {}
 	var partner: CharacterInstance = world.get_character(str(st.get("partner_id", ""))) if not st.is_empty() else null
-	if not st.is_empty() and (partner == null or not partner.alive):
+	if not st.is_empty() and (not RelationshipManager.can_romance(host, partner) or not partner.alive):
 		world.world_flags.erase(key)
 		return
 	if st.is_empty():
@@ -2824,6 +2824,8 @@ func _maybe_romance(world: WorldInstance, host: CharacterInstance, day: int) -> 
 		var best_score := -INF
 		for c in world.characters:
 			if not (c is CharacterInstance) or c == host or not c.alive or c.ascended or c.is_competitor:
+				continue
+			if not RelationshipManager.can_romance(host, c):
 				continue
 			var rec = host.relations.get(c.character_id, {})
 			if typeof(rec) != TYPE_DICTIONARY:
@@ -2835,8 +2837,6 @@ func _maybe_romance(world: WorldInstance, host: CharacterInstance, day: int) -> 
 			if fam < 18 or aff < 22 or hos > 12 or aff + tru < 40:
 				continue
 			var score := float(aff) + float(tru) * 0.6 + float(fam) * 0.5
-			if c.gender != host.gender:
-				score += 15.0
 			if score > best_score:
 				best_score = score
 				best = c

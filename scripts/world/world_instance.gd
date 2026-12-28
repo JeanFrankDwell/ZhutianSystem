@@ -376,6 +376,7 @@ static func from_dict(data: Dictionary) -> WorldInstance:
 			w.settled_battle_ids.append(str(bid))
 	w.next_battle_seq = int(data.get("next_battle_seq", 0))
 	w.rebuild_indices()
+	RelationshipManager.repair_romances(w)
 	return w
 
 static func _dict_or_empty(value) -> Dictionary:

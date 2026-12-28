@@ -31,8 +31,10 @@ var _art := ""
 var _spot := 0
 var _danger := false
 var _portrait: Control
+var _portrait_key := ""
 var _texture: Texture2D
-var _clock := 0.0
+var _stage: ColorRect
+var _stage_school := ""
 var _title := ""
 var _status := ""
 
@@ -42,8 +44,26 @@ func _ready() -> void:
 		_spot = 1 - _spot
 		queue_redraw()
 	)
-	visibility_changed.connect(func() -> void: set_process(is_visible_in_tree()))
-	set_process(is_visible_in_tree())
+
+func _update_stage(host: CharacterInstance) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var school := host.combat_school if host.combat_school in ["sword", "body", "poison", "mage"] else "sword"
+	if _stage != null and _stage.key == _art and _stage_school == school and _stage.gender == host.resolved_gender():
+		return
+	if _stage != null:
+		remove_child(_stage)
+		_stage.queue_free()
+	_stage_school = school
+	_stage = preload("res://assets/hd2d/location_stage.gd").new()
+	_stage.key = _art
+	_stage.school = school
+	_stage.gender = host.resolved_gender()
+	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.show_behind_parent = true
+	add_child(_stage)
+	_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stage.offset_bottom = -82
 
 func observe(world: WorldInstance, host: CharacterInstance) -> bool:
 	if host == null or not host.alive or not world.seen_region(host.location_id):
@@ -63,10 +83,12 @@ func observe(world: WorldInstance, host: CharacterInstance) -> bool:
 		_texture = PixelTheme.texture("locations/%s.png" % art)
 		_location = id
 		_spot = 0
-		_clock = 0.0
+	_update_stage(host)
 	if _texture == null:
 		return false
-	if _host != host:
+	var portrait_key := host.resolved_gender() + "/" + host.combat_school
+	if _host != host or _portrait_key != portrait_key:
+		_portrait_key = portrait_key
 		if _portrait != null:
 			_portrait.queue_free()
 		_host = host
@@ -80,28 +102,18 @@ func observe(world: WorldInstance, host: CharacterInstance) -> bool:
 	_title = str(region.name)
 	var detail := "健康 %d / 100" % host.health if _danger else "修炼 +%d%%" % roundi(float(region.get("cultivation_bonus", 0)) * 100)
 	var action := "抵达" if host.action_state == "move" else HostBehavior.get_action_name(host.action_state)
-	_status = "%s   ·   %s     ｜     %s" % [host.name, action, detail]
+	_status = "%s（%s） · %s   ｜   %s" % [host.name, host.gender_label(), action, detail]
 	$Inspect.text = "探查" if _danger else "细看"
 	queue_redraw()
 	return true
-
-func _process(delta: float) -> void:
-	_clock += delta
-	queue_redraw()
 
 func _draw() -> void:
 	if _texture == null:
 		return
 	var accent := Color("ff9a72") if _danger else PixelTheme.JADE
 	var ink := Color("260f19ec") if _danger else Color("091d26ec")
-	var scale_factor := maxf(size.x / _texture.get_width(), size.y / _texture.get_height())
-	var extent := _texture.get_size() * scale_factor
-	draw_texture_rect(_texture, Rect2((size - extent) / 2, extent), false)
-	for i in 22:
-		var phase := _clock * (0.85 if _danger else 0.34) + i * 2.4
-		var x := fposmod(i * 89 + 13 * sin(phase), size.x)
-		var y := size.y - fposmod(i * 47 + phase * 26, size.y)
-		draw_rect(Rect2(x, y, 2 + i % 2, 2 + i % 2), Color(accent, 0.5 + 0.4 * sin(phase)))
+	if _stage == null:
+		draw_texture_rect(_texture, Rect2(Vector2.ZERO, Vector2(size.x, size.y - 82)), false)
 	var font := get_theme_default_font()
 	draw_rect(Rect2(10, 10, 220, 38), ink)
 	draw_rect(Rect2(10, 10, 4, 38), accent)

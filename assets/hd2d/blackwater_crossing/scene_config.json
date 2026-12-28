@@ -1,0 +1,70 @@
+{
+  "preset": "custom",
+  "walk_y": 0.72,
+  "hero_y": -0.823,
+  "hero_feet_y": -1.473,
+  "shadow_uv_min": 0.675,
+  "shadow_uv_max": 0.765,
+  "lantern_world": [
+    [
+      -3.043,
+      -0.896,
+      0.24
+    ],
+    [
+      -1.419,
+      -1.382,
+      0.24
+    ],
+    [
+      0.597,
+      -1.214,
+      0.24
+    ]
+  ],
+  "lantern_uvs": [
+    [
+      0.2453,
+      0.6333,
+      0.747
+    ],
+    [
+      0.3812,
+      0.7056,
+      0.707
+    ],
+    [
+      0.55,
+      0.6806,
+      0.8
+    ]
+  ],
+  "brazier_world": [
+    0.0,
+    20.0,
+    0.95
+  ],
+  "brazier_uv": [
+    0.2,
+    0.75,
+    0.0
+  ],
+  "sky_light_uv": [
+    0.0,
+    0.2889
+  ],
+  "godray_color": [
+    0.48,
+    0.68,
+    0.96
+  ],
+  "haze_color": [
+    0.051,
+    0.085,
+    0.122
+  ],
+  "ambient_boost": 0.85,
+  "detected_lights_count": 3,
+  "title": "Blackwater Crossing",
+  "water_y": 1.25
+}

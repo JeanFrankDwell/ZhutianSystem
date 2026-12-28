@@ -195,7 +195,7 @@ func to_dict() -> Dictionary:
 		"character_id": character_id,
 		"world_id": world_id,
 		"name": name,
-		"gender": gender,
+		"gender": resolved_gender(),
 		"age": age,
 		"personality": personality,
 		"talent": talent.duplicate(true),
@@ -292,7 +292,7 @@ static func from_dict(data: Dictionary) -> CharacterInstance:
 	c.character_id = str(data.get("character_id", ""))
 	c.world_id = str(data.get("world_id", ""))
 	c.name = str(data.get("name", ""))
-	c.gender = str(data.get("gender", ""))
+	c.gender = normalize_gender(str(data.get("gender", "")))
 	c.age = int(data.get("age", 18))
 	c.personality = str(data.get("personality", ""))
 	var raw_talent = data.get("talent", {})
@@ -452,7 +452,7 @@ func ensure_extended_defaults(world_time: int) -> void:
 	elif birth_world_day == BIRTH_UNSET or (birth_world_day == 0 and age > 0):
 		birth_world_day = maxi(0, world_time) - age * DEFAULT_DAYS_PER_YEAR
 	if gender != "male" and gender != "female":
-		gender = infer_gender(character_id, name, world_id)
+		gender = resolved_gender()
 	if lifespan <= 0:
 		lifespan = base_lifespan_for_realm(realm)
 	if life_stage == "":
@@ -515,6 +515,19 @@ func ensure_extended_defaults(world_time: int) -> void:
 
 func get_school_name() -> String:
 	return str(SCHOOL_NAMES.get(combat_school, combat_school))
+
+static func normalize_gender(value: String) -> String:
+	match value.strip_edges().to_lower():
+		"female", "女", "女性", "f": return "female"
+		"male", "男", "男性", "m": return "male"
+	return ""
+
+func resolved_gender() -> String:
+	var value := normalize_gender(gender)
+	return value if value != "" else infer_gender(character_id, name, world_id)
+
+func gender_label() -> String:
+	return "女" if resolved_gender() == "female" else "男"
 
 static func infer_gender(cid: String, display_name: String, wid: String = "") -> String:
 	const FEMALE_HINTS := ["若雪", "灵儿", "晚晴", "寒烟", "疏影", "听雨", "惊鸿", "清羽", "九歌", "雪", "儿", "晴", "烟", "影", "璃", "瑶", "婉", "嫣", "霜", "莲", "蓉", "兰", "月"]

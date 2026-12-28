@@ -170,7 +170,7 @@ func host_lines(world: WorldInstance, template: WorldDefinition, host: Character
 	var required: int = template.get_realm_required_progress(host.realm) if template != null else 100
 	var talent_name: String = str(host.talent.get("name", "凡骨"))
 	var lines: Array[String] = [
-		"%s ｜ %d 岁 ｜ %s ｜ 性格：%s" % [host.name, host.age, host.identity_name(), host.personality],
+		"%s（%s） ｜ %d 岁 ｜ %s ｜ 性格：%s" % [host.name, host.gender_label(), host.age, host.identity_name(), host.personality],
 		CombatPowerCalculator.get_detail_text(host),
 		"天赋：%s ｜ 境界：%s（修为 %d / %d）｜ 健康 %d / 100" % [
 			talent_name, realm_name, host.cultivation_progress, required, host.health,

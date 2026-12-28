@@ -449,7 +449,7 @@ func request_narrative(world: WorldInstance, event: Dictionary, fallback_text: S
 		var actor := world.get_character(str(cid))
 		if actor != null and actor.system_id != "" and not actor.is_competitor:
 			var context := character_context(world, actor)
-			context["性别"] = "女" if actor.gender == "female" else "男"
+			context["性别"] = actor.gender_label()
 			context["年龄"] = actor.get_age_years(world.world_time)
 			context["天赋"] = actor.talent.get("name","凡骨")
 			if event.event_type == "system_bound" and _cfg.provider == "openai_direct":
@@ -578,7 +578,7 @@ func request_realm_log(world: WorldInstance, character: CharacterInstance, realm
 	if not _has_capacity():
 		return {"queued": false, "reason": "no_capacity"}
 	var ctx := character_context(world, character)
-	ctx["性别"] = "女" if character.gender == "female" else "男"
+	ctx["性别"] = character.gender_label()
 	ctx["年龄"] = character.get_age_years(world.world_time)
 	ctx["天赋"] = character.talent.get("name", "凡骨")
 	ctx["旧境界"] = world.get_realm_name(maxi(0, realm - 1))

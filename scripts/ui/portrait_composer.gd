@@ -68,9 +68,7 @@ static func resolve_character(character: CharacterInstance, world: WorldInstance
 	elif is_player_host or is_candidate:
 		frame_id = "player_host"
 
-	var gender: String = character.gender
-	if gender != "male" and gender != "female":
-		gender = CharacterInstance.infer_gender(character.character_id, character.name, character.world_id)
+	var gender := character.resolved_gender()
 
 	var eff_age: String = "youth"
 	if tier == "common":
@@ -84,21 +82,72 @@ static func resolve_character(character: CharacterInstance, world: WorldInstance
 		seed_key += "|" + str(int(world.world_flags.portrait_seed))
 	return _resolve_parts(seed_key, gender, tier, eff_age, role, frame_id, character.alive)
 
+# 旧战斗帧中法修为女性，其他三系为男性。补全另一套，场景与战斗共用。
+# 纹理供 2D 绘制和 3D 着色器采样，按实际边界切出透明帧并缓存。
+const VARIANT_ROWS := {
+	"body": [0, 358, 0, 333, 680, 1086],
+	"mage": [358, 724, 0, 310, 656, 1086],
+	"poison": [724, 1085, 0, 325, 664, 1086],
+	"sword": [1085, 1448, 0, 293, 620, 1086],
+}
+static var _fighter_frames := {}
+
+static func fighter_texture(school: String, gender: String, frame: int) -> Texture2D:
+	var original := "female" if school == "mage" else "male"
+	if not VARIANT_ROWS.has(school) or gender == original:
+		return PixelTheme.texture(school + str(frame) + ".png")
+	var key := school + str(frame)
+	if not _fighter_frames.has(key):
+		var row: Array = VARIANT_ROWS[school]
+		var col: int = [0, 2, 1][frame] if school == "body" else frame
+		var rect := Rect2i(row[2 + col], row[0], row[3 + col] - row[2 + col], row[1] - row[0])
+		var image := PixelTheme.texture("fighter_variants.png").get_image().get_region(rect)
+		_fighter_frames[key] = ImageTexture.create_from_image(image.get_region(image.get_used_rect()))
+	return _fighter_frames[key]
+
+static func snapshot_gender(snap: Dictionary, world: WorldInstance = null) -> String:
+	var cid := str(snap.get("character_id", ""))
+	var actor := world.get_character(cid) if world != null and cid != "" else null
+	if actor != null:
+		return actor.resolved_gender()
+	var explicit := CharacterInstance.normalize_gender(str(snap.get("gender", "")))
+	if explicit in ["female", "male"]:
+		return explicit
+	var spec = snap.get("portrait_spec", {})
+	if spec is Dictionary:
+		if spec.get("gender") in ["female", "male"]:
+			return spec.gender
+		var base := str(spec.get("base_id", "")).left(3)
+		if base in ["hf_", "cf_", "hm_", "cm_"]:
+			return "female" if base in ["hf_", "cf_"] else "male"
+	return CharacterInstance.infer_gender(str(snap.get("origin_character_id", cid)), str(snap.get("name", cid)), str(snap.get("origin_world_id", snap.get("world_id", ""))))
+
+static func matches_gender(spec: Dictionary, gender: String) -> bool:
+	if spec.is_empty() or spec.get("gender", gender) != gender or not ensure_loaded():
+		return false
+	for field in ["base_id", "wig_id", "acc_id"]:
+		var part := str(spec.get(field, ""))
+		if field == "acc_id" and part == "":
+			continue
+		var table: String = {"base_id":"bases", "wig_id":"wigs", "acc_id":"accessories"}[field]
+		if not str(_manifest[table].get(part, {}).get("pool", "")).ends_with("_" + gender):
+			return false
+	return true
+
 static func resolve_from_snapshot(snap_c: Dictionary, world: WorldInstance = null) -> Dictionary:
-	# MVP 0.8：飞升者/特殊敌人快照自带真实头像规格（由原世界人物解析后保存）
-	var spec_raw = snap_c.get("portrait_spec", {})
-	if typeof(spec_raw) == TYPE_DICTIONARY and not (spec_raw as Dictionary).is_empty():
-		return (spec_raw as Dictionary).duplicate(true)
 	var cid: String = str(snap_c.get("character_id", ""))
 	if world != null and cid != "":
 		var ch: CharacterInstance = world.get_character(cid)
 		if ch != null:
 			return resolve_character(ch, world)
 	var nm: String = str(snap_c.get("name", cid))
-	var gender: String = CharacterInstance.infer_gender(cid, nm, "")
+	var gender := snapshot_gender(snap_c)
+	var spec = snap_c.get("portrait_spec", {})
+	if spec is Dictionary and matches_gender(spec, gender):
+		return spec.duplicate(true)
 	var sys_type: String = str(snap_c.get("system_type_id", ""))
 	var team_id: int = int(snap_c.get("team_id", 0))
-	var tier: String = "hero" if sys_type != "" else "common"
+	var tier: String = "hero" if sys_type != "" or bool(snap_c.get("is_ascended", false)) else "common"
 	var frame_id: String = "player_host" if (sys_type != "" and team_id == 0) else ("rival_host" if sys_type != "" else "common_npc")
 	var role: String = str(snap_c.get("school", "sword"))
 	var alive: bool = bool(snap_c.get("alive", true))

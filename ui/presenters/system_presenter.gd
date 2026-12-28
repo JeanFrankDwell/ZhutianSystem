@@ -116,8 +116,8 @@ func host_select_view(world_id: String, requested_system_id: String = "") -> Dic
 		data["candidates"].append({
 			"id": host.character_id,
 			"name": host.name,
-			"title": "【候选宿主】%s · %d 岁 · %s · %s · %s" % [
-				host.name, host.age, host.identity_name(), host.get_school_name(), world.get_faction_name(host.faction_id),
+			"title": "【候选宿主】%s（%s） · %d 岁 · %s · %s · %s" % [
+				host.name, host.gender_label(), host.age, host.identity_name(), host.get_school_name(), world.get_faction_name(host.faction_id),
 			],
 			"power_line": CombatPowerCalculator.get_detail_text(host),
 			"talent_line": "身份：%s ｜ 性格：%s ｜ 天赋：%s（%s）" % [

@@ -4,6 +4,7 @@ extends Control
 ## 不修改任何战斗数值，也不接受玩家对战斗的操作指令。
 
 var snapshot: Dictionary = {}
+var _portrait_world: WorldInstance
 var camera: BattleCamera = null
 var view_mode: String = "live"   # live / replay / result
 var host_id: String = ""
@@ -25,7 +26,8 @@ func setup(cam: BattleCamera) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 
-func set_snapshot(snap: Dictionary, mode: String = "live") -> void:
+func set_snapshot(snap: Dictionary, mode: String = "live", world: WorldInstance = null) -> void:
+	_portrait_world = world
 	snapshot = snap
 	_bg_phase = float(snap.get("time",0))
 	view_mode = mode
@@ -574,7 +576,7 @@ func _sprite(c: Dictionary,pos: Vector2,face: int,moving: bool,swing: float,alph
 		frame = 0
 		strike = 0.
 		flash = 0.
-	var tex := PixelTheme.texture(school+str(frame)+".png")
+	var tex := PortraitComposer.fighter_texture(school, PortraitComposer.snapshot_gender(c, _portrait_world), frame)
 	var h := _height_for(c)
 	var w := h*tex.get_width()/tex.get_height()
 	var stride := absf(sin(phase))*6 if moving else 0.

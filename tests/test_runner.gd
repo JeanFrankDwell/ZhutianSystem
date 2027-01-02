@@ -483,7 +483,7 @@ func _test_13_new_game() -> void:
 	_check("组合状态清空", bm.get_active_combos().is_empty())
 	_check("时间恢复 1x 且未暂停", tm.get_speed() == 1 and not tm.is_paused())
 	await process_frame
-	_check("新游戏后 UI 顶部已刷新", ui.faith_label.text.find("0") >= 0 and ui.domain_label.text.find("Lv.1") >= 0, "%s | %s" % [ui.faith_label.text, ui.domain_label.text])
+	_check("新游戏后 UI 顶部已刷新", ui.faith_label.text.find("0") >= 0 and ui.top_bar.production_label.text == "（+1/时辰）", "%s | %s" % [ui.faith_label.text, ui.top_bar.production_label.text])
 	_check("新游戏后地图视觉节点重建为 2 个", world.get_view_count() == 2 and buildings_root.get_child_count() == 2, "views=%d" % world.get_view_count())
 
 func _test_15_move_and_coordinates() -> void:

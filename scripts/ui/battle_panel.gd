@@ -129,7 +129,7 @@ func _find_main() -> Node:
 		n = n.get_parent()
 	return null
 
-func _style(bg: Color, border: Color, radius: int = 8) -> StyleBoxFlat:
+func _style(bg: Color, border: Color, radius: int = PixelTheme.RADIUS_LARGE) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = border
@@ -154,11 +154,13 @@ func _bind_scene() -> void:
 	_top_mode = get_node("%BattleModeLabel") as Label
 	_top_time = get_node("%BattleTimeLabel") as Label
 	_pause_btn = get_node("%BattlePauseButton") as Button
+	PixelTheme.set_control_icon(_pause_btn, "pause", 16)
 	_pause_btn.pressed.connect(_toggle_pause)
 	_speed_btns = [get_node("%BattleSpeed1Button"), get_node("%BattleSpeed2Button"), get_node("%BattleSpeed4Button")]
 	for index in range(3):
 		var speed: int = [1, 2, 4][index]
 		var button := _speed_btns[index] as Button
+		PixelTheme.set_control_icon(button, "speed_%dx" % speed, 22)
 		button.pressed.connect(_set_speed.bind(speed))
 	_skip_btn = get_node("%BattleSkipButton") as Button
 	_skip_btn.pressed.connect(_skip_battle)
@@ -224,6 +226,8 @@ func open_live_battle(world_id: String, battle_id: String) -> bool:
 	var sim: CombatSimulation = _combat_manager.get_active_simulation(w, battle_id)
 	if sim == null:
 		return show_result_for(world_id, battle_id)
+	if _closing:
+		_finish_close()
 	if not _playback.bind_live(_combat_manager, w, battle_id):
 		return false
 	_world = w
@@ -252,7 +256,7 @@ func open_live_battle(world_id: String, battle_id: String) -> bool:
 	_skip_btn.disabled = false
 	_skip_btn.text = "跳过"
 	_auto_defer_check.disabled = false
-	visible = true
+	_show_panel()
 	_view.view_mode = "live"
 	var snap: Dictionary = sim.get_snapshot_for_view()
 	var arena = snap.get("arena", {})
@@ -273,6 +277,8 @@ func open_invasion_battle(battle_id: String) -> bool:
 	var sim: CombatSimulation = _invasion_manager.get_active_simulation(battle_id)
 	if sim == null:
 		return _show_invasion_result_by_battle(battle_id)
+	if _closing:
+		_finish_close()
 	if not _playback.bind_invasion(_invasion_manager, battle_id):
 		return false
 	var meta: Dictionary = _invasion_manager.get_active_meta(battle_id)
@@ -302,7 +308,7 @@ func open_invasion_battle(battle_id: String) -> bool:
 	_auto_defer_check.disabled = true
 	_top_title.text = "神域防守 · %s" % _campaign_display_name(_invasion_campaign_id)
 	_top_mode.text = "神域防守观战 · 玩家不可操作"
-	visible = true
+	_show_panel()
 	_view.view_mode = "live"
 	var snap: Dictionary = sim.get_snapshot_for_view()
 	var arena = snap.get("arena", {})
@@ -330,6 +336,8 @@ func _show_invasion_result_by_battle(battle_id: String) -> bool:
 		if str(c.get("last_battle_id", "")) == battle_id:
 			camp = c
 			break
+	if _closing:
+		_finish_close()
 	_invasion_result = camp.get("last_result", {}) if typeof(camp.get("last_result", {})) == TYPE_DICTIONARY else {}
 	_record = rec
 	_world = null
@@ -340,7 +348,7 @@ func _show_invasion_result_by_battle(battle_id: String) -> bool:
 	_is_invasion = true
 	_invasion_campaign_id = str(camp.get("id", ""))
 	_mode = "result"
-	visible = true
+	_show_panel()
 	_view.view_mode = "result"
 	_show_result(rec, str(rec.get("final_result", {}).get("outcome", "")), true)
 	_append_invasion_result_text()
@@ -401,6 +409,8 @@ func show_result_for(world_id: String, battle_id: String) -> bool:
 				break
 	if rec.is_empty():
 		return false
+	if _closing:
+		_finish_close()
 	_playback.clear()
 	_playback_result = {}
 	_record = rec
@@ -411,7 +421,7 @@ func show_result_for(world_id: String, battle_id: String) -> bool:
 	_replay_sim = null
 	_settled_summary = {"record": rec, "result": rec.get("final_result", {}), "already_settled": true}
 	_mode = "result"
-	visible = true
+	_show_panel()
 	_view.view_mode = "result"
 	_show_result(rec, str(rec.get("final_result", {}).get("outcome", "")), true)
 	return true
@@ -421,6 +431,38 @@ const Dramas = preload("res://scripts/world/encounter_scenes.gd")
 @onready var writer := preload("res://scripts/ui/local_scene_writer.gd").new()
 var _stage:Control
 var _story_tip:Button
+var _closing: bool = false
+
+func _show_panel() -> void:
+	if DisplayServer.get_name() == "headless":
+		visible = true
+		return
+	if visible and not UIMotion.is_dismissing(self):
+		return
+	UIMotion.fade_in(self, 0.0, 0.16)
+
+func _finish_close() -> void:
+	UIMotion.hide_now(self)
+	_closing = false
+	_playback.clear()
+	_playback_result = {}
+	_clear_stage()
+	_restore_world_pause()
+	_mode = "live"
+	_is_invasion = false
+	_invasion_campaign_id = ""
+	_invasion_result = {}
+	_sim = null
+	_replay_sim = null
+	_record = {}
+	_settled_summary = {}
+	_result_shown = false
+	_result_panel.visible = false
+	_view.set_snapshot({}, "live")
+	if _main != null:
+		var panels = _main.get_node_or_null("UI/MainUI/WorldPanels")
+		if panels != null and panels.has_method("refresh_all"):
+			panels.refresh_all()
 
 func _clear_stage() -> void:
 	if is_instance_valid(_stage):
@@ -496,12 +538,14 @@ func _end_stage(watch:bool) -> void:
 		close_panel()
 
 func open_story(w:WorldInstance,scene:Dictionary) -> void:
+	if _closing:
+		_finish_close()
 	_playback.clear()
 	_playback_result = {}
 	_pause_world_for_view()
 	_mode="result"
 	_world=w
-	visible=true
+	_show_panel()
 	_result_panel.hide()
 	_start_stage(w,scene,false)
 
@@ -542,6 +586,8 @@ func practice(w: WorldInstance, hero: CharacterInstance, school: String) -> bool
 	return _play_record(w,BattleRecorder.build_record(training))
 
 func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
+	if _closing:
+		_finish_close()
 	_playback.clear()
 	_playback_result = {}
 	_pause_world_for_view()
@@ -554,7 +600,7 @@ func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
 	_sim = null
 	_result_shown = false
 	_result_panel.visible = false
-	visible = true
+	_show_panel()
 	_top_title.text = "镜中切磋" if _battle_id == "practice" else ("演武场切磋" if w == null else "宿主交锋")
 	if str(rec.get("record_type", "full")) != "full":
 		_replay_sim = null
@@ -604,26 +650,16 @@ func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
 	return true
 
 func close_panel() -> void:
+	if _closing:
+		return
 	_playback.clear()
 	_playback_result = {}
-	_clear_stage()
-	visible = false
 	_restore_world_pause()
-	_mode = "live"
-	_is_invasion = false
-	_invasion_campaign_id = ""
-	_invasion_result = {}
-	_sim = null
-	_replay_sim = null
-	_record = {}
-	_settled_summary = {}
-	_result_shown = false
-	_result_panel.visible = false
-	_view.set_snapshot({}, "live")
-	if _main != null:
-		var panels = _main.get_node_or_null("UI/MainUI/WorldPanels")
-		if panels != null and panels.has_method("refresh_all"):
-			panels.refresh_all()
+	if DisplayServer.get_name() == "headless":
+		_finish_close()
+		return
+	_closing = true
+	UIMotion.dismiss(self, _finish_close, 0.0, 0.985, 0.14)
 
 func get_result_panel_visible() -> bool:
 	return _result_panel != null and _result_panel.visible
@@ -774,7 +810,7 @@ func _on_game_loaded() -> void:
 # ---------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	if is_instance_valid(_stage) or not visible:
+	if _closing or is_instance_valid(_stage) or not visible:
 		return
 	var sim: CombatSimulation = _sim if _mode == "live" else _replay_sim
 	if _mode == "result" or sim == null:
@@ -1044,6 +1080,7 @@ func _set_speed(sp: int) -> void:
 func _update_speed_buttons() -> void:
 	if _pause_btn != null:
 		_pause_btn.text = "继续" if _paused else "暂停"
+		_pause_btn.icon = PixelTheme.texture("cel/controls/icon_resume.png" if _paused else "cel/controls/icon_pause.png")
 	for i in range(_speed_btns.size()):
 		var b: Button = _speed_btns[i]
 		b.disabled = _paused
@@ -1191,6 +1228,28 @@ func _on_fighter_selected(cid: String) -> void:
 	_selected_id = cid
 	_update_inspect()
 
+func status_icon_markup(status_id: String) -> String:
+	var key := str(SkillDefinition.get_status_config(status_id).get("icon", ""))
+	if key.is_empty():
+		return ""
+	var icon := PixelTheme.texture("cel/status/%s.png" % key)
+	return "[img=16x16]%s[/img] " % icon.resource_path if icon else ""
+
+func status_rows(effects: Array) -> Array[String]:
+	var status_parts: Array[String] = []
+	var status_names := {"shield":"护盾","poison": "毒", "slow": "缓速", "stun": "眩晕", "demon_qi": "魔气侵蚀", "demon_berserk": "魔化狂暴", "demon_possession": "天魔附体"}
+	for raw in effects:
+		if typeof(raw) == TYPE_DICTIONARY:
+			var sid_s: String = str(raw.get("id", raw.get("status_id", "")))
+			var label := str(status_names.get(sid_s, SkillDefinition.get_status_config(sid_s).get("name", "特殊状态")))
+			status_parts.append("%s%s×%d(%.1fs)" % [
+				status_icon_markup(sid_s), label, int(raw.get("stacks", 1)), float(raw.get("remaining", 0.0))
+			])
+	var rows: Array[String] = []
+	for i in range(0, status_parts.size(), 2):
+		rows.append("    ".join(status_parts.slice(i, i + 2)))
+	return rows
+
 func _update_inspect() -> void:
 	if _inspect_label == null:
 		return
@@ -1229,13 +1288,8 @@ func _update_inspect() -> void:
 	lines.append("[color=#9fd8ff]AI 状态 · %s[/color] · 对手 %s" % [stance, _actor_display(str(target.get("target_id","")))])
 	lines.append("[color=#9fd8ff]护命[/color] %s" % ("待触发（已预留 1 次）" if bool(target.get("life_guard_active", false)) else ("本场已触发" if bool(target.get("life_guard_triggered", false)) else "无/未激活")))
 	var prefs: Dictionary = target.get("combat_preferences", {}) if typeof(target.get("combat_preferences", {})) == TYPE_DICTIONARY else {}
-	var status_parts: Array = []
-	var status_names := {"shield":"护盾","poison": "毒", "slow": "缓速", "stun": "眩晕", "demon_qi": "魔气侵蚀", "demon_berserk": "魔化狂暴", "demon_possession": "天魔附体"}
-	for raw in target.get("active_status_effects", []):
-		if typeof(raw) == TYPE_DICTIONARY:
-			var sid_s: String = str(raw.get("id", raw.get("status_id", "")))
-			status_parts.append("%s×%d(%.1fs)" % [str(status_names.get(sid_s, SkillDefinition.get_status_config(sid_s).get("name","特殊状态"))), int(raw.get("stacks", 1)), float(raw.get("remaining", 0.0))])
-	lines.append("[color=#9fd8ff]状态[/color] %s" % ("、".join(status_parts) if not status_parts.is_empty() else "无"))
+	var rows := status_rows(target.get("active_status_effects", []))
+	lines.append("[color=#9fd8ff]状态[/color] %s" % ("\n".join(rows) if not rows.is_empty() else "无"))
 	var corr_stage_i: int = int(prefs.get("corruption_stage", 0))
 	var corr_skills_i: Array = target.get("corrupted_skills", []) if typeof(target.get("corrupted_skills", [])) == TYPE_ARRAY else []
 	if corr_stage_i > 0 or not corr_skills_i.is_empty() or float(target.get("corruption_exposure", 0.0)) > 0.0:
@@ -1580,7 +1634,8 @@ func _attach_dialog_image(dlg: AcceptDialog, image_path: String) -> void:
 	frame.border_color = Color("bda268")
 	frame.set_border_width_all(1)
 	frame.set_content_margin_all(12)
-	frame.set_corner_radius_all(5)
+	frame.set_corner_radius_all(PixelTheme.RADIUS_LARGE)
+	frame.anti_aliasing = true
 	theme.set_stylebox("panel", "AcceptDialog", frame)
 	var title_frame := frame.duplicate() as StyleBoxFlat
 	title_frame.expand_margin_top = 32

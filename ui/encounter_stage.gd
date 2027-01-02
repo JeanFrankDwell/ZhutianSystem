@@ -8,6 +8,7 @@ var _page: int = 0
 var _portraits: Array[Control] = []
 var _watch: bool = false
 var _world: WorldInstance
+var _finishing: bool = false
 
 @onready var _vista: TextureRect = %Vista
 @onready var _left_slot: Control = %PortraitLeftSlot
@@ -34,9 +35,9 @@ func _ready() -> void:
 	for button in [_back, _skip, _next, _return, _rewrite]:
 		UIMotion.bind_button(button)
 	_back.pressed.connect(_prev)
-	_skip.pressed.connect(func() -> void: finished.emit(_watch))
+	_skip.pressed.connect(func() -> void: _finish(_watch))
 	_next.pressed.connect(advance)
-	_return.pressed.connect(func() -> void: finished.emit(false))
+	_return.pressed.connect(func() -> void: _finish(false))
 	_rewrite.pressed.connect(_request_rewrite)
 
 func setup(w: WorldInstance, scene: Dictionary, watch: bool) -> void:
@@ -138,10 +139,14 @@ func _paint() -> void:
 		UIMotion.fade_in(_line, 0.0, 0.06)
 
 func _process(dt: float) -> void:
+	if _finishing:
+		return
 	if _line != null and _line.visible_ratio < 1.0:
 		_line.visible_ratio = minf(1.0, _line.visible_ratio + dt * 32.0 / maxi(1, _line.text.length()))
 
 func advance() -> void:
+	if _finishing:
+		return
 	var lines: Array = story.get("lines", []) if typeof(story.get("lines", [])) == TYPE_ARRAY else []
 	if lines.is_empty():
 		return
@@ -151,15 +156,27 @@ func advance() -> void:
 		_page += 1
 		_paint()
 	else:
-		finished.emit(_watch)
+		_finish(_watch)
+
+func _finish(watch: bool) -> void:
+	if _finishing:
+		return
+	_finishing = true
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		finished.emit(watch)
+		return
+	UIMotion.dismiss(self, _emit_finished.bind(watch), 0.0, 0.97, 0.14)
+
+func _emit_finished(watch: bool) -> void:
+	finished.emit(watch)
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if _finishing or not is_visible_in_tree():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		get_viewport().set_input_as_handled()
 		if event.keycode == KEY_ESCAPE:
-			finished.emit(false)
+			_finish(false)
 		elif event.keycode in [KEY_SPACE, KEY_ENTER, KEY_RIGHT]:
 			advance()
 		elif event.keycode == KEY_LEFT:

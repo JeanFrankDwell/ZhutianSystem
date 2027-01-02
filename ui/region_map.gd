@@ -40,6 +40,7 @@ func _prepare_chart() -> void:
 
 
 func setup(value: WorldInstance, travel: Dictionary = {}, expanded := false) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	full = expanded
 	if not full:
 		var zoom := Button.new()
@@ -123,9 +124,12 @@ func _road(a: Vector2, b: Vector2, active: bool) -> void:
 	for i in range(0,16,2):
 		draw_line(curve[i],curve[i+1],PixelTheme.JADE if active else Color("ffdf99"),3 if active else 2,true)
 
-func _landmark(p:Vector2, kind:String) -> void:
+static func landmark_texture(kind: String) -> Texture2D:
 	var asset := kind if REGION_TYPE_LABELS.has(kind) else "village"
-	var tex := PixelTheme.texture("map_"+asset+".png")
+	return PixelTheme.texture("cel/map/map_%s.png" % asset)
+
+func _landmark(p:Vector2, kind:String) -> void:
+	var tex := landmark_texture(kind)
 	var h := 44.0 if full else 65.0
 	var w := minf(h*1.35,h*tex.get_width()/tex.get_height())
 	var base := p + Vector2(0,16 if full else 23)

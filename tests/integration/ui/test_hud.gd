@@ -35,6 +35,82 @@ func after_each() -> void:
 			if FileAccess.file_exists(path):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
+func test_cel_hud() -> void:
+	var top: TopBarView = ui.get_node("TopBar")
+	for key in ["Faith", "Time"]:
+		var slot: TextureRect = top.get_node("%%%sIcon" % key)
+		assert_true(slot.texture.resource_path.ends_with("cel/hud/icon_%s.png" % key.to_lower()))
+	assert_true(top.speed_button != null and top.speed_button.text == "1×", "顶栏倍速按钮应显示当前档位")
+	assert_true(top.speed_button.icon != null, "倍速按钮应显示当前档位图标")
+	if top.speed_button.icon != null:
+		assert_true(top.speed_button.icon.resource_path.ends_with("icon_speed_1x.png"), "默认倍速图标应为 1×")
+	for paused in [false, true]:
+		top.bind({"paused": paused})
+		assert_eq(top.pause_button.icon.resource_path.get_file() if top.pause_button.icon else "", "icon_resume.png" if paused else "icon_pause.png")
+	var bottom: BottomBarView = ui.get_node("BottomBar")
+	for button: Button in [bottom.build_button, bottom.manage_button,
+			bottom.settings_button, bottom.camera_reset_button]:
+		assert_true(button.icon != null, button.text)
+	var settings_panel: Control = ui.get_node("SettingsPanel")
+	for node_name in ["%SaveButton", "%LoadButton"]:
+		var button := settings_panel.get_node_or_null(node_name) as Button
+		assert_true(button != null and button.icon != null, "设置面板应提供带图标的 " + node_name)
+	var entries := QuickAccessPresenter.new()
+	entries.setup(building_manager)
+	var buttons: Dictionary = entries.get_view_data(true).buttons
+	assert_true(buttons.host.icon != null and buttons.artifacts.icon != null)
+	for key in QuickAccessPresenter.QUICK_BUILDINGS:
+		assert_eq(buttons[key].icon, BuildingView.get_building_texture(key))
+
+func test_cel_collection() -> void:
+	var items := ArtifactManager.get_collection()
+	assert_eq(items.size(), 3)
+	for item in items:
+		var path: String = item.icon_path
+		assert_true(path.begins_with("res://assets/ui/cel/artifacts/") and ResourceLoader.exists(path), path)
+
+func test_cel_battle_controls() -> void:
+	var battle := main.get_node("BattleLayer/BattlePanel")
+	for key in ["Pause", "Speed1", "Speed2", "Speed4"]:
+		var button: Button = battle.get_node("%%Battle%sButton" % key)
+		assert_true(button.icon != null, key)
+
+func test_cel_status_icons_follow_config() -> void:
+	var battle := main.get_node("BattleLayer/BattlePanel")
+	for id in ["poison", "slow", "shield", "stun", "demon_qi", "demon_berserk", "demon_possession", "unknown"]:
+		var markup: String = battle.status_icon_markup(id)
+		if id == "unknown":
+			assert_eq(markup, "")
+		else:
+			var path := "res://assets/ui/cel/status/%s.png" % id
+			assert_true(markup.contains(path) and ResourceLoader.exists(path), id)
+
+func test_cel_landmarks_keep_village_fallback() -> void:
+	for key in ["town", "village", "sect", "secret_realm", "cultivation_area", "unknown"]:
+		var icon := RegionMapControl.landmark_texture(key)
+		var expected: String = "village" if key == "unknown" else key
+		assert_eq(icon.resource_path if icon else "", "res://assets/ui/cel/map/map_%s.png" % expected)
+
+func test_cel_hud_has_resolution_for_scaled_display() -> void:
+	var top: TopBarView = ui.get_node("TopBar")
+	var faith: TextureRect = top.get_node("%FaithIcon")
+	assert_true(faith.texture.get_width() >= 2 * faith.custom_minimum_size.x)
+	assert_true(top.speed_button.custom_minimum_size.x >= 64, "单倍速按钮应保持足够点击宽度")
+	var entries := QuickAccessPresenter.new()
+	entries.setup(building_manager)
+	var buttons: Dictionary = entries.get_view_data(true).buttons
+	for key in ["host", "artifacts"]:
+		assert_true(buttons[key].icon != null and buttons[key].icon.get_width() >= 48, key)
+
+func test_cel_status_rows_keep_pairs_together() -> void:
+	var battle := main.get_node("BattleLayer/BattlePanel")
+	var effects := [{"id": "poison"}, {"id": "slow"}, {"id": "shield", "stacks": 2, "remaining": 3.5}]
+	var rows: Array = battle.status_rows(effects)
+	assert_eq(rows.size(), 2)
+	if rows.size() == 2:
+		assert_true(rows[0].contains("毒") and rows[0].contains("缓速"))
+		assert_true(rows[1].contains("护盾×2(3.5s)"))
+
 func test_top_bar_is_scene_authored_and_binds_runtime_state() -> void:
 	var top_bar: Control = ui.get_node("TopBar")
 	assert_eq(top_bar.scene_file_path, "res://ui/hud/top_bar.tscn", "顶栏应由独立场景保存布局")
@@ -44,20 +120,87 @@ func test_top_bar_buttons_change_clock_state_and_refresh_display() -> void:
 	var top_bar: TopBarView = ui.get_node("TopBar")
 	tick_manager.set_tick_state(3, tick_manager.tick_interval - 0.5)
 	game_state.add_faith(12)
-	top_bar.speed2_button.pressed.emit()
+	top_bar.speed_button.pressed.emit()
 	await tree.process_frame
-	assert_false(tick_manager.is_paused(), "选择 2× 后应恢复运行")
+	assert_false(tick_manager.is_paused(), "暂停时点击倍速应切换并恢复运行")
 	assert_eq(tick_manager.get_speed(), 2)
+	assert_eq(top_bar.speed_button.text, "2×")
 	assert_eq(top_bar.faith_label.text, "信仰 42")
-	assert_eq(top_bar.production_label.text, "每时辰 +%d" % building_manager.get_total_production())
-	assert_eq(top_bar.domain_label.text, "神域 Lv.%d" % building_manager.get_domain_level())
-	assert_true(top_bar.time_label.text.contains("神历 1 日 03:00"), "时间按当前时辰显示：" + top_bar.time_label.text)
-	assert_true(top_bar.time_label.text.contains("2×速"))
+	assert_eq(top_bar.production_label.text, "（+%d/时辰）" % building_manager.get_total_production())
+	assert_eq(top_bar.time_label.text, "神历 1 日 03:00", "时间标签只显示日期与时刻")
+	top_bar.speed_button.pressed.emit()
+	await tree.process_frame
+	assert_eq(tick_manager.get_speed(), 1, "单按钮只在 1× 与 2× 之间循环")
+	assert_eq(top_bar.speed_button.text, "1×")
 	top_bar.pause_button.pressed.emit()
 	await tree.process_frame
 	assert_true(tick_manager.is_paused())
 	assert_eq(top_bar.pause_button.text, "继续")
-	assert_true(top_bar.time_label.text.contains("暂停"))
+	assert_eq(top_bar.time_label.text, "神历 1 日 03:00", "暂停状态由按钮表达，时间标签不重复")
+
+func test_top_bar_only_shows_core_information() -> void:
+	var top_bar: TopBarView = ui.get_node("TopBar")
+	var hidden_nodes: Array[String] = [
+		"TopMargin/TopRow/TitleLabel",
+		"TopMargin/TopRow/TitleSep",
+		"TopMargin/TopRow/OutputIcon",
+		"TopMargin/TopRow/DomainIcon",
+		"TopMargin/TopRow/DomainLabel",
+		"TopMargin/TopRow/Speed1Button",
+		"TopMargin/TopRow/Speed2Button",
+		"TopMargin/TopRow/Speed4Button",
+	]
+	for node_path in hidden_nodes:
+		assert_false(top_bar.has_node(node_path), "顶栏不应保留：" + node_path)
+	assert_true(top_bar.has_node("TopMargin/TopRow/SpeedButton"), "顶栏应只有一个倍速按钮")
+	assert_eq(top_bar.get_node("%FaithLabel").text, "信仰 %d" % int(game_state.faith))
+	assert_eq(top_bar.get_node("%ProductionLabel").text,
+		"（+%d/时辰）" % building_manager.get_total_production())
+	var time_label: Label = top_bar.get_node("%TimeLabel")
+	assert_false(time_label.text.contains("暂停"), "时间标签不应重复暂停状态：" + time_label.text)
+	assert_false(time_label.text.contains("速"), "时间标签不应重复倍速状态：" + time_label.text)
+
+func test_top_bar_speed_button_cycles_only_1x_and_2x_and_resumes_when_paused() -> void:
+	var top_bar: TopBarView = ui.get_node("TopBar")
+	var speed_button := top_bar.get_node_or_null("TopMargin/TopRow/SpeedButton") as Button
+	assert_true(speed_button != null, "顶栏应提供单个倍速按钮")
+	if speed_button == null:
+		return
+	tick_manager.set_time_state(1, true)
+	await tree.process_frame
+	assert_true(tick_manager.is_paused())
+	assert_eq(speed_button.text, "1×")
+	speed_button.pressed.emit()
+	await tree.process_frame
+	assert_false(tick_manager.is_paused(), "暂停时点击倍速应切换并恢复运行")
+	assert_eq(tick_manager.get_speed(), 2)
+	assert_eq(speed_button.text, "2×")
+	speed_button.pressed.emit()
+	await tree.process_frame
+	assert_eq(tick_manager.get_speed(), 1)
+	assert_eq(speed_button.text, "1×")
+	speed_button.pressed.emit()
+	await tree.process_frame
+	assert_eq(tick_manager.get_speed(), 2, "单按钮只在 1× 与 2× 之间循环")
+
+func test_top_bar_compacts_large_faith_for_display_only() -> void:
+	var top_bar: TopBarView = ui.get_node("TopBar")
+	game_state.set_faith(99_999_175)
+	ui.call("_refresh_top_bar")
+	assert_eq(top_bar.faith_label.text, "信仰 99.9M", "信仰存量超过阈值后应使用字母缩写")
+	assert_eq(game_state.faith, 99_999_175, "缩写只影响显示，真实信仰数值保持不变")
+
+func test_compact_number_formats_thresholds() -> void:
+	assert_eq(TopBarPresenter.compact_number(0), "0")
+	assert_eq(TopBarPresenter.compact_number(9_999), "9999")
+	assert_eq(TopBarPresenter.compact_number(10_000), "10K")
+	assert_eq(TopBarPresenter.compact_number(12_500), "12.5K")
+	assert_eq(TopBarPresenter.compact_number(999_999), "999.9K")
+	assert_eq(TopBarPresenter.compact_number(1_000_000), "1M")
+	assert_eq(TopBarPresenter.compact_number(99_999_175), "99.9M")
+	assert_eq(TopBarPresenter.compact_number(1_250_000_000), "1.2B")
+	assert_eq(TopBarPresenter.compact_number(1_500_000_000_000), "1.5T")
+	assert_eq(TopBarPresenter.compact_number(-12_500), "-12.5K")
 
 func test_bottom_bar_is_scene_authored_and_forwards_each_action_once() -> void:
 	var bottom_bar: BottomBarView = ui.get_node("BottomBar")
@@ -65,12 +208,14 @@ func test_bottom_bar_is_scene_authored_and_forwards_each_action_once() -> void:
 	assert_true(bottom_bar.has_method("bind"), "底栏应通过绑定显示可用状态")
 	var events: Array[String] = []
 	bottom_bar.action_requested.connect(func(action: String) -> void: events.append(action))
+	assert_true(bottom_bar.find_child("SaveButton", true, false) == null, "底栏不再承载存档按钮")
+	assert_true(bottom_bar.find_child("LoadButton", true, false) == null, "底栏不再承载读档按钮")
 	for button: Button in [
-		bottom_bar.build_button, bottom_bar.manage_button, bottom_bar.save_button,
-		bottom_bar.load_button, bottom_bar.settings_button, bottom_bar.camera_reset_button,
+		bottom_bar.build_button, bottom_bar.manage_button,
+		bottom_bar.settings_button, bottom_bar.camera_reset_button,
 	]:
 		button.pressed.emit()
-	assert_eq(events, ["build", "manage", "save", "load", "settings", "camera_reset"], "每个按钮只发一次对应意图")
+	assert_eq(events, ["build", "manage", "settings", "camera_reset"], "每个按钮只发一次对应意图")
 
 func test_settings_panel_scene_collects_tutorial_and_grid_intents() -> void:
 	var panel: SettingsPanelView = ui.get_node("SettingsPanel")
@@ -92,6 +237,101 @@ func test_settings_panel_scene_collects_tutorial_and_grid_intents() -> void:
 	await tree.process_frame
 	var tutorial: Node = ui.get_node("TutorialOverlay")
 	assert_true(tutorial.is_open(), "教程入口应打开原有图鉴")
+
+func test_top_bar_normalizes_legacy_4x_speed_and_shows_icon() -> void:
+	var top_bar: TopBarView = ui.get_node("TopBar")
+	var button: Button = top_bar.speed_button
+	assert_true(button.icon != null and button.icon.resource_path.ends_with("icon_speed_1x.png"),
+		"默认倍速按钮应显示 1× 图标")
+	tick_manager.set_time_state(4, false)
+	await tree.process_frame
+	assert_eq(button.text, "1×", "旧档 4× 不应再显示为已关闭档位")
+	assert_true(button.icon != null and button.icon.resource_path.ends_with("icon_speed_1x.png"))
+	button.pressed.emit()
+	await tree.process_frame
+	assert_eq(tick_manager.get_speed(), 2)
+	assert_eq(button.text, "2×")
+	assert_true(button.icon != null and button.icon.resource_path.ends_with("icon_speed_2x.png"))
+
+func test_top_bar_stays_square_against_top_screen_edge() -> void:
+	var top_bar: TopBarView = ui.get_node("TopBar")
+	assert_eq(top_bar.anchor_top, 0.0)
+	assert_eq(top_bar.offset_top, 0.0)
+	var box := top_bar.get_theme_stylebox("panel") as StyleBoxFlat
+	assert_true(box != null, "顶栏应使用 StyleBoxFlat")
+	if box == null:
+		return
+	assert_eq(box.corner_radius_top_left, 0, "贴顶一侧左上角不应圆角")
+	assert_eq(box.corner_radius_top_right, 0, "贴顶一侧右上角不应圆角")
+	assert_true(box.corner_radius_bottom_left >= PixelTheme.RADIUS_LARGE
+		and box.corner_radius_bottom_right >= PixelTheme.RADIUS_LARGE, "底边保留圆角")
+
+func test_settings_panel_is_centered_with_modal_shield_and_blocks_clicks() -> void:
+	ui._onboarding.close_guide()
+	ui._tutorial.close_tutorial()
+	await tree.process_frame
+	var panel: SettingsPanelView = ui.get_node("SettingsPanel")
+	var bottom_bar: BottomBarView = ui.get_node("BottomBar")
+	var overlay := ui.get_node_or_null("SettingsOverlay") as ColorRect
+	assert_true(overlay != null, "设置界面应带独立全屏遮罩")
+	if overlay == null:
+		return
+	ui._on_settings_button_pressed()
+	await tree.process_frame
+	assert_true(panel.visible, "设置面板应显示")
+	assert_true(overlay.visible, "设置遮罩应显示")
+	assert_eq(overlay.mouse_filter, Control.MOUSE_FILTER_STOP, "遮罩应拦截鼠标")
+	assert_true(overlay.get_global_rect().is_equal_approx(ui.get_global_rect()), "遮罩应铺满界面")
+	assert_true(panel.get_global_rect().get_center().distance_to(ui.get_global_rect().get_center()) <= 1.5,
+		"设置面板应居中：面板 %s，界面 %s" % [panel.get_global_rect(), ui.get_global_rect()])
+	assert_true(panel.z_index > ui.get_node("QuickAccess").z_index, "设置面板应盖在快捷入口之上")
+	var build_button: Button = bottom_bar.build_button
+	var build_center: Vector2 = build_button.get_global_rect().get_center()
+	var left_panel: Control = ui.get_node("LeftPanel")
+	var build_visible_before: bool = left_panel.visible
+	await _click_at(build_center)
+	assert_eq(left_panel.visible, build_visible_before, "点击遮罩不应穿透到底栏建造按钮")
+	assert_false(panel.visible, "点击遮罩空白处应关闭设置")
+	await _click_at(build_center)
+	assert_eq(left_panel.visible, not build_visible_before, "关闭设置后底栏按钮恢复正常")
+
+func test_settings_panel_moves_save_and_load_into_settings() -> void:
+	var panel: SettingsPanelView = ui.get_node("SettingsPanel")
+	assert_true(panel.has_signal("save_requested"), "设置面板应发出存档意图")
+	assert_true(panel.has_signal("load_requested"), "设置面板应发出读档意图")
+	var save_button := panel.get_node_or_null("%SaveButton") as Button
+	var load_button := panel.get_node_or_null("%LoadButton") as Button
+	assert_true(save_button != null and load_button != null, "设置面板应提供存档和读档按钮")
+	if save_button == null or load_button == null:
+		return
+	assert_true(save_button.icon != null and load_button.icon != null, "存档读档按钮应带图标")
+	ui._onboarding.close_guide()
+	ui._tutorial.close_tutorial()
+	await tree.process_frame
+	ui._on_settings_button_pressed()
+	await tree.process_frame
+	game_state.set_faith(777)
+	save_button.pressed.emit()
+	await tree.process_frame
+	assert_true(saves.has_save(), "设置面板的存档按钮应写入存档")
+	assert_false(panel.visible, "存档后应关闭设置面板")
+	game_state.set_faith(1)
+	ui._on_settings_button_pressed()
+	await tree.process_frame
+	load_button.pressed.emit()
+	await tree.process_frame
+	assert_eq(int(game_state.faith), 777, "设置面板的读档按钮应恢复存档")
+	assert_false(panel.visible, "读档后应关闭设置面板")
+
+func _click_at(position: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = position
+		event.global_position = position
+		tree.root.push_input(event, true)
+		await tree.process_frame
 
 func test_manage_panel_scene_reuses_rows_and_forwards_current_instance() -> void:
 	var panel: ManagePanelView = ui.get_node("ManagePanel")

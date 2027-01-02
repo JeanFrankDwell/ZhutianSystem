@@ -122,6 +122,7 @@ func journey_style() -> StyleBoxFlat:
 	style.border_color = Color("398779")
 	style.set_border_width_all(1)
 	style.border_width_left = 4
+	style.set_corner_radius_all(PixelTheme.RADIUS_SMALL)
 	style.set_content_margin_all(10)
 	return style
 
@@ -398,10 +399,23 @@ func _open_panel(panel_name: String) -> void:
 func _show_shell_motion(was_visible: bool) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	if not was_visible:
+	if not was_visible or UIMotion.is_dismissing(_panel):
 		UIMotion.fade_in(_backdrop, 0.0, 0.14)
 		UIMotion.pop_in(_panel, 0.0, 0.96, 0.16)
 	UIMotion.fade_in(_content, 0.01, 0.1)
+
+func _close_shell_motion() -> void:
+	if DisplayServer.get_name() == "headless":
+		visible = false
+		return
+	UIMotion.fade_out(_backdrop, 0.0, 0.13)
+	UIMotion.fade_out(_content, 0.0, 0.1)
+	UIMotion.dismiss(_panel, _finish_shell_close, 0.0, 0.98, 0.13)
+
+func _finish_shell_close() -> void:
+	if _current_panel != "":
+		return
+	visible = false
 
 func _close_all() -> void:
 	# 会话切换同步触发 _on_session_changed；显式关闭时由这里统一通知，避免重复发 world_view_opened(false)。
@@ -411,7 +425,7 @@ func _close_all() -> void:
 		game_state.request_return_to_main_world()
 		_closing_all_from_session = false
 	_current_panel = ""
-	visible = false
+	_close_shell_motion()
 	if was_in_world:
 		world_view_opened.emit(false)
 
@@ -423,7 +437,7 @@ func _on_close_pressed() -> void:
 		open_world_view(session.current_world_id)
 	else:
 		_current_panel = ""
-		visible = false
+		_close_shell_motion()
 
 func _on_session_changed(world_id: String, in_world: bool) -> void:
 	var was_visible: bool = visible
@@ -447,7 +461,7 @@ func _on_session_changed(world_id: String, in_world: bool) -> void:
 		_selected_character_id = ""
 		if _current_panel in ["world_view", "atlas", "host_status", "character_profile", "relationship_graph", "event_timeline", "system_communication", "quest_editor", "peak_kill_list"]:
 			_current_panel = ""
-			visible = false
+			_close_shell_motion()
 			if was_open and not _closing_all_from_session:
 				world_view_opened.emit(false)
 
@@ -496,14 +510,15 @@ func _on_game_loaded() -> void:
 		return
 	var was_open: bool = visible or _current_panel != ""
 	_current_panel = ""
-	visible = false
+	if was_open:
+		_close_shell_motion()
 	if was_open:
 		world_view_opened.emit(false)
 
 func close_panels_for_new_game() -> void:
 	_reset_gameplay_state()
 	_current_panel = ""
-	visible = false
+	_close_shell_motion()
 
 # ---------------------------------------------------------------------------
 # 事件与刷新
@@ -511,11 +526,11 @@ func close_panels_for_new_game() -> void:
 
 # 后台信号只安排一次刷新。切页和玩家主动操作仍可同步更新。
 func _request_refresh() -> void:
-	if visible and _current_panel != "ai_settings":
+	if visible and _current_panel != "" and _current_panel != "ai_settings" and not UIMotion.is_dismissing(_panel):
 		set_process(true)
 
 func _process(_delta: float) -> void:
-	if not visible or _current_panel == "ai_settings":
+	if not visible or _current_panel == "" or _current_panel == "ai_settings" or UIMotion.is_dismissing(_panel):
 		set_process(false)
 		return
 	# 按下与释放必须送到同一个控件，滚动拖动和弹出菜单也不能被打断。

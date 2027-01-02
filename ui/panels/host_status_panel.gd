@@ -17,15 +17,13 @@ func _box(fill: Color, border: Color, pad: int = 0) -> StyleBoxFlat:
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
+	style.set_corner_radius_all(PixelTheme.RADIUS_SMALL)
 	style.set_content_margin_all(pad)
 	return style
 
 func build_page() -> void:
 	%Jade.add_theme_stylebox_override("panel", _box(Color("123738"), GOLD, 12))
 	%Paper.add_theme_stylebox_override("panel", _box(Color("eee8cf"), GOLD, 14))
-	%Jade.draw.connect(_draw_corners.bind(%Jade, GOLD))
-	%Paper.draw.connect(_draw_corners.bind(%Paper, Color("b19b61")))
 	%Scroll.get_v_scroll_bar().add_theme_stylebox_override("scroll", _box(Color("ded3ae"), Color("cfbf92"), 5))
 	%Tasks.pressed.connect(func(): panel_host.open_quest_editor(_world.world_id, _hero.character_id))
 	%History.pressed.connect(func(): panel_host.open_event_timeline(_world.world_id))
@@ -52,15 +50,6 @@ func build_page() -> void:
 	%Contact.pressed.connect(func(): panel_host.open_system_communication(_world.world_id, _hero.character_id))
 	%Tabs.get_child(0).button_pressed = true
 	refresh_live_data()
-
-func _draw_corners(frame: Control, tint: Color) -> void:
-	for x in [1, -1]:
-		for y in [1, -1]:
-			var origin := Vector2(0 if x == 1 else frame.size.x, 0 if y == 1 else frame.size.y)
-			var path := PackedVector2Array()
-			for point in [Vector2(6, 32), Vector2(6, 11), Vector2(11, 11), Vector2(11, 6), Vector2(6, 6), Vector2(6, 11), Vector2(11, 6), Vector2(32, 6)]:
-				path.append(origin + point * Vector2(x, y))
-			frame.draw_polyline(path, tint, 1.0)
 
 func handles_live_refresh() -> bool:
 	return true

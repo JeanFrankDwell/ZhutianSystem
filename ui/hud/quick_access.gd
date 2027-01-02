@@ -25,6 +25,8 @@ func _ready() -> void:
 				child.add_theme_constant_override("icon_max_width", 27)
 				child.add_theme_constant_override("h_separation", 6)
 			else:
+				child.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+				child.add_theme_constant_override("icon_max_width", 26)
 				child.add_theme_color_override("font_color", PixelTheme.GOLD)
 				child.add_theme_stylebox_override("normal", PixelTheme.card_box(8, true))
 	UIMotion.bind_buttons(self)
@@ -49,7 +51,16 @@ func get_button(key: String) -> Button:
 	return button if is_instance_valid(button) else null
 
 func _apply(data: Dictionary) -> void:
-	visible = bool(data.get("visible", false))
+	var show_next := bool(data.get("visible", false))
+	if DisplayServer.get_name() == "headless":
+		UIMotion.hide_now(self)
+		visible = show_next
+	elif show_next:
+		if not visible or UIMotion.is_dismissing(self):
+			UIMotion.pop_in(self, 0.0, 0.97, 0.16)
+	else:
+		if visible:
+			UIMotion.dismiss(self, Callable(), 0.0, 0.97, 0.12)
 	var button_data: Dictionary = data.get("buttons", {})
 	for key in _buttons.keys():
 		var button: Button = _buttons[key]

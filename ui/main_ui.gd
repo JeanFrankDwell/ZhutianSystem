@@ -44,13 +44,13 @@ const QuickAccessPresenterScript := preload("res://ui/presenters/quick_access_pr
 
 # 设置面板
 @onready var settings_panel: SettingsPanelView = $SettingsPanel
+@onready var settings_overlay: ColorRect = $SettingsOverlay
 
 # 提示条
 @onready var toast_label: Label = $ToastLabel
 
 # 旧测试和流程脚本使用的公开节点别名；真实控件归各 HUD 场景所有。
 @onready var faith_label: Label = top_bar.faith_label
-@onready var domain_label: Label = top_bar.domain_label
 @onready var goal_label: Label = left_panel.goal_label
 @onready var main_line_label: Label = left_panel.main_line_label
 @onready var onboarding_reveal_button: Button = left_panel.reveal_button
@@ -145,7 +145,7 @@ func _on_quick(key: String) -> void:
 	elif building_manager.get_instance_by_building_id(key) != null:
 		world_panels.open_for_building(key)
 	else:
-		left_panel.show()
+		UIMotion.pop_in(left_panel, 0.0, 0.975, 0.18)
 		_on_build_entry_pressed(key)
 
 func _style_toast() -> void:
@@ -204,7 +204,7 @@ func _connect_signals() -> void:
 	main_line_manager.main_line_updated.connect(_on_main_line_updated)
 	world_panels.world_view_opened.connect(_on_world_view_opened)
 	top_bar.pause_requested.connect(_on_pause_pressed)
-	top_bar.speed_requested.connect(_on_speed_pressed)
+	top_bar.speed_cycle_requested.connect(_on_speed_cycle_requested)
 
 func _setup_buttons() -> void:
 	bottom_bar.action_requested.connect(_on_bottom_action_requested)
@@ -223,10 +223,14 @@ func _setup_buttons() -> void:
 	settings_panel.ai_settings_requested.connect(_on_ai_settings_pressed)
 	settings_panel.grid_toggled.connect(_on_grid_toggled)
 	settings_panel.new_game_requested.connect(_on_new_game_pressed)
+	settings_panel.save_requested.connect(_on_save_pressed)
+	settings_panel.load_requested.connect(_on_load_pressed)
+	settings_overlay.gui_input.connect(_on_settings_overlay_gui_input)
 	settings_panel.bind({"show_grid": world.grid_overlay.show_grid})
 	right_panel.visible = false
 	manage_panel.visible = false
 	settings_panel.visible = false
+	settings_overlay.visible = false
 
 func _on_bottom_action_requested(action: String) -> void:
 	match action:
@@ -297,15 +301,19 @@ func _on_world_view_opened(opened: bool) -> void:
 	_set_hud_visible(not opened)
 
 func _set_hud_visible(shown: bool) -> void:
-	top_bar.visible = shown
-	left_panel.visible = shown
-	bottom_bar.visible = shown
+	if shown:
+		top_bar.visible = true
+		left_panel.visible = true
+		bottom_bar.visible = true
 	_refresh_shortcuts()
 	if not shown:
-		UIMotion.hide_now(right_panel)
-		UIMotion.hide_now(manage_panel)
-		UIMotion.hide_now(settings_panel)
-		UIMotion.hide_now(toast_label)
+		UIMotion.dismiss(top_bar, Callable(), 0.0, 0.985, 0.12)
+		UIMotion.dismiss(left_panel, Callable(), 0.0, 0.98, 0.12)
+		UIMotion.dismiss(bottom_bar, Callable(), 0.0, 0.98, 0.12)
+		UIMotion.dismiss(right_panel, Callable(), 0.0, 0.98, 0.12)
+		UIMotion.dismiss(manage_panel, Callable(), 0.0, 0.97, 0.12)
+		_close_settings_panel()
+		UIMotion.dismiss(toast_label, Callable(), 0.0, 0.96, 0.12)
 	else:
 		UIMotion.pop_in(top_bar, 0.0, 0.99, 0.16)
 		UIMotion.pop_in(left_panel, 0.02, 0.98, 0.18)
@@ -331,6 +339,7 @@ func _reset_transient_ui_state() -> void:
 	UIMotion.hide_now(right_panel)
 	UIMotion.hide_now(manage_panel)
 	UIMotion.hide_now(settings_panel)
+	UIMotion.hide_now(settings_overlay)
 
 func _on_game_loaded() -> void:
 	_reset_transient_ui_state()
@@ -374,7 +383,7 @@ func _on_combos_changed(active_ids: Array) -> void:
 
 func _on_selection_changed(_instance_id: String) -> void:
 	_refresh_right_panel()
-	if right_panel.visible:
+	if right_panel.visible and not UIMotion.is_dismissing(right_panel):
 		UIMotion.pop_in(right_panel, 0.0, 0.985, 0.14)
 
 func _on_mode_changed(mode: int, info: Dictionary) -> void:
@@ -397,8 +406,8 @@ func _on_pause_pressed() -> void:
 	_top_bar_presenter.toggle_pause()
 	_refresh_top_bar()
 
-func _on_speed_pressed(speed: int) -> void:
-	_top_bar_presenter.set_speed(speed)
+func _on_speed_cycle_requested() -> void:
+	_top_bar_presenter.cycle_speed()
 	_refresh_top_bar()
 
 func _refresh_top_bar() -> void:
@@ -645,12 +654,12 @@ func _refresh_right_panel() -> void:
 	var instance_id: String = controller.selected_instance_id
 	var inst: BuildingInstance = building_manager.get_building(instance_id) if instance_id != "" else null
 	if inst == null:
-		UIMotion.hide_now(right_panel)
+		UIMotion.dismiss(right_panel, Callable(), 0.0, 0.98, 0.13)
 		return
 	if world_panels.visible and world_panels.get_current_panel() == "world_view":
-		UIMotion.hide_now(right_panel)
+		UIMotion.dismiss(right_panel, Callable(), 0.0, 0.98, 0.13)
 		return
-	if not right_panel.visible:
+	if not right_panel.visible or UIMotion.is_dismissing(right_panel):
 		UIMotion.pop_in(right_panel, 0.0, 0.975, 0.16)
 	else:
 		right_panel.visible = true
@@ -669,43 +678,53 @@ func _on_special_pressed() -> void:
 # ---------------------------------------------------------------------------
 
 func _on_build_button_pressed() -> void:
-	if left_panel.visible:
-		UIMotion.hide_now(left_panel)
+	if left_panel.visible and not UIMotion.is_dismissing(left_panel):
+		UIMotion.dismiss(left_panel, Callable(), 0.0, 0.98, 0.13)
 	else:
 		UIMotion.pop_in(left_panel, 0.0, 0.975, 0.18)
 
 func _on_manage_button_pressed() -> void:
-	if manage_panel.visible:
+	if manage_panel.visible and not UIMotion.is_dismissing(manage_panel):
 		_close_manage_panel()
 	else:
-		UIMotion.hide_now(settings_panel)
+		_close_settings_panel()
 		_rebuild_manage_list()
 		UIMotion.pop_in(manage_panel, 0.0, 0.97, 0.18)
 
 func _on_settings_button_pressed() -> void:
-	if settings_panel.visible:
+	if settings_panel.visible and not UIMotion.is_dismissing(settings_panel):
 		_close_settings_panel()
 	else:
-		UIMotion.hide_now(manage_panel)
+		UIMotion.dismiss(manage_panel, Callable(), 0.0, 0.97, 0.12)
+		settings_panel.bind({"show_grid": world.grid_overlay.show_grid})
+		UIMotion.fade_in(settings_overlay, 0.0, 0.16)
 		UIMotion.pop_in(settings_panel, 0.0, 0.97, 0.18)
 
 func _close_manage_panel() -> void:
-	UIMotion.hide_now(manage_panel)
+	UIMotion.dismiss(manage_panel, Callable(), 0.0, 0.97, 0.13)
 
 func _close_settings_panel() -> void:
-	UIMotion.hide_now(settings_panel)
+	UIMotion.dismiss(settings_panel, Callable(), 0.0, 0.97, 0.13)
+	UIMotion.dismiss(settings_overlay, Callable(), 0.0, 1.0, 0.13)
+
+func _on_settings_overlay_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		settings_overlay.accept_event()
+		_close_settings_panel()
 
 func _on_ai_settings_pressed() -> void:
 	_close_settings_panel()
 	world_panels.open_ai_settings()
 
 func _on_save_pressed() -> void:
+	_close_settings_panel()
 	if save_manager.save_game():
 		_toast("存档成功")
 	else:
 		_toast("保存失败", true)
 
 func _on_load_pressed() -> void:
+	_close_settings_panel()
 	if not save_manager.has_save():
 		_toast("没有可读取的存档", true)
 		return

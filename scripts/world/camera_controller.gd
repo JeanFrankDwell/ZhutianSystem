@@ -98,7 +98,7 @@ func _input(event: InputEvent) -> void:
 		if not _rotating and _pending_drag.length() < DRAG_THRESHOLD:
 			return
 		_rotating = true
-		_set_angles(DEFAULT_PITCH, yaw - _pending_drag.x * 0.30)
+		_set_angles(pitch - _pending_drag.y * 0.22, yaw - _pending_drag.x * 0.30)
 		_pending_drag = Vector2.ZERO
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -151,7 +151,118 @@ func _append_comm(world: WorldInstance, speaker: String, text: String, kind: Str
 # 系统通讯：对话与建议
 # ---------------------------------------------------------------------------
 
-## 与宿主对话（规则生成，受系统人格与宿主信任影响）。
+## 每个宿主独立计算绑定月份，只保留当前月份的机会。
+const TRAINING := {"attack": "攻击", "defense": "防御", "health": "气血上限", "cultivate": "修为", "heal": "疗伤", "life": "延寿", "purify": "净化", "skill": "领悟", "explore": "探索", "spar": "切磋"}
+
+func training_options(world: WorldInstance, host: CharacterInstance) -> Dictionary:
+	var month := floori((world.world_time - host.system_bind_day) / 30.0)
+	var tier := 3 if month % 12 == 0 else (2 if month % 3 == 0 else 1)
+	var result := {}
+	if month <= int(host.divine_help.get("month", 0)):
+		return result
+	for key in TRAINING:
+		var amount := mini(tier, 10 - int(host.divine_help.get(key, 0)))
+		var cost := 20 * amount
+		var unit := ""
+		match key:
+			"health":
+				amount *= 10
+			"cultivate":
+				var template: WorldDefinition = world_manager.get_world_definition(world)
+				var required := template.get_realm_required_progress(host.realm)
+				amount = ceili(required * 0.15 * tier)
+				cost = 15 * tier
+				if host.realm >= world.get_realm_limit() or template.is_last_realm(host.realm):
+					var remaining := required - host.cultivation_progress
+					if remaining <= 0:
+						continue
+					cost = mini(cost, ceili(100.0 * remaining / required))
+					amount = mini(amount, remaining)
+			"heal":
+				amount = mini(100 - host.health, 35 * tier)
+				cost = 10
+			"spar":
+				if host.health >= 45:
+					var gap := INF
+					var power := CombatPowerCalculator.get_total(host)
+					for peer: CharacterInstance in world.get_alive_characters_in_region(host.location_id):
+						if peer == host or peer.in_battle or peer.ascended or peer.demon_fallen or peer.system_id != "":
+							continue
+						var delta := absi(CombatPowerCalculator.get_total(peer) - power)
+						if delta < gap:
+							gap = delta
+							result[key] = {"target": peer.character_id, "cost": 10, "month": month, "label": "邀人切磋"}
+				continue
+			"explore":
+				if host.health > 20:
+					result[key] = {"cost": 8, "month": month, "label": "耗体力探索"}
+				continue
+			"purify":
+				if tier < 2:
+					continue
+				amount = mini(30, floori(host.corruption_value))
+				cost = 30
+			"skill":
+				if tier >= 2:
+					for sid in SkillDefinition.get_school_skill_pool(host.combat_school):
+						if not host.combat_skills.has(sid):
+							result[key] = {"skill": sid, "cost": 45, "month": month, "label": "领悟" + str(SkillDefinition.get_skill(sid).name)}
+							break
+				continue
+			"life":
+				if tier != 3 or int(host.divine_help.get("years", 0)) >= 3:
+					continue
+				amount = 360
+				unit = "天"
+				cost = 60
+		if amount > 0:
+			result[key] = {"amount": amount, "cost": cost, "month": month, "label": "%s +%d%s" % [TRAINING[key], amount, unit]}
+	return result
+
+func bless_host(world_id: String, host_id: String, key: String) -> Dictionary:
+	var v := _validate_host(world_id, host_id)
+	if not v.ok:
+		return v
+	var host: CharacterInstance = v.host
+	var option: Dictionary = training_options(v.world, host).get(key, {})
+	if option.is_empty() or host.in_battle or host.ascended or host.demon_fallen or v.world.world_flags.has("danger"):
+		return {"ok": false, "reason": "本月无法进行这项培养。"}
+	if not game_state.spend_faith(option.cost):
+		return {"ok": false, "reason": "信仰不足。"}
+	host.divine_help.month = option.month
+	match key:
+		"spar":
+			var source := {"type": "spar", "encounter": "training", "label": "同地切磋"}
+			var battle: Dictionary = get_node("../CombatManager").start_battle(v.world, [host_id], [option.target], {"source": source})
+			option.label = "切磋取胜" if battle.get("winner_id") == host_id else "切磋未胜"
+			option.label += "，健康余 %d" % host.health
+		"explore":
+			var herbs := host.get_item_count("spirit_herb")
+			var stones := host.get_item_count("spirit_stone")
+			var hp := host.health
+			get_node("../WorldSimulation").perform_host_action(v.world, host, "explore")
+			var gain := "有所感悟" if herbs == host.get_item_count("spirit_herb") else "灵草 +1"
+			if stones < host.get_item_count("spirit_stone"):
+				gain = "灵石 +1"
+			option.label = "探索所得%s，健康 %d → %d" % [gain, hp, host.health]
+		"purify":
+			CharacterCorruption.purify(v.world, host, option.amount)
+		"skill":
+			host.combat_skills.append(option.skill)
+		"heal":
+			host.health += option.amount
+		"life":
+			host.lifespan += option.amount
+			host.divine_help.years = int(host.divine_help.get("years", 0)) + 1
+		"cultivate":
+			get_node("../WorldSimulation").apply_cultivation(v.world, host, option.amount, "系统点拨")
+			option.label += "，现为%s，修为 %d" % [v.template.get_realm_name(host.realm), host.cultivation_progress]
+		_:
+			host.divine_help[key] = int(host.divine_help.get(key, 0)) + (int(option.amount / 10) if key == "health" else int(option.amount))
+	var line := "%s 经你点拨，%s。消耗 %d 信仰。" % [host.name, option.label, option.cost]
+	_append_comm(v.world, "system", line, "training", {"host_id": host_id})
+	return {"ok": true, "text": line}
+
 func talk_to_host(world_id: String, host_id: String, player_message: String = "") -> Dictionary:
 	var v: Dictionary = _validate_host(world_id, host_id)
 	if not bool(v.get("ok", false)):
@@ -434,6 +545,131 @@ func raise_host_request(world_id: String, host_id: String, request_text: String,
 	var world: WorldInstance = v["world"]
 	var host: CharacterInstance = v["host"]
 	var template: WorldDefinition = v["template"]
+	return _post_request(world, host, template, request_text, request_type)
+
+# 世界主动来信不要求玩家正观察该界。回复仍须进入该界并验证绑定。
+func check_host_needs(world: WorldInstance) -> void:
+	var host := world.focus_host()
+	if host == null or not host.alive or host.ascended or host.demon_fallen:
+		return
+	var age := int(world.world_time) - int(host.system_bind_day)
+	var day := int(world.world_time)
+	var last := -100
+	var seen := {}
+	var busy := false
+	for req in world.host_requests:
+		if not req is Dictionary or req.get("host_id") != host.character_id or not req.has("item_id"):
+			continue
+		last = maxi(last, int(req.day))
+		if req.request_type != "breakthrough" or int(req.get("realm", -1)) == host.realm:
+			seen[req.request_type] = true
+		if req.status == "open":
+			if day - int(req.day) >= 24:
+				req.status = "expired"
+			else:
+				busy = true
+		elif req.has("resolved_day") and not req.has("outcome") and day >= int(req.resolved_day) + 4:
+			req.outcome = "%s · 四日后，健康 %d → %d，境界 %s，修为 %d。" % [host.name, int(req.get("health_before", host.health)), host.health, world_manager.get_world_definition(world).get_realm_name(host.realm), host.cultivation_progress]
+			req.outcome_day = day
+			_append_comm(world, "host", req.outcome, "request_outcome", {"host_id": host.character_id})
+	if busy or day - last < 12:
+		return
+	var template: WorldDefinition = world_manager.get_world_definition(world)
+	if template == null:
+		return
+	var rival_id := ""
+	if host.faction_id != "" and not seen.has("rival"):
+		for id in host.relations:
+			var peer := world.get_character(str(id))
+			if peer != null and peer.alive and peer.faction_id == host.faction_id and int(host.relations[id].get("affection", 0)) <= -40:
+				rival_id = peer.character_id
+				break
+	var kind := "supplies"
+	var item := "cultivation_pill"
+	var text := "前辈，我想再进一步，能否赐我一枚聚气丹？"
+	if host.health < 45:
+		kind = "injury"
+		item = "healing_pill"
+		text = "前辈，我伤势未愈，能否赐药疗伤？"
+	elif rival_id != "":
+		kind = "rival"
+		text = "我与同门积怨已深。请赐丹助我练功自保，还是先放下成见？"
+	elif not seen.has("supplies") and age >= 12:
+		pass
+	elif not host.ascension_eligible and not seen.has("breakthrough") and host.cultivation_progress >= template.get_realm_required_progress(host.realm) * 0.75 and not template.is_last_realm(host.realm):
+		kind = "breakthrough"
+		text = "修为将满，我想借丹力冲关。前辈，可要先稳住根基？"
+	elif age >= 32 and not seen.has("journey"):
+		kind = "journey"
+		item = "spirit_herb"
+		text = "当地或有机缘。是趁现在耗些体力去探索，还是先备些灵草？"
+	elif age >= 50 and not seen.has("doubt") and host.system_trust < LOW_TRUST_THRESHOLD:
+		kind = "doubt"
+		text = "前辈，您真愿助我修行？我想再求一枚聚气丹。"
+	else:
+		return
+	var gift := get_gift_item_def(item)
+	if gift.is_empty() or template == null or template.get_resource_definition(item).is_empty():
+		return
+	var posted := _post_request(world, host, template, text, kind, item)
+	if kind == "breakthrough":
+		posted.request.realm = host.realm
+	if kind == "rival":
+		posted.request.rival_id = rival_id
+
+func encourage_exploration(world_id: String, request_id: String) -> Dictionary:
+	for req in get_host_requests(world_id, true):
+		if req.get("request_id") != request_id or req.get("request_type") != "journey":
+			continue
+		var valid := _validate_host(world_id, req.host_id)
+		if not valid.ok:
+			return valid
+		var world: WorldInstance = valid.world
+		var host: CharacterInstance = valid.host
+		var before := host.health
+		var reply := "我还没准备好，暂且留在此地。"
+		req.status = "refused"
+		if host.system_trust >= LOW_TRUST_THRESHOLD or host.personality in ["好奇", "勇敢", "好胜"]:
+			if not get_node("../WorldSimulation").perform_host_action(world, host, "explore"):
+				req.status = "open"
+				return {"ok": false, "reason": "宿主暂时无法出行。"}
+			req.status = "explored"
+			reply = "已探索%s，健康 %d → %d。收获已记入人生时间线。" % [world.get_region_name(host.location_id), before, host.health]
+		req.resolved_day = world.world_time
+		req.health_before = before
+		req.response = reply
+		host.add_memory(world.world_time, "host_request", reply, 30, "")
+		_append_comm(world, "host", reply, "request_response", {"host_id": host.character_id, "request_id": request_id})
+		return {"ok": true, "reply": reply}
+	return {"ok": false, "reason": "请求已失效。"}
+
+func advise_request(world_id: String, request_id: String) -> Dictionary:
+	for req in get_host_requests(world_id, true):
+		if req.request_id != request_id or not req.has("item_id"):
+			continue
+		var advice := "rest" if req.request_type in ["injury", "breakthrough"] else "cultivate"
+		var target_world: WorldInstance = world_manager.get_connected_world(world_id)
+		var actor := target_world.get_character(req.host_id)
+		if req.request_type == "rival":
+			var peer := target_world.get_character(str(req.get("rival_id", "")))
+			if actor == null or peer == null or not peer.alive or peer.faction_id != actor.faction_id:
+				return {"ok": false, "reason": "同门已离去。"}
+		var result := give_advice(world_id, req.host_id, advice)
+		if result.ok:
+			var world: WorldInstance = world_manager.get_connected_world(world_id)
+			if req.request_type == "rival":
+				RelationshipManager.apply_directed_delta(world, actor.character_id, req.rival_id, {"affection": 8, "hostility": -5})
+				result.reply = "恩怨稍缓，先专心修行。"
+			actor.add_memory(world.world_time, "host_request", req.text + str(result.reply), 30, "")
+			req.status = "advised"
+			req.resolved_day = world.world_time
+			req.response = result.reply
+			req.health_before = world.get_character(req.host_id).health
+		return result
+	return {"ok": false, "reason": "请求已失效。"}
+
+
+func _post_request(world: WorldInstance, host: CharacterInstance, template: WorldDefinition, request_text: String, request_type: String, item: String = "") -> Dictionary:
 	var rid: String = "req_%04d" % int(world.next_decision_seq)
 	world.next_decision_seq += 1
 	var req: Dictionary = {
@@ -446,6 +682,9 @@ func raise_host_request(world_id: String, host_id: String, request_text: String,
 		"status": "open",
 		"response": "",
 	}
+	if item != "":
+		req["item_id"] = item
+		req["urgent"] = host.health <= 20
 	world.host_requests.append(req)
 	_append_comm(world, "host", request_text, "host_request", {"host_id": host.character_id, "request_id": rid})
 	event_manager.record_event(world, "host_request", [host.character_id], host.location_id, {"request_id": rid, "request_type": request_type}, {"host_name": host.name, "request_text": request_text}, template)
@@ -480,12 +719,34 @@ func respond_host_request(world_id: String, request_id: String, accept: bool, re
 		if typeof(raw) == TYPE_DICTIONARY and str(raw.get("request_id", "")) == request_id:
 			if str(raw.get("status", "")) != "open":
 				return {"ok": false, "reason": "请求已处理。"}
+			var item := str(raw.get("item_id", ""))
+			if item != "":
+				var hid := str(raw.get("host_id", ""))
+				var valid := _validate_host(world_id, hid)
+				if not valid.ok:
+					return valid
+				raw["health_before"] = valid.host.health
+				if accept:
+					var gift := get_gift_item_def(item)
+					var buildings := get_node("../BuildingManager")
+					if buildings.get_instance_by_building_id("faith_furnace") == null and game_state.faith - int(gift.get("faith_cost", 0)) < buildings.get_definition("faith_furnace").base_cost:
+						return {"ok": false, "reason": "先留出 30 信仰建造熔炉，或给宿主建议。"}
+					raw["status"] = "sending"
+					var result := gift_item(world_id, hid, item)
+					if not result.ok:
+						raw["status"] = "open"
+						return result
+					response_text = "已赐%s，消耗 %d 信仰。由你择机使用。" % [gift.name, result.faith_cost]
+				else:
+					response_text = "这一次，由你自己决定。"
 			raw["status"] = "accepted" if accept else "declined"
 			raw["response"] = response_text
 			raw["resolved_day"] = int(world.world_time)
 			var host: CharacterInstance = world.get_character(str(raw.get("host_id", "")))
 			if host != null and host.alive:
 				host.system_trust = clampi(int(host.system_trust) + (2 if accept else -1), 0, 100)
+				if item != "":
+					host.add_memory(int(world.world_time), "host_request", str(raw.text) + response_text, 30, "")
 				_append_comm(world, "system", response_text if response_text != "" else ("已收到你的请求。" if accept else "暂时无法回应。"), "request_response", {"host_id": host.character_id, "request_id": request_id})
 			return {"ok": true, "request": raw}
 	return {"ok": false, "reason": "请求不存在。"}

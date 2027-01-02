@@ -626,7 +626,8 @@ func _settle_quest(world: WorldInstance, host: CharacterInstance, quest: Diction
 	var faith_reward: int = maxi(0, int(def.get("faith_reward", 0)))
 	if faith_reward > 0:
 		# 首次信仰回流：先标记，再入账，确保同一结算内观测到完整状态
-		game_state.mark_first_faith_return()
+		if game_state.mark_first_faith_return():
+			world.world_flags["first_return"] = {"name": host.name, "task": get_quest_title(quest), "faith": faith_reward}
 		game_state.add_faith(faith_reward)
 		world.faith_contribution += faith_reward
 	quest["state"] = STATE_REWARDED

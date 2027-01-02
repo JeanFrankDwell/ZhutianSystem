@@ -13,6 +13,10 @@ static func get_breakdown(character) -> Dictionary:
 	var move_speed: float = float(base_cfg.get("base_move_speed", 130)) + float(realm) * float(base_cfg.get("move_speed_per_realm", 6))
 	var school_cfg: Dictionary = SkillDefinition.get_school_config(str(character.combat_school))
 	move_speed *= float(school_cfg.get("move_speed_multiplier", 1.0))
+	if character is CharacterInstance:
+		attack += int(character.divine_help.get("attack", 0))
+		defense += int(character.divine_help.get("defense", 0))
+		max_hp += 10 * int(character.divine_help.get("health", 0))
 	var equipment_power: float = 0.0
 	var equipment: Dictionary = character.equipment if typeof(character.equipment) == TYPE_DICTIONARY else {}
 	for slot in equipment:

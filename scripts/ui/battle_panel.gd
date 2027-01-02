@@ -206,6 +206,8 @@ func _bind_scene() -> void:
 	_replay_btn.pressed.connect(_on_replay_pressed)
 	_result_close_btn = result_card.close_button
 	_result_close_btn.pressed.connect(close_panel)
+	result_card.get_node("%AdjustDefense").pressed.connect(_prepare_defense.bind(false))
+	result_card.get_node("%DefenseTreasury").pressed.connect(_prepare_defense.bind(true))
 	UIMotion.bind_buttons(self)
 # ---------------------------------------------------------------------------
 # 对外接口
@@ -367,7 +369,16 @@ func _on_defense_started(battle_id: String, _campaign_id: String) -> void:
 	if battle_id != "":
 		open_invasion_battle(battle_id)
 
+func _prepare_defense(treasury: bool) -> void:
+	close_panel()
+	var panels := get_node("../../UI/MainUI/WorldPanels")
+	if treasury:
+		panels.open_celestial_treasury()
+	else:
+		panels.open_training_arena()
+
 func _append_invasion_result_text() -> void:
+	(_result_panel as BattleResultCard).bind_defense_review(_invasion_result)
 	if _invasion_result.is_empty():
 		return
 	var outcome_txt: String = "防守胜利" if str(_invasion_result.get("outcome", "")) == "victory" else "防守失败"
@@ -379,7 +390,13 @@ func _append_invasion_result_text() -> void:
 		if typeof(ar) == TYPE_DICTIONARY:
 			extra += "\n· %s：生命 %d/%d，伤情 %s%s" % [str(ar.get("name", "")), int(ar.get("hp", 0)), int(ar.get("max_hp", 0)), _injury_display(str(ar.get("injury_state", "healthy"))), "（护命触发，剩余 %d 次）" % int(ar.get("life_guard_charges_left", 0)) if bool(ar.get("life_guard_triggered", false)) else ""]
 	if _result_details != null:
-		_result_details.text = _result_details.text + extra
+		var recap := ""
+		if _invasion_result.get("outcome") == "defeat":
+			_result_title.text = "神域防守失败"
+			var timeline := (_result_panel as BattleResultCard).defense_timeline(_record)
+			if timeline != "":
+				recap = "[color=#f0d27a]防线战况[/color]\n" + timeline + "\n\n"
+		_result_details.text = recap + _result_details.text + extra
 	elif _result_narrative != null:
 		_result_narrative.text = _result_narrative.text + extra
 
@@ -631,6 +648,7 @@ func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
 		_mode = "result"
 		_view.view_mode = "result"
 		_show_result(rec, "brief", true)
+		(_result_panel as BattleResultCard).bind_defense_review({})
 		_result_details.text = "[color=#a9b8cc]该记录已压缩为简要战报，无完整回放数据：[/color]\n" + w.display_text(str(rec.get("summary", "")))
 		_replay_btn.disabled = true
 		return true
@@ -639,6 +657,7 @@ func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
 		_mode = "result"
 		_view.view_mode = "result"
 		_show_result(rec, "noreplay", true)
+		(_result_panel as BattleResultCard).bind_defense_review({})
 		_result_details.text = "[color=#a9b8cc]记录缺少开局状态，无法逐帧回放。[/color]\n" + "可在战报中查看交锋结果。"
 		_replay_btn.disabled = true
 		return true
@@ -928,6 +947,7 @@ func _finish_invasion_settlement(playback_result: Dictionary = {}) -> void:
 func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> void:
 	UIMotion.pop_in(_result_panel, 0.0, 0.94, 0.18)
 	_result_shown = true
+	(_result_panel as BattleResultCard).bind_defense_review({})
 	_skip_btn.disabled = true
 	_speed = 0
 	_playback.set_speed(0)

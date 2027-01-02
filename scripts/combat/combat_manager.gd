@@ -17,6 +17,63 @@ var _last_results: Dictionary = {}  # battle_id -> settled summary
 ## 交互模式下由观看界面开启：竞争遭遇战选择“战斗”时延迟到观看界面/跳过结算
 var auto_defer_competition_battles: bool = false
 
+var ask_before_danger := false
+const AIDS := {
+	"watch": ["静观其变", 0], "heal": ["回满气血", 10], "mana": ["灵力上限 +30", 8],
+	"attack": ["攻击 +15%", 15], "defense": ["防御 +15%", 15],
+	"shield": ["护盾 25%", 25], "guard": ["护命一次", 50], "leave": ["避开死战", 80]
+}
+
+func rescue_price(hero: CharacterInstance) -> int:
+	return [80, 120, 180][mini(2, int(hero.divine_help.get("rescues", 0)))]
+
+func _release_pending(hero: CharacterInstance, foe: CharacterInstance, id: String) -> void:
+	for fighter in [hero, foe]:
+		if fighter != null and fighter.in_battle_id == id:
+			fighter.in_battle = false
+			fighter.in_battle_id = ""
+
+func resolve_danger(world: WorldInstance, battle_id: String, choice: String) -> Dictionary:
+	var p: Dictionary = world.world_flags.get("danger", {})
+	var invalid := {"ok": false, "reason": "战况已变。"}
+	if p.is_empty() or p.id != battle_id or world_manager.get_connected_world(world.world_id) != world:
+		return invalid
+	var hero := world.get_character(p.hero)
+	var foe := world.get_character(p.foe)
+	if hero == null or foe == null or not hero.alive or not foe.alive or hero.system_id != p.system:
+		_release_pending(hero, foe, battle_id)
+		world.world_flags.erase("danger")
+		return invalid
+	if p.has("finished"):
+		if choice not in ["rescue", "accept"]:
+			return invalid
+		var sim := CombatSimulation.from_state(p.finished)
+		if sim.battle_id != p.id or sim.settled or sim.result.get("loser_id") != hero.character_id:
+			return invalid
+		if choice == "rescue":
+			if not get_node("../GameState").spend_faith(rescue_price(hero)):
+				return {"ok": false, "reason": "信仰不足。"}
+			sim.source["rescue_cost"] = rescue_price(hero)
+			hero.divine_help.rescues = int(hero.divine_help.get("rescues", 0)) + 1
+		world.world_flags.erase("danger")
+		return _finish_encounter(world, sim, p.info)
+	if not AIDS.has(choice) or hero.in_battle_id != battle_id or foe.in_battle_id != battle_id:
+		return invalid
+	if choice == "heal" and hero.health >= 100:
+		return invalid
+	var cost: int = AIDS[choice][1]
+	if cost > 0 and not get_node("../GameState").spend_faith(cost):
+		return {"ok": false, "reason": "信仰不足。"}
+	world.world_flags.erase("danger")
+	_release_pending(hero, foe, battle_id)
+	if choice == "leave":
+		hero.add_memory(world.world_time, "host_encounter", "系统示警，避开了一场死战。", 65)
+		return {"ok": true, "text": "已脱险，消耗 80 信仰。"}
+	p.source["aid"] = choice
+	p.source["aid_host"] = hero.character_id
+	p.source["aid_cost"] = cost
+	return start_battle(world, [p.hero], [p.foe], {"source": p.source, "seed": int(p.seed), "battle_id": p.id, "confirmed": true})
+
 func _ready() -> void:
 	pass
 
@@ -66,23 +123,39 @@ func start_battle(world: WorldInstance, team0_ids: Array, team1_ids: Array, opti
 		return {"ok": false, "reason": "至少需要双方各一名参战者"}
 	# 频繁的旁人私斗不应无限延长宿主的 90 日剧情冷却。
 	var ex_src = options.get("source", {})
-	if host_involved or not ex_src is Dictionary or ex_src.get("type") != "npc_feud":
+	if not ex_src is Dictionary or (ex_src.get("encounter") != "training" and (host_involved or ex_src.get("type") != "npc_feud")):
 		world.world_flags["last_battle_day"] = int(world.world_time)
-	world.next_battle_seq = int(world.next_battle_seq) + 1
+	if not options.get("confirmed", false):
+		world.next_battle_seq = int(world.next_battle_seq) + 1
 	var battle_id: String = str(options.get("battle_id", "bt_%s_%04d" % [world.world_id, int(world.next_battle_seq)]))
 	var seed_value: int = int(options.get("seed", 0))
 	if seed_value == 0:
 		seed_value = absi(int(world.seed) * 31 + int(world.world_time) * 17 + int(world.next_battle_seq) * 131 + 7)
 		if seed_value == 0:
 			seed_value = 1
+	if ask_before_danger and host_involved and participants.size() == 2 and ex_src is Dictionary and ex_src.get("type") == "death_encounter" and not options.get("confirmed", false):
+		var hero := world.get_character(participants[0].character_id)
+		var foe := world.get_character(participants[1].character_id)
+		if hero.system_id == "" or hero.is_competitor:
+			var swap := hero
+			hero = foe
+			foe = swap
+		if world.world_flags.has("danger"):
+			return {"ok": false, "reason": "有待处理的死战。"}
+		for fighter in [hero, foe]:
+			fighter.in_battle = true
+			fighter.in_battle_id = battle_id
+		world.world_flags.danger = {"id": battle_id, "hero": hero.character_id, "system": hero.system_id, "foe": foe.character_id, "seed": str(seed_value), "source": ex_src.duplicate(true)}
+		return {"ok": true, "deferred": true, "battle_id": battle_id}
 	# 战前护命预留：必须消耗真实资源与永久护命次数；战斗中不可购买/恢复
-	var exhibition:bool = typeof(ex_src) == TYPE_DICTIONARY and str(ex_src.get("encounter", "")) == "story" and str(ex_src.get("type", "")) == "spar"
+	var exhibition:bool = typeof(ex_src) == TYPE_DICTIONARY and str(ex_src.get("encounter", "")) in ["story", "training"] and str(ex_src.get("type", "")) == "spar"
 	var life_guard_flags: Dictionary = {}
 	var reservations: Array = []
 	for p in participants:
 		var cid2: String = str(p["character_id"])
 		var ch2: CharacterInstance = world.get_character(cid2)
-		var reserved: bool = not exhibition and _reserve_life_guard(world, ch2, battle_id)
+		var purchased: bool = ex_src is Dictionary and ex_src.get("aid") == "guard" and ex_src.get("aid_host") == cid2
+		var reserved: bool = not purchased and not exhibition and _reserve_life_guard(world, ch2, battle_id)
 		life_guard_flags[cid2] = reserved
 		if reserved:
 			reservations.append({"character_id": cid2, "item": "healing_pill", "charges_after": ch2.get_combat_affix_charge("life_guard")})
@@ -118,6 +191,19 @@ func start_battle(world: WorldInstance, team0_ids: Array, team1_ids: Array, opti
 		battle_started.emit(info)
 		return info
 	sim.run_to_end()
+	if options.get("confirmed", false) and sim.result.get("loser_id") == source.aid_host:
+		var hero := world.get_character(source.aid_host)
+		var foe := world.get_character(str(sim.result.get("winner_id", "")))
+		var victor := sim.get_combatant(str(sim.result.get("winner_id", "")))
+		if foe != null and victor != null and not sim.get_combatant(hero.character_id).alive:
+			var hp := clampi(roundi(victor.hp_ratio() * 100.0), 5, 100)
+			if _will_execute(foe, hero, source, battle_id, hp):
+				world.world_flags.danger = {"id": battle_id, "hero": hero.character_id, "foe": foe.character_id, "system": hero.system_id, "finished": sim.serialize_state(), "info": info}
+				return {"ok": true, "deferred": true, "rescue": true}
+	return _finish_encounter(world, sim, info)
+
+func _finish_encounter(world: WorldInstance, sim: CombatSimulation, info: Dictionary) -> Dictionary:
+	info.source = sim.source
 	var record: Dictionary = BattleRecorder.build_record(sim, "")
 	var settled: Dictionary = settle_battle(world, sim, record)
 	info["deferred"] = false
@@ -231,7 +317,7 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 	var spar: bool = source_type in ["spar", "npc_feud", "practice"]
 	var death_battle: bool = source_type == "death_encounter"
 	# 只有“切磋类剧情战”才走不死的约战结算；剧情死战（death_encounter）要正常进入战后处置
-	var story_duel: bool = str(source_dict.get("encounter", "")) == "story" and spar
+	var story_duel: bool = str(source_dict.get("encounter", "")) in ["story", "training"] and spar
 	var defeated_ids: Array = []
 	var aftermath_log: Array = []
 	var loot: Dictionary = {"items": {}, "unique_items": []}
@@ -416,7 +502,7 @@ func settle_battle(world: WorldInstance, sim: CombatSimulation, record: Dictiona
 	return summary
 
 ## 死战战后处置：胜者综合性格、恩怨与战况决定杀或放；AI 叙事只展示，不改处置结果。
-func _resolve_death_aftermath(world: WorldInstance, winner: CharacterInstance, loser: CharacterInstance, record: Dictionary, _result: Dictionary, battle_id: String, sctx: Dictionary, template) -> Dictionary:
+func _will_execute(winner: CharacterInstance, loser: CharacterInstance, source: Dictionary, battle_id: String, hp: int) -> bool:
 	var traits: Dictionary = winner.personality_traits if typeof(winner.personality_traits) == TYPE_DICTIONARY else {}
 	var score := 0.0
 	score += float(traits.get("warmth", 0)) * 0.07
@@ -428,23 +514,32 @@ func _resolve_death_aftermath(world: WorldInstance, winner: CharacterInstance, l
 		score -= float(rec.get("hostility", 0)) * 0.045
 		score += float(rec.get("affection", 0)) * 0.035
 		score += float(rec.get("trust", 0)) * 0.025
-	var source: Dictionary = record.get("source", {}) if typeof(record.get("source", {})) == TYPE_DICTIONARY else {}
 	if str(source.get("encounter", "")) == "rival":
 		score -= 0.28
 	elif str(source.get("encounter", "")) == "story":
 		var scene = source.get("scene", {})
 		if typeof(scene) == TYPE_DICTIONARY and int(scene.get("index", 0)) >= 6:
 			score -= 0.12
-	if int(winner.health) < 30:
+	if hp < 30:
 		score -= 0.08
 	score += (float(absi(hash(str(battle_id) + "|" + loser.character_id)) % 100) / 100.0 - 0.5) * 0.5
 	# 分数越高越偏向饶恕（仁厚/情谊），越低越偏向斩杀（狠辣/旧怨）
-	var execute: bool = score < 0.0
+	return score < 0.0
+
+func _resolve_death_aftermath(world: WorldInstance, winner: CharacterInstance, loser: CharacterInstance, record: Dictionary, _result: Dictionary, battle_id: String, sctx: Dictionary, template) -> Dictionary:
+	var source: Dictionary = record.get("source", {})
+	var rec = winner.relations.get(loser.character_id, {})
+	var rescued: bool = source.has("rescue_cost") and source.get("aid_host") == loser.character_id
+	var execute := not rescued and _will_execute(winner, loser, source, battle_id, winner.health)
 	var reason := ""
 	if execute:
 		reason = "旧怨难消，斩草除根" if typeof(rec) == TYPE_DICTIONARY and int(rec.get("hostility", 0)) >= 10 else "胜负已分，不留后患"
 		LifeSimulation.kill_character(world, loser, "死战落败，被%s斩杀" % winner.name, sctx)
 		loser.personal_history.append({"world_day": int(world.world_time), "type": "battle_death", "battle_id": battle_id, "text": "死战力竭，被%s斩杀" % winner.name})
+	elif rescued:
+		loser.health = 8
+		reason = "系统消耗 %d 信仰，护住宿主最后一息" % source.rescue_cost
+		loser.personal_history.append({"world_day": world.world_time, "type": "battle_rescue", "battle_id": battle_id, "text": reason})
 	else:
 		reason = "念在同门旧谊，留他一命" if typeof(rec) == TYPE_DICTIONARY and int(rec.get("affection", 0)) >= 10 else "胜负已分，不愿多造杀孽"
 		loser.health = maxi(8, int(loser.health))
@@ -452,7 +547,7 @@ func _resolve_death_aftermath(world: WorldInstance, winner: CharacterInstance, l
 		loser.add_memory(int(world.world_time), "battle_spared", "死战落败，被%s饶过一命。" % winner.name, MemoryManager.recent_limit())
 		RelationshipManager.apply_directed_delta(world, loser.character_id, winner.character_id, {"affection": 6, "trust": 5, "hostility": -12, "familiarity": 5}, "")
 		RelationshipManager.apply_directed_delta(world, winner.character_id, loser.character_id, {"familiarity": 4, "hostility": -4}, "")
-	var label := "斩杀" if execute else "饶恕"
+	var label := "救下" if rescued else ("斩杀" if execute else "饶恕")
 	var region_name := world.get_region_name(loser.location_id)
 	var scene_lines: Array = []
 	if execute:
@@ -469,6 +564,8 @@ func _resolve_death_aftermath(world: WorldInstance, winner: CharacterInstance, l
 			[1, "……今日不杀之恩，我记下了。"],
 			[-1, "%s（%s）收手，留了%s一命。" % [winner.name, reason, loser.name]],
 		]
+	if rescued:
+		scene_lines = [[-1, "%s力竭倒地。%s，重伤脱险。" % [loser.name, reason]]]
 	var scene: Dictionary = {
 		"title": "死战 · 处置", "cast": [winner.character_id, loser.character_id],
 		"names": [winner.name, loser.name], "day": int(world.world_time), "place": region_name,
@@ -477,12 +574,14 @@ func _resolve_death_aftermath(world: WorldInstance, winner: CharacterInstance, l
 	var changes: Dictionary = {
 		"battle_id": battle_id, "winner_id": winner.character_id, "loser_id": loser.character_id,
 		"winner_name": winner.name, "loser_name": loser.name,
-		"disposition": "execute" if execute else "spare", "disposition_label": label, "reason": reason,
+		"disposition": "rescue" if rescued else ("execute" if execute else "spare"), "disposition_label": label, "reason": reason,
 		"executed": execute, "loser_alive": not execute, "scene": scene,
 	}
 	var narrative := ""
 	if execute:
 		narrative = "%s在死战中击败了%s。%s没有留手——手起刀落，%s就此殒命。（%s）" % [winner.name, loser.name, winner.name, loser.name, reason]
+	elif rescued:
+		narrative = "%s死战落败，%s，重伤脱险。" % [loser.name, reason]
 	else:
 		narrative = "%s在死战中击败了%s。%s最终收手，留了%s一命。（%s）" % [winner.name, loser.name, winner.name, loser.name, reason]
 	if event_manager != null:

@@ -177,7 +177,12 @@ func restore_state(system_instances: Array, next_seq: int, rng_state: String) ->
 # 配置查询
 # ---------------------------------------------------------------------------
 
-func get_deploy_cost() -> int:
+func has_first_bond(world: WorldInstance) -> bool:
+	return world != null and bool(world.world_flags.get("first_bond", false))
+
+func get_deploy_cost(world: WorldInstance = null) -> int:
+	if has_first_bond(world):
+		return 0
 	return _deploy_cost
 
 func get_system_definition(system_type_id: String) -> Dictionary:
@@ -473,7 +478,7 @@ func get_deploy_block_reason(system_id: String, world_id: String, host_id: Strin
 	var notice := world_deploy_notice(world, "该世界已经投放系统；需当前宿主飞升后方可重新投放")
 	if notice != "":
 		return notice
-	var cost: int = get_deploy_cost()
+	var cost: int = get_deploy_cost(world)
 	if game_state.faith < cost:
 		return "信仰不足（需要 %d，当前 %d）" % [cost, game_state.faith]
 	return ""
@@ -490,7 +495,7 @@ func deploy_system(system_id: String, world_id: String, host_id: String) -> bool
 	var host: CharacterInstance = world.get_character(host_id)
 	if system == null or world == null or host == null:
 		return false
-	var cost: int = get_deploy_cost()
+	var cost: int = get_deploy_cost(world)
 	if not game_state.spend_faith(cost):
 		return false
 	# 原子绑定（后续步骤不依赖外部校验，不会失败）
@@ -499,6 +504,7 @@ func deploy_system(system_id: String, world_id: String, host_id: String) -> bool
 	system.deployment_state = SystemInstance.DEPLOYMENT_DEPLOYED
 	host.system_id = system_id
 	host.system_bind_day = int(world.world_time)
+	world.world_flags.erase("first_bond")
 	world.world_flags["focus_host"] = host_id
 	host.visited_regions = [host.location_id]
 	if not world.deployed_system_ids.has(system_id):

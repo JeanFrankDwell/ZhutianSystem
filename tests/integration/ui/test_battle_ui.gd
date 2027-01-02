@@ -480,3 +480,35 @@ func test_battle_panel_releases_all_nodes() -> void:
 	var panel := scene.instantiate()
 	panel.free()
 	assert_eq(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), before)
+
+func test_defeat_recap_distinguishes_barrier_from_fallen_defenders() -> void:
+	var card := main.get_node("BattleLayer/BattlePanel/%BattleResultPanel")
+	assert_true(card.has_method("bind_defense_review"))
+	if not card.has_method("bind_defense_review"):
+		return
+	card.bind_defense_review({"outcome":"defeat", "failure_reason":"barrier_broken", "analysis":{"barrier_hp":0}})
+	assert_true(card.summary_label.text.contains("结界"))
+	assert_true(card.get_node("%AdjustDefense").visible)
+	card.bind_defense_review({"outcome":"defeat", "failure_reason":"all_defenders_down"})
+	assert_true(card.summary_label.text.contains("伤"))
+	card.bind_defense_review({"outcome":"victory"})
+	assert_false(card.get_node("%AdjustDefense").visible)
+
+func test_defense_turning_points_only_name_actual_friendly_losses() -> void:
+	var card := main.get_node("BattleLayer/BattlePanel/%BattleResultPanel")
+	var record := {"combatants":[{"character_id":"a", "team_id":0, "name":"云舒"}, {"character_id":"b", "team_id":1, "name":"魔兵"}],
+		"battle_log":[{"kind":"death", "character_id":"b", "time":1.0}, {"kind":"death", "character_id":"a", "time":2.5}, {"kind":"death", "character_id":"__barrier__", "time":5.0}]}
+	assert_true(card.has_method("defense_timeline"))
+	if not card.has_method("defense_timeline"):
+		return
+	var recap: String = card.defense_timeline(record)
+	assert_true("云舒" in recap and "2.50" in recap and "结界" in recap)
+	assert_false("魔兵" in recap or "__barrier__" in recap)
+	assert_eq(card.defense_timeline({}), "")
+
+func test_guard_escape_in_defeat_timeline_is_not_death() -> void:
+	var card := main.get_node("BattleLayer/BattlePanel/%BattleResultPanel")
+	var record := {"combatants":[{"character_id":"a", "team_id":0, "name":"云舒"}],
+		"battle_log":[{"kind":"life_guard_triggered", "character_id":"a", "time":2.5}]}
+	var line: String = card.defense_timeline(record)
+	assert_true("云舒" in line and "护命" in line and "撤离" in line)

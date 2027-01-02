@@ -181,6 +181,7 @@ func grant_starter_world() -> WorldInstance:
 	world.connection_state = WorldInstance.CONNECTION_CONNECTED
 	world.interaction_mode = WorldInstance.INTERACTION_OBSERVING
 	world.world_flags["starter_world"] = true
+	world.world_flags["first_bond"] = true
 	_initialize_world_runtime(world)
 	_connected_worlds[world_id] = world
 	_next_world_seq += 1

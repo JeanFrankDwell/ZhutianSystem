@@ -25,6 +25,7 @@ func build_page() -> void:
 	%Jade.add_theme_stylebox_override("panel", _box(Color("123738"), GOLD, 12))
 	%Paper.add_theme_stylebox_override("panel", _box(Color("eee8cf"), GOLD, 14))
 	%Scroll.get_v_scroll_bar().add_theme_stylebox_override("scroll", _box(Color("ded3ae"), Color("cfbf92"), 5))
+	%TrainHost.pressed.connect(func(): panel_host.get_parent().get_node("DivineHelp").open_training(_world))
 	%Tasks.pressed.connect(func(): panel_host.open_quest_editor(_world.world_id, _hero.character_id))
 	%History.pressed.connect(func(): panel_host.open_event_timeline(_world.world_id))
 	%Relations.pressed.connect(func(): panel_host.open_relationship_graph(_world.world_id, _hero.character_id))

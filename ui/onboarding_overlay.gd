@@ -10,9 +10,9 @@ const STAGE_CONTENT := {
 	"welcome": {
 		"progress": "序章",
 		"title": "神域初醒",
-		"body": "你刚接手一座沉寂的神域。\n\n现在不必认识所有建筑与系统，只需先让第一簇神火燃起。后续功能会随进度逐步展开。",
-		"objective": "目标：唤醒神域，查看第一步",
-		"action": "唤醒神域",
+		"body": "三道命星在神域中亮起。你手里只有一套签到系统，愿将它交给谁？\n\n看看他们的天赋与心愿。初次结缘不耗信仰，宿主完成任务后，信仰便会回流神域。",
+		"objective": "目标：从三位有缘人中选定首位宿主",
+		"action": "挑选宿主",
 	},
 	"build_furnace": {
 		"progress": "第 1 / 4 步",
@@ -36,11 +36,25 @@ const STAGE_CONTENT := {
 		"action": "前往投射门",
 	},
 	"watch_host": {
-		"progress": "第 4 / 4 步",
+		"progress": "初次结缘",
 		"title": "观察命运流转",
 		"body": "进入宿主所在的世界，看看他如何生活、行动与完成任务。\n\n当首次信仰回流抵达神域，你会解锁正常的长期经营节奏。阅读故事时游戏会自动暂停。",
 		"objective": "目标：等待首次宿主信仰回流",
 		"action": "观察宿主",
+	},
+	"return_build": {
+		"progress": "信仰回流",
+		"title": "以信仰点燃神火",
+		"body": "宿主的第一份信仰已抵达神域。用留下的 30 信仰建造熔炉，即使宿主闭关，你也能积累信仰。\n\n选中空地安放熔炉。",
+		"objective": "目标：建造信仰熔炉",
+		"action": "返回神域建造",
+	},
+	"return_upgrade": {
+		"progress": "经营神域",
+		"title": "让神火长明",
+		"body": "每时辰熔炉都会产出信仰。积累 15 信仰后，选中熔炉升至 Lv.2，产出将翻倍。",
+		"objective": "目标：升级熔炉，供养宿主",
+		"action": "查看熔炉",
 	},
 	"complete": {
 		"progress": "引导完成",
@@ -128,6 +142,10 @@ func _sync_state() -> void:
 	if _stage_index(derived) > _stage_index(str(game_state.onboarding_stage)):
 		game_state.set_onboarding_stage(derived)
 	var stage: String = str(game_state.onboarding_stage)
+	if stage == "choose_host":
+		if visible:
+			_hide_guide(false)
+		return
 	if stage == _dismissed_stage:
 		return
 	if stage != _shown_stage or not visible:
@@ -136,7 +154,10 @@ func _sync_state() -> void:
 func _derive_stage() -> String:
 	var current: String = str(game_state.onboarding_stage)
 	if bool(game_state.first_faith_return_done):
-		return "complete"
+		var hearth: BuildingInstance = building_manager.get_instance_by_building_id("faith_furnace")
+		if hearth == null:
+			return "return_build"
+		return "return_upgrade" if hearth.level < 2 else "complete"
 	if bool(system_manager.has_deployed_system()):
 		return "watch_host"
 	var furnace: BuildingInstance = building_manager.get_instance_by_building_id("faith_furnace")
@@ -144,7 +165,7 @@ func _derive_stage() -> String:
 		return "deploy_system"
 	if furnace != null:
 		return "upgrade_furnace"
-	if current == "welcome" or current == "build_furnace":
+	if current in ["welcome", "choose_host", "build_furnace"]:
 		return current
 	return "build_furnace"
 
@@ -162,6 +183,25 @@ func show_stage(stage: String) -> void:
 	_progress_label.text = str(content["progress"])
 	_title_label.text = str(content["title"])
 	_body_label.text = str(content["body"])
+	if stage == "watch_host" or stage == "return_build":
+		for world: WorldInstance in system_manager.world_manager.get_connected_worlds():
+			var host := world.focus_host()
+			if stage == "watch_host" and host != null and host.alive:
+				var line := "「前辈，接下来我该如何修行？」"
+				match host.personality:
+					"谨慎", "多疑", "孤僻":
+						line = "「你是谁？怎会听得见我的心声？」"
+					"好奇", "活泼":
+						line = "「每日签到就有机缘？我这就试试！」"
+					"好胜", "野心", "勇敢":
+						line = "「有你相助，我倒要看看自己能走多远！」"
+				_title_label.text = "与%s结契" % host.name
+				_body_label.text = "%s · %s，%s\n%s：%s\n\n宿主会自行行动。留意第一笔信仰回流，以及稍后的来信。" % [world.name, host.identity_name(), host.personality, host.name, line]
+				break
+			var report = world.world_flags.get("first_return")
+			if stage == "return_build" and report is Dictionary:
+				_body_label.text = "%s · 「%s」 · 信仰 +%d\n\n%s" % [report.get("name", "宿主"), report.get("task", "首次任务"), int(report.get("faith", 0)), content.body]
+				break
 	_objective_label.text = str(content["objective"])
 	_primary_button.text = str(content["action"])
 	_later_button.visible = stage != "complete"
@@ -176,6 +216,9 @@ func show_stage(stage: String) -> void:
 
 func close_guide() -> void:
 	_hide_guide(true)
+	if _visible_stage == "welcome":
+		game_state.set_onboarding_stage("choose_host")
+		_dismissed_stage = "choose_host"
 
 func _hide_guide(mark_dismissed: bool) -> void:
 	if not visible:
@@ -205,9 +248,8 @@ func press_primary() -> void:
 	if stage == "":
 		return
 	if stage == "welcome":
-		_dismissed_stage = ""
-		game_state.set_onboarding_stage("build_furnace")
-		_hide_guide(false)
+		close_guide()
+		primary_action_requested.emit("deploy_system")
 		return
 	if stage == "complete":
 		game_state.complete_onboarding()

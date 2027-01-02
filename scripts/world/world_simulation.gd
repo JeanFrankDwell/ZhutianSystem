@@ -89,6 +89,8 @@ func advance_world_days(world_id: String, days: int) -> int:
 	var max_days: int = maxi(days, int(_world_cfg.get("max_world_time_days", 999999)))
 	var simulated: int = 0
 	for i in range(mini(days, max_days)):
+		if world.world_flags.has("danger"):
+			break
 		_simulate_day(world)
 		simulated += 1
 	if simulated > 0:
@@ -126,6 +128,7 @@ func _simulate_day(world: WorldInstance) -> void:
 	if template == null:
 		return
 	_expire_host_advice(world)
+	get_node("../InterventionManager").check_host_needs(world)
 	var t0: int = Time.get_ticks_usec() if profile_enabled else 0
 	var rng: RandomNumberGenerator = world.make_rng()
 	var ctx: Dictionary = _sim_ctx()

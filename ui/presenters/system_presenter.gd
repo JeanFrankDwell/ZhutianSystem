@@ -85,7 +85,7 @@ func host_select_view(world_id: String, requested_system_id: String = "") -> Dic
 		"valid_world": true,
 		"world": world,
 		"summary": "目标世界：%s（%d 星，第 %d 天）｜ 投放消耗 %d 信仰。投放成功后宿主将开始自主行动并领取系统任务。" % [
-			world.name, world.stars, world.world_time, system_manager.get_deploy_cost(),
+			world.name, world.stars, world.world_time, system_manager.get_deploy_cost(world),
 		],
 		"message": "",
 		"systems": systems,
@@ -93,10 +93,10 @@ func host_select_view(world_id: String, requested_system_id: String = "") -> Dic
 		"has_systems": not systems.is_empty(),
 		"has_active_system": has_active_system,
 		"deploy_notice": notice,
-		"has_compass": ArtifactManager.owns("fate_compass"),
+		"has_compass": ArtifactManager.owns("fate_compass") or system_manager.has_first_bond(world),
 		"candidates": [],
 		"random_visible": false,
-		"random_text": "随机结缘 · 消耗 %d 信仰" % system_manager.get_deploy_cost(),
+		"random_text": "随机结缘 · 消耗 %d 信仰" % system_manager.get_deploy_cost(world),
 		"random_disabled": true,
 		"random_block": "",
 	}
@@ -146,6 +146,7 @@ func deploy(system_id: String, world_id: String, host_id: String) -> Dictionary:
 	if system_id == "":
 		return {"ok": false, "message": "没有可投放的系统"}
 	var world: WorldInstance = world_manager.get_world(world_id)
+	var paid: int = system_manager.get_deploy_cost(world)
 	if not game_state.request_deploy_system(system_id, world_id, host_id):
 		var reason: String = system_manager.get_deploy_block_reason(system_id, world_id, host_id)
 		return {"ok": false, "message": "投放失败：%s" % (reason if reason != "" else "条件不满足")}
@@ -157,7 +158,7 @@ func deploy(system_id: String, world_id: String, host_id: String) -> Dictionary:
 		"host": host,
 		"host_id": host.character_id if host != null else host_id,
 		"message": "投放成功：%s 已绑定系统，花费 %d 信仰" % [
-			host.name if host != null else host_id, system_manager.get_deploy_cost(),
+			host.name if host != null else host_id, paid,
 		],
 	}
 

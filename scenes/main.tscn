@@ -133,11 +133,24 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text = ""
 
+[node name="WorldPanels" parent="UI/MainUI" instance=ExtResource("15_panels")]
+visible = false
+
+[node name="SettingsOverlay" type="ColorRect" parent="UI/MainUI"]
+z_index = 20
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.02, 0.03, 0.06, 0.62)
+
 [node name="SettingsPanel" parent="UI/MainUI" instance=ExtResource("26_settings")]
 layout_mode = 1
 
-[node name="WorldPanels" parent="UI/MainUI" instance=ExtResource("15_panels")]
-visible = false
 [node name="AscensionRitual" parent="UI" instance=ExtResource("23_ritual")]
 
 [node name="BattleLayer" type="CanvasLayer" parent="."]

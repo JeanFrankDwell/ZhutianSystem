@@ -38,7 +38,7 @@ const FLOW_PAGES := [
 	},
 	{
 		"title": "时间与节奏",
-		"text": "主世界每 4 秒推进 一个时辰（可切换 1× / 2× / 4× 或暂停）。每个时辰 都会结算信仰产出、推进系统研发与世界时间。\n\n建议：前期用 4× 速积累信仰，需要做决定时暂停。\n\n记得随时在底部「存档 / 读档」保存进度。",
+		"text": "主世界每 4 秒推进 一个时辰（可切换 1× / 2× 或暂停）。每个时辰 都会结算信仰产出、推进系统研发与世界时间。\n\n建议：前期用 2× 速积累信仰，需要做决定时暂停。\n\n记得随时在底部「存档 / 读档」保存进度。",
 	},
 	{
 		"title": "建筑图鉴",
@@ -116,7 +116,12 @@ func open_tutorial(start_index: int = 0, building_id: String = "") -> void:
 		UIMotion.pop_in(_panel, 0.0, 0.96, 0.18)
 
 func close_tutorial() -> void:
-	UIMotion.hide_now(_panel)
+	if not visible:
+		return
+	UIMotion.fade_out(_dim, 0.0, 0.13)
+	UIMotion.dismiss(_panel, _finish_close, 0.0, 0.96, 0.13)
+
+func _finish_close() -> void:
 	UIMotion.hide_now(_dim)
 	visible = false
 	closed.emit()

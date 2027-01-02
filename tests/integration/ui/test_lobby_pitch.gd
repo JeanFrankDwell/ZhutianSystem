@@ -55,8 +55,8 @@ func test_right_drag_orbits_without_clearing_selection() -> void:
 		_right_button(true)
 		_drag(Vector2(-60, -80))
 		_right_button(false)
-		assert_eq(camera.pitch, 30.0)
-		assert_true(is_equal_approx(lens.basis.z.y, 0.5))
+		assert_true(camera.pitch > 30.0, "竖拖应改变俯仰角")
+		assert_true(absf(lens.basis.z.y - 0.5) > 0.01, "俯仰变化应反映到镜头")
 		_right_button(true)
 		_right_button(false)
 		assert_eq(controller.selected_instance_id, "")
@@ -80,6 +80,48 @@ func test_right_drag_orbits_without_clearing_selection() -> void:
 		_right_button(true)
 		_right_button(false)
 		assert_eq(controller.mode, controller.Mode.NONE)
+	main.queue_free()
+	await tree.process_frame
+
+func test_right_drag_orbits_pitch_and_clamps_elevation() -> void:
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	main.get_node("SaveManager").save_path = "user://orbit_pitch_%d.json" % get_instance_id()
+	tree.root.add_child(main)
+	await tree.process_frame
+	var world := main.get_node("World")
+	var camera := world.get_node("Camera2D")
+	var controller := world.get_node("BuildModeController")
+	main.get_node("UI/MainUI")._onboarding.close_guide()
+	main.get_node("UI/MainUI")._tutorial.close_tutorial()
+	await tree.process_frame
+	var lens := tree.root.get_camera_3d()
+	assert_true(lens != null)
+	if lens == null:
+		main.queue_free()
+		await tree.process_frame
+		return
+	var initial_basis := lens.global_basis
+	_right_button(true)
+	_drag(Vector2(0, 60))
+	_right_button(false)
+	await tree.process_frame
+	assert_true(camera.pitch < 30.0, "向下拖应降低俯仰角")
+	assert_true(is_zero_approx(camera.yaw), "纯竖拖不应改变偏航")
+	assert_false(lens.global_basis.is_equal_approx(initial_basis), "俯仰变化应反映到镜头")
+	assert_true(controller.selected_instance_id == "", "旋转后松键不应误选建筑")
+	_right_button(true)
+	_drag(Vector2(0, 2000))
+	_right_button(false)
+	assert_eq(camera.pitch, 0.0, "向下拖俯仰应停在 0 度")
+	_right_button(true)
+	_drag(Vector2(0, -4000))
+	_right_button(false)
+	assert_eq(camera.pitch, 75.0, "向上拖俯仰应停在 75 度")
+	_right_button(true)
+	_drag(Vector2(-60, 0))
+	_right_button(false)
+	assert_eq(camera.pitch, 75.0, "到顶后横拖不应改变俯仰")
+	assert_true(camera.yaw > 0.0, "横拖仍应改变偏航")
 	main.queue_free()
 	await tree.process_frame
 

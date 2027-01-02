@@ -34,9 +34,9 @@ func get_view_data(panel_available: bool) -> Dictionary:
 
 func _get_key_state(key: String, disclosed: bool) -> Dictionary:
 	if key == "host":
-		return {"text": "宿主世界", "tooltip": "查看宿主旅程，多界时前往投射门选择", "icon": null}
+		return {"text": "宿主世界", "tooltip": "查看宿主旅程，多界时前往投射门选择", "icon": PixelTheme.texture("cel/quick/icon_host.png")}
 	if key == "artifacts":
-		return {"text": "神器收藏", "tooltip": "查看已领取神器", "icon": null}
+		return {"text": "神器收藏", "tooltip": "查看已领取神器", "icon": PixelTheme.texture("cel/quick/icon_artifacts.png")}
 	if _building_manager == null:
 		return {"text": "", "tooltip": "", "icon": null}
 	var definition: BuildingDefinition = _building_manager.get_definition(key)

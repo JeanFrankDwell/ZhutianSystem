@@ -47,7 +47,7 @@ func _build_layers() -> void:
 	badge_style.bg_color = Color(0.035, 0.055, 0.11, 0.90)
 	badge_style.border_color = Color(0.95, 0.76, 0.35, 0.90)
 	badge_style.set_border_width_all(1)
-	badge_style.set_corner_radius_all(4)
+	badge_style.set_corner_radius_all(PixelTheme.RADIUS_SMALL)
 	_badge_panel.add_theme_stylebox_override("panel", badge_style)
 	_badge_label = Label.new()
 	_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

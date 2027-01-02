@@ -1,11 +1,14 @@
 class_name PixelTheme
 extends RefCounted
-## 玄幻修仙像素风统一主题：像素字体 + 九宫格素材（assets/ui，由 tools/gen_ui_assets.py 生成）。
-## 素材通过 Image 直接加载，无需先在编辑器里导入；缺失时自动回退为硬边 StyleBoxFlat。
+## 玄幻修仙像素风统一主题：圆角 StyleBoxFlat + 像素风格图标与素材（assets/ui/cel 等）。
+## 素材通过 Image 直接加载，无需先在编辑器里导入；缺失时自动回退为圆角 StyleBoxFlat。
 
 const UI_DIR := "res://assets/ui/"
 const FONT_PATH := "res://assets/fonts/zpix.ttf"
-const SCALE := 2  # 素材导出放大倍数，与 gen_ui_assets.py 的 S 一致
+const SCALE := 2  # 旧九宫格贴图的导出放大倍数（保留以兼容 box()；当前样式由 StyleBoxFlat 绘制）
+const RADIUS_SMALL := 6
+const RADIUS_MEDIUM := 10
+const RADIUS_LARGE := 14
 
 const GOLD := Color(0.96, 0.82, 0.46)
 const GOLD_DIM := Color(0.80, 0.64, 0.33)
@@ -29,6 +32,12 @@ static func texture(file: String) -> Texture2D:
 			tex = ImageTexture.create_from_image(img)
 	_tex_cache[file] = tex
 	return tex
+
+static func set_control_icon(button: Button, action: String, width: int = 20) -> void:
+	button.icon = texture("cel/controls/icon_%s.png" % action)
+	button.add_theme_constant_override("icon_max_width", width)
+	button.add_theme_constant_override("h_separation", 5)
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 static func font() -> Font:
 	# 清晰锐利的无衬线字体（系统微软雅黑），带抗锯齿与轻度 hinting
@@ -63,13 +72,14 @@ static func box(file: String, margin: int, content_h: float, content_v: float, t
 		sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	return sb
 
-static func _flat(bg: Color, border: Color, bw: int, ch: float, cv: float) -> StyleBoxFlat:
+static func _flat(bg: Color, border: Color, bw: int, ch: float, cv: float,
+		radius: int = RADIUS_MEDIUM) -> StyleBoxFlat:
 	var f := StyleBoxFlat.new()
 	f.bg_color = bg
 	f.border_color = border
 	f.set_border_width_all(bw)
-	f.set_corner_radius_all(0)
-	f.anti_aliasing = false
+	f.set_corner_radius_all(radius)
+	f.anti_aliasing = true
 	f.content_margin_left = ch
 	f.content_margin_right = ch
 	f.content_margin_top = cv
@@ -77,7 +87,7 @@ static func _flat(bg: Color, border: Color, bw: int, ch: float, cv: float) -> St
 	return f
 
 static func panel_box() -> StyleBox:
-	var panel := _flat(Color("0c202bf7"), Color("977f53"), 1, 8, 6)
+	var panel := _flat(Color("0c202bf7"), Color("977f53"), 1, 8, 6, RADIUS_LARGE)
 	panel.border_width_top = 2
 	panel.shadow_color = Color("02091866")
 	panel.shadow_size = 7
@@ -85,12 +95,12 @@ static func panel_box() -> StyleBox:
 	return panel
 
 static func card_box(padding: float = 12.0, highlight: bool = false) -> StyleBox:
-	var card := _flat(Color("183e44") if highlight else Color("122f3b"), GOLD_DIM if highlight else Color("2d5059"), 1, padding, maxf(1, padding - 2))
+	var card := _flat(Color("183e44") if highlight else Color("122f3b"), GOLD_DIM if highlight else Color("2d5059"), 1, padding, maxf(1, padding - 2), RADIUS_MEDIUM)
 	card.border_width_left = 3
 	return card
 
 static func toast_box(is_error: bool = false) -> StyleBox:
-	var toast := _flat(Color("381f27") if is_error else Color("103138"), CINNABAR if is_error else JADE, 1, 22, 10)
+	var toast := _flat(Color("381f27") if is_error else Color("103138"), CINNABAR if is_error else JADE, 1, 22, 10, RADIUS_MEDIUM)
 	toast.border_width_left = 5
 	return toast
 
@@ -101,8 +111,7 @@ static func button_box(state: String) -> StyleBox:
 		"pressed": ["5a4228","eec47b"],
 		"disabled": ["132630","29404a"],
 	}
-	var btn := _flat(Color(palette[state][0]), Color(palette[state][1]), 1, 10, 6)
-	btn.set_corner_radius_all(3)
+	var btn := _flat(Color(palette[state][0]), Color(palette[state][1]), 1, 10, 6, RADIUS_SMALL)
 	btn.border_width_bottom = 2
 	return btn
 
@@ -124,7 +133,7 @@ static func build() -> Theme:
 		t.set_stylebox("pressed", btn_type, button_box("pressed"))
 		t.set_stylebox("hover_pressed", btn_type, button_box("pressed"))
 		t.set_stylebox("disabled", btn_type, button_box("disabled"))
-		t.set_stylebox("focus", btn_type, _flat(Color.TRANSPARENT, GOLD, 1, 0, 0))
+		t.set_stylebox("focus", btn_type, _flat(Color.TRANSPARENT, GOLD, 1, 0, 0, RADIUS_SMALL))
 		t.set_color("font_color", btn_type, Color(0.90, 0.93, 0.89))
 		t.set_color("font_hover_color", btn_type, Color(1.0, 0.97, 0.82))
 		t.set_color("font_pressed_color", btn_type, Color(1.0, 0.90, 0.55))
@@ -151,10 +160,10 @@ static func build() -> Theme:
 	t.set_color("font_hover_color", "CheckBox", Color(1.0, 0.96, 0.80))
 	t.set_font_size("font_size", "CheckBox", 14)
 
-	# 滚动条：方块像素
-	var track := _flat(Color(0.02, 0.03, 0.08, 0.7), Color(0.18, 0.22, 0.40), 1, 0, 0)
-	var grab := _flat(Color(0.62, 0.48, 0.22), Color(0.05, 0.04, 0.02), 1, 0, 0)
-	var grab_hl := _flat(Color(0.88, 0.72, 0.36), Color(0.05, 0.04, 0.02), 1, 0, 0)
+	# 滚动条：圆角轨道与滑块
+	var track := _flat(Color(0.02, 0.03, 0.08, 0.7), Color(0.18, 0.22, 0.40), 1, 0, 0, RADIUS_SMALL)
+	var grab := _flat(Color(0.62, 0.48, 0.22), Color(0.05, 0.04, 0.02), 1, 0, 0, RADIUS_SMALL)
+	var grab_hl := _flat(Color(0.88, 0.72, 0.36), Color(0.05, 0.04, 0.02), 1, 0, 0, RADIUS_SMALL)
 	for bar_type in ["VScrollBar", "HScrollBar"]:
 		t.set_stylebox("scroll", bar_type, track)
 		t.set_stylebox("grabber", bar_type, grab)
@@ -162,8 +171,8 @@ static func build() -> Theme:
 		t.set_stylebox("grabber_pressed", bar_type, grab_hl)
 
 	# 输入框
-	var edit_n := _flat(Color(0.03, 0.04, 0.10, 0.96), Color(0.35, 0.45, 0.70), 2, 8, 5)
-	var edit_f := _flat(Color(0.04, 0.06, 0.13, 0.98), GOLD, 2, 8, 5)
+	var edit_n := _flat(Color(0.03, 0.04, 0.10, 0.96), Color(0.35, 0.45, 0.70), 2, 8, 5, RADIUS_SMALL)
+	var edit_f := _flat(Color(0.04, 0.06, 0.13, 0.98), GOLD, 2, 8, 5, RADIUS_SMALL)
 	for edit_type in ["LineEdit", "TextEdit"]:
 		t.set_stylebox("normal", edit_type, edit_n)
 		t.set_stylebox("focus", edit_type, edit_f)
@@ -171,7 +180,7 @@ static func build() -> Theme:
 		t.set_color("caret_color", edit_type, GOLD)
 		t.set_color("selection_color", edit_type, Color(0.30, 0.55, 0.60, 0.55))
 		t.set_font_size("font_size", edit_type, 14)
-	t.set_stylebox("hover", "PopupMenu", _flat(Color(0.20, 0.30, 0.48), Color(0.44, 0.88, 0.75), 1, 4, 2))
+	t.set_stylebox("hover", "PopupMenu", _flat(Color(0.20, 0.30, 0.48), Color(0.44, 0.88, 0.75), 1, 4, 2, RADIUS_SMALL))
 	t.set_color("font_color", "PopupMenu", PAPER)
 	t.set_color("font_hover_color", "PopupMenu", Color(1, 0.96, 0.8))
 	t.set_font_size("font_size", "PopupMenu", 14)
@@ -179,6 +188,6 @@ static func build() -> Theme:
 		t.set_stylebox("separator", kind, _flat(Color("36535b"), Color.TRANSPARENT, 0, 0, 0))
 		t.set_constant("separation", kind, 2)
 	t.set_stylebox("panel", "Panel", card_box(6))
-	t.set_stylebox("background", "ProgressBar", _flat(Color("071c27"), Color("41616a"), 1, 0, 0))
-	t.set_stylebox("fill", "ProgressBar", _flat(Color("36a695"), JADE, 1, 0, 0))
+	t.set_stylebox("background", "ProgressBar", _flat(Color("071c27"), Color("41616a"), 1, 0, 0, RADIUS_SMALL))
+	t.set_stylebox("fill", "ProgressBar", _flat(Color("36a695"), JADE, 1, 0, 0, RADIUS_SMALL))
 	return t

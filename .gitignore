@@ -18,8 +18,9 @@ ai_service/.env
 ai_service/local_config.json
 .env
 
-# ---- 本地产物（截图/录像，可重新生成，不提交）----
-artifacts/screenshots/
+# ---- 本地产物（截图/录像/图标包/设计草稿等，可重新生成，不提交）----
+artifacts/*
+!artifacts/.gdignore
 
 # ---- 系统/编辑器噪声 ----
 Thumbs.db

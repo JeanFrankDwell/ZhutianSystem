@@ -94,12 +94,21 @@ func play(asc: AscendedCharacter) -> void:
 		UIMotion.pop_in(_panel, 0.01, 0.94, 0.18)
 
 func close() -> void:
-	if not visible:
+	if not visible or not _playing:
 		return
-	UIMotion.hide_now(_panel)
+	_playing = false
+	if DisplayServer.get_name() == "headless":
+		UIMotion.hide_now(_panel)
+		UIMotion.hide_now(_dim)
+		visible = false
+		finished.emit()
+		return
+	UIMotion.fade_out(_dim, 0.0, 0.13)
+	UIMotion.dismiss(_panel, _finish_close, 0.0, 0.94, 0.13)
+
+func _finish_close() -> void:
 	UIMotion.hide_now(_dim)
 	visible = false
-	_playing = false
 	finished.emit()
 
 func _unhandled_input(event: InputEvent) -> void:

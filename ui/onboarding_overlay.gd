@@ -183,8 +183,16 @@ func _hide_guide(mark_dismissed: bool) -> void:
 		return
 	if mark_dismissed:
 		_dismissed_stage = _visible_stage
-	visible = false
 	_resume_tick()
+	if DisplayServer.get_name() == "headless":
+		visible = false
+		return
+	UIMotion.fade_out(_dim, 0.0, 0.13)
+	UIMotion.dismiss(_panel, _finish_hide, 0.0, 0.965, 0.13)
+
+func _finish_hide() -> void:
+	UIMotion.hide_now(_dim)
+	visible = false
 
 func is_open() -> bool:
 	return visible

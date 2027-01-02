@@ -15,7 +15,8 @@ func _draw() -> void:
 	bg.bg_color = Color(0.045, 0.07, 0.14, 0.92)
 	bg.border_color = Color(0.80, 0.64, 0.33, 0.55)
 	bg.set_border_width_all(1)
-	bg.set_corner_radius_all(8)
+	bg.set_corner_radius_all(PixelTheme.RADIUS_MEDIUM)
+	bg.anti_aliasing = true
 	draw_style_box(bg, Rect2(Vector2.ZERO, size))
 	var font: Font = get_theme_default_font()
 	if world == null or font == null:

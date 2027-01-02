@@ -1,13 +1,11 @@
 class_name BottomBarView
 extends PanelContainer
-## 底部操作栏：只转发意图，存档、读档和面板切换由主界面协调。
+## 底部操作栏：只转发意图，面板切换由主界面协调。
 
 signal action_requested(action: String)
 
 @onready var build_button: Button = %BuildButton
 @onready var manage_button: Button = %ManageButton
-@onready var save_button: Button = %SaveButton
-@onready var load_button: Button = %LoadButton
 @onready var settings_button: Button = %SettingsButton
 @onready var camera_reset_button: Button = %CameraResetButton
 var _actions: Dictionary = {}
@@ -20,12 +18,11 @@ func _ready() -> void:
 	_actions = {
 		build_button: "build",
 		manage_button: "manage",
-		save_button: "save",
-		load_button: "load",
 		settings_button: "settings",
 		camera_reset_button: "camera_reset",
 	}
 	for button: Button in _actions:
+		PixelTheme.set_control_icon(button, _actions[button], 22)
 		button.pressed.connect(_emit_action.bind(str(_actions[button])))
 	UIMotion.bind_buttons(self)
 	if _has_pending:
@@ -44,8 +41,6 @@ func get_action_for_button(button: BaseButton) -> String:
 	return str(_actions.get(button, ""))
 
 func _apply(data: Dictionary) -> void:
-	if data.has("load_disabled"):
-		load_button.disabled = bool(data["load_disabled"])
 	if data.has("manage_text"):
 		manage_button.text = str(data["manage_text"])
 

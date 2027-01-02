@@ -3,9 +3,12 @@ extends Control
 
 signal finished
 
+const ASCEND_SFX_DELAY := 0.35
+
 var _playing: bool = false
 var _ascended_id: String = ""
 var _time: float = 0.0
+var _ascend_played: bool = false
 
 @onready var _dim: ColorRect = %Dim
 @onready var _panel: PanelContainer = %Panel
@@ -26,6 +29,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _playing:
 		_time += delta
+		if not _ascend_played and _time >= ASCEND_SFX_DELAY:
+			_ascend_played = true
+			AudioManager.play_sfx("ascend")
 		queue_redraw()
 
 func _draw() -> void:
@@ -51,8 +57,11 @@ func play(asc: AscendedCharacter) -> void:
 		return
 	_ascended_id = asc.ascended_id
 	_time = 0.0
+	_ascend_played = false
 	_playing = true
 	visible = true
+	AudioManager.push_bgm("ascension", &"ascension")
+	AudioManager.play_sfx("cast")
 	_portrait.apply_spec(asc.portrait_spec)
 	var rank_hex: String = "#ffd76a"
 	var rank_title: String = asc.ascension_title
@@ -101,6 +110,7 @@ func close() -> void:
 		UIMotion.hide_now(_panel)
 		UIMotion.hide_now(_dim)
 		visible = false
+		AudioManager.pop_bgm(&"ascension")
 		finished.emit()
 		return
 	UIMotion.fade_out(_dim, 0.0, 0.13)
@@ -109,6 +119,7 @@ func close() -> void:
 func _finish_close() -> void:
 	UIMotion.hide_now(_dim)
 	visible = false
+	AudioManager.pop_bgm(&"ascension")
 	finished.emit()
 
 func _unhandled_input(event: InputEvent) -> void:

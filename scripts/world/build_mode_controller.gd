@@ -11,8 +11,8 @@ signal selection_changed(instance_id: String)
 signal building_activated
 # 操作失败提示（UI 显示原因）
 signal action_failed(message: String)
-# 操作成功提示
-signal action_succeeded(message: String)
+# 操作完成提示：action 为 build / move / cancel，message 为玩家提示。
+signal action_succeeded(action: String, message: String)
 
 enum Mode { NONE, BUILD, MOVE }
 
@@ -184,7 +184,7 @@ func _confirm_build() -> bool:
 		return false
 	var new_instance: BuildingInstance = building_manager.get_instance_by_building_id(built_type)
 	_finish_mode()
-	action_succeeded.emit("建造完成")
+	action_succeeded.emit("build", "建造完成")
 	if new_instance != null:
 		select_instance(new_instance.instance_id)
 	return true
@@ -205,7 +205,7 @@ func _confirm_move() -> bool:
 		action_failed.emit("移动失败")
 		return false
 	_finish_mode()
-	action_succeeded.emit("移动完成")
+	action_succeeded.emit("move", "移动完成")
 	select_instance(moving_id)
 	return true
 
@@ -217,7 +217,7 @@ func cancel_current() -> void:
 		return
 	var cancelled_mode: int = mode
 	_finish_mode()
-	action_succeeded.emit("已取消" if cancelled_mode == Mode.BUILD else "已取消移动")
+	action_succeeded.emit("cancel", "已取消" if cancelled_mode == Mode.BUILD else "已取消移动")
 
 # ---------------------------------------------------------------------------
 # 悬停与预览刷新

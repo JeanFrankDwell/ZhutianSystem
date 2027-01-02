@@ -86,6 +86,7 @@ func _ready() -> void:
 	_load_config()
 	_connect_signals()
 	_setup_buttons()
+	AudioManager.set_base_bgm("world")
 	_top_bar_presenter = TopBarPresenterScript.new()
 	_top_bar_presenter.setup(game_state, building_manager, tick_manager, _hours_per_tick, _hours_per_day)
 	_build_presenter = BuildPanelPresenterScript.new()
@@ -203,6 +204,7 @@ func _connect_signals() -> void:
 	controller.action_failed.connect(_on_action_failed)
 	main_line_manager.main_line_updated.connect(_on_main_line_updated)
 	world_panels.world_view_opened.connect(_on_world_view_opened)
+	quest_manager.quest_rewarded.connect(_on_quest_rewarded)
 	top_bar.pause_requested.connect(_on_pause_pressed)
 	top_bar.speed_cycle_requested.connect(_on_speed_cycle_requested)
 
@@ -218,15 +220,21 @@ func _setup_buttons() -> void:
 	left_panel.reveal_requested.connect(_on_onboarding_reveal_pressed)
 	manage_panel.close_requested.connect(_close_manage_panel)
 	manage_panel.select_requested.connect(_on_manage_select_pressed)
-	settings_panel.close_requested.connect(_close_settings_panel)
+	settings_panel.close_requested.connect(_on_settings_close_requested)
 	settings_panel.tutorial_requested.connect(_on_tutorial_button_pressed)
 	settings_panel.ai_settings_requested.connect(_on_ai_settings_pressed)
 	settings_panel.grid_toggled.connect(_on_grid_toggled)
 	settings_panel.new_game_requested.connect(_on_new_game_pressed)
 	settings_panel.save_requested.connect(_on_save_pressed)
 	settings_panel.load_requested.connect(_on_load_pressed)
+	settings_panel.music_volume_changed.connect(_on_music_volume_changed)
+	settings_panel.sfx_volume_changed.connect(_on_sfx_volume_changed)
 	settings_overlay.gui_input.connect(_on_settings_overlay_gui_input)
-	settings_panel.bind({"show_grid": world.grid_overlay.show_grid})
+	settings_panel.bind({
+		"show_grid": world.grid_overlay.show_grid,
+		"music_volume": AudioManager.get_music_volume(),
+		"sfx_volume": AudioManager.get_sfx_volume(),
+	})
 	right_panel.visible = false
 	manage_panel.visible = false
 	settings_panel.visible = false
@@ -392,11 +400,22 @@ func _on_mode_changed(mode: int, info: Dictionary) -> void:
 	elif mode == controller.Mode.MOVE:
 		_toast("移动模式：左键确认移动，右键或 Esc 取消")
 
-func _on_action_succeeded(message: String) -> void:
+func _on_action_succeeded(action: String, message: String) -> void:
+	# 用事件类型而非中文提示选择音效，避免文案调整影响反馈。
+	match action:
+		"build":
+			AudioManager.play_sfx("build")
+		"move":
+			AudioManager.play_sfx("ui_confirm")
+		"cancel":
+			AudioManager.play_sfx("ui_back")
 	_toast(message)
 
 func _on_action_failed(message: String) -> void:
 	_toast(message, true)
+
+func _on_quest_rewarded(_quest_instance: Dictionary, _settlement_id: String) -> void:
+	AudioManager.play_sfx("reward")
 
 # ---------------------------------------------------------------------------
 # 顶部：资源 / 时间 / 速度
@@ -506,6 +525,7 @@ func _on_upgrade_pressed() -> void:
 	if instance_id == "":
 		return
 	if game_state.request_upgrade(instance_id):
+		AudioManager.play_sfx("upgrade")
 		_toast("升级成功")
 	else:
 		var reason: String = building_manager.get_upgrade_block_reason(instance_id)
@@ -685,18 +705,26 @@ func _on_build_button_pressed() -> void:
 
 func _on_manage_button_pressed() -> void:
 	if manage_panel.visible and not UIMotion.is_dismissing(manage_panel):
+		AudioManager.play_sfx("ui_back")
 		_close_manage_panel()
 	else:
 		_close_settings_panel()
 		_rebuild_manage_list()
+		AudioManager.play_sfx("ui_open")
 		UIMotion.pop_in(manage_panel, 0.0, 0.97, 0.18)
 
 func _on_settings_button_pressed() -> void:
 	if settings_panel.visible and not UIMotion.is_dismissing(settings_panel):
+		AudioManager.play_sfx("ui_back")
 		_close_settings_panel()
 	else:
 		UIMotion.dismiss(manage_panel, Callable(), 0.0, 0.97, 0.12)
-		settings_panel.bind({"show_grid": world.grid_overlay.show_grid})
+		settings_panel.bind({
+			"show_grid": world.grid_overlay.show_grid,
+			"music_volume": AudioManager.get_music_volume(),
+			"sfx_volume": AudioManager.get_sfx_volume(),
+		})
+		AudioManager.play_sfx("ui_open")
 		UIMotion.fade_in(settings_overlay, 0.0, 0.16)
 		UIMotion.pop_in(settings_panel, 0.0, 0.97, 0.18)
 
@@ -707,10 +735,23 @@ func _close_settings_panel() -> void:
 	UIMotion.dismiss(settings_panel, Callable(), 0.0, 0.97, 0.13)
 	UIMotion.dismiss(settings_overlay, Callable(), 0.0, 1.0, 0.13)
 
+func _on_settings_close_requested() -> void:
+	AudioManager.play_sfx("ui_back")
+	_close_settings_panel()
+
 func _on_settings_overlay_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		settings_overlay.accept_event()
+		AudioManager.play_sfx("ui_back")
 		_close_settings_panel()
+
+func _on_music_volume_changed(value: float) -> void:
+	AudioManager.set_music_volume(value, false)
+	AudioManager.save_settings_debounced()
+
+func _on_sfx_volume_changed(value: float) -> void:
+	AudioManager.set_sfx_volume(value, false)
+	AudioManager.save_settings_debounced()
 
 func _on_ai_settings_pressed() -> void:
 	_close_settings_panel()
@@ -719,6 +760,7 @@ func _on_ai_settings_pressed() -> void:
 func _on_save_pressed() -> void:
 	_close_settings_panel()
 	if save_manager.save_game():
+		AudioManager.play_sfx("save")
 		_toast("存档成功")
 	else:
 		_toast("保存失败", true)
@@ -729,6 +771,7 @@ func _on_load_pressed() -> void:
 		_toast("没有可读取的存档", true)
 		return
 	if save_manager.load_game():
+		AudioManager.play_sfx("notify")
 		_toast("读取成功")
 	else:
 		_toast("读取失败：存档不存在或已损坏", true)
@@ -738,6 +781,7 @@ func _on_camera_reset_pressed() -> void:
 	_toast("镜头已复位")
 
 func _on_grid_toggled(pressed: bool) -> void:
+	AudioManager.play_sfx("ui_toggle")
 	world.grid_overlay.show_grid = pressed
 	world.grid_overlay.queue_redraw()
 	settings_panel.bind({"show_grid": pressed})
@@ -746,6 +790,7 @@ func _on_new_game_pressed() -> void:
 	save_manager.new_game(true)
 	_onboarding_reveal_all = false
 	_refresh_onboarding_disclosure()
+	AudioManager.play_sfx("notify")
 	_toast("已开始新游戏")
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -788,6 +833,8 @@ func _toast(message: String, is_error: bool = false) -> void:
 	_toast_token += 1
 	var token: int = _toast_token
 	toast_label.text = message
+	if is_error:
+		AudioManager.play_sfx("ui_error")
 	toast_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.48) if is_error else Color(1.0, 0.90, 0.60))
 	toast_label.add_theme_stylebox_override("normal", PixelTheme.toast_box(is_error))
 	UIMotion.pop_in(toast_label, 0.0, 0.92, 0.14)

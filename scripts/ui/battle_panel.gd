@@ -80,6 +80,7 @@ var _invasion_campaign_id: String = ""
 var _invasion_result: Dictionary = {}
 var _playback = BattlePlayback.new()
 var _playback_result: Dictionary = {}
+var _victory_sfx_played: Dictionary = {}
 
 func _ready() -> void:
 	add_child(writer)
@@ -257,6 +258,7 @@ func open_live_battle(world_id: String, battle_id: String) -> bool:
 	_skip_btn.text = "跳过"
 	_auto_defer_check.disabled = false
 	_show_panel()
+	_start_battle_music()
 	_view.view_mode = "live"
 	var snap: Dictionary = sim.get_snapshot_for_view()
 	var arena = snap.get("arena", {})
@@ -309,6 +311,7 @@ func open_invasion_battle(battle_id: String) -> bool:
 	_top_title.text = "神域防守 · %s" % _campaign_display_name(_invasion_campaign_id)
 	_top_mode.text = "神域防守观战 · 玩家不可操作"
 	_show_panel()
+	_start_battle_music()
 	_view.view_mode = "live"
 	var snap: Dictionary = sim.get_snapshot_for_view()
 	var arena = snap.get("arena", {})
@@ -346,9 +349,11 @@ func _show_invasion_result_by_battle(battle_id: String) -> bool:
 	_sim = null
 	_replay_sim = null
 	_is_invasion = true
+	_host_id = ""
 	_invasion_campaign_id = str(camp.get("id", ""))
 	_mode = "result"
 	_show_panel()
+	AudioManager.push_bgm("battle", &"battle")
 	_view.view_mode = "result"
 	_show_result(rec, str(rec.get("final_result", {}).get("outcome", "")), true)
 	_append_invasion_result_text()
@@ -420,8 +425,13 @@ func show_result_for(world_id: String, battle_id: String) -> bool:
 	_sim = null
 	_replay_sim = null
 	_settled_summary = {"record": rec, "result": rec.get("final_result", {}), "already_settled": true}
+	_host_id = _get_player_host_id(w)
+	_is_invasion = false
+	_invasion_campaign_id = ""
+	_invasion_result = {}
 	_mode = "result"
 	_show_panel()
+	AudioManager.push_bgm("battle", &"battle")
 	_view.view_mode = "result"
 	_show_result(rec, str(rec.get("final_result", {}).get("outcome", "")), true)
 	return true
@@ -441,8 +451,13 @@ func _show_panel() -> void:
 		return
 	UIMotion.fade_in(self, 0.0, 0.16)
 
+func _start_battle_music() -> void:
+	AudioManager.push_bgm("battle", &"battle")
+	AudioManager.play_sfx("battle_start")
+
 func _finish_close() -> void:
 	UIMotion.hide_now(self)
+	AudioManager.pop_bgm(&"battle")
 	_closing = false
 	_playback.clear()
 	_playback_result = {}
@@ -452,6 +467,7 @@ func _finish_close() -> void:
 	_is_invasion = false
 	_invasion_campaign_id = ""
 	_invasion_result = {}
+	_host_id = ""
 	_sim = null
 	_replay_sim = null
 	_record = {}
@@ -543,6 +559,10 @@ func open_story(w:WorldInstance,scene:Dictionary) -> void:
 	_playback.clear()
 	_playback_result = {}
 	_pause_world_for_view()
+	_host_id = _get_player_host_id(w)
+	_is_invasion = false
+	_invasion_campaign_id = ""
+	_invasion_result = {}
 	_mode="result"
 	_world=w
 	_show_panel()
@@ -591,7 +611,10 @@ func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
 	_playback.clear()
 	_playback_result = {}
 	_pause_world_for_view()
+	_host_id = _get_player_host_id(w)
 	_is_invasion = false
+	_invasion_campaign_id = ""
+	_invasion_result = {}
 	_settled_summary = {}
 	_record = rec
 	_world = w
@@ -601,6 +624,7 @@ func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
 	_result_shown = false
 	_result_panel.visible = false
 	_show_panel()
+	_start_battle_music()
 	_top_title.text = "镜中切磋" if _battle_id == "practice" else ("演武场切磋" if w == null else "宿主交锋")
 	if str(rec.get("record_type", "full")) != "full":
 		_replay_sim = null
@@ -631,7 +655,6 @@ func _play_record(w: WorldInstance, rec: Dictionary) -> bool:
 	_view_accum = 0.0
 	_log_accum = 0.0
 	_selected_id = ""
-	_host_id = _get_player_host_id(w)
 	_skip_btn.disabled = false
 	_skip_btn.text = "跳过"
 	_auto_defer_check.disabled = true
@@ -912,6 +935,12 @@ func _show_result(rec: Dictionary, outcome: String, already_settled: bool) -> vo
 	var fr: Dictionary = rec.get("final_result", {}) if typeof(rec.get("final_result", {})) == TYPE_DICTIONARY else {}
 	var winner_id: String = str(fr.get("winner_id", ""))
 	var loser_id: String = str(fr.get("loser_id", ""))
+	var player_won: bool = str(_invasion_result.get("outcome", "")) == "victory" if _is_invasion else (_host_id != "" and winner_id == _host_id and str(fr.get("outcome", outcome)) in ["victory", "retreat", "replay_end"])
+	if player_won:
+		var victory_key: String = "%s|%s|%s|%s" % [_world_id, _battle_id, str(rec.get("battle_seed", "")), str(rec.get("settlement_id", ""))]
+		if not _victory_sfx_played.has(victory_key):
+			_victory_sfx_played[victory_key] = true
+			AudioManager.play_sfx("victory")
 	var name_by_id: Dictionary = {}
 	for c in rec.get("combatants", []):
 		if typeof(c) == TYPE_DICTIONARY:

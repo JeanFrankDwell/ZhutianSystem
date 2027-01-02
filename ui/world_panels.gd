@@ -144,6 +144,7 @@ func _build_shell() -> void:
 	_journey_notice.add_theme_color_override("font_color", PixelTheme.JADE)
 	_close_button.pressed.connect(_on_close_pressed)
 	UIMotion.bind_button(_close_button)
+	UIMotion.set_click_sfx(_close_button, "")
 
 func _apply_panel_size(world_view: bool, compact: bool = false) -> void:
 	var w: float = WORLD_VIEW_WIDTH if world_view else PANEL_WIDTH
@@ -240,6 +241,8 @@ func open_world_view(world_id: String) -> void:
 	_view_world_id = world_id
 	_selected_region_id = ""
 	_current_panel = "world_view"
+	if not was_visible:
+		AudioManager.play_sfx("ui_open")
 	visible = true
 	_apply_panel_size(true)
 	_refresh_content()
@@ -388,6 +391,8 @@ func open_chapters() -> void:
 
 func _open_panel(panel_name: String) -> void:
 	var was_visible: bool = visible
+	if not was_visible:
+		AudioManager.play_sfx("ui_open")
 	_recycle_pending = ""
 	_current_panel = panel_name
 	visible = true
@@ -430,6 +435,7 @@ func _close_all() -> void:
 		world_view_opened.emit(false)
 
 func _on_close_pressed() -> void:
+	AudioManager.play_sfx("ui_back")
 	if _current_panel == "world_view":
 		_close_all()
 	elif session.is_in_world():

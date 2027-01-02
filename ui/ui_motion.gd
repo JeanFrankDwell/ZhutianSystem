@@ -17,6 +17,7 @@ const REST_ALPHA_META := "ui_motion_rest_alpha"
 const REST_TINT_META := "ui_motion_rest_tint"
 const TOKEN_META := "ui_motion_token"
 const CLOSING_META := "ui_motion_closing"
+const CLICK_SFX_META := "ui_motion_click_sfx"
 
 static var _bound_tree_id: int = 0
 
@@ -27,13 +28,24 @@ static func bind_button(button: BaseButton) -> void:
 	button.set_meta(REST_TINT_META, button.self_modulate)
 	_center_pivot(button)
 	button.mouse_entered.connect(func() -> void:
+		if not button.disabled:
+			AudioManager.play_sfx("ui_hover")
 		_set_button_hover(button, true))
 	button.mouse_exited.connect(func() -> void: _set_button_hover(button, false))
 	button.focus_entered.connect(func() -> void: _set_button_focus(button, true))
 	button.focus_exited.connect(func() -> void: _set_button_focus(button, false))
 	button.button_down.connect(func() -> void:
+		if not button.disabled:
+			var click_sfx: String = str(button.get_meta(CLICK_SFX_META, "ui_click"))
+			if click_sfx != "":
+				AudioManager.play_sfx(click_sfx)
 		_set_button_pressed(button))
 	button.button_up.connect(func() -> void: _refresh_button_feedback(button, Tween.TRANS_BACK))
+
+## 为按钮指定按下音；传空字符串表示该按钮的反馈由显式语义音效负责，避免叠加两种按下音。
+static func set_click_sfx(button: BaseButton, sfx: String) -> void:
+	if is_instance_valid(button):
+		button.set_meta(CLICK_SFX_META, sfx)
 
 static func bind_buttons(root: Node) -> void:
 	if not is_instance_valid(root):

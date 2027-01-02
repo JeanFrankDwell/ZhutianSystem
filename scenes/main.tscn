@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scripts/building_manager.gd" id="1_buildings"]
 [ext_resource type="Script" path="res://scripts/game_state.gd" id="2_game"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/save_manager.gd" id="4_save"]
 [ext_resource type="Script" path="res://ui/main_ui.gd" id="5_ui"]
 [ext_resource type="PackedScene" path="res://scenes/world/main_world.tscn" id="6_world"]
-[ext_resource type="Shader" path="res://resources/sky_background.gdshader" id="7_sky"]
 [ext_resource type="Script" path="res://scripts/world/event_manager.gd" id="8_event"]
 [ext_resource type="Script" path="res://scripts/world/world_manager.gd" id="9_world"]
 [ext_resource type="Script" path="res://scripts/world/quest_manager.gd" id="10_quest"]
@@ -30,9 +29,6 @@
 [ext_resource type="PackedScene" path="res://ui/hud/building_detail.tscn" id="28_detail"]
 [ext_resource type="PackedScene" path="res://ui/hud/build_panel.tscn" id="29_build_panel"]
 [ext_resource type="PackedScene" path="res://ui/hud/quick_access.tscn" id="30_quick"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
-shader = ExtResource("7_sky")
 
 [node name="Main" type="Node"]
 
@@ -87,19 +83,6 @@ script = ExtResource("21_ascension")
 [node name="InvasionManager" type="Node" parent="."]
 script = ExtResource("22_invasion")
 
-[node name="Backdrop" type="CanvasLayer" parent="."]
-layer = -10
-
-[node name="Sky" type="ColorRect" parent="Backdrop"]
-material = SubResource("ShaderMaterial_sky")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.05, 0.05, 0.15, 1)
-
 [node name="World" parent="." instance=ExtResource("6_world")]
 
 [node name="UI" type="CanvasLayer" parent="."]
@@ -130,7 +113,7 @@ layout_mode = 1
 [node name="ManagePanel" parent="UI/MainUI" instance=ExtResource("27_manage")]
 layout_mode = 1
 
-[node name="SettingsPanel" parent="UI/MainUI" instance=ExtResource("26_settings")]
+[node name="QuickAccess" parent="UI/MainUI" instance=ExtResource("30_quick")]
 layout_mode = 1
 
 [node name="ToastLabel" type="Label" parent="UI/MainUI"]
@@ -150,7 +133,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text = ""
 
-[node name="QuickAccess" parent="UI/MainUI" instance=ExtResource("30_quick")]
+[node name="SettingsPanel" parent="UI/MainUI" instance=ExtResource("26_settings")]
 layout_mode = 1
 
 [node name="WorldPanels" parent="UI/MainUI" instance=ExtResource("15_panels")]

@@ -10,7 +10,6 @@ signal action_requested(action: String)
 @onready var load_button: Button = %LoadButton
 @onready var settings_button: Button = %SettingsButton
 @onready var camera_reset_button: Button = %CameraResetButton
-
 var _actions: Dictionary = {}
 var _pending: Dictionary = {}
 var _has_pending: bool = false

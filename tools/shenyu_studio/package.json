@@ -1,0 +1,20 @@
+{
+  "name": "shenyu-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:furnace": "node tests/furnace-browser.mjs",
+    "check:styles": "node tests/styles-browser.mjs",
+    "check:browser": "node tests/browser.mjs && node tests/styles-browser.mjs && node tests/furnace-browser.mjs && node tests/island-browser.mjs && node tests/landmarks-browser.mjs && node tests/studies-browser.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.56.1"
+  }
+}

@@ -17,6 +17,8 @@ const DEFAULT_CONFIG_PATH := "res://data/game_config.json"
 var tick_interval: float = DEFAULT_TICK_INTERVAL
 # 已完成的 tick 总数（存档用）
 var tick_count: int = 0
+var _hours_per_tick: int = 1
+var _hours_per_day: int = 24
 # 已经累加的“游戏时间”秒数（暂停时不增长；加速时按倍率折算）
 var _elapsed: float = 0.0
 # 当前倍速（1/2/4），暂停时仍保留倍率记忆
@@ -34,8 +36,14 @@ func _load_config() -> void:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	var time_cfg = parsed.get("time", {})
-	if typeof(time_cfg) == TYPE_DICTIONARY and time_cfg.has("seconds_per_tick"):
-		tick_interval = maxf(0.1, float(time_cfg["seconds_per_tick"]))
+	if typeof(time_cfg) == TYPE_DICTIONARY:
+		tick_interval = maxf(0.1, float(time_cfg.get("seconds_per_tick", DEFAULT_TICK_INTERVAL)))
+		_hours_per_tick = maxi(1, int(time_cfg.get("hours_per_tick", 1)))
+		_hours_per_day = maxi(1, int(time_cfg.get("hours_per_day", 24)))
+
+func get_day_fraction() -> float:
+	var hour := (tick_count * _hours_per_tick) % _hours_per_day
+	return fposmod(hour + _elapsed / tick_interval * _hours_per_tick, _hours_per_day) / _hours_per_day
 
 func _physics_process(delta: float) -> void:
 	if _paused:

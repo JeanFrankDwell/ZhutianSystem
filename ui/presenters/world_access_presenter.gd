@@ -113,7 +113,7 @@ func gate_view() -> Dictionary:
 		var affix_names: Array[String] = []
 		for affix_id in system.affixes:
 			affix_names.append(system_manager.get_affix_name(str(affix_id)))
-		view["idle"].append("◆ %s · %s ｜ 词条：%s ｜ 投放费用 %d 信仰" % [
+		view["idle"].append("◆ %s · %s ｜ 词条：%s ｜ 常规投放 %d 信仰" % [
 			system.personality, system_manager.get_system_name(system.system_type_id),
 			"、".join(affix_names) if not affix_names.is_empty() else "无", system_manager.get_deploy_cost(),
 		])

@@ -129,6 +129,22 @@ func setup(world: WorldInstance, participants: Array, options: Dictionary = {}) 
 				if world != null:
 					var rec: Dictionary = RelationshipManager.get_record(world, cid, enemy_preview)
 					cs.combat_preferences["historical_hatred"] = int(rec.get("hostility", 0))
+		if cid == source.get("aid_host", ""):
+			match source.get("aid", ""):
+				"heal":
+					cs.current_hp = cs.max_hp
+				"mana":
+					cs.max_mp += 30
+					cs.current_mp += 30
+				"attack":
+					cs.attack *= 1.15
+				"defense":
+					cs.defense *= 1.15
+				"shield":
+					StatusEffectManager.apply_shield(cs, cs.max_hp * 0.25, max_seconds + 1.0, cid, 0.0, 0)
+				"guard":
+					cs.life_guard_config = {"hp_after": 1, "auto_retreat": true}
+					cs.life_guard_active = true
 		combatants.append(cs)
 	# 切磋/私斗/演武不允许逃跑；死战可尝试脱离，但需通过综合逃生判定
 	for cs_es in combatants:

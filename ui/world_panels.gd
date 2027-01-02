@@ -786,10 +786,11 @@ func _on_deploy_pressed(world_id: String, host_id: String) -> void:
 		return
 	var world: WorldInstance = world_manager.get_world(world_id)
 	var host: CharacterInstance = world.get_character(host_id) if world != null else null
+	var paid: int = system_manager.get_deploy_cost(world)
 	if game_state.request_deploy_system(_host_select_system_id, world_id, host_id):
 		host = world.get_character(system_manager.get_system(_host_select_system_id).bound_host_id)
 		var host_name: String = host.name if host != null else host_id
-		_set_status("投放成功：%s 已绑定系统，花费 %d 信仰" % [host_name, system_manager.get_deploy_cost()], false)
+		_set_status("投放成功：%s 已绑定系统，花费 %d 信仰" % [host_name, paid], false)
 		_host_select_system_id = ""
 		_selected_host_id = host.character_id
 		_selected_character_id = host.character_id

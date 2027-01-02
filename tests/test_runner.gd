@@ -2316,7 +2316,8 @@ func _test_w30_other_candidate_and_ui_panels() -> void:
 	# 返回主世界：关闭面板并恢复 HUD
 	panels._on_return_main_pressed()
 	await process_frame
-	_check("返回主世界：会话结束、面板隐藏、主世界 HUD 恢复", not session.is_in_world() and not panels.visible and ui.top_bar.visible and ui.left_panel.visible and ui.bottom_bar.visible)
+	_check("返回主世界：会话结束、面板隐藏、主世界 HUD 恢复", not session.is_in_world() and not panels.visible and ui.top_bar.visible and ui.goal_label.is_visible_in_tree() and ui.main_line_label.is_visible_in_tree() and ui.bottom_bar.visible)
+	_check("返回主世界：保留收起的建筑目录", not ui.left_panel.build_list.is_visible_in_tree())
 	_check("返回主世界后所有世界处于观察型", world.interaction_mode == WorldInstance.INTERACTION_OBSERVING)
 	_check("左侧目标与主线标签绑定真实主线", ui.goal_label.text.find("主线目标") >= 0 and ui.main_line_label.text.find("主线") >= 0 and ui.main_line_label.tooltip_text.find("1.") >= 0, "%s | %s" % [ui.goal_label.text.substr(0, 40), ui.main_line_label.text])
 	# 观测台面板真实按钮：探索按钮随信仰/观测台状态启用并真实生效

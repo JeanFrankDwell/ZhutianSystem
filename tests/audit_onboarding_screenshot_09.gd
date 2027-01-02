@@ -77,42 +77,92 @@ func _run() -> void:
 	await _capture("onboarding_01_welcome.png")
 
 	overlay.press_primary()
-	await _wait_frames(6)
-	_check(overlay.get_current_stage() == "build_furnace", "唤醒神域后显示熔炉目标")
-	await _capture("onboarding_02_build_furnace.png")
-	overlay.close_guide()
-	await _wait_frames(4)
-	await _capture("onboarding_03_soft_disclosure_hud.png")
-
-	_check(building_manager.build("faith_furnace"), "建造熔炉")
-	await _wait_frames(6)
-	_check(overlay.get_current_stage() == "upgrade_furnace", "真实建造推进到升级阶段")
-	await _capture("onboarding_04_upgrade_furnace.png")
-
-	var furnace: BuildingInstance = building_manager.get_instance_by_building_id("faith_furnace")
-	game_state.add_faith(building_manager.get_upgrade_cost(furnace.instance_id))
-	_check(building_manager.upgrade(furnace.instance_id), "升级熔炉")
-	await _wait_frames(6)
-	_check(overlay.get_current_stage() == "deploy_system", "真实升级推进到投放阶段")
-	await _capture("onboarding_05_deploy_system.png")
-
+	await _wait_frames(24)
+	_check(ui.world_panels.get_current_panel() == "host_select", "直接进入选人")
+	await _capture("onboarding_02_select.png")
 	var world: WorldInstance = world_manager.get_connected_worlds()[0]
 	var system: SystemInstance = system_manager.get_idle_researched_systems()[0]
-	game_state.add_faith(system_manager.get_deploy_cost())
-	_check(game_state.request_deploy_system(system.system_id, world.world_id, ""), "投放签到系统")
-	await _wait_frames(6)
+	var cards: Node = ui.world_panels.find_child("FirstCandidates", true, false)
+	_check(cards != null and cards.get_child_count() == 3, "三位宿主")
+	if cards == null:
+		quit(1)
+		return
+	var choose: Button = cards.get_child(0).find_children("*", "Button", true, false)[0]
+	choose.pressed.emit()
+	await _wait_frames(24)
+	_check(system.is_bound() and game_state.faith == 30, "首次免费结缘")
 	_check(overlay.get_current_stage() == "watch_host", "真实投放推进到观察阶段")
-	await _capture("onboarding_06_watch_host.png")
-
-	game_state.mark_first_faith_return()
-	await _wait_frames(6)
-	_check(overlay.get_current_stage() == "complete", "真实回流显示完成卡")
+	await _capture("onboarding_03_watch.png")
+	overlay.close_guide()
+	ui.world_panels._close_all()
+	await _wait_frames(24)
+	for i in range(8):
+		tick_manager.tick.emit()
+		await _wait_frames(2)
+		if game_state.first_faith_return_done:
+			break
+	await _wait_frames(24)
+	_check(overlay.get_current_stage() == "return_build", "首次回流后建炉")
+	await _capture("onboarding_04_return.png")
+	overlay.close_guide()
+	_check(building_manager.build("faith_furnace"), "建造熔炉")
+	await _wait_frames(24)
+	_check(overlay.get_current_stage() == "return_upgrade", "真实建造推进到升级阶段")
+	await _capture("onboarding_05_upgrade.png")
+	overlay.close_guide()
+	var furnace: BuildingInstance = building_manager.get_instance_by_building_id("faith_furnace")
+	for i in range(18):
+		if game_state.faith >= building_manager.get_upgrade_cost(furnace.instance_id):
+			break
+		tick_manager.tick.emit()
+		await _wait_frames(2)
+	_check(building_manager.upgrade(furnace.instance_id), "升级熔炉")
+	await _wait_frames(24)
+	_check(overlay.get_current_stage() == "complete", "升级后显示完成卡")
 	await _capture("onboarding_07_complete.png")
 	overlay.press_primary()
-	await _wait_frames(6)
+	await _wait_frames(24)
 	_check(not game_state.is_onboarding_active(), "完成卡确认后结束引导")
 	await _capture("onboarding_08_full_hud.png")
-
+	for i in range(15):
+		tick_manager.tick.emit()
+		await _wait_frames(2)
+		if ui.get_node("HostNotice").visible:
+			break
+	await _wait_frames(15)
+	await _capture("onboarding_09_request.png")
+	var notice := ui.get_node("HostNotice")
+	var suggest := notice.get_node_or_null("Column/Actions/Advice")
+	if suggest != null:
+		suggest.pressed.emit()
+		await _wait_frames(20)
+		for i in range(4):
+			tick_manager.tick.emit()
+			await _wait_frames(2)
+		await _wait_frames(18)
+		await _capture("onboarding_10_outcome.png")
+	var hero := world.focus_host()
+	if hero != null and hero.alive:
+		var help := ui.get_node("DivineHelp")
+		world.world_time = hero.system_bind_day + 90
+		help.open_training(world)
+		await _wait_frames(8)
+		await _capture("onboarding_12_training.png")
+		help._close()
+		for id in world.candidate_host_ids:
+			if id != hero.character_id and world.get_character(id).alive:
+				var combat := main.get_node("CombatManager")
+				game_state.set_faith(100)
+				var danger: Dictionary = combat.start_battle(world, [hero.character_id], [id], {"source": {"type": "death_encounter"}})
+				help.refresh()
+				await _wait_frames(8)
+				await _capture("onboarding_13_danger.png")
+				help._resolve(world, danger.battle_id, "leave")
+				break
+		LifeSimulation.kill_character(world, hero, "历练遇险", {"system_manager": system_manager})
+		tick_manager.tick.emit()
+		await _wait_frames(24)
+		await _capture("onboarding_11_loss.png")
 	main.queue_free()
 	await _wait_frames(3)
 	_cleanup_save()

@@ -96,7 +96,14 @@ func _ready() -> void:
 	_quick_presenter = QuickAccessPresenterScript.new()
 	_quick_presenter.setup(building_manager, Callable(self, "_is_quick_entry_disclosed"))
 	_build_category_buttons()
+	_setup_goal_panel()
 	_setup_tutorial()
+	var notice := preload("res://ui/hud/host_notice.gd").new()
+	notice.name = "HostNotice"
+	add_child(notice)
+	var divine := preload("res://ui/hud/divine_help.gd").new()
+	divine.name = "DivineHelp"
+	add_child(divine)
 	_setup_onboarding()
 	_rebuild_build_list()
 	_rebuild_manage_list()
@@ -110,6 +117,50 @@ func _ready() -> void:
 	UIMotion.bind_buttons(self)
 	_play_intro_motion()
 
+var _goal_panel: PanelContainer
+var _catalog_open := false
+var _next_action := Button.new()
+var _investment := Button.new()
+var _investment_id := ""
+
+func _setup_goal_panel() -> void:
+	_goal_panel = PanelContainer.new()
+	_goal_panel.name = "CurrentGoal"
+	_goal_panel.add_theme_stylebox_override("panel", PixelTheme.panel_box())
+	add_child(_goal_panel)
+	move_child(_goal_panel, left_panel.get_index())
+	_goal_panel.position = Vector2(12, 82)
+	_goal_panel.size = Vector2(332, 0)
+	var column := VBoxContainer.new()
+	column.name = "VBox"
+	_goal_panel.add_child(column)
+	var source := goal_label.get_parent()
+	for entry in [source.get_node("GoalTitle"), goal_label, main_line_label, onboarding_reveal_button]:
+		entry.reparent(column, false)
+	_next_action.name = "NextAction"
+	_next_action.custom_minimum_size.y = 32
+	_next_action.pressed.connect(_follow_goal)
+	column.add_child(_next_action)
+	_investment.name = "Investment"
+	_investment.custom_minimum_size.y = 32
+	_investment.pressed.connect(_open_investment)
+	column.add_child(_investment)
+	game_state.main_progress_changed.connect(_refresh_investment)
+	_goal_panel.minimum_size_changed.connect(_layout_goal)
+	_layout_goal()
+	left_panel.hide()
+
+func _layout_goal() -> void:
+	_goal_panel.size.y = _goal_panel.get_combined_minimum_size().y
+	left_panel.offset_top = _goal_panel.position.y + _goal_panel.size.y + 6
+
+func _show_catalog(open: bool) -> void:
+	_catalog_open = open
+	if open:
+		UIMotion.pop_in(left_panel, 0.0, 0.975, 0.16)
+	else:
+		UIMotion.hide_now(left_panel)
+
 func _build_shortcuts() -> void:
 	quick_access.quick_requested.connect(_on_quick)
 	right_panel.visibility_changed.connect(_refresh_shortcuts)
@@ -121,7 +172,7 @@ func _play_intro_motion() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	UIMotion.pop_in(top_bar, 0.0, 0.985, 0.18)
-	UIMotion.pop_in(left_panel, 0.02, 0.975, 0.2)
+	UIMotion.pop_in(_goal_panel, 0.02, 0.975, 0.2)
 	UIMotion.pop_in(bottom_bar, 0.04, 0.975, 0.2)
 	if quick_access.visible:
 		UIMotion.pop_in(quick_access, 0.06, 0.98, 0.18)
@@ -146,7 +197,7 @@ func _on_quick(key: String) -> void:
 	elif building_manager.get_instance_by_building_id(key) != null:
 		world_panels.open_for_building(key)
 	else:
-		UIMotion.pop_in(left_panel, 0.0, 0.975, 0.18)
+		_show_catalog(true)
 		_on_build_entry_pressed(key)
 
 func _style_toast() -> void:
@@ -159,7 +210,7 @@ func _style_toast() -> void:
 func _setup_pixel_layout() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# 像素边框更厚：左右面板和提示条下移，避免被顶栏遮挡
-	left_panel.offset_top = 86.0
+	_layout_goal()
 	right_panel.offset_top = 86.0
 	toast_label.offset_top = 94.0
 	toast_label.offset_bottom = 134.0
@@ -304,14 +355,16 @@ func _on_building_changed() -> void:
 
 func _on_main_line_updated() -> void:
 	_refresh_main_line()
+	_refresh_goal()
 
 func _on_world_view_opened(opened: bool) -> void:
 	_set_hud_visible(not opened)
 
 func _set_hud_visible(shown: bool) -> void:
+	_goal_panel.visible = shown
 	if shown:
 		top_bar.visible = true
-		left_panel.visible = true
+		left_panel.visible = _catalog_open
 		bottom_bar.visible = true
 	_refresh_shortcuts()
 	if not shown:
@@ -324,7 +377,7 @@ func _set_hud_visible(shown: bool) -> void:
 		UIMotion.dismiss(toast_label, Callable(), 0.0, 0.96, 0.12)
 	else:
 		UIMotion.pop_in(top_bar, 0.0, 0.99, 0.16)
-		UIMotion.pop_in(left_panel, 0.02, 0.98, 0.18)
+		_show_catalog(_catalog_open)
 		UIMotion.pop_in(bottom_bar, 0.04, 0.98, 0.18)
 		_refresh_right_panel()
 
@@ -351,6 +404,7 @@ func _reset_transient_ui_state() -> void:
 
 func _on_game_loaded() -> void:
 	_reset_transient_ui_state()
+	_show_catalog(false)
 	_build_category_buttons()
 	_refresh_shortcuts()
 	_refresh_all()
@@ -404,6 +458,7 @@ func _on_action_succeeded(action: String, message: String) -> void:
 	# 用事件类型而非中文提示选择音效，避免文案调整影响反馈。
 	match action:
 		"build":
+			_show_catalog(false)
 			AudioManager.play_sfx("build")
 		"move":
 			AudioManager.play_sfx("ui_confirm")
@@ -442,7 +497,142 @@ func _refresh_speed_buttons() -> void:
 # 左侧：目标 / 分类 / 建造列表 / 组合
 # ---------------------------------------------------------------------------
 
+const GOAL_CAPTIONS := {
+	"choose": "挑选宿主",
+	"build": "建造熔炉",
+	"upgrade": "查看熔炉",
+	"host": "观察宿主",
+	"catalog": "打开建造",
+	"ascend": "前往飞升台",
+	"explore": "探索世界",
+	"gate": "前往投射门",
+	"expand": "查看投射门升级",
+	"lab": "前往研究院",
+	"treasury": "查看宝库",
+	"arena": "前往演武场",
+	"barrier": "查看神域结界",
+}
+
+func _recovery_action() -> String:
+	if system_manager.has_deployed_system():
+		return ""
+	for world_state: WorldInstance in world_manager.get_connected_worlds():
+		var prior := world_state.focus_host()
+		if prior == null or prior.alive:
+			continue
+		if building_manager.get_instance_by_building_id("faith_furnace") == null:
+			return "build"
+		if system_manager.get_idle_researched_systems().is_empty() and system_manager.get_researching_system() == null:
+			return "lab"
+		for candidate: WorldInstance in world_manager.get_connected_worlds():
+			if candidate.focus_host() == null:
+				return "gate"
+		if world_manager.get_connected_count() >= building_manager.get_world_capacity():
+			return "expand"
+		return "explore"
+	return ""
+
+func _goal_action() -> String:
+	var recovery := _recovery_action()
+	if recovery != "":
+		return recovery
+	if game_state.is_onboarding_active():
+		match game_state.onboarding_stage:
+			"welcome", "choose_host", "deploy_system":
+				return "choose"
+			"watch_host":
+				return "host"
+			"build_furnace", "return_build":
+				return "build"
+			"upgrade_furnace", "return_upgrade":
+				return "upgrade"
+	if building_manager.get_instance_by_building_id("faith_furnace") == null:
+		return "build"
+	match main_line_manager.get_current_step_id():
+		"upgrade_furnace", "accumulate_faith":
+			return "upgrade"
+		"build_ascension_platform", "build_celestial_treasury", "build_training_arena", "build_divine_barrier", "build_observatory", "build_projection_gate", "build_system_lab":
+			return "catalog"
+		"raise_first_ascended_host", "first_faith_return", "complete_first_host_quest":
+			return "host"
+		"first_ascension_invite", "first_ascension_complete", "meet_first_ascended":
+			return "ascend"
+		"discover_world":
+			return "explore"
+		"deploy_system":
+			return "gate"
+		"research_checkin_system":
+			return "lab"
+		"first_equipment_obtained":
+			return "treasury"
+		"first_defense_formation":
+			return "arena"
+		"repel_void_scout", "complete_second_defense", "defeat_demon_overlord":
+			return "barrier"
+	return ""
+
+func _follow_goal() -> void:
+	match _goal_action():
+		"choose": _on_onboarding_primary_action("deploy_system")
+		"build": _on_onboarding_primary_action("build_furnace")
+		"upgrade": _on_onboarding_primary_action("upgrade_furnace")
+		"host": _on_quick("host")
+		"catalog": _show_catalog(true)
+		"ascend": world_panels.open_ascension_platform()
+		"explore": world_panels.open_observatory()
+		"gate": world_panels.open_gate()
+		"expand":
+			var gate: BuildingInstance = building_manager.get_instance_by_building_id("projection_gate")
+			if gate != null:
+				controller.select_instance(gate.instance_id)
+				camera.focus_on(GridUtils.get_footprint_center(gate.grid_position, gate.size))
+		"lab": world_panels.open_lab()
+		"treasury": world_panels.open_celestial_treasury()
+		"arena": world_panels.open_training_arena()
+		"barrier": world_panels.open_divine_barrier()
+
+func _refresh_investment() -> void:
+	_investment_id = ""
+	_investment.hide()
+	if game_state.is_onboarding_active() or not game_state.first_faith_return_done:
+		return
+	var temple: BuildingInstance = building_manager.get_instance_by_building_id("main_temple")
+	var gate: BuildingInstance = building_manager.get_instance_by_building_id("projection_gate")
+	var target: BuildingInstance
+	if temple != null and temple.level < 2:
+		target = temple
+	elif building_manager.get_instance_by_building_id("ascension_platform") == null:
+		if building_manager.can_build("ascension_platform"):
+			_investment_id = "ascension_platform"
+			_investment.text = "建造飞升台 · %d 信仰" % building_manager.get_definition(_investment_id).base_cost
+			_investment.show()
+		return
+	elif gate != null and world_manager.get_connected_count() >= building_manager.get_world_capacity():
+		target = gate
+	elif system_manager.can_start_research("checkin_system") and system_manager.get_idle_researched_systems().is_empty():
+		_investment_id = "system_lab"
+		_investment.text = "研发下一套系统"
+		_investment.show()
+	if target != null and building_manager.can_upgrade(target.instance_id):
+		_investment_id = target.building_id
+		_investment.text = "升级%s · %d 信仰" % [building_manager.get_definition(target.building_id).display_name, building_manager.get_upgrade_cost(target.instance_id)]
+		_investment.show()
+
+func _open_investment() -> void:
+	if _investment_id == "system_lab":
+		world_panels.open_lab()
+	elif _investment_id == "ascension_platform":
+		_on_build_entry_pressed(_investment_id)
+	else:
+		var target: BuildingInstance = building_manager.get_instance_by_building_id(_investment_id)
+		if target != null:
+			controller.select_instance(target.instance_id)
+			camera.focus_on(GridUtils.get_footprint_center(target.grid_position, target.size))
+
 func _refresh_goal() -> void:
+	_refresh_investment()
+	_next_action.text = GOAL_CAPTIONS.get(_goal_action(), "")
+	_next_action.visible = not _next_action.text.is_empty()
 	var goal_text: String = _compute_goal()
 	var changed: bool = left_panel.goal_label.text != goal_text
 	var tooltip_text: String = ""
@@ -456,6 +646,9 @@ func _refresh_goal() -> void:
 			UIMotion.pop_in(left_panel.goal_label, 0.0, 0.99, 0.14)
 
 func _compute_goal() -> String:
+	var recovery := _recovery_action()
+	if recovery != "":
+		return "宿主已故，重新结缘 · " + str(GOAL_CAPTIONS[recovery])
 	if _is_onboarding_disclosure_active():
 		return _compute_onboarding_goal()
 	var current: Dictionary = main_line_manager.get_current_step()
@@ -579,12 +772,14 @@ func _on_onboarding_changed() -> void:
 
 func _on_onboarding_reveal_pressed() -> void:
 	_onboarding_reveal_all = not _onboarding_reveal_all
+	_show_catalog(_onboarding_reveal_all)
 	_refresh_onboarding_disclosure()
 	if _onboarding_reveal_all:
 		_toast("已展开全部建筑与功能；当前引导目标仍保留")
 
 func _on_onboarding_reveal_requested() -> void:
 	_onboarding_reveal_all = true
+	_show_catalog(true)
 	_refresh_onboarding_disclosure()
 	_toast("已展开全部建筑与功能；可从设置回看完整图鉴")
 
@@ -614,7 +809,7 @@ func _is_building_disclosed(building_id: String) -> bool:
 	if not _is_onboarding_disclosure_active():
 		return true
 	match str(game_state.onboarding_stage):
-		"welcome", "build_furnace", "upgrade_furnace":
+		"welcome", "choose_host", "build_furnace", "upgrade_furnace", "return_build", "return_upgrade":
 			return building_id == "faith_furnace"
 		"deploy_system":
 			return ["faith_furnace", "projection_gate", "system_lab"].has(building_id)
@@ -629,7 +824,7 @@ func _is_quick_entry_disclosed(key: String) -> bool:
 	match str(game_state.onboarding_stage):
 		"welcome", "build_furnace", "upgrade_furnace":
 			return false
-		"deploy_system":
+		"choose_host", "deploy_system":
 			return key == "projection_gate"
 		"watch_host":
 			return ["host", "projection_gate", "system_lab"].has(key)
@@ -637,6 +832,13 @@ func _is_quick_entry_disclosed(key: String) -> bool:
 			return true
 
 func _compute_onboarding_goal() -> String:
+	match game_state.onboarding_stage:
+		"welcome", "choose_host":
+			return "打开投射门，挑选首位宿主（免费）"
+		"return_build":
+			return "用 30 信仰建造信仰熔炉"
+		"return_upgrade":
+			return "积累 15 信仰，升级熔炉"
 	if bool(game_state.first_faith_return_done):
 		return "引导目标：完成引导，进入诸天经营"
 	if bool(system_manager.has_deployed_system()):
@@ -646,19 +848,19 @@ func _compute_onboarding_goal() -> String:
 		return "引导目标：打开投射门，把签到系统投放给宿主"
 	if furnace != null:
 		return "引导目标：积累 15 信仰，将熔炉升至 Lv.2"
-	if str(game_state.onboarding_stage) == "welcome":
-		return "引导目标：唤醒神域，查看第一步"
 	return "引导目标：花费 30 信仰，建造信仰熔炉"
 
 func _on_onboarding_primary_action(stage: String) -> void:
+	if stage in ["return_build", "return_upgrade"]:
+		world_panels._close_all()
 	match stage:
-		"build_furnace":
-			UIMotion.pop_in(left_panel, 0.0, 0.975, 0.16)
+		"build_furnace", "return_build":
+			_show_catalog(true)
 			_on_build_entry_pressed("faith_furnace")
-		"upgrade_furnace":
+		"upgrade_furnace", "return_upgrade":
 			var furnace: BuildingInstance = building_manager.get_instance_by_building_id("faith_furnace")
 			if furnace != null:
-				UIMotion.pop_in(left_panel, 0.0, 0.975, 0.16)
+				_show_catalog(true)
 				controller.select_instance(furnace.instance_id)
 				camera.focus_on(GridUtils.get_footprint_center(furnace.grid_position, furnace.size))
 		"deploy_system":
@@ -698,10 +900,7 @@ func _on_special_pressed() -> void:
 # ---------------------------------------------------------------------------
 
 func _on_build_button_pressed() -> void:
-	if left_panel.visible and not UIMotion.is_dismissing(left_panel):
-		UIMotion.dismiss(left_panel, Callable(), 0.0, 0.98, 0.13)
-	else:
-		UIMotion.pop_in(left_panel, 0.0, 0.975, 0.18)
+	_show_catalog(not _catalog_open)
 
 func _on_manage_button_pressed() -> void:
 	if manage_panel.visible and not UIMotion.is_dismissing(manage_panel):

@@ -40,6 +40,7 @@ func _ready() -> void:
 	_conversation_select.item_selected.connect(_on_host_selected)
 	_send_button.pressed.connect(_send_chat)
 	_chat_input.text_submitted.connect(func(_text: String) -> void: _send_chat())
+	%TrainHost.pressed.connect(func(): sp.get_parent().get_node("DivineHelp").open_training(sp.world_manager.get_connected_world(world_id)))
 	(%QuestEditorButton as Button).pressed.connect(func() -> void: sp.open_quest_editor(world_id, host_id))
 	(%ProfileButton as Button).pressed.connect(func() -> void: sp.open_character_profile(world_id, host_id))
 	(%AISettingsButton as Button).pressed.connect(func() -> void: sp.open_ai_settings())
@@ -236,6 +237,14 @@ func _render_updates(world: WorldInstance, host: CharacterInstance) -> void:
 			text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(text)
 			var accept := _action_button("回应并同意", 110, 28)
+			if request.has("item_id"):
+				var gift: Dictionary = _presenter.intervention.get_gift_item_def(request.item_id)
+				accept.text = "赐予 · %d 信仰" % int(gift.get("faith_cost", 0))
+				var suggestion := "劝和" if request.request_type == "rival" else ("劝休养" if request.request_type in ["breakthrough", "injury"] else "劝修炼")
+				var advice := _action_button(suggestion, 76, 28)
+				advice.disabled = block != ""
+				advice.pressed.connect(_advise_request.bind(request_id))
+				row.add_child(advice)
 			accept.disabled = block != ""
 			accept.pressed.connect(_respond_request.bind(request_id, true))
 			row.add_child(accept)
@@ -270,12 +279,17 @@ func _confirm_order(accept: bool) -> void:
 		last_result_text = "意旨：%s" % str(result.get("reason", "失败"))
 	refresh_live_data()
 
+func _advise_request(request_id: String) -> void:
+	var result: Dictionary = _presenter.intervention.advise_request(world_id, request_id)
+	last_result_text = str(result.get("reply", result.get("reason", "")))
+	refresh_live_data()
+
 func _respond_request(request_id: String, accept: bool) -> void:
 	var result: Dictionary = _presenter.intervention.respond_host_request(
-		world_id, request_id, accept, "你的请求已收到，稍后处理。" if accept else "眼下不便回应。"
+		world_id, request_id, accept, "已同意。" if accept else "眼下不便回应。"
 	)
 	last_result_text = "回应请求：%s" % (
-		("已同意" if accept else "已婉拒") if bool(result.get("ok", false)) else str(result.get("reason", "失败"))
+		str(result.request.response) if bool(result.get("ok", false)) else str(result.get("reason", "失败"))
 	)
 	refresh_live_data()
 

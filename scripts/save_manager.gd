@@ -54,6 +54,9 @@ func has_save() -> bool:
 
 ## 手动保存。先写临时文件并校验，再轮换备份，最后替换正式存档。
 func save_game() -> bool:
+	for connected: WorldInstance in world_manager.get_connected_worlds():
+		if not _valid_pending_encounter(connected):
+			return false
 	# 1. 组装存档数据
 	var payload: Dictionary = _collect_state()
 	# 紧凑 JSON（不写缩进空白），减少存档体积与读写耗时；仍保持 JSON 格式与可读字段结构
@@ -1062,6 +1065,41 @@ func _parse_worlds_section(raw, strict_v4: bool = false, include_v6: bool = fals
 		"discovered_world_count": maxi(0, int(raw["discovered_world_count"])),
 	}
 
+func _valid_pending_encounter(world: WorldInstance) -> bool:
+	if not world.world_flags.has("danger"):
+		return true
+	var p = world.world_flags.danger
+	if not p is Dictionary:
+		return false
+	for key in ["id", "hero", "foe", "system"]:
+		if not p.get(key) is String or p[key].is_empty():
+			return false
+	var hero := world.get_character(p.hero)
+	var foe := world.get_character(p.foe)
+	if hero == null or foe == null or hero == foe or not hero.alive or not foe.alive or hero.system_id != p.system:
+		return false
+	if world.settled_battle_ids.has("settle_" + p.id):
+		return false
+	if not p.has("finished"):
+		return p.get("source") is Dictionary and p.source.get("type") == "death_encounter" and str(p.get("seed", "")).is_valid_int()
+	var state = p.finished
+	if not state is Dictionary or not p.get("info") is Dictionary or p.info.get("battle_id") != p.id:
+		return false
+	if state.get("battle_id") != p.id or state.get("world_id") != world.world_id or state.get("settled", true):
+		return false
+	if not state.get("source") is Dictionary or state.source.get("aid_host") != p.hero or state.source.get("type") != "death_encounter":
+		return false
+	if not state.get("result") is Dictionary or state.result.get("loser_id") != p.hero or state.result.get("winner_id") != p.foe:
+		return false
+	if not state.get("combatants") is Array or state.combatants.size() != 2:
+		return false
+	var ids := [p.hero, p.foe]
+	for actor in state.combatants:
+		if not actor is Dictionary or not ids.has(actor.get("character_id")):
+			return false
+		ids.erase(actor.character_id)
+	return ids.is_empty()
+
 func _parse_world_entry(entry, expect_connected: bool, strict_v4: bool = false, is_archived: bool = false) -> Variant:
 	if typeof(entry) != TYPE_DICTIONARY:
 		return null
@@ -1121,6 +1159,14 @@ func _parse_world_entry(entry, expect_connected: bool, strict_v4: bool = false, 
 	if not _is_number(entry.get("faith_contribution", null)) or int(entry["faith_contribution"]) < 0:
 		return null
 	var world := WorldInstance.from_dict(entry)
+	if not _valid_pending_encounter(world):
+		return null
+	var pending: Dictionary = world.world_flags.get("danger", {})
+	if not pending.is_empty():
+		for cid in [pending.hero, pending.foe]:
+			var participant := world.get_character(cid)
+			participant.in_battle = true
+			participant.in_battle_id = pending.id
 	# 人物完整性：ID 唯一、位置有效、候选宿主真实存在
 	var char_ids: Dictionary = {}
 	var region_ids: Dictionary = {}
@@ -1165,6 +1211,14 @@ func _validate_world_v4_fields(entry: Dictionary) -> bool:
 	return true
 
 func _validate_v4_character_raw(c: Dictionary) -> bool:
+	var help = c.get("divine_help", {})
+	if not help is Dictionary:
+		return false
+	for key in help:
+		if not (help[key] is int or help[key] is float) or help[key] < 0 or help[key] != floor(help[key]):
+			return false
+		if key in ["attack", "defense", "health"] and help[key] > 10:
+			return false
 	if not _is_number(c.get("birth_world_day", null)) or not _is_number(c.get("lifespan", null)):
 		return false
 	if typeof(c.get("life_stage", null)) != TYPE_STRING:

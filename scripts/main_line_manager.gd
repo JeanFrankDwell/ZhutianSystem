@@ -66,7 +66,7 @@ const STEP_DESCRIPTIONS := {
 	"build_projection_gate": "开局赠送基础投射门（2×2），用于与世界建立正式连接；升级可增加同时投放世界的名额。",
 	"build_system_lab": "开局赠送基础研究院（3×2），解锁系统研发与词条锻造；升级可增加词条槽位。",
 	"research_checkin_system": "开局赠送 1 个已研发的签到系统；后续可在研究院研发更多系统。",
-	"deploy_system": "在投射门选择已连接的世界，投放系统。获得三生司命盘后可挑选宿主。",
+	"deploy_system": "在投射门选择已连接的世界，投放系统。初次结缘可免费挑选宿主，之后需三生司命盘。",
 	"complete_first_host_quest": "进入世界观察面板，等待宿主自主完成第一个宿主任务。",
 	"first_faith_return": "宿主完成任务后，信仰回流主世界；主神殿升级限制解除。",
 	"raise_first_ascended_host": "让任一世界中的玩家宿主达到本世界最高境界圆满，并完成重要人生目标或合法替代目标，满足飞升条件。",

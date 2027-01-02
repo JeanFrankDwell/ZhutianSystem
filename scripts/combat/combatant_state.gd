@@ -121,6 +121,9 @@ static func from_character(character: CharacterInstance, world: WorldInstance, t
 	cs.dodge = float(base.get("base_dodge", 0.06))
 	cs.accuracy = float(base.get("base_accuracy", 0.94))
 	# 装备（真实人物装备字典）
+	cs.attack += int(character.divine_help.get("attack", 0))
+	cs.defense += int(character.divine_help.get("defense", 0))
+	cs.max_hp += 10 * int(character.divine_help.get("health", 0))
 	cs.equipment_snapshot = character.equipment.duplicate(true)
 	for slot in character.equipment:
 		var item = character.equipment[slot]

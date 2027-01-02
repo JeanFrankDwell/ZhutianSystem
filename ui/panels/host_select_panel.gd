@@ -74,6 +74,10 @@ func _bind_systems(systems: Array) -> void:
 func _rebuild_candidates(candidates: Array) -> void:
 	var list: VBoxContainer = %HostList
 	_clear_children(list)
+	var target: WorldInstance = panel_host.world_manager.get_world(_world_id)
+	if panel_host.system_manager.has_first_bond(target):
+		_build_first_choices(list, target, candidates)
+		return
 	for raw in candidates:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
@@ -105,6 +109,41 @@ func _rebuild_candidates(candidates: Array) -> void:
 		info.add_child(deploy)
 		row.add_child(info)
 		list.add_child(ui_card([row]))
+
+func _build_first_choices(list: VBoxContainer, world: WorldInstance, candidates: Array) -> void:
+	%TargetSummary.text = "%s · 初次结缘免费。选定后，宿主将自行决定如何使用系统。" % world.name
+	var cards := HBoxContainer.new()
+	cards.name = "FirstCandidates"
+	cards.add_theme_constant_override("separation", 10)
+	list.add_child(cards)
+	for data in candidates:
+		var host := world.get_character(str(data.id))
+		if host == null:
+			continue
+		var portrait := PortraitView.create_for_character(host, world, Vector2(108, 126))
+		portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var heading := ui_label("%s · %d 岁" % [host.name, host.age], 17, Color("ffdc89"))
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var identity := ui_label("%s · %s" % [host.identity_name(), host.personality], 14)
+		identity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var talent := ui_label("天赋 · " + str(host.talent.get("name", "凡骨")), 14, Color("93ddce"))
+		talent.tooltip_text = str(host.talent.get("description", ""))
+		var goal := ui_label(str(data.goal_line) if not host.personal_goals.is_empty() else "心愿尚未显露", 13)
+		goal.custom_minimum_size.y = 42
+		goal.max_lines_visible = 2
+		goal.tooltip_text = goal.text
+		var button := ui_button("与%s结契" % host.name, _on_deploy_pressed.bind(host.character_id), 148, 36)
+		button.disabled = data.reason != ""
+		button.tooltip_text = data.reason
+		var detail := ui_label("%s\n%s\n%s" % [data.realm_line, data.talent_line, data.bag_line], 13)
+		detail.hide()
+		var more := ui_button("查看身世", _toggle_details.bind(detail), 148, 28)
+		var card := ui_card([heading, portrait, identity, talent, goal, button, more, detail])
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cards.add_child(card)
+
+func _toggle_details(detail: Control) -> void:
+	detail.visible = not detail.visible
 
 func _clear_children(container: Node) -> void:
 	for child in container.get_children():

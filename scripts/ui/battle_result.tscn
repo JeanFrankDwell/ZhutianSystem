@@ -57,6 +57,18 @@ layout_mode = 2
 focus_mode = 0
 text = "回放（只读）"
 
+[node name="AdjustDefense" type="Button" parent="ResultColumn/ResultButtons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "调整阵容 / 模拟"
+
+[node name="DefenseTreasury" type="Button" parent="ResultColumn/ResultButtons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "前往宝库"
+
 [node name="BattleResultCloseButton" type="Button" parent="ResultColumn/ResultButtons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(90, 30)

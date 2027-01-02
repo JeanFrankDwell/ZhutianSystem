@@ -15,10 +15,13 @@ signal onboarding_changed
 
 const ONBOARDING_STAGES: Array[String] = [
 	"welcome",
+	"choose_host",
 	"build_furnace",
 	"upgrade_furnace",
 	"deploy_system",
 	"watch_host",
+	"return_build",
+	"return_upgrade",
 	"complete",
 ]
 
@@ -173,12 +176,28 @@ func request_connect_world(world_id: String) -> bool:
 	var wm: Node = get_node("../WorldManager")
 	return wm.connect_world(world_id)
 
+func can_receive_furnace_relief(world: WorldInstance) -> bool:
+	if first_faith_return_done or world == null or not world.world_flags.get("starter_world", false):
+		return false
+	if world.world_flags.get("furnace_relief", false) or building_manager.get_total_production() > 0:
+		return false
+	var host := world.focus_host()
+	return host != null and not host.alive and building_manager.get_instance_by_building_id("faith_furnace") == null and faith < building_manager.get_definition("faith_furnace").base_cost
+
+func request_furnace_relief(world_id: String) -> bool:
+	var world: WorldInstance = get_node("../WorldManager").get_connected_world(world_id)
+	if not can_receive_furnace_relief(world):
+		return false
+	world.world_flags["furnace_relief"] = true
+	set_faith(building_manager.get_definition("faith_furnace").base_cost)
+	return true
+
 func request_deploy_system(system_id: String, world_id: String, host_id: String) -> bool:
 	var sm: Node = get_node("../SystemManager")
 	var target: WorldInstance = sm.world_manager.get_connected_world(world_id)
 	if target == null:
 		return false
-	if ArtifactManager.owns("fate_compass"):
+	if ArtifactManager.owns("fate_compass") or (sm.has_first_bond(target) and host_id != ""):
 		if not sm.host_pool(target).has(host_id):
 			return false
 	else:

@@ -11,7 +11,13 @@ var host_id: String = ""
 var _bg_phase: float = 0.0
 var _current_xf: Transform2D = Transform2D.IDENTITY
 var _labels: Array[Rect2] = []
+var _damage_sfx_time: float = -1.0
+var _damage_sfx_total: int = 0
+var _damage_sfx_battle_id: String = ""
+var _last_hit_sfx_msec: int = -1000
 
+const DAMAGE_SFX_MIN_INTERVAL_MSEC := 70
+const DAMAGE_SFX_PITCH_VARIATION := 0.08
 const TEAM_COLORS := [Color(0.30, 0.66, 1.0), Color(1.0, 0.36, 0.36)]
 const TEAM_COLORS_DARK := [Color(0.10, 0.28, 0.52), Color(0.52, 0.12, 0.14)]
 const SCHOOL_COLORS := {
@@ -31,7 +37,46 @@ func set_snapshot(snap: Dictionary, mode: String = "live", world: WorldInstance 
 	snapshot = snap
 	_bg_phase = float(snap.get("time",0))
 	view_mode = mode
+	_dispatch_damage_sfx(snap)
 	queue_redraw()
+
+## 只读演出：为快照里新出现的命中事件播放打击音。不改动战斗数据。
+func _dispatch_damage_sfx(snap: Dictionary) -> void:
+	var events = snap.get("damage_events", [])
+	if typeof(events) != TYPE_ARRAY:
+		_damage_sfx_total = 0
+		return
+	var snap_time: float = float(snap.get("time", 0.0))
+	var battle_id: String = str(snap.get("battle_id", ""))
+	var battle_changed: bool = battle_id != "" and battle_id != _damage_sfx_battle_id
+	if snap_time < _damage_sfx_time or battle_changed:
+		_damage_sfx_total = 0
+		_last_hit_sfx_msec = -1000
+	_damage_sfx_time = snap_time
+	_damage_sfx_battle_id = battle_id
+	var total: int = int(snap.get("damage_event_total", events.size()))
+	if total < _damage_sfx_total:
+		_damage_sfx_total = 0
+	var new_count: int = total - _damage_sfx_total
+	_damage_sfx_total = total
+	if new_count <= 0:
+		return
+	var start_index: int = maxi(0, events.size() - new_count)
+	for index in range(start_index, events.size()):
+		var ev = events[index]
+		if typeof(ev) != TYPE_DICTIONARY:
+			continue
+		if bool(ev.get("dodged", false)) or bool(ev.get("dot", false)):
+			continue
+		if float(ev.get("final_damage", 0.0)) <= 0.0:
+			continue
+		var now: int = Time.get_ticks_msec()
+		if now - _last_hit_sfx_msec < DAMAGE_SFX_MIN_INTERVAL_MSEC:
+			continue
+		_last_hit_sfx_msec = now
+		if bool(ev.get("crit", false)):
+			AudioManager.play_sfx("attack", DAMAGE_SFX_PITCH_VARIATION)
+		AudioManager.play_sfx("hit", DAMAGE_SFX_PITCH_VARIATION)
 
 func _to_vec2(v) -> Vector2:
 	if typeof(v) == TYPE_DICTIONARY:

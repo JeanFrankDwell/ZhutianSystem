@@ -25,6 +25,8 @@ func _ready() -> void:
 		PixelTheme.set_control_icon(button, _actions[button], 22)
 		button.pressed.connect(_emit_action.bind(str(_actions[button])))
 	UIMotion.bind_buttons(self)
+	UIMotion.set_click_sfx(manage_button, "")
+	UIMotion.set_click_sfx(settings_button, "")
 	if _has_pending:
 		_apply(_pending)
 		_pending = {}

@@ -41,6 +41,7 @@
 | [`development/github-actions.md`](development/github-actions.md) | GitHub Actions Windows 构建、验收与发布草稿指南 |
 | [`planning/roadmap-0.9.md`](planning/roadmap-0.9.md) | 0.9 后续开发优先级与阶段验收 |
 | [`design/content-inventory-0.9.md`](design/content-inventory-0.9.md) | 当前内容配置、实现与可触发性清单 |
+| [`design/audio-assets.md`](design/audio-assets.md) | 背景音乐与音效素材来源、授权、触发时机与接入方式 |
 
 ## 截图与证据
 

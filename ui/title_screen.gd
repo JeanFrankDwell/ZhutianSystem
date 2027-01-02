@@ -20,10 +20,16 @@ var _launching: bool = false
 func _ready() -> void:
 	theme = PixelTheme.build()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	AudioManager.set_base_bgm("title")
 	UIMotion.bind_buttons(self)
+	UIMotion.set_click_sfx(continue_button, "")
+	UIMotion.set_click_sfx(new_game_button, "")
+	UIMotion.set_click_sfx(new_game_confirm.get_ok_button(), "")
+	UIMotion.set_click_sfx(new_game_confirm.get_cancel_button(), "")
 	continue_button.pressed.connect(request_continue_game)
 	new_game_button.pressed.connect(request_new_game)
 	new_game_confirm.confirmed.connect(_launch_new_game)
+	new_game_confirm.canceled.connect(func() -> void: AudioManager.play_sfx("ui_back"))
 	version_label.text = "版本 %s" % str(ProjectSettings.get_setting("application/config/version", "0.9.0"))
 	refresh_save_state()
 	new_game_button.grab_focus()
@@ -52,6 +58,7 @@ func request_continue_game() -> void:
 
 func request_new_game() -> void:
 	if has_save():
+		AudioManager.play_sfx("ui_open")
 		new_game_confirm.popup_centered()
 		return
 	_launch_new_game()
@@ -63,6 +70,7 @@ func _launch_main(action: String) -> void:
 	if _launching:
 		return
 	_launching = true
+	AudioManager.play_sfx("ui_confirm")
 	get_tree().set_meta("launch_action", action)
 	if DisplayServer.get_name() != "headless":
 		continue_button.disabled = true

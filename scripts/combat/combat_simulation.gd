@@ -16,6 +16,7 @@ var projectiles: ProjectileSimulation = ProjectileSimulation.new()
 var zones: Array = []
 var actions: Array = []
 var damage_events: Array = []
+var damage_event_total: int = 0
 var status_events: Array = []
 var battle_log: Array = []
 var result: Dictionary = {}
@@ -65,6 +66,7 @@ func setup(world: WorldInstance, participants: Array, options: Dictionary = {}) 
 	zones = []
 	actions = []
 	damage_events = []
+	damage_event_total = 0
 	status_events = []
 	battle_log = []
 	initial_snapshot = []
@@ -702,6 +704,7 @@ func _record_damage_event(ev: Dictionary) -> void:
 	if victim != null:
 		ev["impact"] = {"x":victim.position.x,"y":victim.position.y}
 	damage_events.append(ev)
+	damage_event_total += 1
 	if damage_events.size() > 4000:
 		damage_events.pop_front()
 
@@ -1166,7 +1169,7 @@ func get_snapshot_for_view() -> Dictionary:
 		"battle_id": battle_id, "world_id": world_id, "time": time, "step": step_index, "state": state,
 		"arena": arena.duplicate(true), "combatants": combatants.map(func(c): return c.to_dict()),
 		"projectiles": projectiles.projectiles.duplicate(true), "zones": zones.duplicate(true),
-		"damage_events": damage_events.duplicate(true), "status_events": status_events.duplicate(true),
+		"damage_events": damage_events.duplicate(true), "damage_event_total": damage_event_total, "status_events": status_events.duplicate(true),
 		"battle_log": battle_log.duplicate(true),
 		"result": result.duplicate(true), "source": source.duplicate(true),
 		"waves": waves.duplicate(true), "wave_state": wave_state.duplicate(true),
@@ -1205,6 +1208,7 @@ func serialize_state() -> Dictionary:
 		"projectiles": projectiles.to_dict(),
 		"zones": zones.duplicate(true), "actions": actions.duplicate(true),
 		"damage_events": damage_events.duplicate(true), "status_events": status_events.duplicate(true),
+		"damage_event_total": damage_event_total,
 		"battle_log": battle_log.duplicate(true), "result": result.duplicate(true),
 		"next_zone_seq": next_zone_seq, "settled": settled,
 		"waves": waves.duplicate(true), "wave_state": wave_state.duplicate(true),
@@ -1257,6 +1261,7 @@ static func from_state(data: Dictionary) -> CombatSimulation:
 		var arr = data.get(key, [])
 		if typeof(arr) == TYPE_ARRAY:
 			sim.set(key, arr.duplicate(true))
+	sim.damage_event_total = int(data.get("damage_event_total", sim.damage_events.size()))
 	var raw_res = data.get("result", {})
 	if typeof(raw_res) == TYPE_DICTIONARY:
 		sim.result = raw_res.duplicate(true)

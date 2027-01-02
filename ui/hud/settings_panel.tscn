@@ -46,6 +46,62 @@ custom_minimum_size = Vector2(52, 28)
 layout_mode = 2
 text = "关闭"
 
+[node name="MusicRow" type="HBoxContainer" parent="SettingsMargin/SettingsColumn"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MusicLabel" type="Label" parent="SettingsMargin/SettingsColumn/MusicRow"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.94, 1)
+theme_override_font_sizes/font_size = 13
+text = "音乐音量"
+
+[node name="MusicSlider" type="HSlider" parent="SettingsMargin/SettingsColumn/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+
+[node name="MusicValueLabel" type="Label" parent="SettingsMargin/SettingsColumn/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="SettingsMargin/SettingsColumn"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SfxLabel" type="Label" parent="SettingsMargin/SettingsColumn/SfxRow"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.94, 1)
+theme_override_font_sizes/font_size = 13
+text = "音效音量"
+
+[node name="SfxSlider" type="HSlider" parent="SettingsMargin/SettingsColumn/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+
+[node name="SfxValueLabel" type="Label" parent="SettingsMargin/SettingsColumn/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
 [node name="TutorialButton" type="Button" parent="SettingsMargin/SettingsColumn"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 32)

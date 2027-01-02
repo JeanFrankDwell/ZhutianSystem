@@ -112,5 +112,4 @@ $env:SHOT_RES = "1920x1080"
 
 - 压缩包不包含 API 密钥、`.env`、`local_config.json`、编辑器缓存、本机用户设置、玩家存档或已导出的 EXE。
 - `data/ai_service.json` 仅含默认本地地址 `http://127.0.0.1:8765` 与非敏感运行参数。
-- [`SOURCE_MANIFEST.sha256`](../../SOURCE_MANIFEST.sha256) 列出仓库内每个文件的 SHA-256，可用于核对传输完整性。
 - 开发前建议初始化自己的 Git 仓库，并把 `.godot/`、`build/`、`__pycache__/`、`.env`、`local_config.json` 排除。

@@ -58,7 +58,6 @@
 - 文件名使用英文小写短横线；正文保留中文术语和玩家文案风格。
 - `docs/.gdignore` 阻止 Godot 扫描本目录。这里只放 Markdown 等文档，不放运行资源。
 - 文档间链接使用相对路径；移动文件时同步更新引用。
-- 修改文件后运行 `.\tools\update_source_manifest.ps1` 重算 `SOURCE_MANIFEST.sha256`。
 
 ## 旧文件名迁移
 

@@ -137,5 +137,5 @@
 
 - 事件模板 109 个类型（每世界模板），但本次 NPC 100 年实际观察到的世界事件类型仅 12 种（保留 600 条口径下）；其余 90+ 模板未被实证触发或频率极低 —— 属于“已配置、有实现但未在实测中验证触发”。
 - 各 JSON 中 `count_*` 来自 `audit_static_09.json` 的自动统计；`systems.json` 因 BOM 在 Python 默认解析失败，本文数量由 `utf-8-sig` 读取补算。
-- 本清单不包含 `tests/` 测试夹具内容与历史截图；历史截图见提交 `672452f`，`SOURCE_MANIFEST.sha256` 覆盖当前跟踪文件。
+- 本清单不包含 `tests/` 测试夹具内容与历史截图；历史截图见提交 `672452f`。
 - 数量不等于质量：配置数量与实际可玩体验的差距见 [`full-audit.md`](../reports/0.9/full-audit.md)、[`npc-life.md`](../reports/0.9/npc-life.md)、[`playability.md`](../reports/0.9/playability.md)。

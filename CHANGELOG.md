@@ -42,7 +42,7 @@
 - 新增 Windows 本地测试与打包脚本。打包前执行全量回归，导出后核对版本号、压缩包内容和 SHA-256。
 - 新增 [GitHub Actions 管理员操作指南](docs/development/github-actions.md)，供维护者按需启用云端构建。
 - 整理仓库结构：文档统一移入 `docs/`，新增根 README 与文档索引；历史上传截图改为本地 `artifacts/` 产物，不再进入版本库。
-- 新增 `tools/update_source_manifest.ps1`，按 Git 跟踪文件重算 `SOURCE_MANIFEST.sha256`。
+- 取消源码完整性清单约定，移除 `SOURCE_MANIFEST.sha256` 与 `tools/update_source_manifest.ps1`。
 
 ## 0.9.0
 

@@ -1,12 +1,22 @@
 extends Node2D
-## 岛面与建造坐标独立，贴图的草甸覆盖全部合法格。
+## 岛体和建筑始终共用三维深度，默认朝向叠加等距网格与交互反馈。
 ## 逻辑坐标全部来自 BuildingManager 的 Vector2i 网格坐标，视觉坐标由 GridUtils 换算。
 ## 节点位于 Main 下，名称为 World。
 
 const BUILDING_VIEW_SCENE := "res://scenes/buildings/building_view.tscn"
+const SKY_COLORS := {
+	"zenith": [Color("09132f"), Color("6588b7"), Color("2879af"), Color("575486")],
+	"horizon": [Color("5184aa"), Color("ffdfbf"), Color("d4edf3"), Color("ffb379")],
+	"disc": [Color("eaffff"), Color("fff2bc"), Color("fff7bd"), Color("ffe09b")],
+	"ridge": [Color("122648"), Color("57799a"), Color("346e84"), Color("504977")],
+	"shadow": [Color("254678"), Color("849ec2"), Color("659dc3"), Color("807baa")],
+	"mist": [Color("4576a4"), Color("ded8e5"), Color("b4d7ed"), Color("f2aa9d")],
+	"crest": [Color("9fcbe1"), Color("fff3dc"), Color("fffdf1"), Color("ffe3b3")],
+}
 
 @onready var building_manager: Node = get_node("../BuildingManager")
 @onready var game_state: Node = get_node("../GameState")
+@onready var clock: Node = get_node("../TickManager")
 @onready var grid_overlay: Node2D = $GridOverlay
 @onready var top_overlay: Node2D = $TopOverlay
 @onready var buildings_root: Node2D = $Buildings
@@ -15,70 +25,106 @@ const BUILDING_VIEW_SCENE := "res://scenes/buildings/building_view.tscn"
 @onready var build_mode_controller: Node = $BuildModeController
 
 var _views: Dictionary = {}   # instance_id -> BuildingView
-var _effects := Node2D.new()
-var _time: float = 0.0
+var _orbit: Node3D
+var _light_direction := Vector3.UP
+var _cloud_rect := Rect2()
+var _last_phase := -1.0
+var _passing := preload("res://scripts/world/passing_clouds.gd").new()
+var _beams := ShaderMaterial.new()
 
 func _ready() -> void:
-	var sky := TextureRect.new()
-	sky.texture = PixelTheme.texture("sky.png")
-	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sky.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sky.modulate = Color("b1bfd4")
-	sky.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var backdrop := get_node("../Backdrop/Sky") as ColorRect
-	backdrop.material = null
-	backdrop.add_child(sky)
-	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	sky.flip_h = true
-	sky.offset_top = 50
-	_effects.name = "IslandEffects"
-	add_child(_effects)
-	move_child(_effects, 0)
-	_effects.draw.connect(_draw_effects)
+	process_priority = 1
+	var layer := CanvasLayer.new()
+	layer.name = "Sunbeams"
+	layer.layer = 1
+	layer.follow_viewport_enabled = true
+	add_child(layer)
+	var rays := ColorRect.new()
+	rays.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rays.size = Vector2.ONE * 3840.0
+	rays.position = GridUtils.get_map_center_local() - rays.size * 0.5
+	_beams.shader = preload("res://scripts/world/sunbeams.gdshader")
+	rays.material = _beams
+	layer.add_child(rays)
+	_passing.name = "PassingClouds"
+	layer.add_child(_passing)
 	grid_overlay.setup(building_manager)
 	top_overlay.setup(building_manager)
 	building_manager.building_changed.connect(_on_building_changed)
 	game_state.game_loaded.connect(_on_game_loaded)
+	camera.orbit_changed.connect(_change_orbit)
+	build_mode_controller.mode_changed.connect(_on_mode_changed)
+	# 朝向归零、建造和移动只改变镜头，不能重建模型或切换光照管线。
+	_orbit = preload("res://scripts/world/lobby_orbit.gd").new()
+	add_child(_orbit)
+	_sync_cloud_camera()
 	_sync_buildings()
-	queue_redraw()
+	_update_daylight()
+	_change_orbit(camera.pitch, camera.yaw)
+
+func _on_mode_changed(mode: int, _info: Dictionary) -> void:
+	if mode != 0:
+		camera.reset_angles()
+
+func _change_orbit(degrees: float, yaw: float) -> void:
+	var aligned: bool = degrees == camera.DEFAULT_PITCH and yaw == 0.0
+	grid_overlay.visible = aligned
+	top_overlay.visible = aligned
+	$AscendedOverlay.visible = aligned
+	_update_beam_direction(degrees, yaw)
+	_orbit.sync_camera(_cloud_rect, degrees, yaw)
+
+func _sync_cloud_camera() -> void:
+	var rect := get_canvas_transform().affine_inverse() * get_viewport_rect()
+	if rect == _cloud_rect:
+		return
+	_cloud_rect = rect
+	_orbit.sync_camera(rect, camera.pitch, camera.yaw)
 
 func _process(delta: float) -> void:
-	_time += delta
-	if int((_time - delta) * 24) != int(_time * 24):
-		_effects.queue_redraw()
+	_sync_cloud_camera()
+	_update_daylight()
+	_passing.advance(delta, _light_direction, camera.yaw, self_modulate)
 
-# 坐标标定以原画 680 × 459 为基准，岛面中心对应建造区中心。
-func _island_point(p:Vector2) -> Vector2:
-	return GridUtils.get_map_center_local() + (p - Vector2(340,175)) * Vector2(2.10,2.0)
+func _update_beam_direction(degrees: float, yaw: float) -> void:
+	var basis := Basis.from_euler(Vector3(-deg_to_rad(degrees), PI / 4 + deg_to_rad(yaw), 0))
+	var projected := _light_direction * basis
+	_beams.set_shader_parameter("direction", Vector2(projected.x, projected.y))
 
-func _draw() -> void:
-	var image := PixelTheme.texture("isle.png")
-	var destination := Rect2(_island_point(Vector2.ZERO), Vector2(1428,918))
-	draw_texture_rect(image, destination, false, Color("d7e2f8"))
-
-func _draw_effects() -> void:
-	# 两条瀑布的水光和池畔飞沫。
-	for source in [Vector2(231,278),Vector2(497,255)]:
-		var length := 82.0 if source.x < 300 else 84.0
-		for i in 8:
-			var u := fposmod(_time*0.79+i*0.377,1.)
-			var a := _island_point(source+Vector2(sin(i*4.3)*3,length*u))
-			_effects.draw_line(a,a+Vector2(0,16),Color(0.72,1,1,sin(u*PI)*0.65),1.5)
-			var drop := _island_point(source+Vector2((i-4)*u*3,length+3-6*sin(PI*u)))
-			_effects.draw_circle(drop,1.8, Color(0.9,1,1,1-u))
-	for i in 38:
-		var t := fposmod(_time*0.09+i*0.618,1.)
-		var start := Vector2(150+fposmod(i*137.3,370),200+sin(i*2.7)*62)
-		var a := _island_point(start+Vector2(8*sin(t*6+i),-t*55))
-		var light := sin(PI*t)*(0.6+0.4*sin(_time*2+i))
-		_effects.draw_circle(a,5,Color(1,0.82,0.28,0.16*light))
-		_effects.draw_circle(a,1.8,Color(1,0.97,0.66,light))
+func _update_daylight() -> void:
+	var phase: float = clock.get_day_fraction()
+	if phase == _last_phase:
+		return
+	_last_phase = phase
+	var altitude := -cos(phase * TAU)
+	var daylight := smoothstep(-0.42, 0.42, altitude)
+	var twilight := 1.0 - smoothstep(0.0, 0.48, absf(altitude))
+	var dusk := smoothstep(-0.8, 0.8, -sin(phase * TAU))
+	var track := -sin(phase * TAU)
+	var elevation := maxf(0.0, altitude)
+	var sun := Vector3(track * 0.85 - 0.38 - 0.46 * elevation, 0.38 + 0.60 * elevation, -track * 0.85 - 0.22)
+	var moon := Vector3(-0.65, 0.64, 0.25)
+	_light_direction = moon.lerp(sun, smoothstep(-0.46, 0.0, altitude)).normalized()
+	_update_beam_direction(camera.pitch, camera.yaw)
+	_beams.set_shader_parameter("strength", 0.024 + daylight * 0.078 + twilight * 0.24)
+	var ambient := Color("7d9aca").lerp(Color("fff1d8"), daylight)
+	self_modulate = ambient.lerp(Color("eed6bf").lerp(Color("e4ae99"), dusk), twilight)
+	var horizon_color := Color("ffdfaa").lerp(Color("ff995c"), dusk)
+	var radiance := Color("80baff").lerp(Color("ffdf99"), daylight).lerp(horizon_color, twilight)
+	_beams.set_shader_parameter("radiance", radiance)
+	var colors := {}
+	for key in SKY_COLORS:
+		var palette: Array = SKY_COLORS[key]
+		var base: Color = palette[0].lerp(palette[2], daylight)
+		var glow: Color = palette[1].lerp(palette[3], dusk)
+		colors[key] = base.lerp(glow, twilight)
+	_orbit.sync_light(_light_direction, self_modulate, 1.0 - daylight, colors)
 
 func _on_building_changed() -> void:
 	_sync_buildings()
 
 func _on_game_loaded() -> void:
+	camera.reset_angles()
 	_sync_buildings()
 
 ## 按 BuildingManager 的实例列表增删 / 更新 BuildingView，保证节点不重复、不残留。
@@ -102,6 +148,7 @@ func _sync_buildings() -> void:
 			if is_instance_valid(old_view):
 				old_view.queue_free()
 			_views.erase(instance_id)
+	_orbit.sync_buildings(_views)
 
 func _create_view(instance_id: String) -> BuildingView:
 	var view: BuildingView = load(BUILDING_VIEW_SCENE).instantiate()
@@ -130,28 +177,8 @@ func set_selected_instance(instance_id: String) -> void:
 		var view: BuildingView = _views[vid]
 		if is_instance_valid(view):
 			view.set_selected(vid == instance_id and instance_id != "")
+	_orbit.sync_buildings(_views)
 
 ## 地图局部坐标处是否有建筑；返回 instance_id，没有返回 ""。
 func get_building_at_local(local_point: Vector2) -> String:
-	var grid: Vector2i = GridUtils.visual_to_grid(local_point)
-	# 1. 先按所在逻辑格检测占地（最准确）
-	if GridUtils.is_inside_map(grid):
-		for inst in building_manager.get_all_buildings():
-			var cells: Array[Vector2i] = GridUtils.get_footprint_cells(inst.grid_position, inst.size)
-			if cells.has(grid):
-				return inst.instance_id
-	# 2. 未命中地面格时，按视觉包围盒检测建筑高耸部分（取视觉最靠前者）
-	var best_id: String = ""
-	var best_y: float = -INF
-	for instance_id in _views:
-		var view: BuildingView = _views[instance_id]
-		if not is_instance_valid(view) or view.is_preview:
-			continue
-		if view.contains_local_point(local_point):
-			var inst: BuildingInstance = building_manager.get_building(instance_id)
-			if inst == null:
-				continue
-			if view.position.y > best_y:
-				best_y = view.position.y
-				best_id = instance_id
-	return best_id
+	return _orbit.pick(get_global_transform_with_canvas() * local_point)

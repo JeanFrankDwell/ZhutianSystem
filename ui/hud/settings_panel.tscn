@@ -71,4 +71,4 @@ layout_mode = 2
 autowrap_mode = 3
 theme_override_colors/font_color = Color(0.65, 0.72, 0.78, 1)
 theme_override_font_sizes/font_size = 12
-text = "操作：WASD/方向键平移镜头 · 滚轮缩放 · 中键拖动 · Home 复位镜头 · 左键选择建筑 · 右键/Esc 取消"
+text = "按住右键左右拖动环绕\nWASD / 方向键 / 中键拖动平移\n滚轮缩放 · Home 复位\n左键选择建筑 · 右键单击或 Esc 取消"

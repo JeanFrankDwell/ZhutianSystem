@@ -1,8 +1,40 @@
 extends Camera2D
-## 摄像机控制：WASD/方向键平移、滚轮缩放（以鼠标为中心）、中键拖动平移、镜头复位。
+## 摄像机控制：WASD/方向键平移、滚轮缩放、中键平移、右键环绕、镜头复位。
 ## 只影响视觉视角，不修改任何游戏数据。
 
 const CONFIG_PATH := "res://data/game_config.json"
+signal orbit_changed(pitch_degrees: float, yaw_degrees: float)
+const DEFAULT_PITCH := 30.0
+const DRAG_THRESHOLD := 4.0
+var pitch := DEFAULT_PITCH
+var yaw := 0.0
+var _right_down := false
+var _rotating := false
+var _pending_drag := Vector2.ZERO
+
+func set_pitch(degrees: float) -> void:
+	_set_angles(degrees, yaw)
+
+func _set_angles(vertical: float, horizontal: float) -> void:
+	if get_node("../BuildModeController").mode != 0:
+		vertical = DEFAULT_PITCH
+		horizontal = 0.0
+	var next := clampf(vertical, 0.0, 75.0)
+	var turn := wrapf(horizontal, -180.0, 180.0)
+	if pitch == next and yaw == turn:
+		return
+	pitch = next
+	yaw = turn
+	orbit_changed.emit(pitch, yaw)
+
+func reset_angles() -> void:
+	_right_down = false
+	_set_angles(DEFAULT_PITCH, 0.0)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_right_down = false
+		_dragging = false
 
 @export var move_speed: float = 520.0
 @export var min_zoom: float = 0.5
@@ -48,9 +80,38 @@ func _process(delta: float) -> void:
 		position += direction.normalized() * move_speed * delta / maxf(0.1, zoom.x)
 		_clamp_position()
 
+## 只从地图开始拖动，越过面板后仍能接收松键。
+func _input(event: InputEvent) -> void:
+	if not _right_down:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
+		_right_down = false
+		if not _rotating:
+			get_node("../BuildModeController").select_instance("")
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion:
+		if not (event.button_mask & MOUSE_BUTTON_MASK_RIGHT):
+			_right_down = false
+			return
+		get_viewport().set_input_as_handled()
+		_pending_drag += event.relative
+		if not _rotating and _pending_drag.length() < DRAG_THRESHOLD:
+			return
+		_rotating = true
+		_set_angles(DEFAULT_PITCH, yaw - _pending_drag.x * 0.30)
+		_pending_drag = Vector2.ZERO
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			if get_node("../BuildModeController").mode == 0:
+				_right_down = true
+				_rotating = false
+				_pending_drag = Vector2.ZERO
+				get_viewport().set_input_as_handled()
+		elif event.shift_pressed and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			_zoom_at_screen(event.position, zoom.x + zoom_step)
 			get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
@@ -62,6 +123,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _dragging:
 		position -= event.relative / maxf(0.1, zoom.x)
 		_clamp_position()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and event.keycode in [KEY_PAGEUP,KEY_PAGEDOWN]:
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_HOME:
 		reset_camera()
@@ -89,11 +152,13 @@ func _clamp_position() -> void:
 
 ## 镜头复位：回到默认中心与默认缩放。
 func reset_camera() -> void:
+	reset_angles()
 	_default_position = GridUtils.get_map_center_local() + Vector2(-129.0, 57.0)
 	position = _default_position
 	zoom = Vector2(default_zoom, default_zoom)
 
 ## 把镜头中心移到某个地图局部坐标（建筑管理面板定位用）。
 func focus_on(local_position: Vector2) -> void:
+	reset_angles()
 	position = local_position + Vector2(0.0, -20.0)
 	_clamp_position()

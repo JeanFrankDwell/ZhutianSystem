@@ -84,11 +84,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						select_instance(target)
 					get_viewport().set_input_as_handled()
-		elif event.button_index == MOUSE_BUTTON_RIGHT:
-			if mode != Mode.NONE:
-				cancel_current()
-			else:
-				select_instance("")
+		elif event.button_index == MOUSE_BUTTON_RIGHT and mode != Mode.NONE:
+			cancel_current()
 			get_viewport().set_input_as_handled()
 
 # ---------------------------------------------------------------------------

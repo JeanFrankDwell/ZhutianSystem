@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>神域建筑 · 神域造物台</title>
+<style>/* styles */</style>
+</head>
+<body>
+<header>
+	<div class="brand">
+		<svg viewBox="0 0 44 46" width="42" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
+			<path d="M4 18 22 3l18 15M4 25v7l18 11 18-11v-7M22 0v8"/>
+			<path d="M7 17Q17 17 22 8Q27 17 37 17L22 22ZM4 25Q13 25 15 19M29 19Q31 25 40 25L22 31 4 25M14 29v5l8 5 8-5v-5"/>
+			<path fill="currentColor" stroke="none" d="m22 22 3 4-3 4-3-4zM1 19l3 3 3-3-3-3zm36 0 3 3 3-3-3-3z"/>
+		</svg>
+		神域造物台
+	</div>
+	<div class="actions">
+		<input id="file" type="file" accept=".json" hidden>
+		<button id="load" title="载入参数方案" aria-label="载入方案"><i data-icon="folder"></i><span>载入方案</span></button>
+		<button id="export" aria-expanded="false" aria-controls="menu"><i data-icon="save"></i>导出<span>资源</span><i data-icon="down"></i></button>
+		<div id="menu" hidden>
+			<div class="menu-label">导出当前模型</div>
+			<button data-format="png"><i data-icon="image"></i>透明贴图<small>PNG</small></button>
+			<button data-format="glb"><i data-icon="cube"></i>三维模型<small>GLB</small></button>
+			<button data-format="json"><i data-icon="sliders"></i>参数方案<small>JSON</small></button>
+		</div>
+	</div>
+</header>
+<main>
+	<section id="stage" aria-label="神域建筑预览">
+		<div id="free">
+			<canvas id="view" aria-label="神域建筑三维模型，可用鼠标旋转和缩放"></canvas>
+		</div>
+		<div class="identity">
+			<div class="caption"><span class="diamond"></span>神域建筑<span class="rule"></span></div>
+			<h1 id="buildingName">主神殿</h1>
+			<div class="meta"><b id="badge">Lv.5</b><span></span><i data-icon="grid"></i><em id="footprint">3 × 3 格</em></div>
+		</div>
+		<div id="styles" role="radiogroup" aria-label="画风渲染管线">
+			<button type="button" role="radio" data-style="animation" aria-checked="false" aria-label="3D 动画" title="东方 3D 动画：电影体积光与细密琉璃构件"><i aria-hidden="true"></i><span><b>3D 动画</b><small>体积光影</small></span></button>
+			<button type="button" role="radio" data-style="cel" aria-checked="true" aria-label="赛璐璐" title="国风赛璐璐：简化模型、无描边与四阶明暗"><i aria-hidden="true"></i><span><b>赛璐璐</b><small>明暗分阶</small></span></button>
+		</div>
+		<div class="view-tools">
+			<button id="grid" title="显示地面网格" aria-label="地面网格" aria-pressed="false"><i data-icon="grid"></i></button>
+			<button id="full" title="全屏预览" aria-label="全屏预览"><i data-icon="full"></i></button>
+		</div>
+		<div id="controls" class="toolbar">
+			<button id="spin" title="自动旋转" aria-pressed="false"><i data-icon="orbit"></i>自动旋转</button>
+			<span></span>
+			<button id="less" aria-label="缩小" title="缩小"><i data-icon="minus"></i></button>
+			<output id="zoom">100%</output>
+			<button id="more" aria-label="放大" title="放大"><i data-icon="plus"></i></button>
+			<span></span>
+			<button id="fit" title="复位视角" aria-label="复位视角"><i data-icon="focus"></i></button>
+		</div>
+		<div id="tips"><i data-icon="mouse"></i>左键旋转　右键平移　滚轮缩放</div>
+		<div id="toast" role="status" hidden></div>
+		<div id="fatal" role="alert" hidden></div>
+	</section>
+	<aside>
+		<div class="panelTitle">
+			<h2><i data-icon="sliders"></i>模型参数</h2>
+			<div class="panelActions">
+				<select id="building" aria-label="选择建筑"></select>
+				<button id="reset" title="恢复默认参数" aria-label="恢复默认参数"><i data-icon="reset"></i>重置</button>
+			</div>
+		</div>
+		<section class="params">
+			<label id="studyRow" hidden>美术样板<select id="study" aria-label="美术样板"><option value="">原版对照</option></select></label>
+			<h3 id="tierTitle">建筑等级</h3>
+			<label id="companions" hidden><input type="checkbox" checked> 参照建筑（仅预览）</label>
+			<div class="levels choice" id="level" aria-label="建筑等级">
+				<button aria-label="一级" data-value="1">Ⅰ</button>
+				<button aria-label="二级" data-value="2">Ⅱ</button>
+				<button aria-label="三级" data-value="3">Ⅲ</button>
+				<button aria-label="四级" data-value="4">Ⅳ</button>
+				<button aria-label="五级" data-value="5">Ⅴ</button>
+			</div>
+			<h3>琉璃配色</h3>
+			<div id="palette" class="choice">
+				<button data-value="jade"><i></i>青碧</button>
+				<button data-value="sun"><i></i>鎏金</button>
+				<button data-value="dusk"><i></i>黛紫</button>
+			</div>
+		</section>
+		<section class="params">
+			<h3><i data-icon="roof"></i><span id="shapeTitle">殿宇形制</span></h3>
+			<div id="shapeSliders">
+				<div data-slider="curl">飞檐起翘</div>
+				<div data-slider="span">屋檐宽度</div>
+				<div data-slider="height">殿身高度</div>
+			</div>
+		</section>
+		<section class="params">
+			<h3><i data-icon="sun"></i>光影</h3>
+			<div data-slider="azimuth">光照方向</div>
+			<div data-slider="strength">光照强度</div>
+			<label class="switch">灵光特效<input type="checkbox" id="glow" role="switch"></label>
+		</section>
+		<footer><span><i data-icon="mesh"></i><output id="triangles"></output> 三角面</span><span>Godot 4.8</span></footer>
+	</aside>
+</main>
+<script>/* application */</script>
+</body>
+</html>

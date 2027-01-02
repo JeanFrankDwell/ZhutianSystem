@@ -4,7 +4,7 @@
 
 ## 仓库结构与文档入口
 
-- 根目录只保留工程入口与协作文件：`README.md`、`AGENTS.md`、`CHANGELOG.md`、`VERSION`、`project.godot`、`export_presets.cfg`、`SOURCE_MANIFEST.sha256`。不要再向根目录新增报告或策划文档。
+- 根目录只保留工程入口与协作文件：`README.md`、`AGENTS.md`、`CHANGELOG.md`、`VERSION`、`project.godot`、`export_presets.cfg`。不要再向根目录新增报告或策划文档。
 - 文档统一放在 `docs/`：`docs/design/`（内容清单）、`docs/planning/`（路线图）、`docs/development/`（交接与 CI 指南）、`docs/reports/0.9/`（当前审查）、`docs/reports/archive/`（历史交付）。总入口是 [docs/README.md](docs/README.md)。
 - `docs/` 有 `.gdignore`，Godot 不扫描本目录；不要在这里放运行资源。
 - 截图是验收产物，不进入版本库。截图脚本输出到 `artifacts/screenshots/`，该目录被 Git 忽略，并由 `artifacts/.gdignore` 阻止导入。历史截图见提交 `672452f`。
